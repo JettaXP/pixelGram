@@ -49,12 +49,22 @@ def head_ok(url: str) -> bool:
 
 
 def probe(group: str, artifact: str, version: str, filename: str) -> str | None:
-    relative = "/".join(group.split(".") + [artifact, version, filename])
+    relative = "/".join(group.split(".") + [artifact, version])
+    candidates = [filename]
+    # Kotlin Multiplatform metadata can name a variant file without the
+    # version while the repository stores it under the standard
+    # artifact-version name; Gradle caches the file under the metadata name
+    # but downloads it from the standard one.
+    stem, _, ext = filename.rpartition(".")
+    standard = f"{artifact}-{version}.{ext}"
+    if stem and standard not in candidates:
+        candidates.append(standard)
     for base in REPOSITORIES:
-        url = base + relative
-        # Some repositories intermittently fail HEAD requests; retry once.
-        if head_ok(url) or head_ok(url):
-            return url
+        for name in candidates:
+            url = base + relative + "/" + name
+            # Some repositories intermittently fail HEAD requests; retry once.
+            if head_ok(url) or head_ok(url):
+                return url
     return None
 
 
@@ -92,7 +102,10 @@ def resolve(item: tuple[str, str, str, str], path: Path) -> dict:
         "url": url,
         "sha256": sha256_of(path),
         "dest": f"offline-repository/{group_dir}/{artifact}/{version}",
-        "dest-filename": filename,
+        # Keep the name of the URL that serves the file: KMP metadata names
+        # variant files without the version, and the offline build requests
+        # them by the same metadata URL Gradle downloaded from.
+        "dest-filename": url.rsplit("/", 1)[-1],
     }
 
 
