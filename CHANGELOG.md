@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.56.2 Pixel Circle
+
+- Fixed the chat header avatar being clipped by the header pill's rounded corners, so it now renders the avatar shape from your settings cleanly, without unintended rounding or distortion.
+- Added a Snow toggle in Appearance: a non-blocking snowfall overlay across the window with slow top-to-bottom snowflakes of random sizes and sinusoidal horizontal drift.
+- Fixed App Icon picker layout (no overlapping preview behind cards), kept only the "Google" variant (`pixelGram-Google12.svg`), always show "Apply" button (disabled until changed), and ensured custom app icon overrides the Easter egg icon.
+
 ## 0.56.1 Pixel Circle
 
 - Updated Google SVG/PNG app icon variants and fixed App Icon picker alignment, disabled Apply button until changed, and Windows taskbar icon updates.

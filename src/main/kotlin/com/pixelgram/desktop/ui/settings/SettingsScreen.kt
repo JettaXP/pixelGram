@@ -452,7 +452,7 @@ fun SettingsScreen(
                 ) { preferencesPane ->
                   Column {
                 if (preferencesPane) {
-                    PreferencesHeader(telegram)
+                    PreferencesHeader(telegram, settings)
                     val flatNav = settings.settingsStyle.value == com.pixelgram.desktop.core.SettingsStyle.MaterialYou
                     Box(Modifier.padding(start = if (flatNav) 16.dp else 0.dp)) { Header("Categories") }
                     val items = Section.entries.filter { it.pixel && it.parent == null }
@@ -648,12 +648,12 @@ private fun ProfileCard(telegram: Telegram, settings: AppSettings, selected: Boo
 }
 
 @Composable
-private fun PreferencesHeader(telegram: Telegram) {
+private fun PreferencesHeader(telegram: Telegram, settings: AppSettings) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
     ) {
-        Crossfade(targetState = currentAppIconVariant(), animationSpec = com.pixelgram.desktop.ui.components.Motion.effects()) { variant ->
+        Crossfade(targetState = currentAppIconVariant(settings), animationSpec = com.pixelgram.desktop.ui.components.Motion.effects()) { variant ->
             themedAppIcon(variant)?.let { Image(it, contentDescription = null, modifier = Modifier.size(96.dp)) }
         }
         Text("pixelGram Desktop", style = MaterialTheme.typography.titleLargeEmphasized)
@@ -947,7 +947,8 @@ private fun AppearanceSection(settings: AppSettings, onOpen: (Section) -> Unit) 
         }
     }
     SegmentedGroup {
-        SwitchRow(0, 1, "Scrollbars", "Thin scrollbars in the chat list and the player", settings.scrollbars.value) { settings.scrollbars.value = it }
+        SwitchRow(0, 2, "Scrollbars", "Thin scrollbars in the chat list and the player", settings.scrollbars.value) { settings.scrollbars.value = it }
+        SwitchRow(1, 2, "Snow", "Snowflakes slowly drift down across the window.", settings.snow.value) { settings.snow.value = it }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(vertical = 4.dp)) {
         listOf(
@@ -1021,79 +1022,80 @@ private fun AppIconSection(settings: AppSettings) {
 
 @Composable
 private fun AppIconPicker(settings: AppSettings) {
-    var picked by remember { mutableStateOf(settings.appIconVariant.value) }
-    val active = settings.appIconVariant.value
+    val active = settings.appIconVariant.value.let { if (it == "Google 12") "Google" else it }
+    val defaultPicked = com.pixelgram.desktop.ui.AppIcons.variants.firstOrNull { it.name == active }?.name
+        ?: com.pixelgram.desktop.ui.AppIcons.variants.first().name
+    var picked by remember(active) { mutableStateOf(defaultPicked) }
     if (remember(picked) { com.pixelgram.desktop.ui.AppIcons.variantPainter(picked) } == null) return
 
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.fillMaxWidth().padding(24.dp),
-        ) {
-            Crossfade(targetState = picked, animationSpec = com.pixelgram.desktop.ui.components.Motion.effects()) { current ->
-                val icon = remember(current) { com.pixelgram.desktop.ui.AppIcons.variantPainter(current) }
-                icon?.let { Image(it, contentDescription = null, modifier = Modifier.size(AppIconPreviewSize).clip(CircleShape)) }
-            }
-            Text(picked, style = MaterialTheme.typography.titleMedium)
-        }
-    }
-
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+    Column(
         verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, start = 8.dp, end = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
     ) {
-        com.pixelgram.desktop.ui.AppIcons.variants.forEach { variant ->
-            val selected = picked == variant.name
-            val tile by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                MaterialTheme.motionScheme.defaultEffectsSpec(),
-            )
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .width(AppIconCardWidth)
-                    .clip(MaterialTheme.shapes.large)
-                    .background(tile)
-                    .clickable { picked = variant.name }
-                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth().padding(24.dp),
             ) {
-                Box {
-                    val icon = remember(variant.name) { com.pixelgram.desktop.ui.AppIcons.variantPainter(variant.name) }
-                    icon?.let { Image(it, contentDescription = null, modifier = Modifier.size(AppIconTileSize).clip(CircleShape)) }
-                    androidx.compose.animation.AnimatedVisibility(
-                        selected,
-                        enter = scaleIn(com.pixelgram.desktop.ui.components.Motion.spatial()) + fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()),
-                        exit = scaleOut(com.pixelgram.desktop.ui.components.Motion.fastSpatial()) + fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()),
-                        modifier = Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = 6.dp),
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.size(AppIconBadgeSize),
-                        ) {
-                            Icon(Icons.Filled.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(4.dp))
-                        }
-                    }
+                Crossfade(targetState = picked, animationSpec = com.pixelgram.desktop.ui.components.Motion.effects()) { current ->
+                    val icon = remember(current) { com.pixelgram.desktop.ui.AppIcons.variantPainter(current) }
+                    icon?.let { Image(it, contentDescription = null, modifier = Modifier.size(AppIconPreviewSize).clip(CircleShape)) }
                 }
-                Text(variant.name, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(top = 6.dp))
+                Text(picked, style = MaterialTheme.typography.titleMedium)
             }
         }
-    }
 
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-        val fx = effects<Float>()
-        Button(onClick = { settings.appIconVariant.value = picked }, shape = CircleShape, enabled = picked != active) {
-            AnimatedContent(
-                targetState = picked == active,
-                transitionSpec = { fadeIn(fx) togetherWith fadeOut(fx) },
-            ) { keep ->
-                Text(if (keep) "Keep like this" else "Choose")
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+        ) {
+            com.pixelgram.desktop.ui.AppIcons.variants.forEach { variant ->
+                val selected = picked == variant.name
+                val tile by animateColorAsState(
+                    if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    MaterialTheme.motionScheme.defaultEffectsSpec(),
+                )
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .width(AppIconCardWidth)
+                        .clip(MaterialTheme.shapes.large)
+                        .background(tile)
+                        .clickable { picked = variant.name }
+                        .padding(12.dp),
+                ) {
+                    Box {
+                        val icon = remember(variant.name) { com.pixelgram.desktop.ui.AppIcons.variantPainter(variant.name) }
+                        icon?.let { Image(it, contentDescription = null, modifier = Modifier.size(AppIconTileSize).clip(CircleShape)) }
+                        androidx.compose.animation.AnimatedVisibility(
+                            selected,
+                            enter = scaleIn(com.pixelgram.desktop.ui.components.Motion.spatial()) + fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()),
+                            exit = scaleOut(com.pixelgram.desktop.ui.components.Motion.fastSpatial()) + fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()),
+                            modifier = Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = 6.dp),
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                modifier = Modifier.size(AppIconBadgeSize),
+                            ) {
+                                Icon(Icons.Filled.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(4.dp))
+                            }
+                        }
+                    }
+                    Text(variant.name, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(top = 6.dp))
+                }
+            }
+        }
+
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Button(onClick = { settings.appIconVariant.value = picked }, shape = CircleShape, enabled = picked != active) {
+                Text("Apply")
             }
         }
     }

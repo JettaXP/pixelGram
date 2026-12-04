@@ -646,7 +646,6 @@ private fun ChatViewContent(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(20.dp))
                     .pointerHoverIcon(PointerIcon.Hand)
                     .clickable { if (telegram.isSavedMessages(chat.id)) savedHub = true else profileChat = chat }
                     .padding(end = 8.dp),

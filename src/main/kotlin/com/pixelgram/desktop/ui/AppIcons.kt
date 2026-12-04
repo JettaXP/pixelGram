@@ -23,9 +23,7 @@ class AppIconVariant(val name: String, val resource: String?, val fallback: Stri
 
 object AppIcons {
     val variants: List<AppIconVariant> = listOf(
-        AppIconVariant("Default", null),
-        AppIconVariant("Google", "/icons/variants/pixelGram-Google.svg", "/icons/variants/pixelGram-Google.png"),
-        AppIconVariant("Google 12", "/icons/variants/pixelGram-Google12.svg"),
+        AppIconVariant("Google", "/icons/variants/pixelGram-Google12.svg", "/icons/variants/pixelGram-Google.png"),
     )
 
     private val mask: BufferedImage? by lazy { readImage("/icon-dark.png") }
@@ -41,12 +39,13 @@ object AppIcons {
 
     @Synchronized
     fun variantImage(name: String): BufferedImage? {
-        if (variantImages.containsKey(name)) return variantImages[name]
-        val variant = variants.firstOrNull { it.name == name }
+        val resolvedName = if (name == "Google 12") "Google" else name
+        if (variantImages.containsKey(resolvedName)) return variantImages[resolvedName]
+        val variant = variants.firstOrNull { it.name == resolvedName }
         val image = variant?.resource?.let(::rasterizeSvg)
             ?: variant?.fallback?.let(::readImage)
             ?: standard
-        variantImages[name] = image
+        variantImages[resolvedName] = image
         return image
     }
 
@@ -125,7 +124,7 @@ object AppIcons {
     }
 
     private fun themed(background: Color, glyph: Color, variant: String? = null): BufferedImage? =
-        variant?.let { variantImage(it) } ?: image(background, glyph)
+        variant?.takeIf { it != "Default" }?.let { variantImage(it) } ?: image(background, glyph)
 
     fun painter(scheme: ColorScheme, variant: String? = null): Painter? =
         themed(scheme, variant)?.let { BitmapPainter(it.toComposeImageBitmap()) }
@@ -302,9 +301,8 @@ object AppIcons {
 }
 
 @Composable
-fun currentAppIconVariant(): String? {
-    val settings = LocalAppSettings.current
-    return settings?.takeIf { !it.dynamicAppIcon.value }?.appIconVariant?.value
+fun currentAppIconVariant(settings: com.pixelgram.desktop.core.AppSettings? = LocalAppSettings.current): String? {
+    return settings?.takeIf { !it.dynamicAppIcon.value }?.appIconVariant?.value?.takeIf { it != "Default" }
 }
 
 @Composable
