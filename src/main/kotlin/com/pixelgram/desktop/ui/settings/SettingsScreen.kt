@@ -54,6 +54,7 @@ import com.pixelgram.desktop.ui.icons.outlined.SwipeRight
 import com.pixelgram.desktop.ui.components.PhoneText
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -186,6 +187,7 @@ import com.pixelgram.desktop.ui.auth.QrCode
 import com.pixelgram.desktop.ui.EasterEgg
 import com.pixelgram.desktop.ui.IsraelBlue
 import com.pixelgram.desktop.ui.IsraelWhite
+import com.pixelgram.desktop.ui.currentAppIconVariant
 import com.pixelgram.desktop.ui.components.UsernameQrDialog
 import com.pixelgram.desktop.ui.components.Avatar
 import com.pixelgram.desktop.ui.components.AvatarImage
@@ -651,7 +653,9 @@ private fun PreferencesHeader(telegram: Telegram) {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
     ) {
-        themedAppIcon()?.let { Image(it, contentDescription = null, modifier = Modifier.size(96.dp)) }
+        Crossfade(targetState = currentAppIconVariant(), animationSpec = com.pixelgram.desktop.ui.components.Motion.effects()) { variant ->
+            themedAppIcon(variant)?.let { Image(it, contentDescription = null, modifier = Modifier.size(96.dp)) }
+        }
         Text("pixelGram Desktop", style = MaterialTheme.typography.titleLargeEmphasized)
         Surface(
             onClick = { EasterEgg.tap(telegram) },
@@ -1019,7 +1023,7 @@ private fun AppIconSection(settings: AppSettings) {
 private fun AppIconPicker(settings: AppSettings) {
     var picked by remember { mutableStateOf(settings.appIconVariant.value) }
     val active = settings.appIconVariant.value
-    val preview = remember(picked) { com.pixelgram.desktop.ui.AppIcons.variantPainter(picked) } ?: return
+    if (remember(picked) { com.pixelgram.desktop.ui.AppIcons.variantPainter(picked) } == null) return
 
     Surface(
         shape = MaterialTheme.shapes.large,
@@ -1031,15 +1035,18 @@ private fun AppIconPicker(settings: AppSettings) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxWidth().padding(24.dp),
         ) {
-            Image(preview, contentDescription = null, modifier = Modifier.size(AppIconPreviewSize).clip(CircleShape))
+            Crossfade(targetState = picked, animationSpec = com.pixelgram.desktop.ui.components.Motion.effects()) { current ->
+                val icon = remember(current) { com.pixelgram.desktop.ui.AppIcons.variantPainter(current) }
+                icon?.let { Image(it, contentDescription = null, modifier = Modifier.size(AppIconPreviewSize).clip(CircleShape)) }
+            }
             Text(picked, style = MaterialTheme.typography.titleMedium)
         }
     }
 
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
         verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.padding(top = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, start = 8.dp, end = 8.dp),
     ) {
         com.pixelgram.desktop.ui.AppIcons.variants.forEach { variant ->
             val selected = picked == variant.name
@@ -1081,7 +1088,7 @@ private fun AppIconPicker(settings: AppSettings) {
 
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         val fx = effects<Float>()
-        Button(onClick = { settings.appIconVariant.value = picked }, shape = CircleShape) {
+        Button(onClick = { settings.appIconVariant.value = picked }, shape = CircleShape, enabled = picked != active) {
             AnimatedContent(
                 targetState = picked == active,
                 transitionSpec = { fadeIn(fx) togetherWith fadeOut(fx) },
@@ -1412,7 +1419,12 @@ private fun AvatarsSection(settings: AppSettings) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         ShapePreview(current, corner, 96.dp, selected = true)
         Column {
-            Text(current.title, style = MaterialTheme.typography.titleMedium)
+            AnimatedContent(
+                targetState = current,
+                transitionSpec = { com.pixelgram.desktop.ui.components.Motion.content() },
+            ) { shape ->
+                Text(shape.title, style = MaterialTheme.typography.titleMedium)
+            }
             val override = kind?.let(settings::kindShape)
             if (kind != null) {
                 Description(if (override == null) "Same as all chats." else "Only for ${kind?.title?.lowercase()}.")

@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pixelgram.desktop.core.AvatarKind
 import com.pixelgram.desktop.telegram.Telegram
+import com.pixelgram.desktop.ui.OnEscape
 import com.pixelgram.desktop.ui.components.Text
 import com.pixelgram.desktop.ui.theme.EmojiText
 import com.pixelgram.desktop.ui.toShape
@@ -47,6 +48,10 @@ fun PollVotersDialog(chatId: Long, messageId: Long, poll: TdApi.Poll, telegram: 
     }
     val settings = com.pixelgram.desktop.ui.theme.LocalAppSettings.current
     val shape = settings?.avatarShapeFor(AvatarKind.Private)?.toShape(settings.avatarCorner.value) ?: androidx.compose.foundation.shape.CircleShape
+    OnEscape(overlay = true) {
+        onDismiss()
+        true
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {

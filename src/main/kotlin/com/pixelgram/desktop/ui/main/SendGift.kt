@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.pixelgram.desktop.core.AppSettings
 import com.pixelgram.desktop.telegram.ChatState
 import com.pixelgram.desktop.telegram.Telegram
+import com.pixelgram.desktop.ui.OnEscape
 import com.pixelgram.desktop.ui.components.Text
 import com.pixelgram.desktop.ui.icons.Icons
 import com.pixelgram.desktop.ui.icons.outlined.Star
@@ -55,6 +56,10 @@ fun SendGiftDialog(chat: ChatState, telegram: Telegram, settings: AppSettings, o
     }
     val title = telegram.chatTitle(chat)
     val gift = chosen
+    OnEscape(overlay = true) {
+        if (!sending) onDismiss()
+        true
+    }
     AlertDialog(
         onDismissRequest = { if (!sending) onDismiss() },
         title = { Text(if (gift == null) "Send a Gift" else title) },

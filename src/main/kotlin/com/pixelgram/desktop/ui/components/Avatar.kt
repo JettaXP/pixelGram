@@ -1,7 +1,11 @@
 package com.pixelgram.desktop.ui.components
 
 import androidx.compose.material3.toShape
+import androidx.compose.material3.toPath
 import androidx.compose.material3.MaterialShapes
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.graphics.shapes.Morph
 import com.pixelgram.desktop.core.AvatarKind
 import com.pixelgram.desktop.ui.icons.automirrored.outlined.Reply
 import androidx.compose.foundation.Image
@@ -18,17 +22,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import com.pixelgram.desktop.core.AppSettings
 import com.pixelgram.desktop.telegram.ChatState
@@ -229,12 +241,54 @@ private fun Modifier.avatarClick(onClick: (() -> Unit)?): Modifier =
 @Composable
 fun ShapePreview(shape: AvatarShape, cornerPercent: Int, size: Dp, selected: Boolean) {
     val colors = MaterialTheme.colorScheme
+    val fill by animateColorAsState(
+        if (selected) colors.primary else colors.surfaceContainerHighest,
+        Motion.effects(),
+    )
     Box(
         Modifier
             .size(size)
-            .clip(shape.toShape(cornerPercent))
-            .background(if (selected) colors.primary else colors.surfaceContainerHighest),
+            .smoothClip(rememberMorphingShape(shape, cornerPercent))
+            .background(fill),
     )
+}
+
+@Composable
+private fun rememberMorphingShape(target: AvatarShape, cornerPercent: Int): Shape {
+    val holder = remember { ShapeMorphHolder() }
+    val previous = holder.settled
+    holder.settled = target
+    if (previous != target) {
+        val from = previous?.polygon
+        val to = target.polygon
+        holder.morph = if (from != null && to != null) Morph(from, to) else null
+    }
+    val morph = holder.morph
+    val progress = remember(morph) { Animatable(if (morph == null) 1f else 0f) }
+    LaunchedEffect(morph) {
+        morph ?: return@LaunchedEffect
+        progress.animateTo(1f, Motion.spatial())
+    }
+    return if (morph == null) target.toShape(cornerPercent) else MorphShape(morph) { progress.value }
+}
+
+private class ShapeMorphHolder {
+    var settled: AvatarShape? = null
+    var morph: Morph? = null
+}
+
+private class MorphShape(private val morph: Morph, private val progress: () -> Float) : Shape {
+    private val path = Path()
+
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        path.rewind()
+        morph.toPath(progress(), path)
+        val matrix = Matrix()
+        matrix.scale(size.width, size.height)
+        path.transform(matrix)
+        path.translate(size.center - path.getBounds().center)
+        return Outline.Generic(path)
+    }
 }
 
 fun initials(title: String): String = title

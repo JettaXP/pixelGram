@@ -124,6 +124,7 @@ The previous C++ version (AyuGram Desktop fork) is kept in the `legacy-cpp` bran
 - [kitty](https://github.com/kovidgoyal/kitty) by Kovid Goyal (GPLv3): the Kitty trail cursor style is ported from its `cursor_trail.c`.
 - [NTgCalls](https://github.com/pytgcalls/ntgcalls) by the PyTgCalls team (LGPL-3.0): voice and video calls and screen sharing. pixelGram downloads its unmodified shared library from the official release on the first call and checks its SHA-256.
 - [exteraGram](https://github.com/exteraSquad/exteraGram): ideas for the pixelGram Preferences layout, the calculator in the message field, the Zalgo filter, number rounding, folder titles and the chat list title.
+- **Slucket**: Google'26 app icon.
 - [Metrolist](https://github.com/MetrolistGroup/Metrolist) (GPLv3): the lyrics waiting indicator for intros and instrumental breaks, and the active line effects (soft fill edge, glow and letter nudge) are ported from its lyrics code.
 - [LineageOS](https://github.com/LineageOS/android_frameworks_base) (Apache 2.0): the back gesture arrow follows the SystemUI `BackPanel` and `EdgePanelParams` shapes and sizes.
 - [AyuGram Desktop](https://github.com/AyuGram/AyuGramDesktop) (GPLv3): premium emoji without Premium follow its `tg://emoji?id=` scheme, so AyuGram and exteraGram users see them too.

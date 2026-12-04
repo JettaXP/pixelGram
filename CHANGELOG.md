@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.56.1 Pixel Circle
+
+- Updated Google SVG/PNG app icon variants and fixed App Icon picker alignment, disabled Apply button until changed, and Windows taskbar icon updates.
+- Added smooth color/icon transition animations in Settings and polygon morphing for avatar shape previews.
+- Fixed Escape key order so chat/username error dialogs close before exiting the chat.
+- Restored sender name in the composer Reply bar ("Ответить <имя>") and segment gaps in context menus.
+- Credited Slucket for the Google'26 icon in README.
+
 ## 0.56.0 Pixel Circle
 
 - Added App Icon subsection in Appearance -> More with dynamic app icon toggle, Google 12 SVG icon option, and Material pill action button.

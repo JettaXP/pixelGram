@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.window.DialogProperties
+import com.pixelgram.desktop.ui.OnEscape
 import kotlinx.coroutines.launch
 
 @Composable
@@ -63,11 +64,16 @@ fun AlertDialog(
     title: @Composable (() -> Unit)? = null,
     text: @Composable (() -> Unit)? = null,
     properties: DialogProperties = DialogProperties(),
-) = androidx.compose.material3.BasicAlertDialog(
-    onDismissRequest = onDismissRequest,
-    modifier = modifier.popIn(),
-    properties = properties,
 ) {
+    OnEscape(overlay = true) {
+        onDismissRequest()
+        true
+    }
+    androidx.compose.material3.BasicAlertDialog(
+        onDismissRequest = onDismissRequest,
+        modifier = modifier.popIn(),
+        properties = properties,
+    ) {
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(DialogCorner),
@@ -112,6 +118,7 @@ fun AlertDialog(
             }
         }
     }
+    }
 }
 
 @Composable
@@ -139,12 +146,18 @@ fun BasicAlertDialog(
     modifier: Modifier = Modifier,
     properties: DialogProperties = DialogProperties(),
     content: @Composable () -> Unit,
-) = androidx.compose.material3.BasicAlertDialog(
-    onDismissRequest = onDismissRequest,
-    modifier = modifier.popIn(),
-    properties = properties,
-    content = content,
-)
+) {
+    OnEscape(overlay = true) {
+        onDismissRequest()
+        true
+    }
+    androidx.compose.material3.BasicAlertDialog(
+        onDismissRequest = onDismissRequest,
+        modifier = modifier.popIn(),
+        properties = properties,
+        content = content,
+    )
+}
 
 private const val StartScale = 0.88f
 private val MinWidth = 280.dp

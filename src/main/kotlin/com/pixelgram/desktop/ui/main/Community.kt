@@ -30,6 +30,7 @@ import com.pixelgram.desktop.core.AppSettings
 import com.pixelgram.desktop.telegram.Telegram
 import com.pixelgram.desktop.telegram.contentText
 import com.pixelgram.desktop.ui.components.ChatAvatar
+import com.pixelgram.desktop.ui.OnEscape
 import com.pixelgram.desktop.ui.components.Text
 import com.pixelgram.desktop.ui.components.groupShapes
 import com.pixelgram.desktop.ui.theme.EmojiText
@@ -40,6 +41,10 @@ import it.tdlight.jni.TdApi
 fun CommunityDialog(community: TdApi.Community, telegram: Telegram, settings: AppSettings, onOpen: (Long) -> Unit, onDismiss: () -> Unit) {
     var chats by remember(community.id) { mutableStateOf<List<TdApi.CommunityChat>?>(null) }
     LaunchedEffect(community.id) { telegram.communityChats(community.id) { chats = it } }
+    OnEscape(overlay = true) {
+        onDismiss()
+        true
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {

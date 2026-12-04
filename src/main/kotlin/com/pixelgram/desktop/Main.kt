@@ -431,7 +431,7 @@ private fun ApplicationScope.PixelApp() {
             window.background = background
             window.contentPane.background = background
         }
-        LaunchedEffect(scheme.primaryContainer, scheme.onPrimaryContainer, israel, iconVariant) {
+        LaunchedEffect(scheme.primaryContainer, scheme.onPrimaryContainer, israel, iconVariant, settings.dynamicAppIcon.value, settings.appIconVariant.value) {
             val images = withContext(Dispatchers.IO) { AppIcons.sizes(scheme, iconVariant) }
             if (images.isNotEmpty()) window.iconImages = images
         }

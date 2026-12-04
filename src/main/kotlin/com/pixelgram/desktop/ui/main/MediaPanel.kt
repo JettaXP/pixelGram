@@ -1,6 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
 import com.pixelgram.desktop.ui.components.expressive.popIn
+import com.pixelgram.desktop.ui.OnEscape
 import androidx.compose.foundation.gestures.detectTapGestures
 import com.pixelgram.desktop.ui.icons.outlined.NotificationsOff
 import com.pixelgram.desktop.ui.icons.outlined.CalendarMonth
@@ -775,6 +776,10 @@ internal fun ScheduleDialog(onDismiss: () -> Unit, initial: Int = 0, onPick: (In
                 override fun isSelectableYear(year: Int): Boolean = year >= today.year
             },
         )
+        OnEscape(overlay = true) {
+            pickingDay = false
+            true
+        }
         androidx.compose.material3.DatePickerDialog(
             onDismissRequest = { pickingDay = false },
             confirmButton = {
@@ -789,6 +794,10 @@ internal fun ScheduleDialog(onDismiss: () -> Unit, initial: Int = 0, onPick: (In
             dismissButton = { androidx.compose.material3.TextButton(onClick = { pickingDay = false }) { Text("Cancel") } },
         ) { androidx.compose.material3.DatePicker(dateState) }
         return
+    }
+    OnEscape(overlay = true) {
+        onDismiss()
+        true
     }
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         androidx.compose.material3.Surface(

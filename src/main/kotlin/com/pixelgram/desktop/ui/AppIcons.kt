@@ -1,8 +1,10 @@
 package com.pixelgram.desktop.ui
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.BitmapPainter
@@ -17,93 +19,119 @@ import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
 
-class AppIconVariant(val name: String, val resource: String?)
+class AppIconVariant(val name: String, val resource: String?, val fallback: String? = null)
 
 object AppIcons {
     val variants: List<AppIconVariant> = listOf(
         AppIconVariant("Default", null),
+        AppIconVariant("Google", "/icons/variants/pixelGram-Google.svg", "/icons/variants/pixelGram-Google.png"),
         AppIconVariant("Google 12", "/icons/variants/pixelGram-Google12.svg"),
     )
 
-    private val mask: BufferedImage? by lazy {
-        AppIcons::class.java.getResourceAsStream("/icon-dark.png")?.use { ImageIO.read(it) }
+    private val mask: BufferedImage? by lazy { readImage("/icon-dark.png") }
+    private val cache = object : LinkedHashMap<Pair<Int, Int>, BufferedImage>(32, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Pair<Int, Int>, BufferedImage>): Boolean = size > MaxCachedIcons
     }
-    private val cache = HashMap<Pair<Int, Int>, BufferedImage>()
+    private val maskPixels: IntArray? by lazy {
+        mask?.let { it.getRGB(0, 0, it.width, it.height, null, 0, it.width) }
+    }
 
-    private val standard: BufferedImage? by lazy {
-        AppIcons::class.java.getResourceAsStream("/icon-light.png")?.use { ImageIO.read(it) }
-    }
+    private val standard: BufferedImage? by lazy { readImage("/icon-light.png") }
     private val variantImages = HashMap<String, BufferedImage?>()
 
     @Synchronized
     fun variantImage(name: String): BufferedImage? {
         if (variantImages.containsKey(name)) return variantImages[name]
-        val image = variants.firstOrNull { it.name == name }?.resource?.let(::rasterizeSvg) ?: standard
+        val variant = variants.firstOrNull { it.name == name }
+        val image = variant?.resource?.let(::rasterizeSvg)
+            ?: variant?.fallback?.let(::readImage)
+            ?: standard
         variantImages[name] = image
         return image
     }
 
     fun variantPainter(name: String): Painter? = variantImage(name)?.let { BitmapPainter(it.toComposeImageBitmap()) }
 
+    private fun readImage(resource: String): BufferedImage? = runCatching {
+        AppIcons::class.java.getResourceAsStream(resource)?.use { ImageIO.read(it) }
+    }.getOrNull()
+
     private fun rasterizeSvg(resource: String): BufferedImage? {
         val bytes = runCatching {
             AppIcons::class.java.getResourceAsStream(resource)?.use { it.readBytes() }
         }.getOrNull() ?: return null
-        return runCatching {
-            org.jetbrains.skia.Data.makeFromBytes(bytes).use { data ->
-                org.jetbrains.skia.svg.SVGDOM(data).use { dom ->
-                    val root = dom.root ?: return null
-                    val box = root.viewBox
-                    val width = box?.width ?: root.width.value
-                    val height = box?.height ?: root.height.value
-                    if (width <= 0f || height <= 0f) return null
-                    val scale = VariantSourceSize / maxOf(width, height)
-                    org.jetbrains.skia.Bitmap().use { bitmap ->
-                        bitmap.allocN32Pixels(VariantSourceSize, VariantSourceSize)
-                        val canvas = org.jetbrains.skia.Canvas(bitmap)
-                        canvas.clear(0)
-                        canvas.save()
-                        canvas.scale(scale, scale)
-                        dom.setContainerSize(width, height)
-                        dom.render(canvas)
-                        canvas.restore()
-                        org.jetbrains.skia.Image.makeFromBitmap(bitmap).use { image ->
-                            image.toComposeImageBitmap().toAwtImage()
-                        }
+        val image = runCatching { rasterizeSvgBytes(bytes) }.getOrNull()
+        if (image == null) com.pixelgram.desktop.core.AppLog.write("App icon SVG rasterization failed: $resource")
+        return image
+    }
+
+    private fun rasterizeSvgBytes(bytes: ByteArray): BufferedImage? {
+        return org.jetbrains.skia.Data.makeFromBytes(bytes).use { data ->
+            org.jetbrains.skia.svg.SVGDOM(data).use { dom ->
+                val root = dom.root ?: return null
+                val box = root.viewBox
+                val width = box?.width ?: root.width.value
+                val height = box?.height ?: root.height.value
+                if (!width.isFinite() || !height.isFinite() || width <= 0f || height <= 0f) return null
+                val scale = VariantSourceSize / maxOf(width, height)
+                org.jetbrains.skia.Bitmap().use { bitmap ->
+                    bitmap.allocN32Pixels(VariantSourceSize, VariantSourceSize)
+                    val canvas = org.jetbrains.skia.Canvas(bitmap)
+                    canvas.clear(0)
+                    canvas.save()
+                    canvas.translate((VariantSourceSize - width * scale) / 2f, (VariantSourceSize - height * scale) / 2f)
+                    canvas.scale(scale, scale)
+                    dom.setContainerSize(width, height)
+                    dom.render(canvas)
+                    canvas.restore()
+                    org.jetbrains.skia.Image.makeFromBitmap(bitmap).use { image ->
+                        image.toComposeImageBitmap().toAwtImage()
                     }
                 }
             }
-        }.getOrNull()
+        }
     }
 
     @Synchronized
     fun image(background: Color, glyph: Color): BufferedImage? {
         val source = mask ?: return null
+        val pixels = maskPixels ?: return null
         return cache.getOrPut(background.toArgb() to glyph.toArgb()) {
             val bg = background.toArgb()
             val fg = glyph.toArgb()
-            val result = BufferedImage(source.width, source.height, BufferedImage.TYPE_INT_ARGB)
-            for (y in 0 until source.height) {
-                for (x in 0 until source.width) {
-                    val pixel = source.getRGB(x, y)
-                    val alpha = pixel ushr 24
-                    if (alpha == 0) continue
-                    val gray = ((pixel shr 16 and 0xFF) + (pixel shr 8 and 0xFF) + (pixel and 0xFF)) / 3f
-                    val t = ((gray - MaskBackground) / (255f - MaskBackground)).coerceIn(0f, 1f)
-                    fun mix(shift: Int) = ((bg shr shift and 0xFF) * (1 - t) + (fg shr shift and 0xFF) * t).toInt()
-                    result.setRGB(x, y, (alpha shl 24) or (mix(16) shl 16) or (mix(8) shl 8) or mix(0))
-                }
+            val mixed = IntArray(pixels.size)
+            for (index in pixels.indices) {
+                val pixel = pixels[index]
+                val alpha = pixel ushr 24
+                if (alpha == 0) continue
+                val gray = ((pixel shr 16 and 0xFF) + (pixel shr 8 and 0xFF) + (pixel and 0xFF)) / 3f
+                val t = ((gray - MaskBackground) / (255f - MaskBackground)).coerceIn(0f, 1f)
+                fun mix(shift: Int) = ((bg shr shift and 0xFF) * (1 - t) + (fg shr shift and 0xFF) * t).toInt()
+                mixed[index] = (alpha shl 24) or (mix(16) shl 16) or (mix(8) shl 8) or mix(0)
             }
+            val result = BufferedImage(source.width, source.height, BufferedImage.TYPE_INT_ARGB)
+            result.setRGB(0, 0, source.width, source.height, mixed, 0, source.width)
             result
         }
     }
 
-    private fun themed(scheme: ColorScheme, variant: String? = null): BufferedImage? =
-        variant?.let { variantImage(it) }
-            ?: if (EasterEgg.israel) image(IsraelWhite, IsraelBlue) else image(scheme.primaryContainer, scheme.onPrimaryContainer)
+    private fun themed(scheme: ColorScheme, variant: String? = null): BufferedImage? {
+        val israel = EasterEgg.israel
+        return themed(
+            if (israel) IsraelWhite else scheme.primaryContainer,
+            if (israel) IsraelBlue else scheme.onPrimaryContainer,
+            variant,
+        )
+    }
+
+    private fun themed(background: Color, glyph: Color, variant: String? = null): BufferedImage? =
+        variant?.let { variantImage(it) } ?: image(background, glyph)
 
     fun painter(scheme: ColorScheme, variant: String? = null): Painter? =
         themed(scheme, variant)?.let { BitmapPainter(it.toComposeImageBitmap()) }
+
+    fun painter(background: Color, glyph: Color, variant: String? = null): Painter? =
+        themed(background, glyph, variant)?.let { BitmapPainter(it.toComposeImageBitmap()) }
 
     fun writeTo(file: File, scheme: ColorScheme, variant: String? = null) {
         val image = themed(scheme, variant) ?: return
@@ -269,14 +297,27 @@ object AppIcons {
         Start-Process -FilePath "${'$'}env:SystemRoot\System32\ie4uinit.exe" -ArgumentList '-show' -WindowStyle Hidden -ErrorAction SilentlyContinue
     """.trimIndent()
     private const val MaskBackground = 74f
+    private const val MaxCachedIcons = 32
     private const val PinSettleMs = 1_500L
 }
 
 @Composable
-fun themedAppIcon(): Painter? {
+fun currentAppIconVariant(): String? {
+    val settings = LocalAppSettings.current
+    return settings?.takeIf { !it.dynamicAppIcon.value }?.appIconVariant?.value
+}
+
+@Composable
+fun themedAppIcon(variant: String? = currentAppIconVariant()): Painter? {
     val scheme = MaterialTheme.colorScheme
     val israel = EasterEgg.israel
-    val settings = LocalAppSettings.current
-    val variant = settings?.takeIf { !it.dynamicAppIcon.value }?.appIconVariant?.value
-    return remember(scheme.primaryContainer, scheme.onPrimaryContainer, israel, variant) { AppIcons.painter(scheme, variant) }
+    val background by animateColorAsState(
+        if (israel) IsraelWhite else scheme.primaryContainer,
+        MaterialTheme.motionScheme.defaultEffectsSpec(),
+    )
+    val glyph by animateColorAsState(
+        if (israel) IsraelBlue else scheme.onPrimaryContainer,
+        MaterialTheme.motionScheme.defaultEffectsSpec(),
+    )
+    return remember(background, glyph, variant) { AppIcons.painter(background, glyph, variant) }
 }

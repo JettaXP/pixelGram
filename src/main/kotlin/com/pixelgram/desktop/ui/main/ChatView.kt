@@ -2767,9 +2767,16 @@ private fun Composer(
             ReplyThumb(banner?.second, telegram, 40.dp)
             Column(Modifier.weight(1f)) {
                 Text(
-                    if (isEdit) "Editing" else "Reply",
+                    if (isEdit) "Editing" else {
+                        val who = banner?.second?.let { msg ->
+                            if (msg.isOutgoing) com.pixelgram.desktop.core.tr("You") else telegram.senderName(msg)
+                        }.orEmpty()
+                        if (who.isBlank()) "Reply" else "${com.pixelgram.desktop.core.tr("Reply to")} $who"
+                    },
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 EmojiText(
                     banner?.second?.text?.takeIf { it.isNotEmpty() } ?: banner?.second?.let { if (it.photo != null) "Photo" else contentText(it.content) }.orEmpty(),

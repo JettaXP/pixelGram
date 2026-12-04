@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.pixelgram.desktop.telegram.Telegram
+import com.pixelgram.desktop.ui.OnEscape
 import com.pixelgram.desktop.ui.components.Text
 import com.pixelgram.desktop.ui.components.expressive.IconButton
 import com.pixelgram.desktop.ui.icons.Icons
@@ -452,6 +453,10 @@ private fun AiDialog(telegram: Telegram, onDismiss: () -> Unit, onError: (String
     var prompt by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    OnEscape(overlay = true) {
+        if (!busy) onDismiss()
+        true
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Write with AI") },

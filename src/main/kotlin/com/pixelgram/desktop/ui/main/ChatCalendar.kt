@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.pixelgram.desktop.telegram.ChatState
 import com.pixelgram.desktop.telegram.Telegram
+import com.pixelgram.desktop.ui.OnEscape
 import com.pixelgram.desktop.ui.components.Text
 import it.tdlight.jni.TdApi
 import java.time.Instant
@@ -55,6 +56,10 @@ fun ChatCalendar(chat: ChatState, telegram: Telegram, initialDate: Int, onDismis
     confirm?.let { (from, to) ->
         var revoke by remember { mutableStateOf(false) }
         val days = ((to - from) / DayMillis + 1).toInt()
+        OnEscape(overlay = true) {
+            confirm = null
+            true
+        }
         AlertDialog(
             onDismissRequest = { confirm = null },
             title = { Text("Clear history") },
@@ -81,6 +86,10 @@ fun ChatCalendar(chat: ChatState, telegram: Telegram, initialDate: Int, onDismis
             },
             dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancel") } },
         )
+    }
+    OnEscape(overlay = true) {
+        onDismiss()
+        true
     }
     DatePickerDialog(
         onDismissRequest = onDismiss,

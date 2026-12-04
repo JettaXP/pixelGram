@@ -29,6 +29,7 @@ import com.pixelgram.desktop.core.SystemOpen
 import com.pixelgram.desktop.telegram.ChatState
 import com.pixelgram.desktop.telegram.Telegram
 import com.pixelgram.desktop.telegram.contentText
+import com.pixelgram.desktop.ui.OnEscape
 import com.pixelgram.desktop.ui.components.Text
 import it.tdlight.jni.TdApi
 import java.io.File
@@ -52,6 +53,10 @@ fun ExportChatDialog(chat: ChatState, telegram: Telegram, onDismiss: () -> Unit)
     var result by remember { mutableStateOf<File?>(null) }
     var failed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    OnEscape(overlay = true) {
+        if (!busy) onDismiss()
+        true
+    }
     AlertDialog(
         onDismissRequest = { if (!busy) onDismiss() },
         title = { Text("Export chat history") },

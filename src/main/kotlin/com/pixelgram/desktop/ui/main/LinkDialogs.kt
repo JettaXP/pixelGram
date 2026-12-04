@@ -21,6 +21,7 @@ import com.pixelgram.desktop.core.AppSettings
 import com.pixelgram.desktop.core.FileSafety
 import com.pixelgram.desktop.ui.components.Avatar
 import com.pixelgram.desktop.ui.components.Text
+import com.pixelgram.desktop.ui.OnEscape
 import com.pixelgram.desktop.ui.theme.EmojiText
 import it.tdlight.jni.TdApi
 import javax.swing.SwingUtilities
@@ -31,6 +32,10 @@ fun LinkDialogs(settings: AppSettings, onOpenChat: (Long) -> Unit) {
     Links.confirm?.let { url -> OpenLinkDialog(url) { Links.confirm = null } }
     Links.nft?.let { (telegram, name) -> NftDialog(telegram, name) { Links.nft = null } }
     Links.proxy?.let { proxy ->
+        OnEscape(overlay = true) {
+            Links.proxy = null
+            true
+        }
         AlertDialog(
             onDismissRequest = { Links.proxy = null },
             title = { Text("Proxy") },
@@ -57,6 +62,10 @@ fun LinkDialogs(settings: AppSettings, onOpenChat: (Long) -> Unit) {
         )
     }
     Links.notFound?.let { username ->
+        OnEscape(overlay = true) {
+            Links.notFound = null
+            true
+        }
         AlertDialog(
             onDismissRequest = { Links.notFound = null },
             title = { Text("Not found") },
@@ -70,6 +79,10 @@ fun LinkDialogs(settings: AppSettings, onOpenChat: (Long) -> Unit) {
 @Composable
 private fun DangerousFileDialog(path: String, onDismiss: () -> Unit) {
     val name = java.io.File(path).name
+    OnEscape(overlay = true) {
+        onDismiss()
+        true
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Open this file?") },
@@ -94,6 +107,10 @@ private fun InviteDialog(request: Links.InviteRequest, settings: AppSettings, on
     val info = request.info
     var joining by remember(request) { mutableStateOf(false) }
     val channel = (info.type as? TdApi.InviteLinkChatTypeChannel) != null
+    OnEscape(overlay = true) {
+        onDismiss()
+        true
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = null,
@@ -148,6 +165,10 @@ private fun InviteDialog(request: Links.InviteRequest, settings: AppSettings, on
 
 @Composable
 private fun OpenLinkDialog(url: String, onDismiss: () -> Unit) {
+    OnEscape(overlay = true) {
+        onDismiss()
+        true
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Open this link?") },

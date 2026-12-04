@@ -6,21 +6,26 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 
 object EscapeStack {
-    private val handlers = mutableListOf<() -> Boolean>()
+    private val overlays = mutableListOf<() -> Boolean>()
+    private val bases = mutableListOf<() -> Boolean>()
 
-    fun dispatch(): Boolean = handlers.asReversed().any { it() }
+    fun dispatch(): Boolean = overlays.asReversed().any { it() } || bases.asReversed().any { it() }
 
-    internal fun add(handler: () -> Boolean) = handlers.add(handler)
+    internal fun add(overlay: Boolean, handler: () -> Boolean) {
+        (if (overlay) overlays else bases).add(handler)
+    }
 
-    internal fun remove(handler: () -> Boolean) = handlers.remove(handler)
+    internal fun remove(overlay: Boolean, handler: () -> Boolean) {
+        (if (overlay) overlays else bases).remove(handler)
+    }
 }
 
 @Composable
-fun OnEscape(handler: () -> Boolean) {
+fun OnEscape(overlay: Boolean = false, handler: () -> Boolean) {
     val current by rememberUpdatedState(handler)
-    DisposableEffect(Unit) {
+    DisposableEffect(overlay) {
         val entry = { current() }
-        EscapeStack.add(entry)
-        onDispose { EscapeStack.remove(entry) }
+        EscapeStack.add(overlay, entry)
+        onDispose { EscapeStack.remove(overlay, entry) }
     }
 }

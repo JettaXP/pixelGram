@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.pixelgram.desktop.core.AppSettings
 import com.pixelgram.desktop.telegram.ChatListKey
 import com.pixelgram.desktop.telegram.Telegram
+import com.pixelgram.desktop.ui.OnEscape
 import com.pixelgram.desktop.ui.components.ChatAvatar
 import com.pixelgram.desktop.ui.components.Text
 import com.pixelgram.desktop.ui.icons.Icons
@@ -74,6 +75,10 @@ internal fun ExceptionPicker(
     val candidates = telegram.chatList(ChatListKey.Main)
         .filter { chat -> !telegram.isSavedMessages(chat.id) && !chat.isChannel && (chat.privateUserId == 0L || !telegram.isBot(chat)) }
         .filter { chat -> query.isBlank() || telegram.chatTitle(chat).contains(query.trim(), ignoreCase = true) }
+    OnEscape(overlay = true) {
+        onDismiss()
+        true
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },

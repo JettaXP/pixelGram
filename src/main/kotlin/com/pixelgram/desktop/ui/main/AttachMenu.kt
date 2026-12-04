@@ -50,6 +50,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.pixelgram.desktop.telegram.ChatState
 import com.pixelgram.desktop.telegram.Telegram
+import com.pixelgram.desktop.ui.OnEscape
 import com.pixelgram.desktop.ui.components.Text
 import com.pixelgram.desktop.ui.components.expressive.IconButton
 import com.pixelgram.desktop.ui.icons.Icons
@@ -195,6 +196,10 @@ private fun attachKinds(chat: ChatState?, telegram: Telegram): List<Triple<Attac
 
 @Composable
 fun PremiumNeededDialog(feature: String, onDismiss: () -> Unit) {
+    OnEscape(overlay = true) {
+        onDismiss()
+        true
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Telegram Premium needed") },
@@ -213,6 +218,10 @@ private fun FormDialog(
     onConfirm: () -> Unit,
     content: @Composable () -> Unit,
 ) {
+    OnEscape(overlay = true) {
+        onDismiss()
+        true
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -442,6 +451,10 @@ private fun CountryPicker(initial: List<String>, onDismiss: () -> Unit, onDone: 
     var query by remember { mutableStateOf("") }
     val all = remember { java.util.Locale.getISOCountries().sortedBy(::countryName) }
     val shown = all.filter { query.isBlank() || countryName(it).contains(query, ignoreCase = true) }
+    OnEscape(overlay = true) {
+        onDismiss()
+        true
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Countries") },
@@ -573,6 +586,10 @@ private fun MusicDialog(telegram: Telegram, chatId: Long, onDismiss: () -> Unit,
     LaunchedEffect(Unit) {
         val me = telegram.me?.id ?: return@LaunchedEffect run { audios = emptyList() }
         telegram.profileAudios(me) { audios = it }
+    }
+    OnEscape(overlay = true) {
+        onDismiss()
+        true
     }
     AlertDialog(
         onDismissRequest = onDismiss,

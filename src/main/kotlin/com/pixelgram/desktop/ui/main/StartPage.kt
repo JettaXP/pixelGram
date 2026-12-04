@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.pixelgram.desktop.telegram.ChatState
 import com.pixelgram.desktop.telegram.Telegram
+import com.pixelgram.desktop.ui.OnEscape
 import com.pixelgram.desktop.ui.components.Text
 import com.pixelgram.desktop.ui.icons.Icons
 import com.pixelgram.desktop.ui.icons.outlined.Lock
@@ -94,6 +95,10 @@ fun EmptyChatGreeting(chat: ChatState, telegram: Telegram, modifier: Modifier = 
         }
     }
     if (how) {
+        OnEscape(overlay = true) {
+            how = false
+            true
+        }
         AlertDialog(
             onDismissRequest = { how = false },
             title = { Text("Start page") },
@@ -144,6 +149,10 @@ fun StartPageDialog(telegram: Telegram, current: TdApi.BusinessStartPage?, onDis
     var premiumHint by remember { mutableStateOf(false) }
     val premium = telegram.isPremium
     LaunchedEffect(Unit) { telegram.greetingStickers { preview = it.randomOrNull() } }
+    OnEscape(overlay = true) {
+        onDismiss()
+        true
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Start page") },
@@ -212,6 +221,10 @@ private fun StickerChooser(telegram: Telegram, onDismiss: () -> Unit, onPicked: 
         telegram.greetingStickers { greeting ->
             telegram.recentStickers { recent -> stickers = (greeting + recent).distinctBy { it.sticker.id } }
         }
+    }
+    OnEscape(overlay = true) {
+        onDismiss()
+        true
     }
     AlertDialog(
         onDismissRequest = onDismiss,

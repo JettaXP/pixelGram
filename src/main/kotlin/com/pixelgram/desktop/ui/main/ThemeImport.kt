@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.pixelgram.desktop.core.AppSettings
 import com.pixelgram.desktop.core.ThemeMode
 import com.pixelgram.desktop.telegram.Telegram
+import com.pixelgram.desktop.ui.OnEscape
 import com.pixelgram.desktop.ui.components.Text
 import com.pixelgram.desktop.ui.theme.schemeFromSeed
 import it.tdlight.jni.TdApi
@@ -118,6 +119,10 @@ fun ThemeImportDialog(request: ThemeRequest, settings: AppSettings, onDismiss: (
         value = path?.let { withContext(Dispatchers.IO) { ThemeImport.parse(File(it), request.name) } }
     }
     val failed = path != null && parsed == null
+    OnEscape(overlay = true) {
+        onDismiss()
+        true
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(request.name.substringBeforeLast('.').ifBlank { "Theme" }) },
