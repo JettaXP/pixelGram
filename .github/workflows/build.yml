@@ -362,9 +362,10 @@ jobs:
           done
           tail -n 40 "$RUNNER_TEMP/capture.log"
           # Surface the reason in check annotations; gradle prints the cause in the
-          # "What went wrong" section.
+          # "What went wrong" section, kotlin compiler messages start with "e:".
           sed -n '/What went wrong/,/^$/p' "$RUNNER_TEMP/capture.log" | head -n 6 | sed 's/^/::error::/' || true
           grep -E '^Could not (GET|HEAD|resolve)|^Caused by|^Execution failed' "$RUNNER_TEMP/capture.log" | sort -u | head -n 6 | sed 's/^/::error::/' || true
+          grep -E '^e: |error: ' "$RUNNER_TEMP/capture.log" | head -n 12 | sed 's/^/::error::/' || true
           exit 1
 
       - name: Upload the capture log.
