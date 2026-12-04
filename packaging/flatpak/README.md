@@ -65,22 +65,50 @@ pushes that trigger the workflow, and via `workflow_dispatch`.
 ## Submitting to Flathub
 
 Submission pull requests go from a fork of `flathub/flathub` against its
-`new-pr` branch. Before / while submitting:
+`new-pr` branch, and **must be made by a person**: Flathub's
+`submission-checker` bot closes any PR whose description does not carry the
+official checklist, and Flathub's [Generative AI policy] and the
+`AGENTS.md` of `flathub/flathub` prohibit AI tools from opening or automating
+submission PRs and from generating manifests (an AI-opened PR for this app
+was closed within minutes). A submission PR that reuses the prepared files
+still needs a human to fill the
+[official template](https://github.com/flathub/flathub/blob/master/.github/pull_request_template.md):
+
+1. **Application description** (brief, in the PR body).
+2. **A video** showcasing the app on Linux inside the Flatpak — record it
+   from the `pixelGram-x86_64.flatpak` bundle that the CI job uploads as an
+   artifact on every run.
+3. Checklist confirmations: the [application ID rules][appid], the
+   [submission requirements][reqs] and [guide][reqs2] (including the
+   development-history requirement), the AI disclosure for the AI-assisted
+   parts of this packaging (manifest, tools, metadata — approximate extent:
+   all files in `packaging/flatpak/` except `gradle-sources.json`, which the
+   CI generates), and the attestation that the submission PR itself was not
+   AI-generated or automated. Per the policy, Flathub does not accept
+   AI-generated or AI-assisted content in manifests even with disclosure, so
+   review and rework these files personally before submitting.
+4. **Your role** in the project (author/developer/upstream contributor).
+
+[appid]: https://docs.flathub.org/docs/for-app-authors/requirements#application-id
+[reqs]: https://docs.flathub.org/docs/for-app-authors/requirements
+[reqs2]: https://docs.flathub.org/docs/for-app-authors/submission
+[Generative AI policy]: https://docs.flathub.org/docs/for-app-authors/requirements#generative-ai-policy
+
+Also before / while submitting:
 
 - **Domain verification.** `xyz.jettax.pixelgram` is verified by serving the
   token Flathub provides at
   `https://pixelgram.jettax.xyz/.well-known/org.flathub.VerifiedApps.txt`.
   This site is served from the `docs/` directory, so the token file goes to
   `docs/.well-known/org.flathub.VerifiedApps.txt`.
-- **Generative AI policy.** Flathub forbids AI tools from opening or
-  automating its pull requests (or writing their descriptions and review
-  replies), and requires AI-assisted packaging to be disclosed. These files
-  were prepared with AI assistance (Mistral Vibe) — the manifest and README
-  say so — so a **person** must open the submission PR and answer the review.
 - **Architectures.** The manifest builds x86_64 only: TDLib, JavaFX, Skiko
   and JavaCV/FFmpeg natives are selected by host architecture in
   `build.gradle.kts`, and the JavaCV/FFmpeg natives ship for linux-x86_64
   only as of v0.55.7.
+
+The fork `JettaXP/flathub` already holds the branch `xyz.jettax.pixelgram`
+with the six submission files (identical to the ones CI validated), based on
+the upstream `new-pr` branch.
 
 ## Building locally
 
