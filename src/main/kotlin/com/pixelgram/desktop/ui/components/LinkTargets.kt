@@ -13,7 +13,7 @@ class LinkTargets(val linkFor: (String) -> String?) {
     internal val rects = HashMap<Any, Pair<Rect, String>>()
 
     fun find(x: Float, y: Float, band: Float, reach: Float): String? = rects.values
-        .filter { (rect, _) -> kotlin.math.abs(rect.center.y - y) <= maxOf(band, rect.height / 2) && rect.left - reach <= x }
+        .filter { (rect, _) -> x in rect.left..rect.right && y in rect.top..rect.bottom }
         .maxWithOrNull(compareBy<Pair<Rect, String>> { it.first.left }.thenBy { -kotlin.math.abs(it.first.center.y - y) })
         ?.second
 }

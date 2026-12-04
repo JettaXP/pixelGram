@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.56.3 Pixel Circle
+
+- Snowfall now starts entering from the top when enabled and lets remaining flakes fall past the bottom when disabled.
+- Fixed Settings right-click "Copy link" matching outside actual link bounds.
+- Simplified App Icon picker into a single card with top-left icon grid, no duplicate preview, and bottom-right Apply button.
+
 ## 0.56.2 Pixel Circle
 
 - Fixed the chat header avatar being clipped by the header pill's rounded corners, so it now renders the avatar shape from your settings cleanly, without unintended rounding or distortion.

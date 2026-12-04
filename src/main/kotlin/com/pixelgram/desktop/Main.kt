@@ -559,7 +559,7 @@ private fun ApplicationScope.PixelApp() {
                 }
                 if (ownTitleBar && !macNativeWindow) ResizeHandles(chrome)
                 BackSwipeIndicator(backSwipe)
-                if (settings.snow.value) com.pixelgram.desktop.ui.Snowfall(Modifier.fillMaxSize())
+                com.pixelgram.desktop.ui.Snowfall(enabled = settings.snow.value, modifier = Modifier.fillMaxSize())
                 PhotoViewer.current?.let { photo ->
                     key(photo) { PhotoViewerOverlay(photo, settings) }
                 }

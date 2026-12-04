@@ -1028,74 +1028,62 @@ private fun AppIconPicker(settings: AppSettings) {
     var picked by remember(active) { mutableStateOf(defaultPicked) }
     if (remember(picked) { com.pixelgram.desktop.ui.AppIcons.variantPainter(picked) } == null) return
 
-    Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
     ) {
-        Surface(
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            modifier = Modifier.fillMaxWidth(),
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.fillMaxWidth().padding(24.dp),
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.Start),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                Crossfade(targetState = picked, animationSpec = com.pixelgram.desktop.ui.components.Motion.effects()) { current ->
-                    val icon = remember(current) { com.pixelgram.desktop.ui.AppIcons.variantPainter(current) }
-                    icon?.let { Image(it, contentDescription = null, modifier = Modifier.size(AppIconPreviewSize).clip(CircleShape)) }
-                }
-                Text(picked, style = MaterialTheme.typography.titleMedium)
-            }
-        }
-
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-        ) {
-            com.pixelgram.desktop.ui.AppIcons.variants.forEach { variant ->
-                val selected = picked == variant.name
-                val tile by animateColorAsState(
-                    if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                    MaterialTheme.motionScheme.defaultEffectsSpec(),
-                )
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier
-                        .width(AppIconCardWidth)
-                        .clip(MaterialTheme.shapes.large)
-                        .background(tile)
-                        .clickable { picked = variant.name }
-                        .padding(12.dp),
-                ) {
-                    Box {
-                        val icon = remember(variant.name) { com.pixelgram.desktop.ui.AppIcons.variantPainter(variant.name) }
-                        icon?.let { Image(it, contentDescription = null, modifier = Modifier.size(AppIconTileSize).clip(CircleShape)) }
-                        androidx.compose.animation.AnimatedVisibility(
-                            selected,
-                            enter = scaleIn(com.pixelgram.desktop.ui.components.Motion.spatial()) + fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()),
-                            exit = scaleOut(com.pixelgram.desktop.ui.components.Motion.fastSpatial()) + fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()),
-                            modifier = Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = 6.dp),
-                        ) {
-                            Surface(
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                modifier = Modifier.size(AppIconBadgeSize),
+                com.pixelgram.desktop.ui.AppIcons.variants.forEach { variant ->
+                    val selected = picked == variant.name
+                    val tile by animateColorAsState(
+                        if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        MaterialTheme.motionScheme.defaultEffectsSpec(),
+                    )
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .width(AppIconCardWidth)
+                            .clip(MaterialTheme.shapes.large)
+                            .background(tile)
+                            .clickable { picked = variant.name }
+                            .padding(12.dp),
+                    ) {
+                        Box {
+                            val icon = remember(variant.name) { com.pixelgram.desktop.ui.AppIcons.variantPainter(variant.name) }
+                            icon?.let { Image(it, contentDescription = null, modifier = Modifier.size(AppIconTileSize).clip(CircleShape)) }
+                            androidx.compose.animation.AnimatedVisibility(
+                                selected,
+                                enter = scaleIn(com.pixelgram.desktop.ui.components.Motion.spatial()) + fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()),
+                                exit = scaleOut(com.pixelgram.desktop.ui.components.Motion.fastSpatial()) + fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()),
+                                modifier = Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = 6.dp),
                             ) {
-                                Icon(Icons.Filled.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(4.dp))
+                                Surface(
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                    modifier = Modifier.size(AppIconBadgeSize),
+                                ) {
+                                    Icon(Icons.Filled.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(4.dp))
+                                }
                             }
                         }
+                        Text(variant.name, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(top = 6.dp))
                     }
-                    Text(variant.name, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(top = 6.dp))
                 }
             }
-        }
 
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Button(onClick = { settings.appIconVariant.value = picked }, shape = CircleShape, enabled = picked != active) {
-                Text("Apply")
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Button(onClick = { settings.appIconVariant.value = picked }, shape = CircleShape, enabled = picked != active) {
+                    Text("Apply")
+                }
             }
         }
     }
