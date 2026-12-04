@@ -2,7 +2,9 @@ package com.pixelgram.desktop.ui.main
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -66,6 +68,7 @@ fun EmptyChatGreeting(chat: ChatState, telegram: Telegram, modifier: Modifier = 
     AnimatedVisibility(
         visible = loaded,
         enter = scaleIn(MaterialTheme.motionScheme.defaultSpatialSpec(), initialScale = 0.85f) + fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit = scaleOut(MaterialTheme.motionScheme.fastSpatialSpec(), targetScale = 0.85f) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         modifier = modifier,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {

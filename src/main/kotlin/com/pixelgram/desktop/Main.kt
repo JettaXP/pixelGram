@@ -241,22 +241,23 @@ private fun ApplicationScope.PixelApp() {
     val scheme = appColorScheme(settings)
     EasterEgg.settings = settings
     val israel = EasterEgg.israel
-    val icon = remember(scheme.primaryContainer, scheme.onPrimaryContainer, israel) { AppIcons.painter(scheme) }
-    LaunchedEffect(scheme.primaryContainer, scheme.onPrimaryContainer, israel) {
+    val iconVariant = if (settings.dynamicAppIcon.value) null else settings.appIconVariant.value
+    val icon = remember(scheme.primaryContainer, scheme.onPrimaryContainer, israel, iconVariant) { AppIcons.painter(scheme, iconVariant) }
+    LaunchedEffect(scheme.primaryContainer, scheme.onPrimaryContainer, israel, iconVariant) {
         withContext(Dispatchers.IO) {
-            SystemNotifications.updateIcon(scheme)
-            AppIcons.installForSystem(scheme)
+            SystemNotifications.updateIcon(scheme, iconVariant)
+            AppIcons.installForSystem(scheme, iconVariant)
         }
     }
     if (trayOn) {
         val mono = settings.trayMonochrome.value
-        val trayImages = remember(scheme.primaryContainer, scheme.onPrimaryContainer, israel, mono) {
-            if (mono) AppIcons.monochromeSizes() else AppIcons.sizes(scheme)
+        val trayImages = remember(scheme.primaryContainer, scheme.onPrimaryContainer, israel, mono, iconVariant) {
+            if (mono) AppIcons.monochromeSizes() else AppIcons.sizes(scheme, iconVariant)
         }
         PixelTray(trayImages, settings, onOpen = { visible = true }, onQuit = quit)
     }
     if (!hasTray && settings.trayIcon.value && com.pixelgram.desktop.core.LinuxTray.needed) {
-        val nativeIcon = remember { AppIcons.sizes(scheme).maxByOrNull { it.width } }
+        val nativeIcon = remember(scheme, iconVariant) { AppIcons.sizes(scheme, iconVariant).maxByOrNull { it.width } }
         val reopen by androidx.compose.runtime.rememberUpdatedState({ visible = true })
         val leave by androidx.compose.runtime.rememberUpdatedState(quit)
         LaunchedEffect(Unit) {
@@ -430,8 +431,8 @@ private fun ApplicationScope.PixelApp() {
             window.background = background
             window.contentPane.background = background
         }
-        LaunchedEffect(scheme.primaryContainer, scheme.onPrimaryContainer, israel) {
-            val images = withContext(Dispatchers.IO) { AppIcons.sizes(scheme) }
+        LaunchedEffect(scheme.primaryContainer, scheme.onPrimaryContainer, israel, iconVariant) {
+            val images = withContext(Dispatchers.IO) { AppIcons.sizes(scheme, iconVariant) }
             if (images.isNotEmpty()) window.iconImages = images
         }
         LaunchedEffect(visible, raise) {

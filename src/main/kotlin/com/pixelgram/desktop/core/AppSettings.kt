@@ -227,6 +227,8 @@ class AppSettings private constructor(private val props: Properties, private val
     val titleUnread = bool("titleUnread", true)
     val trayIcon = bool("trayIcon", true)
     val trayMonochrome = bool("trayMonochrome", false)
+    val dynamicAppIcon = bool("dynamicAppIcon", true)
+    val appIconVariant = string("appIconVariant", "Default")
     val autostart = bool("autostart", false)
     val launchMinimized = bool("launchMinimized", false)
     val restoreWindow = bool("restoreWindow", true)
@@ -273,7 +275,7 @@ class AppSettings private constructor(private val props: Properties, private val
         capsuleFolders, pillFolders, capsuleSpacing, capsuleHeight, chatListWidth, customTitleBar, messageSeconds, hidePhone, streamerMode, streamerOnStartup, streamerWithObs, streamerWithObsOutput, obsPort, obsPassword, streamerCompactList, streamerAvatars, streamerHideNames, streamerHidePhones, streamerHidePreviews, streamerRailToggle, exactNumbers, zalgoFilter, pythonMessages, inlineMath, titleText, titleCustom, folderTitle, iconPack, roundedIcons, scrollbars, backSwipe, saveOnLowBattery, sideMenuLayout, checkUpdates,
         listAvatarSize, fullscreen, windowsToasts, defaultScale, interfaceScale, secondaryBadges, messageSides,
         doubleClickOwn, doubleClickOther, doubleClickEmoji, swipeLeft, swipeRight, typingBubble, autoCapitalize, settingsStyle, sideMenuStyle,
-        avatarShape, avatarCorner,
+        avatarShape, avatarCorner, dynamicAppIcon, appIconVariant,
         bubbleRadius, bubbleTailRadius, cornerLists, cornerCards, cornerDialogs, cornerMenus,
         wallpaper, wallpaperDim, wallpaperColors, messageFont, messageFontSize, fontEverywhere,
         deviceName, israelLogo, outputDevice, inputDevice, cameraDevice, callsSameDevices, acceptCalls, passcodeHash, passcodeSalt, autoLockMinutes,

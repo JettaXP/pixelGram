@@ -227,6 +227,7 @@ private enum class Section(val title: String, val icon: ImageVector, val pixel: 
     Other("Other", Icons.Outlined.MoreHoriz, pixel = true),
     Fonts("Fonts", Icons.Outlined.TextFields, pixel = true, parent = Appearance),
     Avatars("Avatars", Icons.Outlined.Face, pixel = true, parent = Appearance),
+    AppIcon("App icon", Icons.Outlined.AutoAwesome, pixel = true, parent = Appearance),
     Bubbles("Message bubbles", Icons.Outlined.ChatBubbleOutline, pixel = true, parent = Appearance, inline = true),
     Corners("Corners", Icons.Outlined.RoundedCorner, pixel = true, parent = Appearance, inline = true),
     FolderStyle("Chat folders", Icons.Outlined.Folder, pixel = true, parent = Appearance, inline = true),
@@ -573,6 +574,7 @@ fun SettingsScreen(
                         Section.Fonts -> FontsSection(settings)
                         Section.Actions -> ActionsSection(settings)
                         Section.Avatars -> AvatarsSection(settings)
+                        Section.AppIcon -> AppIconSection(settings)
                         Section.Cursor -> CursorSection(settings)
                         Section.Privacy -> PrivacySection(telegram, settings)
                         Section.ChatSettings -> ChatSettingsSection(settings)
@@ -993,6 +995,107 @@ private fun InlineSection(section: Section, content: @Composable () -> Unit) {
     Text(section.title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 4.dp))
     content()
 }
+
+@Composable
+private fun AppIconSection(settings: AppSettings) {
+    SwitchRow(
+        index = 0,
+        count = 1,
+        title = "Dynamic app icon",
+        subtitle = "Recolor the app icon to match your Material 3 palette.",
+        checked = settings.dynamicAppIcon.value,
+        onChange = { settings.dynamicAppIcon.value = it },
+    )
+    AnimatedVisibility(
+        visible = !settings.dynamicAppIcon.value,
+        enter = com.pixelgram.desktop.ui.components.Motion.appear(),
+        exit = com.pixelgram.desktop.ui.components.Motion.disappear(),
+    ) {
+        AppIconPicker(settings)
+    }
+}
+
+@Composable
+private fun AppIconPicker(settings: AppSettings) {
+    var picked by remember { mutableStateOf(settings.appIconVariant.value) }
+    val active = settings.appIconVariant.value
+    val preview = remember(picked) { com.pixelgram.desktop.ui.AppIcons.variantPainter(picked) } ?: return
+
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxWidth().padding(24.dp),
+        ) {
+            Image(preview, contentDescription = null, modifier = Modifier.size(AppIconPreviewSize).clip(CircleShape))
+            Text(picked, style = MaterialTheme.typography.titleMedium)
+        }
+    }
+
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.padding(top = 4.dp),
+    ) {
+        com.pixelgram.desktop.ui.AppIcons.variants.forEach { variant ->
+            val selected = picked == variant.name
+            val tile by animateColorAsState(
+                if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                MaterialTheme.motionScheme.defaultEffectsSpec(),
+            )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .width(AppIconCardWidth)
+                    .clip(MaterialTheme.shapes.large)
+                    .background(tile)
+                    .clickable { picked = variant.name }
+                    .padding(12.dp),
+            ) {
+                Box {
+                    val icon = remember(variant.name) { com.pixelgram.desktop.ui.AppIcons.variantPainter(variant.name) }
+                    icon?.let { Image(it, contentDescription = null, modifier = Modifier.size(AppIconTileSize).clip(CircleShape)) }
+                    androidx.compose.animation.AnimatedVisibility(
+                        selected,
+                        enter = scaleIn(com.pixelgram.desktop.ui.components.Motion.spatial()) + fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()),
+                        exit = scaleOut(com.pixelgram.desktop.ui.components.Motion.fastSpatial()) + fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()),
+                        modifier = Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = 6.dp),
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            modifier = Modifier.size(AppIconBadgeSize),
+                        ) {
+                            Icon(Icons.Filled.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(4.dp))
+                        }
+                    }
+                }
+                Text(variant.name, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(top = 6.dp))
+            }
+        }
+    }
+
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        val fx = effects<Float>()
+        Button(onClick = { settings.appIconVariant.value = picked }, shape = CircleShape) {
+            AnimatedContent(
+                targetState = picked == active,
+                transitionSpec = { fadeIn(fx) togetherWith fadeOut(fx) },
+            ) { keep ->
+                Text(if (keep) "Keep like this" else "Choose")
+            }
+        }
+    }
+}
+
+private val AppIconPreviewSize = 128.dp
+private val AppIconTileSize = 56.dp
+private val AppIconBadgeSize = 22.dp
+private val AppIconCardWidth = 104.dp
 
 @Composable
 private fun ColorsSection(settings: AppSettings) {
@@ -2037,7 +2140,7 @@ private fun StreamerSection(settings: AppSettings) {
         SwitchRow(1, 3, "When OBS is open", "If you turn it off by hand, it stays off until OBS is closed and opened again.", settings.streamerWithObs.value) { settings.streamerWithObs.value = it }
         SwitchRow(2, 3, "When OBS records or streams", "Uses the OBS WebSocket server (Tools → WebSocket Server Settings).", settings.streamerWithObsOutput.value) { settings.streamerWithObsOutput.value = it }
     }
-    androidx.compose.animation.AnimatedVisibility(settings.streamerWithObsOutput.value) {
+    Reveal(settings.streamerWithObsOutput.value) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
             OutlinedTextField(
                 settings.obsPort.value.toString(),

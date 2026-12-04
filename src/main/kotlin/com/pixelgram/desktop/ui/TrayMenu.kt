@@ -39,7 +39,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -160,7 +159,6 @@ private fun TrayMenuWindow(
         }
         PixelTheme(settings) {
             val motion = MaterialTheme.motionScheme
-            val origin = TransformOrigin(if (left) 1f else 0f, if (above) 1f else 0f)
             Box(
                 Modifier.fillMaxSize().padding(8.dp),
                 contentAlignment = when {
@@ -173,9 +171,9 @@ private fun TrayMenuWindow(
                 AnimatedVisibility(
                     shown,
                     enter = fadeIn(motion.fastEffectsSpec()) +
-                        scaleIn(motion.fastSpatialSpec(), initialScale = 0.85f, transformOrigin = origin),
+                        scaleIn(motion.fastSpatialSpec(), initialScale = 0.85f),
                     exit = fadeOut(motion.fastEffectsSpec()) +
-                        scaleOut(motion.fastSpatialSpec(), targetScale = 0.8f, transformOrigin = origin),
+                        scaleOut(motion.fastSpatialSpec(), targetScale = 0.8f),
                 ) {
                     TrayMenu(
                         settings,

@@ -41,10 +41,10 @@ object SystemNotifications {
         if (AppPaths.isMac) MacNotifications.prepare()
     }
 
-    fun updateIcon(scheme: ColorScheme) {
+    fun updateIcon(scheme: ColorScheme, variant: String? = null) {
         if (AppPaths.isMac) return
         val file = File(AppPaths.configDir, "pixelgram-icon.png")
-        AppIcons.writeTo(file, scheme)
+        AppIcons.writeTo(file, scheme, variant)
         appIcon = file.absolutePath.takeIf { file.isFile }
     }
 

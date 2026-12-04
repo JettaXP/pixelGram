@@ -5,11 +5,11 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.expandIn
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
-import androidx.compose.animation.shrinkOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MotionScheme
 
@@ -22,8 +22,8 @@ object Motion {
     fun <T> effects(): FiniteAnimationSpec<T> = scheme.defaultEffectsSpec()
     fun <T> fastEffects(): FiniteAnimationSpec<T> = scheme.fastEffectsSpec()
 
-    fun appear(): EnterTransition = fadeIn(effects()) + expandIn(spatial())
-    fun disappear(): ExitTransition = fadeOut(fastEffects()) + shrinkOut(fastSpatial())
+    fun appear(): EnterTransition = fadeIn(effects()) + expandVertically(spatial())
+    fun disappear(): ExitTransition = shrinkVertically(fastSpatial()) + fadeOut(fastEffects())
 
     fun content(): ContentTransform =
         ContentTransform(

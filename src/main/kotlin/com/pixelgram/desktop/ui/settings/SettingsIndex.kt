@@ -168,6 +168,8 @@ internal val SettingsIndex = listOf(
     "Avatars" to "Chat type",
     "Avatars" to "All chats",
     "Avatars" to "Reset to default",
+    "AppIcon" to "Dynamic app icon",
+    "AppIcon" to "Keep like this",
     "Bubbles" to "Way better with Material 3 ✨",
     "Bubbles" to "Corner radius",
     "Bubbles" to "Reset to default",

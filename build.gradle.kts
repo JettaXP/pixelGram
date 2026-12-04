@@ -9,9 +9,9 @@ plugins {
 }
 
 group = "com.pixelgram.desktop"
-version = "0.55.8"
+version = "0.56.0"
 description = "Material 3 Expressive Telegram desktop client"
-val codename = "Slanted"
+val codename = "Pixel Circle"
 
 kotlin {
     jvmToolchain(21)

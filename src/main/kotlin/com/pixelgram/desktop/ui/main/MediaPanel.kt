@@ -803,7 +803,12 @@ internal fun ScheduleDialog(onDismiss: () -> Unit, initial: Int = 0, onPick: (In
                 }
                 androidx.compose.material3.TimePicker(timeState, layoutType = androidx.compose.material3.TimePickerLayoutType.Horizontal)
                 androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    androidx.compose.animation.AnimatedVisibility(!future, modifier = Modifier.weight(1f)) {
+                    androidx.compose.animation.AnimatedVisibility(
+                        !future,
+                        modifier = Modifier.weight(1f),
+                        enter = com.pixelgram.desktop.ui.components.Motion.appear(),
+                        exit = com.pixelgram.desktop.ui.components.Motion.disappear(),
+                    ) {
                         Text("Pick a time in the future", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
                     }
                     if (future) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))

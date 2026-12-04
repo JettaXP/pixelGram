@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.56.0 Pixel Circle
+
+- Added App Icon subsection in Appearance -> More with dynamic app icon toggle, Google 12 SVG icon option, and Material pill action button.
+- Added `pixelGram-Google.svg` and `pixelGram-Google12.svg` icon variants.
+- Replaced custom corner slide-out animations with official Google Material 3 Expressive transitions.
+
 ## 0.55.8 Slanted
 
 - Audited and fixed Russian and Hebrew translations (including "Mark as read" -> "Прочитать").

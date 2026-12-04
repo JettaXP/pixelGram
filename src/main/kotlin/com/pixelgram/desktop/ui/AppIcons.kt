@@ -8,18 +8,73 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import com.pixelgram.desktop.core.AppPaths
+import com.pixelgram.desktop.ui.theme.LocalAppSettings
 import java.awt.RenderingHints
 import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
 
+class AppIconVariant(val name: String, val resource: String?)
+
 object AppIcons {
+    val variants: List<AppIconVariant> = listOf(
+        AppIconVariant("Default", null),
+        AppIconVariant("Google 12", "/icons/variants/pixelGram-Google12.svg"),
+    )
+
     private val mask: BufferedImage? by lazy {
         AppIcons::class.java.getResourceAsStream("/icon-dark.png")?.use { ImageIO.read(it) }
     }
     private val cache = HashMap<Pair<Int, Int>, BufferedImage>()
+
+    private val standard: BufferedImage? by lazy {
+        AppIcons::class.java.getResourceAsStream("/icon-light.png")?.use { ImageIO.read(it) }
+    }
+    private val variantImages = HashMap<String, BufferedImage?>()
+
+    @Synchronized
+    fun variantImage(name: String): BufferedImage? {
+        if (variantImages.containsKey(name)) return variantImages[name]
+        val image = variants.firstOrNull { it.name == name }?.resource?.let(::rasterizeSvg) ?: standard
+        variantImages[name] = image
+        return image
+    }
+
+    fun variantPainter(name: String): Painter? = variantImage(name)?.let { BitmapPainter(it.toComposeImageBitmap()) }
+
+    private fun rasterizeSvg(resource: String): BufferedImage? {
+        val bytes = runCatching {
+            AppIcons::class.java.getResourceAsStream(resource)?.use { it.readBytes() }
+        }.getOrNull() ?: return null
+        return runCatching {
+            org.jetbrains.skia.Data.makeFromBytes(bytes).use { data ->
+                org.jetbrains.skia.svg.SVGDOM(data).use { dom ->
+                    val root = dom.root ?: return null
+                    val box = root.viewBox
+                    val width = box?.width ?: root.width.value
+                    val height = box?.height ?: root.height.value
+                    if (width <= 0f || height <= 0f) return null
+                    val scale = VariantSourceSize / maxOf(width, height)
+                    org.jetbrains.skia.Bitmap().use { bitmap ->
+                        bitmap.allocN32Pixels(VariantSourceSize, VariantSourceSize)
+                        val canvas = org.jetbrains.skia.Canvas(bitmap)
+                        canvas.clear(0)
+                        canvas.save()
+                        canvas.scale(scale, scale)
+                        dom.setContainerSize(width, height)
+                        dom.render(canvas)
+                        canvas.restore()
+                        org.jetbrains.skia.Image.makeFromBitmap(bitmap).use { image ->
+                            image.toComposeImageBitmap().toAwtImage()
+                        }
+                    }
+                }
+            }
+        }.getOrNull()
+    }
 
     @Synchronized
     fun image(background: Color, glyph: Color): BufferedImage? {
@@ -43,14 +98,15 @@ object AppIcons {
         }
     }
 
-    private fun themed(scheme: ColorScheme): BufferedImage? =
-        if (EasterEgg.israel) image(IsraelWhite, IsraelBlue) else image(scheme.primaryContainer, scheme.onPrimaryContainer)
+    private fun themed(scheme: ColorScheme, variant: String? = null): BufferedImage? =
+        variant?.let { variantImage(it) }
+            ?: if (EasterEgg.israel) image(IsraelWhite, IsraelBlue) else image(scheme.primaryContainer, scheme.onPrimaryContainer)
 
-    fun painter(scheme: ColorScheme): Painter? =
-        themed(scheme)?.let { BitmapPainter(it.toComposeImageBitmap()) }
+    fun painter(scheme: ColorScheme, variant: String? = null): Painter? =
+        themed(scheme, variant)?.let { BitmapPainter(it.toComposeImageBitmap()) }
 
-    fun writeTo(file: File, scheme: ColorScheme) {
-        val image = themed(scheme) ?: return
+    fun writeTo(file: File, scheme: ColorScheme, variant: String? = null) {
+        val image = themed(scheme, variant) ?: return
         runCatching { ImageIO.write(image, "png", file) }
     }
 
@@ -63,15 +119,15 @@ object AppIcons {
     }
 
     @Synchronized
-    fun sizes(scheme: ColorScheme): List<BufferedImage> {
-        val image = themed(scheme) ?: return emptyList()
+    fun sizes(scheme: ColorScheme, variant: String? = null): List<BufferedImage> {
+        val image = themed(scheme, variant) ?: return emptyList()
         return sizeCache.getOrPut(image) { SystemSizes.map { scaled(image, it) } }
     }
 
-    fun installForSystem(scheme: ColorScheme) {
-        if (AppPaths.isWindows) installForWindows(scheme)
+    fun installForSystem(scheme: ColorScheme, variant: String? = null) {
+        if (AppPaths.isWindows) installForWindows(scheme, variant)
         if (!AppPaths.isLinux) return
-        val image = themed(scheme) ?: return
+        val image = themed(scheme, variant) ?: return
         val dataHome = System.getenv("XDG_DATA_HOME")?.takeIf { it.isNotBlank() }
             ?: (System.getProperty("user.home") + "/.local/share")
         val hicolor = File(dataHome, "icons/hicolor")
@@ -86,7 +142,7 @@ object AppIcons {
         }
     }
 
-    @Volatile private var lastWindowsScheme: ColorScheme? = null
+    @Volatile private var lastWindowsIcon: Pair<ColorScheme, String?>? = null
     private var pinWatcher: Thread? = null
 
     private fun watchPins() {
@@ -104,7 +160,7 @@ object AppIcons {
                         key.reset()
                         if (!linked) continue
                         Thread.sleep(PinSettleMs)
-                        lastWindowsScheme?.let(::installForWindows)
+                        lastWindowsIcon?.let { (scheme, variant) -> installForWindows(scheme, variant) }
                         Thread.sleep(PinSettleMs)
                         while (true) {
                             val more = watcher.poll() ?: break
@@ -121,12 +177,13 @@ object AppIcons {
         }
     }
 
-    private fun installForWindows(scheme: ColorScheme) {
-        lastWindowsScheme = scheme
+    private fun installForWindows(scheme: ColorScheme, variant: String? = null) {
+        lastWindowsIcon = scheme to variant
         watchPins()
         val exe = System.getProperty("jpackage.app-path")?.let { File(it).absoluteFile } ?: return
-        val image = themed(scheme) ?: return
-        val key = if (EasterEgg.israel) "israel" else "%08x-%08x".format(scheme.primaryContainer.toArgb(), scheme.onPrimaryContainer.toArgb())
+        val image = themed(scheme, variant) ?: return
+        val colors = if (EasterEgg.israel) "israel" else "%08x-%08x".format(scheme.primaryContainer.toArgb(), scheme.onPrimaryContainer.toArgb())
+        val key = (variant?.filter { !it.isWhitespace() }?.plus('-') ?: "") + colors
         val dir = File(AppPaths.dataDir, "icons").apply { mkdirs() }
         val ico = File(dir, "pixelgram-$key.ico")
         runCatching {
@@ -186,6 +243,7 @@ object AppIcons {
 
     private val SystemSizes = listOf(16, 24, 32, 48, 64, 128, 256, 512)
     private val IcoSizes = listOf(16, 20, 24, 32, 40, 48, 64, 256)
+    private const val VariantSourceSize = 512
     private val WindowsShortcutScript = """
         ${'$'}shell = New-Object -ComObject WScript.Shell
         ${'$'}exe = '%EXE%'
@@ -218,5 +276,7 @@ object AppIcons {
 fun themedAppIcon(): Painter? {
     val scheme = MaterialTheme.colorScheme
     val israel = EasterEgg.israel
-    return remember(scheme.primaryContainer, scheme.onPrimaryContainer, israel) { AppIcons.painter(scheme) }
+    val settings = LocalAppSettings.current
+    val variant = settings?.takeIf { !it.dynamicAppIcon.value }?.appIconVariant?.value
+    return remember(scheme.primaryContainer, scheme.onPrimaryContainer, israel, variant) { AppIcons.painter(scheme, variant) }
 }

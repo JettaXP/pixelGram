@@ -94,6 +94,8 @@ internal fun ExceptionPicker(
                                 visibleState = appear,
                                 enter = androidx.compose.animation.scaleIn(MaterialTheme.motionScheme.fastSpatialSpec(), initialScale = 0.6f) +
                                     androidx.compose.animation.fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
+                                exit = androidx.compose.animation.scaleOut(MaterialTheme.motionScheme.fastSpatialSpec(), targetScale = 0.6f) +
+                                    androidx.compose.animation.fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
                             ) {
                             Pill(
                                 name = telegram.chatTitle(chat),

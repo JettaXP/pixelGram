@@ -218,7 +218,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.scaleIn
-import androidx.compose.ui.graphics.TransformOrigin
 import com.pixelgram.desktop.ui.components.expressive.TextButton
 import androidx.compose.material3.Checkbox
 import com.pixelgram.desktop.ui.components.expressive.AlertDialog
@@ -3230,9 +3229,9 @@ private fun Composer(
                     androidx.compose.animation.AnimatedVisibility(
                         visibleState = panelVisible,
                         enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                            scaleIn(MaterialTheme.motionScheme.defaultSpatialSpec(), initialScale = PanelScaleFrom, transformOrigin = TransformOrigin(1f, 1f)),
+                            scaleIn(MaterialTheme.motionScheme.defaultSpatialSpec(), initialScale = PanelScaleFrom),
                         exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                            scaleOut(MaterialTheme.motionScheme.fastSpatialSpec(), targetScale = PanelScaleFrom, transformOrigin = TransformOrigin(1f, 1f)),
+                            scaleOut(MaterialTheme.motionScheme.fastSpatialSpec(), targetScale = PanelScaleFrom),
                     ) {
                     Box(
                         Modifier
