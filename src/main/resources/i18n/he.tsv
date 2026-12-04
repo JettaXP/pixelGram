@@ -155,7 +155,7 @@ Tonal spot	נקודת גוון
 Expressive	אקספרסיבי
 Vibrant	תוסס
 Fruit salad	סלט פירות
-Rainbow	קשת בענן
+Rainbow	קשת
 Content	לפי התוכן
 Neutral	ניטרלי
 Monochrome	מונוכרום
@@ -366,12 +366,12 @@ Open profile	פתח פרופיל
 Bubble corners, avatar shapes and colors are in pixelGram Preferences.	פינות בועות, צורות תמונות וצבעים נמצאים בהעדפות pixelGram.
 Double click on a message	לחיצה כפולה על הודעה
 Swipe actions	פעולות החלקה
-Hold the right mouse button on a message and drag it sideways, or swipe sideways on a touchpad. A right click without dragging still opens the menu.	החזיקו את לחצן העכבר הימני על הודעה וגררו אותה הצידה, או החליקו הצידה על משטח המגע. לחיצה ימנית בלי גרירה עדיין פותחת את התפריט.
+Hold the right mouse button on a message and drag it sideways, or swipe sideways on a touchpad. A right click without dragging still opens the menu.	החזק את לחצן העכבר הימני על הודעה וגרור אותה הצידה, או החלק הצידה על משטח המגע. לחיצה ימנית בלי גרירה עדיין פותחת את התפריט.
 Swipe left	החלקה שמאלה
 Swipe right	החלקה ימינה
 Typing	הקלדה
 Show typing as a message bubble	הצגת הקלדה כבועת הודעה
-When off, only the chat header says that someone is typing.	כשהאפשרות כבויה, רק כותרת הצ׳אט מציינת שמישהו מקליד.
+When off, only the chat header says that someone is typing.	כשהאפשרות כבויה, רק כותרת הצ'אט מציינת שמישהו מקליד.
 Reaction	תגובה
 Reply	השב
 Nothing	כלום
@@ -795,10 +795,10 @@ Edit contact	ערוך איש קשר
 Delete contact	מחק איש קשר
 Only you will see this name. They stay out of your contacts.	רק אתה תראה את השם הזה. הוא לא נוסף לאנשי הקשר.
 Restore original name	החזר את השם המקורי
-Restore window size and position	לשחזר את גודל ומיקום החלון
-Empty chat area	אזור צ׳אט ריק
+Restore window size and position	שחזור גודל ומיקום החלון
+Empty chat area	אזור צ'אט ריק
 Material shapes	צורות Material
-Shapes behind the hint when no chat is open.	צורות מאחורי הרמז כשאין צ׳אט פתוח.
+Shapes behind the hint when no chat is open.	צורות מאחורי הרמז כשאין צ'אט פתוח.
 typing…	מקליד/ה…
 recording a voice message	מקליט/ה הודעה קולית
 sending a voice message	שולח/ת הודעה קולית
@@ -813,8 +813,8 @@ choosing a location	בוחר/ת מיקום
 choosing a contact	בוחר/ת איש קשר
 playing a game	משחק/ת
 watching	צופה ב
-Copy emoji	העתק אמוג׳י
-Search emoji	חיפוש אמוג׳י
+Copy emoji	העתק אימוג'י
+Search emoji	חיפוש אימוג'י
 Search stickers	חיפוש מדבקות
 Nothing found	לא נמצא דבר
 Animated cursor	סמן מונפש
@@ -932,7 +932,7 @@ Edit stories of others	עריכת סטוריז של אחרים
 Embed links	תצוגה מקדימה של קישורים
 Exceptions	חריגים
 Invite users via link	הזמנה באמצעות קישור
-Load more	טעינת עוד
+Load more	טען עוד
 Manage	ניהול
 Manage channel	ניהול הערוץ
 Manage direct messages	ניהול הודעות ישירות
@@ -962,7 +962,7 @@ Remove restrictions	הסרת הגבלות
 Removed users	משתמשים שהוסרו
 Restrict	הגבלה
 Restrictions	הגבלות
-Save tag	שמירת תגית
+Save tag	שמור תגית
 Send music	שליחת מוזיקה
 Send photos	שליחת תמונות
 Send polls	שליחת סקרים
@@ -973,12 +973,12 @@ Send videos	שליחת סרטונים
 Send voice messages	שליחת הודעות קוליות
 Since	מאז
 Slow mode	מצב איטי
-Split the group into topics, each with its own messages.	חלוקת הקבוצה לנושאים, לכל אחד ההודעות שלו.
+Split the group into topics, each with its own messages.	חלוקת הקבוצה לנושאים, לכל נושא יש את ההודעות שלו.
 Subscribers	מנויים
 The title is set in the member card after saving.	התואר נקבע בכרטיס המשתתף לאחר השמירה.
 They won't be able to come back through invite links.	לא יוכלו לחזור דרך קישורי הזמנה.
 This topic is closed	הנושא סגור
-To add an administrator, open Members and pick someone.	כדי להוסיף מנהל, פתחו את המשתתפים ובחרו מישהו.
+To add an administrator, open Members and pick someone.	כדי להוסיף מנהל, פתח את המשתתפים ובחר מישהו.
 Topic name	שם הנושא
 Topics	נושאים
 Topics need a supergroup	נושאים דורשים קבוצת־על
@@ -1070,20 +1070,20 @@ Include muted chats in unread count	לכלול צ'אטים מושתקים במו
 Include muted chats in folder counters	לכלול צ'אטים מושתקים במוני התיקיות
 Count unread messages	ספירת הודעות שלא נקראו
 Use system notifications	שימוש בהתראות המערכת
-Respect system Focus mode	כיבוד מצב המיקוד של המערכת
+Respect system Focus mode	התחשבות במצב המיקוד של המערכת
 No pop-ups or sounds while Do Not Disturb is on.	ללא חלונות קופצים או צלילים כשמצב נא לא להפריע פעיל.
 Display for notifications	מסך להתראות
 Location on the screen	מיקום על המסך
 Notifications count	מספר ההתראות
 Show notifications from	הצגת התראות מ־
 All accounts	כל החשבונות
-Turn this off if you want to receive notifications only from the account you are currently using.	כבו כדי לקבל התראות רק מהחשבון הנוכחי.
+Turn this off if you want to receive notifications only from the account you are currently using.	כבה כדי לקבל התראות רק מהחשבון הנוכחי.
 Global settings	הגדרות כלליות
 Desktop notifications	התראות בשולחן העבודה
 Flash the taskbar icon	הבהוב סמל שורת המשימות
 Allow sound	אפשור צליל
 Volume	עוצמת קול
-Enter the code you received.	הזינו את הקוד שקיבלתם.
+Enter the code you received.	הזן את הקוד שקיבלת.
 All Stories	כל הסטוריז
 Add Album	הוספת אלבום
 No stories here yet	אין כאן סטוריז עדיין
@@ -1102,11 +1102,11 @@ Uncommon	לא שכיח
 Rare	נדיר
 Epic	אפי
 Legendary	אגדי
-Hold to record a video message	החזיקו להקלטת הודעת וידאו
-Slide up to lock	החליקו למעלה לנעילה
-Hold to record a voice message, click for a video message	החזיקו להודעה קולית, לחצו להודעת וידאו
-Hold to record a video message, click for a voice message	החזיקו להודעת וידאו, לחצו להודעה קולית
-Paste coordinates or a map link, for example 55.7539, 37.6208.	הדביקו קואורדינטות או קישור למפה, למשל 55.7539, 37.6208.
+Hold to record a video message	החזק להקלטת הודעת וידאו
+Slide up to lock	החלק למעלה לנעילה
+Hold to record a voice message, click for a video message	החזק להודעה קולית, לחץ להודעת וידאו
+Hold to record a video message, click for a voice message	החזק להודעת וידאו, לחץ להודעה קולית
+Paste coordinates or a map link, for example 55.7539, 37.6208.	הדבק קואורדינטות או קישור למפה, למשל 55.7539, 37.6208.
 API ID	API ID
 API hash	API hash
 We've sent the code in Telegram on your other device.	שלחנו את הקוד בטלגרם במכשיר האחר שלך.
@@ -1114,11 +1114,11 @@ We've sent the code by SMS.	שלחנו את הקוד ב־SMS.
 We're calling you with the code.	אנחנו מתקשרים אליך עם הקוד.
 We've sent the code with a missed call.	שלחנו את הקוד בשיחה שלא נענתה.
 We've sent the code on Fragment.	שלחנו את הקוד ב־Fragment.
-Too many attempts. Try again in {n}:{n}	יותר מדי ניסיונות. נסו שוב בעוד {n}:{n}
+Too many attempts. Try again in {n}:{n}	יותר מדי ניסיונות. נסה שוב בעוד {n}:{n}
 Two-step verification is on. Hint:	האימות הדו־שלבי מופעל. רמז:
-{n} more digit	עוד ספרה {n}
-{n} more digits	עוד {n} ספרות
-This sign-in step is not supported yet. Finish it in another Telegram app.	שלב הכניסה הזה עדיין לא נתמך. השלימו אותו באפליקציית טלגרם אחרת.
+{n} more digit	עוד {n} {ספרה|ספרות}
+{n} more digits	עוד {n} {ספרה|ספרות}
+This sign-in step is not supported yet. Finish it in another Telegram app.	שלב הכניסה הזה עדיין לא נתמך. השלם אותו באפליקציית טלגרם אחרת.
 Discuss	דיון
 Read all mentions	סמן את כל האזכורים כנקראו
 Read all reactions	סמן את כל התגובות כנקראו
@@ -1187,8 +1187,8 @@ No theme	ללא ערכת נושא
 Choose wallpaper	בחר רקע
 Reset wallpaper	אפס רקע
 The theme and wallpaper are shown to both you and your contact.	ערכת הנושא והרקע יוצגו לך ולאיש הקשר.
-Wear	ללבוש
-Take off	להסיר
+Wear	לבש
+Take off	הסר
 Transfer	העבר
 Sell	מכור
 Change price	שנה מחיר
@@ -1209,7 +1209,7 @@ Mini apps	מיני־אפליקציות
 Spoof client as Android	התחזות ללקוח Android
 Mini apps see pixelGram as Telegram for Android. Some apps unlock mobile-only features.	מיני־אפליקציות רואות את pixelGram כ־Telegram ל־Android. חלקן פותחות תכונות לנייד בלבד.
 Reload page	טען מחדש
-Left-click on the photo to edit.	לחצו לחיצה שמאלית על התמונה כדי לערוך.
+Left-click on the photo to edit.	לחץ לחיצה שמאלית על התמונה כדי לערוך.
 High Quality	איכות גבוהה
 Hide with Spoiler	הסתרה כספוילר
 Rotate	סיבוב
@@ -1335,7 +1335,7 @@ Unlink channel	בטל קישור לערוץ
 You have no groups that can be linked. Create a public group first.	אין קבוצות שאפשר לקשר. צור קודם קבוצה ציבורית.
 Choose a group	בחר קבוצה
 Statistics	סטטיסטיקה
-Statistics are not available for this chat	סטטיסטיקה אינה זמינה לצ׳אט הזה
+Statistics are not available for this chat	סטטיסטיקה אינה זמינה לצ'אט הזה
 Views per post	צפיות לפוסט
 Shares per post	שיתופים לפוסט
 Reactions per post	תגובות לפוסט
@@ -1353,7 +1353,7 @@ Thanks for the boost!	תודה על הבוסט!
 Boost channel	בוסט לערוץ
 Boost group	בוסט לקבוצה
 Boosting needs Telegram Premium	בוסט דורש טלגרם פרימיום
-You already boost this chat	אתה כבר עושה בוסט לצ׳אט הזה
+You already boost this chat	אתה כבר עושה בוסט לצ'אט הזה
 All your boosts are on cooldown	כל הבוסטים שלך בהמתנה
 New story	סטורי חדש
 Post story	פרסם סטורי
@@ -1377,7 +1377,7 @@ Translation failed	התרגום נכשל
 Report	דווח
 Comment (optional)	הערה (אופציונלי)
 Describe the problem	תאר את הבעיה
-Select the messages you want to report, then choose Report again.	בחר את ההודעות שברצונך לדווח עליהן ובחר שוב «דווח».
+Select the messages you want to report, then choose Report again.	בחר את ההודעות שברצונך לדווח עליהן ובחר שוב "דווח".
 Thank you! Your report will be reviewed by Telegram moderators.	תודה! הדיווח שלך ייבדק על ידי המנהלים של טלגרם.
 Report failed	הדיווח נכשל
 Transcribe	תמלל
@@ -1419,7 +1419,7 @@ Live location	מיקום חי
 live	חי
 Sharing ended	השיתוף הסתיים
 Rendering	רינדור
-Applies after restart. Auto uses DirectX on Windows and switches to OpenGL if pixelGram closed unexpectedly twice in a row.	חל לאחר הפעלה מחדש. «אוטומטי» משתמש ב-DirectX ב-Windows ועובר ל-OpenGL אם pixelGram נסגר באופן לא צפוי פעמיים ברציפות.
+Applies after restart. Auto uses DirectX on Windows and switches to OpenGL if pixelGram closed unexpectedly twice in a row.	חל לאחר הפעלה מחדש. "אוטומטי" משתמש ב-DirectX ב-Windows ועובר ל-OpenGL אם pixelGram נסגר באופן לא צפוי פעמיים ברציפות.
 Auto	אוטומטי
 Software	תוכנה
 General	כללי
@@ -1457,7 +1457,7 @@ Title text	טקסט הכותרת
 Experimental	תכונות ניסיוניות
 Custom text	טקסט משלך
 Add these lines to ~/.config/matugen/config.toml, then run matugen. pixelGram applies new colors automatically.	הוסף את השורות האלה ל-~/.config/matugen/config.toml והפעל את matugen. pixelGram יחיל את הצבעים החדשים אוטומטית.
-Noto is Google's latest emoji set and is built in. Noto 3D is the new style from Android 17: each emoji is loaded from Google the first time it is shown. Apple is the iOS set (Emoji 16), loaded the same way.	Noto היא ערכת האמוג'י העדכנית של Google, והיא מובנית בלקוח. Noto 3D הוא הסגנון החדש מ-Android 17: כל אמוג'י נטען מ-Google בפעם הראשונה שהוא מוצג. Apple היא ערכת ה-iOS (Emoji 16), שנטענת באותו אופן.
+Noto is Google's latest emoji set and is built in. Noto 3D is the new style from Android 17: each emoji is loaded from Google the first time it is shown. Apple is the iOS set (Emoji 16), loaded the same way.	Noto היא ערכת האימוג'י העדכנית של Google, והיא מובנית בלקוח. Noto 3D הוא הסגנון החדש מ-Android 17: כל אימוג'י נטען מ-Google בפעם הראשונה שהוא מוצג. Apple היא ערכת ה-iOS (Emoji 16), שנטענת באותו אופן.
 Messages, Poll votes	הודעות, הצבעות בסקרים
 Shown by your desktop's notification daemon instead of pixelGram's own Material 3 cards.	מוצג על ידי שירות ההתראות של המערכת במקום כרטיסי Material 3 של pixelGram.
 Portable mode	מצב נייד
@@ -1478,15 +1478,15 @@ Google, Apache License 2.0	Google, רישיון Apache 2.0
 480 Design, CC BY 4.0	480 Design, רישיון CC BY 4.0
 Telegram, GPL v3	Telegram, רישיון GPL v3
 A Telegram client with Material 3 Expressive, built on TDLib.	לקוח Telegram בסגנון Material 3 Expressive, מבוסס על TDLib.
-Google's latest emoji set.	ערכת האמוג'י העדכנית של Google.
-Google's new 3D emoji style from Android 17.	סגנון האמוג'י התלת-ממדי החדש של Google מ-Android 17.
-Apple's emoji set from iOS (Emoji 16).	ערכת האמוג'י של Apple מ-iOS (Emoji 16).
+Google's latest emoji set.	ערכת האימוג'י העדכנית של Google.
+Google's new 3D emoji style from Android 17.	סגנון האימוג'י התלת-ממדי החדש של Google מ-Android 17.
+Apple's emoji set from iOS (Emoji 16).	ערכת האימוג'י של Apple מ-iOS (Emoji 16).
 Used by pixelGram in	בשימוש של pixelGram בתיקייה
 Media and files	מדיה וקבצים
 Clear cache	נקה מטמון
 Output	פלט
 (no output)	(אין פלט)
-Send .py "code" and pixelGram runs it on this computer, then sends the output in a quote and the code as a code block. Only messages you send are run.	שלחו .py "קוד" ו-pixelGram יריץ אותו במחשב הזה, ואז ישלח את הפלט בציטוט ואת הקוד כבלוק קוד. רק הודעות ששלחת מורצות.
+Send .py "code" and pixelGram runs it on this computer, then sends the output in a quote and the code as a code block. Only messages you send are run.	שלח .py "קוד" ו-pixelGram יריץ אותו במחשב הזה, ואז ישלח את הפלט בציטוט ואת הקוד כבלוק קוד. רק הודעות ששלחת מורצות.
 Mute notifications	השתקת התראות
 For 1 hour	למשך שעה
 For 8 hours	למשך 8 שעות
@@ -1494,7 +1494,7 @@ For 1 day	למשך יום
 For 7 days	למשך 7 ימים
 Forever	לתמיד
 Mark as unread	סמן כלא נקרא
-Set Wallpaper	הגדר תמונת רקע
+Set Wallpaper	הגדר טפט
 Disable Sharing	השבת שיתוף
 Enable Sharing	הפעל שיתוף
 Go to beginning	מעבר להתחלה
@@ -1522,12 +1522,12 @@ Chat list	רשימת צ'אטים
 Avatar size	גודל תמונת פרופיל
 Full screen	מסך מלא
 Also toggles with F11.	ניתן להחליף גם עם F11.
-View votes	צפייה בהצבעות
+View votes	הצג הצבעות
 Poll results	תוצאות הסקר
 Interface scale	קנה מידה של הממשק
 Default interface scale	קנה מידה ברירת מחדל
 Follow the system scale.	לפי הגדרות המערכת.
-Remix Icon by Remix Design.	ערכת האייקונים Remix Icon מאת Remix Design.
+Remix Icon by Remix Design.	ערכת הסמלים Remix Icon מאת Remix Design.
 Send GIF with caption	שלח GIF עם כיתוב
 Set a reminder	הגדר תזכורת
 Scheduled messages	הודעות מתוזמנות
@@ -1563,7 +1563,7 @@ Choose sticker	בחר מדבקה
 Random	אקראי
 Choosing a sticker is available with Telegram Premium.	אפשרות בחירת מדבקה זמינה ב-Telegram Premium.
 You can customize the message people see before they start a chat with you.	ניתן להתאים אישית את ההודעה שאנשים רואים לפני שהם מתחילים לשוחח איתך בצ'אט.
-Telegram Premium users can set a custom title, message and sticker that people see before they start a chat. Set yours in My profile → Start page.	משתמשי Telegram Premium יכולים להגדיר כותרת, הודעה ומדבקה מותאמות אישית, שאותן רואים המשתמשים לפני שהם פותחים צ'אט. הגדירו את שלכם ב"הפרופיל שלי" → "דף הפתיחה".
+Telegram Premium users can set a custom title, message and sticker that people see before they start a chat. Set yours in My profile → Start page.	משתמשי Telegram Premium יכולים להגדיר כותרת, הודעה ומדבקה מותאמות אישית, שאותן רואים המשתמשים לפני שהם פותחים צ'אט. הגדר את שלך ב"הפרופיל שלי" → "דף הפתיחה".
 Have you seen the new theme?	ראית את העיצוב החדש?
 Looks great!	נראה מצוין!
 Apply it in one click	החל בלחיצה אחת
@@ -1577,7 +1577,7 @@ Lyrics	מילים לשיר
 No lyrics found	לא נמצאו מילות שיר
 There are no lyrics for this track on LRCLIB.	ב-LRCLIB אין מילים לשיר זה.
 Instrumental	אינסטרומנטלי
-This track is marked as having no lyrics.	השיר הזה מסומן ככזה שאין לו מילים.
+This track is marked as having no lyrics.	השיר הזה מסומן כשיר ללא מילים.
 Profile music	מוזיקה בפרופיל
 Shuffle	ערבוב אקראי
 Queue	תור
@@ -1597,8 +1597,8 @@ Sample rate	קצב הדגימה
 File size	גודל הקובץ
 File name	שם הקובץ
 File path	נתיב הקובץ
-Chats you can view	שיחות שניתן לצפות בהן
-Hidden chats	שיחות מוסתרות
+Chats you can view	צ'אטים שניתן לצפות בהם
+Hidden chats	צ'אטים מוסתרים
 Community	קהילה
 Paid media	מדיה בתשלום
 Local photo	תמונה מקומית
@@ -1611,14 +1611,14 @@ Paste from clipboard	הדבק מהלוח
 No image in the clipboard	אין תמונה בלוח
 Local photo, only on this device	תמונה מקומית, רק במכשיר זה
 Photo set by you	התמונה הוגדרה על ידך
-Unlock for {star} {n}	שחרר נעילה עבור {star} {n}
+Unlock for {star} {n}	פתח תמורת {star} {n}
 Remove photo	הסר תמונה
-This message contains emoji from this pack:	הודעה זו מכילה אמוג'ים מהחבילה הזו:
-This message contains emoji from these packs:	הודעה זו מכילה אמוג'ים מהחבילות הבאות:
-Send emoji	שלח אמוג'י
-Copy emoji	העתק אמוג'י
-Copy emoji ID	העתק את מזהה האמוג'י
-View emoji set	הצג את סט האמוג'ים
+This message contains emoji from this pack:	הודעה זו מכילה אימוג'ים מהחבילה הזו:
+This message contains emoji from these packs:	הודעה זו מכילה אימוג'ים מהחבילות הבאות:
+Send emoji	שלח אימוג'י
+Copy emoji	העתק אימוג'י
+Copy emoji ID	העתק את מזהה האימוג'י
+View emoji set	הצג את סט האימוג'ים
 pixelGram Preferences from {file} will replace your current ones. Accounts stay as they are.	הגדרות pixelGram מהקובץ {file} יחליפו את ההגדרות הנוכחיות שלך. החשבונות יישארו כפי שהם.
 Gift from {name}	מתנה מ-{name}
 {name} sent you a gift for {stars}	{name} שלח לך מתנה בשווי {stars}
@@ -1630,8 +1630,8 @@ personal account	חשבון אישי
 channel	ערוץ
 Scrollbars	סרגלי גלילה
 Thin scrollbars in the chat list and the player	סרגלי גלילה דקים ברשימת הצ'אטים ובנגן
-Remove emoji	הסר אמוג'י
-Add emoji	הוסף אמוג'י
+Remove emoji	הסר אימוג'י
+Add emoji	הוסף אימוג'י
 Remove stickers	הסר מדבקות
 Add stickers	הוסף מדבקות
 Back swipe	החלקה לאחור
@@ -1648,13 +1648,13 @@ View Photo	הצג תמונה
 today at {time}	היום ב-{time}
 yesterday at {time}	אתמול ב-{time}
 {date} at {time}	{date} ב-{time}
-This emoji is from the {pack} pack	האמוג׳י הזה מהחבילה {pack}
+This emoji is from the {pack} pack	האימוג'י הזה מהחבילה {pack}
 View pack	הצג חבילה
 Remove local photo	הסר תמונה מקומית
 Remove photo for me	הסר את התמונה שלי
-Use this photo	היכן להגדיר את התמונה
-{file} has the .{ext} extension. It can run programs on your computer. Open it only if you trust the sender.	לקובץ {file} יש סיומת .{ext}. הוא יכול להפעיל תוכנות במחשב. פתחו אותו רק אם אתם סומכים על השולח.
-Save Power on Low Battery	חיסכון בסוללה חלשה
+Use this photo	שימוש בתמונה זו
+{file} has the .{ext} extension. It can run programs on your computer. Open it only if you trust the sender.	לקובץ {file} יש סיומת .{ext}. הוא יכול להפעיל תוכנות במחשב. פתח אותו רק אם אתה סומך על השולח.
+Save Power on Low Battery	חיסכון בחשמל בסוללה חלשה
 Battery saver is on, animations are paused	חיסכון בסוללה פעיל, האנימציות מושהות
 Turn off all animations while your laptop is in battery saver mode	כבה את כל האנימציות כשהמחשב הנייד במצב חיסכון בסוללה
 Money	כסף
@@ -1677,7 +1677,7 @@ Tiles	אריחים
 Side menu items	פריטי התפריט הצדדי
 Shown when available	יוצג כשיהיה זמין
 Night mode	מצב לילה
-Drag items by the handle to reorder them or to move them between the tiles at the top and the list. Tap an item to hide it, tap a hidden one to bring it back.	גררו פריטים בעזרת הידית כדי לשנות את הסדר או להעביר אותם בין האריחים למעלה לבין הרשימה. הקישו על פריט כדי להסתיר אותו, ועל פריט מוסתר כדי להחזיר אותו.
+Drag items by the handle to reorder them or to move them between the tiles at the top and the list. Tap an item to hide it, tap a hidden one to bring it back.	גרור פריטים בעזרת הידית כדי לשנות את הסדר או להעביר אותם בין האריחים למעלה לבין הרשימה. הקש על פריט כדי להסתיר אותו, ועל פריט מוסתר כדי להחזיר אותו.
 Hidden items	מוסתרים
 Your balance is public due to blockchain transparency.	היתרה שלך ציבורית בזכות השקיפות של הבלוקצ'יין.
 {name} owns {amount} Grams on the TON blockchain.	ל-{name} יש {amount} GRAM בבלוקצ'יין TON.
@@ -1686,7 +1686,7 @@ Open My Wallet	פתח את הארנק שלי
 How does it work?	איך זה עובד?
 How It Works	איך זה עובד
 Send Money Instantly	שליחת כסף מיידית
-Send Grams in any chat, just like sharing a photo.	שלחו GRAM בכל צ'אט, כמו תמונה.
+Send Grams in any chat, just like sharing a photo.	שלח GRAM בכל צ'אט, כמו תמונה.
 No Fees	ללא עמלות
 First transfers each day are free, the rest cost almost nothing.	ההעברות הראשונות בכל יום חינם, והשאר כמעט לא עולות כלום.
 Blockchain Verified	מאומת בבלוקצ'יין
@@ -1696,21 +1696,21 @@ Developers	מפתחים
 Sponsors	נותני חסות
 Testers	בודקים
 Standing on the shoulders of	עומדים על כתפי
-Thank you for using pixelGram	תודה שאתם משתמשים ב-pixelGram
+Thank you for using pixelGram	תודה שאתה משתמש ב-pixelGram
 Free software under the GNU General Public License v3	תוכנה חופשית תחת רישיון GNU GPL v3
 with Kotlin, Compose Multiplatform and TDLib	עם Kotlin, Compose Multiplatform ו-TDLib
 Refresh	רענן
 Owner ID copied	מזהה הבעלים הועתק
-Pick from photo	בחירה מתמונה
+Pick from photo	בחירה מתוך תמונה
 Send as file	שליחה כקובץ
 Open setting	פתיחת ההגדרה
 Installed: {build}	מותקן: {build}
 pixelGram {version} is out ({commit})	pixelGram {version} זמין ({commit})
 New nightly {commit} is out	גרסה לילית חדשה {commit} זמינה
 Downloading {name}… {percent}%	מוריד את {name}… {percent}%
-Downloaded {file}.	הורד: {file}.
+Downloaded {file}.	הורד בהצלחה: {file}.
 Not enough free disk space to download the update.	אין מספיק מקום פנוי בדיסק כדי להוריד את העדכון.
-There isn't enough free space on the disk for pixelGram to start. Free up some space and restart pixelGram.	אין מספיק מקום פנוי בדיסק כדי להפעיל את pixelGram. פנו מקום והפעילו את pixelGram מחדש.
+There isn't enough free space on the disk for pixelGram to start. Free up some space and restart pixelGram.	אין מספיק מקום פנוי בדיסק כדי להפעיל את pixelGram. פנה מקום והפעל את pixelGram מחדש.
 Restart	הפעלה מחדש
 Profile panel	חלונית פרופיל
 Hide profile panel	הסתרת חלונית הפרופיל
@@ -1723,38 +1723,38 @@ Speed	מהירות
 Close full player	סגירת הנגן המלא
 Rail	סרגל
 Style on the left	סגנון בצד
-Left is a Material 3 navigation rail or a capsule beside the chat list.	בצד: סרגל ניווט של Material 3 או קפסולה ליד רשימת הצ׳אטים.
-Top is a bar of tabs or a capsule above the chat list.	למעלה: לשוניות או קפסולה מעל רשימת הצ׳אטים.
+Left is a Material 3 navigation rail or a capsule beside the chat list.	בצד: סרגל ניווט של Material 3 או קפסולה ליד רשימת הצ'אטים.
+Top is a bar of tabs or a capsule above the chat list.	למעלה: לשוניות או קפסולה מעל רשימת הצ'אטים.
 Left is a Material 3 navigation rail.	בצד: סרגל ניווט של Material 3.
 Pills	גלולות
-Top is a bar of tabs, a capsule or pills above the chat list.	למעלה: לשוניות, קפסולה או גלולות מעל רשימת הצ׳אטים.
+Top is a bar of tabs, a capsule or pills above the chat list.	למעלה: לשוניות, קפסולה או גלולות מעל רשימת הצ'אטים.
 Video message	הודעת וידאו
 Contact	איש קשר
-Created «{title}»	נוצר הצ׳אט «{title}»
-Created the group «{title}»	נוצרה הקבוצה «{title}»
-Changed the name to «{title}»	השם שונה ל«{title}»
+Created «{title}»	נוצר הצ'אט "{title}"
+Created the group «{title}»	נוצרה הקבוצה "{title}"
+Changed the name to «{title}»	השם שונה ל־"{title}"
 Updated the photo	התמונה עודכנה
-Changed the chat theme to {name}	ערכת הנושא של הצ׳אט שונתה ל{name}
-Changed the chat theme	ערכת הנושא של הצ׳אט שונתה
-Disabled the chat theme	ערכת הנושא של הצ׳אט בוטלה
+Changed the chat theme to {name}	ערכת הנושא של הצ'אט שונתה ל־{name}
+Changed the chat theme	ערכת הנושא של הצ'אט שונתה
+Disabled the chat theme	ערכת הנושא של הצ'אט בוטלה
 Removed the photo	התמונה הוסרה
 Added new members	נוספו חברים חדשים
 joined the group	הצטרף לקבוצה
 Joined via invite link	הצטרפות דרך קישור הזמנה
-Joined the chat	הצטרפות לצ׳אט
-Left the chat	עזיבת הצ׳אט
+Joined the chat	הצטרפות לצ'אט
+Left the chat	עזיבת הצ'אט
 Pinned a message	הודעה הוצמדה
 Took a screenshot	צולם מסך
 Joined Telegram	הצטרף לטלגרם
 The group was upgraded to a supergroup	הקבוצה שודרגה לסופר־קבוצה
 Disabled auto-delete	המחיקה האוטומטית כובתה
 Enabled auto-delete	המחיקה האוטומטית הופעלה
-Created the topic «{name}»	נוצר הנושא «{name}»
-Started a video chat	התחיל צ׳אט וידאו
-Chips	צ׳יפים
-Top is a bar of tabs, a capsule or chips above the chat list.	למעלה: לשוניות, קפסולה או צ׳יפים מעל רשימת הצ׳אטים.
+Created the topic «{name}»	נוצר הנושא "{name}"
+Started a video chat	התחיל צ'אט וידאו
+Chips	צ'יפים
+Top is a bar of tabs, a capsule or chips above the chat list.	למעלה: לשוניות, קפסולה או צ'יפים מעל רשימת הצ'אטים.
 Mobile backup	גיבוי מהנייד
 This backup was made in pixelGram for Android. Mobile and desktop settings are different, so it can't be applied here.	הגיבוי הזה נוצר ב-pixelGram ל-Android. ההגדרות בנייד ובמחשב שונות, ולכן אי אפשר להחיל אותו כאן.
-Stop poll	לעצור את הסקר
+Stop poll	עצור את הסקר
 Similar	דומים
 No similar channels	אין ערוצים דומים

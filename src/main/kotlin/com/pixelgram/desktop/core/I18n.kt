@@ -11,15 +11,15 @@ object I18n {
         Language("en", "English", "English", true),
         Language("ru", "Русский", "Russian", true),
         Language("he", "עברית", "Hebrew", true, rtl = true),
-        Language("uk", "Українська", "Ukrainian", false),
-        Language("be", "Беларуская", "Belarusian", false),
+        Language("uk", "Українська", "Ukrainian", true),
+        Language("be", "Беларуская", "Belarusian", true),
         Language("ca", "Català", "Catalan", false),
         Language("hr", "Hrvatski", "Croatian", false),
         Language("cs", "Čeština", "Czech", false),
         Language("nl", "Nederlands", "Dutch", false),
         Language("fi", "Suomi", "Finnish", false),
-        Language("fr", "Français", "French", false),
-        Language("de", "Deutsch", "German", false),
+        Language("fr", "Français", "French", true),
+        Language("de", "Deutsch", "German", true),
         Language("hu", "Magyar", "Hungarian", false),
         Language("id", "Bahasa Indonesia", "Indonesian", false),
         Language("it", "Italiano", "Italian", false),
@@ -28,12 +28,12 @@ object I18n {
         Language("ms", "Bahasa Melayu", "Malay", false),
         Language("nb", "Norsk (bokmål)", "Norwegian (Bokmål)", false),
         Language("fa", "فارسی", "Persian", false, rtl = true),
-        Language("pl", "Polski", "Polish", false),
+        Language("pl", "Polski", "Polish", true),
         Language("pt-br", "Português (Brasil)", "Portuguese (Brazil)", false),
         Language("ro", "Română", "Romanian", false),
         Language("sr", "Српски", "Serbian", false),
         Language("sk", "Slovenčina", "Slovak", false),
-        Language("es", "Español", "Spanish", false),
+        Language("es", "Español", "Spanish", true),
         Language("sv", "Svenska", "Swedish", false),
         Language("tr", "Türkçe", "Turkish", false),
         Language("uz", "O'zbek", "Uzbek", false),
@@ -85,7 +85,7 @@ object I18n {
     private fun plural(lang: String, n: Long, forms: List<String>): String {
         if (forms.size == 1) return forms[0]
         return when (lang) {
-            "ru", "uk", "be" -> {
+            "ru", "uk", "be", "pl" -> {
                 val tens = n % 100
                 val ones = n % 10
                 when {

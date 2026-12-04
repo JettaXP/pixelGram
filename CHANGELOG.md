@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.55.8 Slanted
+
+- Audited and fixed Russian and Hebrew translations (including "Mark as read" -> "Прочитать").
+- Added Polish, Ukrainian, Belarusian, German, French, and Spanish translations in Language settings.
+
 ## 0.55.7 Slanted
 
 - Self-joined members show "joined the group" instead of "Added new members".

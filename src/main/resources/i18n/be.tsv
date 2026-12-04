@@ -1,0 +1,1946 @@
+# pixelGram: English → Беларуская. Фармат: англійскі радок<TAB>пераклад. {n} — лік, {форма1|форма2|форма5} — множны лік.
+This account is already added to pixelGram	Гэты акаўнт ужо дададзены ў pixelGram
+pixelGram Updated!	pixelGram абноўлены!
+pixelGram is updating…	pixelGram абнаўляецца…
+Open pixelGram	Адкрыць pixelGram
+Enable notifications	Уключыць апавяшчэнні
+Disable notifications	Выключыць апавяшчэнні
+Quit pixelGram	Выйсці з pixelGram
+Wrong passcode	Няправільны код-пароль
+Enter passcode	Увядзіце код-пароль
+Checking…	Праверка…
+You have the latest nightly.	У вас апошняя начная зборка.
+Updates are unavailable right now.	Абнаўленні зараз недаступныя.
+A new version is being built. Try again in a few minutes.	Новая версія збіраецца. Паспрабуйце праз некалькі хвілін.
+Download	Спампаваць
+Update	Абнавіць
+Show file	Паказаць файл
+Copy command	Капіраваць каманду
+Check for updates	Праверыць абнаўленні
+Close	Закрыць
+Delete	Выдаліць
+Unlock	Разблакіраваць
+Minimize	Згарнуць
+Restore	Аднавіць
+Maximize	Разгарнуць
+Custom corner	Свой кут
+Circle	Круг
+Square	Квадрат
+Slanted	Нахіл
+Arch	Арка
+Fan	Веер
+Arrow	Стрэлка
+Semicircle	Паўкруг
+Oval	Авал
+Pill	Пілюля
+Triangle	Трохкутнік
+Diamond	Рамб
+Clamshell	Ракавіна
+Pentagon	Пяцікутнік
+Gem	Крышталь
+Sunny	Сонца
+Very sunny	Яркае сонца
+4-sided cookie	Печыва, 4 староны
+6-sided cookie	Печыва, 6 старон
+7-sided cookie	Печыва, 7 старон
+9-sided cookie	Печыва, 9 старон
+12-sided cookie	Печыва, 12 старон
+Ghost-ish	Прывід
+4-leaf clover	Канюшына, 4 лісты
+8-leaf clover	Канюшына, 8 лістоў
+Burst	Успышка
+Soft burst	Мяккая ўспышка
+Boom	Выбух
+Soft boom	Мяккі выбух
+Flower	Кветка
+Puffy	Воблачка
+Puffy diamond	Пышны рамб
+Pixel circle	Піксэльны круг
+Pixel triangle	Піксэльны трохкутнік
+Bun	Булачка
+Heart	Сэрца
+This is an official pixelGram resource	Гэта афіцыйны рэсурс pixelGram
+Official pixelGram resource	Афіцыйны рэсурс pixelGram
+Main developer of pixelGram	Галоўны распрацоўшчык pixelGram
+Developer of pixelGram	Распрацоўшчык pixelGram
+Main sponsor of pixelGram	Галоўны спонсар pixelGram
+pixelGram tester, hunts bugs in the client	Тэсціроўшчык pixelGram, шукае багі ў кліенце
+Back	Назад
+Edit	Змяніць
+Copy	Капіраваць
+QR code	QR-код
+Incorrect password	Няправільны пароль
+Enter password	Увядзіце пароль
+Sign in	Увайсці
+Finish it in another Telegram app.	Завяршыце ўваход у іншай праграме Telegram.
+Too many attempts	Зашмат спробаў
+Cancel	Скасаваць
+Enter your API ID and API hash from my.telegram.org. They are stored only on this computer.	Увядзіце API ID і API hash з my.telegram.org. Яны захоўваюцца толькі на гэтым камп'ютары.
+Continue	Працягнуць
+Two-step verification is on. Enter your password.	Уключана двухэтапная праверка. Увядзіце пароль.
+Open Telegram on your phone → Settings → Devices → Link Desktop Device and scan this code.	Адкрыйце Telegram на тэлефоне → Налады → Прылады → Падключыць прыладу і адскануйце гэты код.
+Choose your country and enter your phone number.	Выберыце краіну і ўвядзіце нумар тэлефона.
+Loading countries…	Загрузка краін…
+Invalid country code	Няправільны код краіны
+Choose a country	Выберыце краіну
+Code	Код
+Phone number	Нумар тэлефона
+Next	Далей
+Search	Пошук
+in Telegram on your other device	у Telegram на іншай прыладзе
+by SMS	па SMS
+by a phone call	звонкам
+with a missed call	прапушчаным звонкам
+on Fragment	на Fragment
+Send code by SMS	Адправіць код па SMS
+Call me with the code	Патэлефанаваць з кодам
+Get a missed call	Атрымаць прапушчаны званок
+Send the code again	Адправіць код яшчэ раз
+Wrong number?	Няправільны нумар?
+Log in by QR code	Увайсці па QR-кодзе
+Notifications	Апавяшчэнні
+This is how new messages will look 🎉	Так будуць выглядаць новыя паведамленні 🎉
+Close all	Закрыць усе
+My Profile	Мой профіль
+Not signed in	Уваход не выкананы
+Name	Імя
+Phone	Тэлефон
+Username	Імя карыстальніка
+Bio	Пра сябе
+Not set	Не вызначана
+Birthday	Дзень нараджэння
+Change personal channel	Змяніць асабісты канал
+Add personal channel	Дадаць асабісты канал
+Remove	Прыбраць
+First name	Імя
+Last name	Прозвішча
+a-z, 0-9 and underscores, at least 5 characters. Leave empty to remove it.	a-z, 0-9 і падкрэсліванні, мінімум 5 сімвалаў. Пакіньце пустым, каб выдаліць.
+Day	Дзень
+Month	Месяц
+Year	Год
+Year is optional. Clear the day to remove the birthday.	Год неабавязковы. Ачысціце дзень, каб выдаліць дзень нараджэння.
+Save	Захаваць
+No photos yet	Фота пакуль няма
+Previous	Папярэдняе
+Set as main	Зрабіць галоўным
+Delete this photo?	Выдаліць гэта фота?
+It will be removed from your profile for everyone.	Яно будзе выдалена з вашага профілю для ўсіх.
+Banner updated. Others will see it in a few minutes.	Банер абноўлены. Іншыя ўбачаць яго праз некалькі хвілін.
+This image can't be used as a banner	Гэту выяву нельга зрабіць банерам
+Banner	Банер
+From computer	З камп'ютара
+From clipboard	З буфера абмену
+Remove banner	Прыбраць банер
+Banner removed	Банер прыбраны
+Personal channel	Асабісты канал
+You have no public channels to show. Create a channel and give it a public link first.	У вас няма публічных каналаў. Спачатку стварыце канал і дайце яму публічную спасылку.
+The channel and its latest post appear on your profile.	Канал і яго апошні пост з'явяцца ў профілі.
+Set new photo	Новае фота
+Photo or video	Фота або відэа
+Camera	Камера
+No camera found	Камеру не знойдзена
+Take photo	Зрабіць фота
+Music	Музыка
+Hide	Схаваць
+Remove from profile	Прыбраць з профілю
+Add to profile	Дадаць у профіль
+Reorder	Змяніць парадак
+Save as…	Захаваць як…
+Forward	Пераслаць
+Regular	Звычайны
+Medium	Сярэдні
+SemiBold	Паўтоўсты
+Bold	Тоўсты
+Tonal spot	Танальны акцэнт
+Expressive	Экспрэсіўны
+Vibrant	Яскравы
+Fruit salad	Фруктовая салата
+Rainbow	Вясёлка
+Content	Па змесціве
+Neutral	Нейтральны
+Monochrome	Манахромны
+Turn off animations to save battery and make pixelGram lighter on slow computers.	Выключыце анімацыі, каб эканоміць зарад і палегчыць pixelGram на павольных камп'ютарах.
+Animated Stickers	Анімаваныя стыкеры
+Autoplay in panel	Аўтапрайграванне ў панэлі
+Autoplay in chat	Аўтапрайграванне ў чаце
+Animated Emoji	Анімаваныя эмодзі
+Autoplay in messages	Аўтапрайграванне ў паведамленнях
+Autoplay Media	Аўтапрайграванне медыя
+GIFs	GIF
+Videos	Відэа
+Animations in Chats	Анімацыі ў чатах
+Animated spoiler effect	Анімацыя схаванага тэксту
+Message animations	Анімацыі паведамленняў
+Interface animations	Анімацыі інтэрфейса
+Collapse	Згарнуць
+Expand	Разгарнуць
+Default	Па змаўчанні
+Speakers and headphones	Дынамікі і навушнікі
+Output device	Прылада вываду
+Microphone	Мікрафон
+Input device	Прылада ўводу
+Calls and video chats	Званкі і відэачаты
+Use the same devices for calls	Тыя ж прылады для званкоў
+Other settings	Іншыя налады
+Accept calls on this device	Прымаць званкі на гэтай прыладзе
+Open system sound preferences	Адкрыць сістэмныя налады гуку
+Camera preview	Папярэдні прагляд камеры
+No camera	Няма камеры
+Drag folders to change their order. Folders sync with your other Telegram apps; Unread and Mentions live in pixelGram.	Перацягвайце папкі, каб змяніць парадак. Папкі сінхранізуюцца з вашымі іншымі праграмамі Telegram; «Непрачытаныя» і «Згадкі» ёсць толькі ў pixelGram.
+My folders	Мае папкі
+All chats	Усе чаты
+All	Усе
+Hidden	Схавана
+All your chats	Усе вашыя чаты
+Chats with unread messages	Чаты з непрачытанымі
+Mentions and unread private messages	Згадкі і непрачытаныя асабістыя паведамленні
+Folder	Папка
+Drag to reorder	Перацягніце, каб змяніць парадак
+Create new folder	Стварыць новую папку
+Delete folder	Выдаліць папку
+Edit folder	Змяніць папку
+Folder name	Назва папкі
+Contacts	Кантакты
+Non-contacts	Не кантакты
+Groups	Групы
+Channels	Каналы
+Bots	Боты
+Muted	Без гуку
+Read	Прочытаныя
+Archived	У архіве
+Custom	Свая
+New folder	Новая папка
+Icon	Іконка
+Included chat types	Тыпы чатаў
+Exclude	Выключыць
+Included chats	Дададзеныя чаты
+Add chats	Дадаць чаты
+Add at least one chat or chat type	Дадайце хаця б адзін чат або тып чатаў
+Create	Стварыць
+Done	Гатова
+Everybody	Усе
+My contacts	Мае кантакты
+Nobody	Ніхто
+Last seen & online	Апошняя актыўнасць
+Profile photos	Фота профілю
+Forwarded messages	Перасылка паведамленняў
+Calls	Званкі
+Voice messages	Галасавыя паведамленні
+Gifts	Падарункі
+Saved Music	Захаваная музыка
+Invites	Запрашэнні
+Disabled	Выключана
+1 min	1 мін
+5 min	5 мін
+1 hour	1 гадзіна
+5 hours	5 гадзін
+Premium	Premium
+Security	Бяспека
+Local passcode	Код-пароль
+On	Укл.
+Off	Выкл.
+Active sessions	Актыўныя сесіі
+Privacy	Прыватнасць
+Messages	Паведамленні
+Contacts and Premium	Кантакты і Premium
+Premium users	Карыстальнікі Premium
+Never share with	Заўсёды забараняць
+Always share with	Заўсёды дазваляць
+Group	Група
+Add users or groups	Дадаць людзей або групы
+Who can start a chat with you.	Хто можа пачаць з вамі чат.
+My contacts and Premium users	Мае кантакты і Premium
+Only Telegram Premium subscribers can limit this.	Абмежаваць гэта могуць толькі падпісчыкі Telegram Premium.
+Passcodes don't match	Коды-паролі не супадаюць
+New passcode	Новы код-пароль
+Repeat passcode	Паўторыце код-пароль
+Current passcode	Бягучы код-пароль
+Auto-lock if away for	Аўтаблакіроўка праз
+Change	Змяніць
+Lock now	Заблакіраваць зараз
+Turn passcode off	Адключыць код-пароль
+Turn off	Адключыць
+This device	Гэтая прылада
+Rename	Перайменаваць
+Logs out all devices except for this one.	Выходзіць з акаўнта на ўсіх прыладах, акрамя гэтай.
+Terminate all other sessions	Завяршыць усе іншыя сесіі
+Active devices	Актыўныя прылады
+Terminate	Завяршыць
+Terminate session?	Завяршыць сесію?
+Terminate all other sessions?	Завяршыць усе іншыя сесіі?
+Every device except this one will be logged out.	Усе прылады, акрамя гэтай, выйдуць з акаўнта.
+Device name	Імя прылады
+Other devices will see the new name after pixelGram restarts.	Іншыя прылады ўбачаць новае імя пасля перазапуску pixelGram.
+Info	Інфармацыя
+Application	Праграма
+System version	Версія сістэмы
+Yes	Так
+No	Не
+Official app	Афіцыйная праграма
+Location	Месцазнаходжанне
+This location estimate is based on the IP address and may not always be accurate.	Месцазнаходжанне вызначана па IP-адрасе і можа быць недакладным.
+Terminate Session	Завяршыць сесію
+Unknown	Невядома
+My Account	Мой акаўнт
+Notifications and Sounds	Апавяшчэнні і гукі
+Privacy and Security	Прыватнасць і бяспека
+Chat Settings	Налады чатаў
+Folders	Папкі
+Advanced	Пашыраныя
+Speakers and Camera	Дынамікі і камера
+Battery and Animations	Батарэя і анімацыі
+Language	Мова
+Appearance	Афармленне
+Avatars	Аватары
+Message bubbles	Бурбалкі паведамленняў
+Corners	Куты
+About	Пра праграму
+pixelGram Preferences	Налады pixelGram
+Settings	Налады
+More	Яшчэ
+Log out	Выйсці
+Categories	Раздзелы
+Search settings	Пошук наладаў
+Appearance, avatars, bubbles	Афармленне, аватары, бурбалкі
+Personal	Асабістыя
+Private	Асабістыя
+Work	Работа
+Theme	Тэма
+Window	Акно
+pixelGram title bar	Загаловак акна pixelGram
+Material 3 buttons instead of the system frame. Applies after restarting pixelGram.	Кнопкі Material 3 замест сістэмнай рамкі. Ужывецца пасля перазапуску pixelGram.
+Hide my phone number	Схаваць мой нумар
+Cover your number with Material shapes in your profile and settings. Click it to peek.	Нумар закрыты фігурамі Material у профілі і наладах. Націсніце, каб падгледзець.
+Seconds in message time	Секунды ў часе паведамленняў
+Show 18:52:33 instead of 18:52 under messages.	Паказваць 18:52:33 замест 18:52 пад паведамленнямі.
+Emoji	Эмодзі
+Your colors	Вашыя колеры
+Pick a style. Expressive, Vibrant and the others are the bright Material 3 Expressive schemes from Google's Material color utilities.	Выберыце стыль. Экспрэсіўны, Яскравы і іншыя — яркія схемы Material 3 Expressive з Material color utilities ад Google.
+Select a color	Выберыце колер
+Slide to pick any hue, or use one of the presets below.	Правядзіце, каб выбраць любы адценак, альбо выберыце адзін з гатовых ніжэй.
+Material You (matugen)	Material You (matugen)
+Dynamic colors from matugen	Дынамічныя колеры з matugen
+Colors follow your wallpaper. Overrides the accent color.	Колеры ідуць за вашымі шпалерамі. Замяняе акцэнтны колер.
+pixelGram applies new colors automatically.	pixelGram ужывае новыя колеры аўтаматычна.
+Copy config	Капіраваць канфіг
+Chat folders	Папкі чатаў
+Position	Размяшчэнне
+Left	Злева
+Top	Зверху
+The capsule is always on top.	Капсула заўсёды зверху.
+Left is a Material 3 navigation rail, top is a bar above the chat list.	Злева — навігацыйная панэль Material 3, зверху — стужка над спісам чатаў.
+Style on top	Стыль зверху
+Tabs	Укладкі
+Capsule	Капсула
+Hide "All chats"	Схаваць «Усе чаты»
+Only works when you have at least one folder.	Працуе, толькі калі ёсць хаця б адна папка.
+The selected folder shows its name, the others only their icon. Try it here:	У выбранай папцы бачна назва, у астатніх — толькі іконка. Паспрабуйце тут:
+Spacing	Адступы
+Height	Вышыня
+Chat type	Тып чата
+Pick a shape for all chats, or a separate one for each kind of chat.	Выберыце форму для ўсіх чатаў альбо асобную для кожнага тыпу.
+Official Material 3 Expressive shapes.	Афіцыйныя фігуры Material 3 Expressive.
+Same as all chats.	Як ва ўсіх чатах.
+Use the shape for all chats	Форма для ўсіх чатаў
+Shape	Форма
+Corner radius	Радыус кутаў
+Used by the "Custom corner" shape: 0% is a square, 50% is a circle.	Для формы «Свой кут»: 0% — квадрат, 50% — круг.
+Hi! How do the new corners look?	Прывітанне! Як табе новыя куты?
+Way better with Material 3 ✨	З Material 3 значна лепш ✨
+Tail corner	Кут каля хвосціка
+The corner next to the sender. Set it equal to the radius for fully round bubbles.	Кут з боку адпраўніка. Зрабіце яго роўным радыусу, каб бурбалкі былі цалкам круглыя.
+Pick how round each kind of element is, everywhere in pixelGram.	Выберыце скругленне для кожнага віду элементаў ва ўсім pixelGram.
+A list row	Радок спіса
+Another one	Яшчэ адзін
+A card	Картка
+Lists	Спісы
+Grouped rows in settings, profiles and lists.	Згрупаваныя радкі ў наладах, профілях і спісах.
+Cards	Карткі
+Panels, cards and previews.	Панэлі, карткі і папярэднія прагляды.
+Dialogs and bars	Дыялогі і панэлі
+Dialogs, the message bar, pop-ups and sheets.	Дыялогі, поле паведамлення, усплывальныя акны і шторкі.
+Menus and fields	Меню і палі
+Context menus and text fields.	Кантэкстныя меню і тэкставыя палі.
+Reset to default	Скінуць
+Open profile	Адкрыць профіль
+Bubble corners, avatar shapes and colors are in pixelGram Preferences.	Куты бурбалак, формы аватараў і колеры — у наладах pixelGram.
+Double click on a message	Падвойны пстрык па паведамленні
+Swipe actions	Дзеянні пры свайпе
+Hold the right mouse button on a message and drag it sideways, or swipe sideways on a touchpad. A right click without dragging still opens the menu.	Затрымайце правую кнопку мышы на паведамленні і пацягніце яго ўбок альбо правядзіце па тачпадзе. Звычайны правы пстрык без перацягвання па-ранейшаму адкрывае меню.
+Swipe left	Свайп налева
+Swipe right	Свайп направа
+Typing	Набор тэксту
+Show typing as a message bubble	Паказваць набор тэксту бурбалкай паведамлення
+When off, only the chat header says that someone is typing.	Калі выключана, пра набор тэксту паведамляе толькі загаловак чата.
+Reaction	Рэакцыя
+Reply	Адказаць
+Nothing	Нічога
+Your messages	Вашыя паведамленні
+Other people's messages	Паведамленні суразмоўцаў
+Wallpaper	Шпалеры
+Shown behind every chat, except chats that have their own background in Telegram.	Паказваюцца ва ўсіх чатах, акрамя тых, дзе ў Telegram зададзены ўласны фон.
+No wallpaper	Без шпалер
+Current	Бягучыя
+Add image	Дадаць выяву
+Dimming in dark theme	Зацямненне ў цёмнай тэме
+Colors from wallpaper	Колеры са шпалер
+Pick the accent color from the wallpaper with Google's Material color utilities, the same way Android does.	Акцэнтны колер бярэцца са шпалер алгарытмам Material color utilities ад Google, як у Android.
+Message font	Шрыфт паведамленняў
+The font and size of message text. Pick an installed font or load a .ttf or .otf file.	Шрыфт і памер тэксту паведамленняў. Выберыце ўстаноўлены шрыфт альбо загрузіце файл .ttf або .otf.
+The quick brown fox jumps over the lazy dog	Хуткая рыжая ліса пераскоквае праз лянівага пса
+From file	З файла
+Use this font everywhere	Гэты шрыфт усюды
+Menus, titles, settings and the chat list use it too, not only messages.	Меню, загалоўкі, налады і спіс чатаў таксама, не толькі паведамленні.
+Size	Памер
+Search fonts	Пошук шрыфтоў
+Notifications are disabled from the tray menu.	Апавяшчэнні адключаны ў меню трэя.
+Sound for new messages	Гук новых паведамленняў
+Plays when a message arrives in a chat that is not muted.	Гучыць, калі прыходзіць паведамленне ў чат з гукам.
+Play sound	Прайграць
+Pop-ups	Усплывальныя акны
+Show pop-up notifications	Усплывальныя апавяшчэнні
+A card with the chat and message, closes by itself or on click.	Картка з чатам і паведамленнем, закрываецца сама альбо па пстрыку.
+Style	Стыль
+System	Сістэмныя
+Shown by your desktop's notification daemon (mako, swaync, dunst…).	Паказвае дэман апавяшчэнняў вашага працоўнага стала (mako, swaync, dunst…).
+pixelGram's own Material 3 cards.	Уласныя карткі pixelGram у стылі Material 3.
+Show test notification	Тэставае апавяшчэнне
+Data and storage	Даныя і памяць
+Data folder	Папка даных
+Open data folder	Адкрыць папку даных
+Links	Спасылкі
+Channel	Канал
+Backup	Рэзервовая копія
+Save pixelGram Preferences to a .backup file and send it to any chat, or load them from one. Accounts are not included.	Захавайце налады pixelGram у файл .backup і адпраўце яго ў любы чат альбо загрузіце з файла. Акаўнты не ўключаюцца.
+Export settings	Экспарт наладаў
+Choose a chat to send the backup to	Выберыце чат для рэзервовай копіі
+Couldn't create the backup.	Не ўдалося стварыць рэзервовую копію.
+Import settings	Імпарт наладаў
+Pick a .backup file	Выберыце файл .backup
+That's not a pixelGram backup.	Гэта не рэзервовая копія pixelGram.
+Reset	Скінуць
+Reset all settings	Скінуць усе налады
+Theme, colors, folders, corners, fonts and everything else in pixelGram	Тэма, колеры, папкі, куты, шрыфты і ўсё астатняе ў pixelGram
+Reset all settings?	Скінуць усе налады?
+Every pixelGram setting goes back to its default. Your accounts, chats and passcode stay.	Усе налады pixelGram вернуцца да стандартных. Акаўнты, чаты і код-пароль застануцца.
+All settings were reset.	Усе налады скінуты.
+Updates	Абнаўленні
+Check for updates on start	Правяраць абнаўленні пры запуску
+Looks for a newer nightly build on GitHub.	Шукае новую начную зборку на GitHub.
+Settings imported.	Налады імпартаваны.
+Message database	База паведамленняў
+Language pack	Моўны пакет
+Logs	Логі
+Clearing…	Ачышчэнне…
+Clears downloaded media and files. Chats and messages stay, media downloads again when needed.	Выдаляе спампаваныя медыя і файлы. Чаты і паведамленні застануцца, медыя спампуюцца зноў пры неабходнасці.
+Could not create the chat.	Не ўдалося стварыць чат.
+New Channel	Новы канал
+New Group	Новая група
+Channel name	Назва канала
+Group name	Назва групы
+Description (optional)	Апісанне (неабавязкова)
+You can add members from the group after it is created.	Удзельнікаў можна дадаць пасля стварэння групы.
+Close search	Закрыць пошук
+Search messages	Пошук паведамленняў
+Clear	Ачысціць
+Search messages in	Шукаць паведамленні ў
+Searching…	Пошук…
+1 message found	Знойдзена 1 паведамленне
+{n} messages found	Знойдзена {n} {паведамленне|паведамленні|паведамленняў}
+Chats	Чаты
+Smileys & Emotion	Смайлы і эмоцыі
+People & Body	Людзі
+Animals & Nature	Жывёлы і прырода
+Food & Drink	Ежа і напоі
+Travel & Places	Падарожжы і месцы
+Activities	Актыўнасці
+Objects	Прадметы
+Symbols	Сімвалы
+Flags	Сцягі
+Menu	Меню
+Update available	Даступна абнаўленне
+Archived chats	Архіў
+Draft: 	Чарнавік: 
+You	Вы
+Lock pixelGram	Заблакіраваць pixelGram
+Unread	Непрачытаныя
+Mention	Згадка
+Mentions	Згадкі
+Unmuted	З гукам
+Bold	Тоўсты
+Italic	Курсіў
+Underline	Падкрэслены
+Strikethrough	Закрэслены
+Quote	Цытата
+Monospace	Монашырынны
+Spoiler	Схаваны тэкст
+Create link	Спасылка
+Date	Дата
+Leave a comment	Пакінуць каментар
+1 comment	1 каментар
+{n} comments	{n} {каментар|каментары|каментараў}
+Discussion	Абмеркаванне
+Comments	Каментарыі
+No comments here yet…	Каментароў пакуль няма…
+Join group	Далучыцца да групы
+Comment	Каментар
+Send	Адправіць
+Voice message	Галасавое паведамленне
+Sound	Гук
+Repeat	Паўтор
+Close player	Закрыць плэер
+Play	Прайграць
+Pause	Паўза
+Previous photo	Папярэдняе фота
+Next photo	Наступнае фота
+Photo	Фота
+Copy photo	Капіраваць фота
+Cut	Выразаць
+Paste	Уставіць
+Formatting	Фарматаванне
+Select All	Вылучыць усё
+Clear formatting	Прыбраць фарматаванне
+Insert	Уставіць
+Scroll to the newest message	Да новых паведамленняў
+Choose a wallpaper	Выберыце шпалеры
+No results	Нічога не знойдзена
+More reactions	Яшчэ рэакцыі
+OK	OK
+Dark	Цёмная
+Light	Светлая
+Shot	Здымак
+Preferences	Налады
+Show background	Паказваць фон
+Show date	Паказваць дату
+Show colorful replies	Каляровыя адказы
+Message	Паведамленне
+Select a chat to start messaging	Выберыце чат, каб пачаць зносіны
+Night	Ноч
+Saved	Захаваныя
+New chat	Новы чат
+New message	Новае паведамленне
+New group	Новая група
+New channel	Новы канал
+Signing in…	Уваход…
+Current account	Бягучы акаўнт
+Add Account	Дадаць акаўнт
+Accounts	Акаўнты
+Video	Відэа
+Can't play this video	Не ўдаецца прайграць відэа
+Mute	Без гуку
+Add to folder	У папку
+Open in new window	Адкрыць у новым акне
+Unmute	Уключыць гук
+View profile	Профіль
+To beginning	У пачатак
+Unpin	Адмацаваць
+Pin	Замацаваць
+Unarchive	З архіва
+Archive	У архіў
+Unblock bot	Разблакіраваць бота
+Unblock user	Разблакіраваць
+Stop and block bot	Спыніць і заблакіраваць
+Block user	Заблакіраваць
+Clear history	Ачысціць гісторыю
+Delete chat	Выдаліць чат
+Leave channel	Пакінуць канал
+Leave group	Пакінуць групу
+Clear history?	Ачысціць гісторыю?
+Delete chat?	Выдаліць чат?
+All messages in this chat will be deleted for you.	Усе паведамленні ў гэтым чаце будуць выдалены для вас.
+The chat will be removed from your chat list.	Чат будзе выдалены са спісу.
+They won't be able to message you.	Яны не змогуць пісаць вам.
+Block	Заблакіраваць
+View stickers	Стыкеры
+View sticker	Стыкер
+View theme	Тэма
+View background	Фон
+Open bot	Адкрыць бота
+Send message	Напісаць
+View channel	Адкрыць канал
+View group	Адкрыць групу
+Boost	Буст
+View message	Адкрыць паведамленне
+Join	Далучыцца
+Open app	Адкрыць праграму
+Add folder	Дадаць папку
+View story	Гісторыя
+Show in folder	Паказаць у папцы
+Copy text	Капіраваць тэкст
+Copy file path	Капіраваць шлях
+Copy Link	Капіраваць спасылку
+Copy Callback Data	Капіраваць callback data
+Select	Выбраць
+Delete message?	Выдаліць паведамленне?
+Stickers	Стыкеры
+Share stickers	Падзяліцца стыкерамі
+Copy link	Капіраваць спасылку
+1 Star	1 зорка
+{n} Stars	{n} {зорка|зоркі|зорак}
+From	Ад
+To	Каму
+Price	Цана
+Can be converted to	Можна абмяняць на
+Upgrade	Палепшыць
+Refunded	Вернуты
+Upgraded to a collectible	Палепшаны да калекцыйнага
+Converted to Stars	Абменяны на зоркі
+Shown on the profile	Паказаны ў профілі
+Not shown on the profile	Не паказаны ў профілі
+Status	Статус
+Sender	Адпраўнік
+Hidden from others	Схавана ад іншых
+Owner	Уладальнік
+Number	Нумар
+Model	Мадэль
+Symbol	Сімвал
+Backdrop	Фон
+Value	Кошт
+Stars	Зоркі
+Paid	Аплачана
+Transaction	Транзакцыя
+Duration	Працягласць
+Gift	Падарунак
+Import settings?	Імпартаваць налады?
+Import	Імпарт
+Pin message	Замацаваць паведамленне
+Would you like to pin this message?	Замацаваць гэта паведамленне?
+Notify all subscribers	Апавясціць усіх падпісчыкаў
+Notify all members	Апавясціць усіх удзельнікаў
+Search in chat	Пошук па чаце
+Chat menu	Меню чата
+UNBLOCK	РАЗБЛАКАВАЦЬ
+JOIN CHANNEL	ПАДПІСАЦЦА
+JOIN GROUP	ДАЛУЧЫЦЦА ДА ГРУПЫ
+UNMUTE	УКЛЮЧЫЦЬ ГУК
+MUTE	БЕЗ ГУКУ
+Forwarded from	Пераслана ад
+Views	Прагляды
+Pinned	Замацавана
+Edited	Зменена
+Editing	Рэдагаванне
+Attach files	Прымацаваць файлы
+Add a caption	Дадаць подпіс
+Bot keyboard	Клавіятура бота
+Forward to…	Пераслаць…
+Search chats	Пошук чатаў
+Send files	Адправіць файлы
+File	Файл
+Add files	Дадаць файлы
+Audio	Аўдыя
+Canceled call	Адменены званок
+Missed call	Прапушчаны званок
+Declined call	Адхілены званок
+Outgoing call	Зыходны званок
+Incoming call	Уваходны званок
+Final results	Вынікі
+Anonymous quiz	Ананімная вікторына
+Quiz	Вікторына
+Anonymous poll	Ананімнае апытанне
+Public poll	Публічнае апытанне
+1 vote	1 голас
+{n} votes	{n} {голас|галасы|галасоў}
+Vote	Галасаваць
+Retract vote	Адмяніць голас
+Collectible gift	Калекцыйны падарунак
+View	Адкрыць
+Can't open this file	Не ўдаецца адкрыць файл
+Forward message without sender	Пераслаць без аўтара
+Cancel forwarding	Скасаваць перасылку
+Forward Message	Пераслаць паведамленне
+Show Sender Name	Паказваць адпраўніка
+Hide Sender Name	Хаваць адпраўніка
+Show Caption	Паказаць подпіс
+Hide Caption	Схаваць подпіс
+Change Recipient	Змяніць атрымальніка
+Do Not Forward	Не пераслаць
+You can remove the sender's name so that this message will look like it was sent by you.	Можна прыбраць імя адпраўніка, і паведамленне будзе выглядаць як адпраўленае вамі.
+Drop files here	Перацягніце файлы сюды
+to send them as documents	каб адправіць як дакументы
+Drop images here	Перацягніце выявы сюды
+to send them without compression	каб адправіць без сціскання
+Drop photos here	Перацягніце фота сюды
+to send them in a quick way	каб хутка адправіць
+Photos	Фота
+Files	Файлы
+Voice	Галасавыя
+Nothing here yet	Тут пакуль нічога няма
+Open link	Адкрыць спасылку
+Open	Адкрыць
+Go to message	Да паведамлення
+No groups in common	Няма агульных груп
+Saved Messages	Захаваныя паведамленні
+My Notes	Мае нататкі
+Author Hidden	Аўтар схаваны
+Chat	Чат
+Favorites	Абраныя
+Recently used	Нядаўнія
+Send without sound	Адправіць без гуку
+Schedule message	Адкласці
+Send when online	Адправіць, калі будзе ў сетцы
+Remove from Favorites	Прыбраць з абраных
+Add to Favorites	У абраныя
+View Sticker Set	Набор стыкераў
+Remove from Recent	Прыбраць з нядаўніх
+Search GIFs	Пошук GIF
+Send at	Адправіць у
+Schedule	Запланаваць
+What can this bot do?	Што ўмее гэты бот?
+Start	Запусціць
+Hold to record a voice message	Затрымайце, каб запісаць галасавое
+Hold to record audio. Click to switch to video.	Затрымайце для запісу голасу. Націсніце, каб пераключыць на відэа.
+Hold to record video. Click to switch to audio.	Затрымайце для запісу відэа. Націсніце, каб пераключыць на голас.
+Video messages aren't supported yet	Відэапаведамленні пакуль не падтрымліваюцца
+Slide to cancel	Налева — адмена
+No recent calls.	Нядаўніх званкоў няма.
+Making calls is not supported yet, this is your call history.	Званкі пакуль не падтрымліваюцца, гэта ваша гісторыя званкоў.
+Outgoing	Зыходны
+Missed	Прапушчаны
+Incoming	Уваходны
+You have no contacts yet.	У вас пакуль няма кантактаў.
+Nothing found.	Нічога не знойдзена.
+Mutual contact: you're in their contacts too	Узаемны кантакт: вы таксама ў яго кантактах
+Mutual contact	Узаемны кантакт
+Waiting for network…	Чаканне сеткі…
+Connecting to proxy…	Падключэнне да праксі…
+Connecting…	Падключэнне…
+Updating…	Абнаўленне…
+Telegram is taking too long to respond. Try again.	Telegram доўга не адказвае. Паспрабуйце яшчэ раз.
+last seen recently	быў(ла) нядаўна
+last seen within a week	быў(ла) на гэтым тыдні
+last seen within a month	быў(ла) у гэтым месяцы
+last seen a long time ago	быў(ла) даўно
+last seen just now	быў(ла) толькі што
+online	у сетцы
+Comments are unavailable	Каментарыі недаступныя
+Anonymous	Ананім
+Copied	Скапіравана
+This button isn't supported yet	Гэтая кнопка пакуль не падтрымліваецца
+Invalid phone number. Check the country code and number.	Няправільны нумар. Праверце код краіны і нумар.
+This phone number is banned in Telegram.	Гэты нумар заблакіраваны ў Telegram.
+Wrong code. Try again.	Няправільны код. Паспрабуйце яшчэ раз.
+The code has expired. Request a new one.	Тэрмін дзеяння кода скончыўся. Запытайце новы.
+Enter the code.	Увядзіце код.
+Wrong password.	Няправільны пароль.
+Too many attempts. Please wait a bit and try again.	Зашмат спробаў. Пачакайце трохі і паспрабуйце зноў.
+The API ID / hash are not valid. Check them on my.telegram.org.	API ID / hash несапраўдныя. Праверце іх на my.telegram.org.
+Something went wrong.	Нешта пайшло не так.
+Accept	Прыняць
+Download failed	Не ўдалося спампаваць
+Unknown error	Невядомая памылка
+Install failed	Не ўдалося ўстанавіць
+Downloads	Загрузкі
+No microphone found	Мікрафон не знойдзены
+Recording failed	Не ўдалося запісаць
+Private chats	Асабістыя чаты
+Forums	Форумы
+There is no translation to this language yet	Перакладу на гэту мову пакуль няма
+{n} selected	Вылучана: {n}
+Forward {n}	Пераслаць {n}
+Delete {n}	Выдаліць {n}
+Shot {n}	Здымак {n}
+{n} chats	{n} {чат|чаты|чатаў}
+{n} days	{n} {дзень|дні|дзён}
+{n} months	{n} {месяц|месяцы|месяцаў}
+Version {n}.{n}.{n}	Версія {n}.{n}.{n}
+Pinned message	Замацаванае паведамленне
+Pinned message #{n}	Замацаванае паведамленне №{n}
+Unread messages	Непрачытаныя паведамленні
+Mark as read	Прочытана
+Wallpapers	Шпалеры
+Recent	Нядаўнія
+GIF	GIF
+Edit profile	Змяніць профіль
+Window title bar	Загаловак акна
+Show chat name	Назва чата
+Show active account	Актыўны акаўнт
+Total unread count	Агульная колькасць непрачытаных
+Use system window frame	Сістэмная рамка акна
+Applies after restarting pixelGram.	Ужывецца пасля перазапуску pixelGram.
+System integration	Інтэграцыя з сістэмай
+Show tray icon	Іконка ў трэі
+Use monochrome icon	Манахромная іконка
+Launch pixelGram when system starts	Запускаць pixelGram пры старце сістэмы
+Launch minimized	Запускаць згорнутым
+pixelGram starts in the tray: notifications work, the window opens from the tray icon.	pixelGram запускаецца ў трэі: апавяшчэнні працуюць, акно адкрываецца з іконкі ў трэі.
+Save to GIFs	Захаваць у GIF
+Saved to GIFs	Захавана ў GIF
+Couldn't save the GIF	Не ўдалося захаваць GIF
+Friend of pixelGram	Сябра pixelGram
+Release to cancel	Адпусціце для адмены
+Reactions	Рэакцыі
+Always big reactions	Заўсёды вялікія рэакцыі
+Every reaction you set plays the big effect, like a long press.	Кожная рэакцыя ставіцца з вялікім эфектам, як пры доўгім націсканні.
+Link	Спасылка
+Description	Апісанне
+Open	Адкрыць
+Verified	Пацверджаны
+Cursor	Курсор
+The text cursor in the message field.	Тэкставы курсор у полі ўводу паведамлення.
+Liquid cursor	Вадкі курсор
+The cursor stretches like a drop when it moves.	Курсор цягнецца кропляй пры руху.
+Smooth cursor	Плаўны курсор
+The cursor glides to its new place instead of jumping.	Курсор плаўна пераяжджае, а не скача.
+Cursor blinking	Мільгценне курсора
+Cursor stretch	Расцягненне курсора
+Handle stretch	Расцягненне хвосціка
+Side pull	Бакавое сцяжэнне
+Cursor speed	Хуткасць курсора
+Cursor width	Шырыня курсора
+Blink cycle	Перыяд мільгцення
+Blink smoothness	Плаўнасць мільгцення
+1 gift	1 падарунак
+{n} gifts	{n} {падарунак|падарункі|падарункаў}
+Owner	Уладальнік
+Add to contacts	Дадаць у кантакты
+Edit contact	Змяніць кантакт
+Delete contact	Выдаліць кантакт
+Only you will see this name. They stay out of your contacts.	Гэта імя бачыце толькі вы. У кантакты чалавек не дадаецца.
+Restore original name	Вярнуць зыходнае імя
+Restore window size and position	Запамінаць памер і палажэнне акна
+Empty chat area	Пустая вобласць чата
+Material shapes	Фігуры Material
+Shapes behind the hint when no chat is open.	Фігуры за падказкай, калі чат не адкрыты.
+typing…	піша…
+recording a voice message	запісвае галасавое
+sending a voice message	адпраўляе галасавое
+recording a video message	запісвае відэапаведамленне
+sending a video message	адпраўляе відэапаведамленне
+recording a video	запісвае відэа
+sending a video	адпраўляе відэа
+sending a photo	адпраўляе фота
+sending a file	адпраўляе файл
+choosing a sticker	выбірае стыкер
+choosing a location	выбірае месца
+choosing a contact	выбірае кантакт
+playing a game	грае
+watching	глядзіць на
+Copy emoji	Капіраваць эмодзі
+Search emoji	Пошук эмодзі
+Search stickers	Пошук стыкераў
+Nothing found	Нічога не знойдзена
+Animated cursor	Анімаваны курсор
+pixelGram draws its own animated cursor.	pixelGram малюе ўласны анімаваны курсор.
+Cursor style	Стыль курсора
+Liquid	Вадкі
+Kitty trail	Шлейф kitty
+A trail follows the cursor on big jumps, the same way the kitty terminal does it.	Пры вялікіх скачках за курсорам цягнецца шлейф, як у тэрмінале kitty.
+Trail front	Пачатак шлейфа
+Trail end	Канец шлейфа
+Trail start distance	Дыстанцыя запуску шлейфа
+START	ЗАПУСЦІЦЬ
+Open this link?	Адкрыць гэтую спасылку?
+Open this file?	Адкрыць гэты файл?
+Open anyway	Усё роўна адкрыць
+An admin has to approve your request.	Заяўку мусіць ухваліць адміністратар.
+Request to join	Падаць заяўку
+Join channel	Далучыцца да канала
+Document	Дакумент
+Poll	Апытанне
+Checklist	Чэкліст
+Article	Артыкул
+Attach	Прымацаваць
+Telegram Premium needed	Патрэбен Telegram Premium
+New poll	Новае апытанне
+Question	Пытанне
+Ask a question	Задайце пытанне
+Add Description (optional)	Апісанне (неабавязкова)
+Poll options	Варыянты адказу
+Add an option…	Дадаць варыянт…
+Show Who Voted	Паказваць тых, хто прагаласаваў
+Display voter name on each option.	Імёны тых, хто прагаласаваў, бачныя каля кожнага варыянта.
+Allow Multiple Answers	Некалькі адказаў
+Voters can select more than one option.	Можна выбраць больш за адзін варыянт.
+Allow Adding Options	Дадаванне варыянтаў
+Participants can suggest new options.	Удзельнікі могуць прапаноўваць варыянты.
+Allow Revoting	Перагаласаванне
+Voters can change their vote.	Можна змяніць свой галас.
+Shuffle Options	Перамешваць варыянты
+Answers appear in random order for each voter.	Варыянты паказваюцца кожнаму ў выпадковым парадку.
+Set Correct Answer	Правільны адказ
+Mark one or more options as the right answer.	Адзначце адзін альбо некалькі правільных варыянтаў.
+Explanation (optional)	Тлумачэнне (неабавязкова)
+Restrict to Subscribers	Толькі для падпісчыкаў
+Only subscribers who joined 24+ hours ago can vote.	Галасуюць толькі падпісчыкі, якія далучыліся больш за суткі таму.
+Limit by Country	Абмежаваць па краінах
+Only users from selected countries can vote.	Галасуюць толькі карыстальнікі з выбраных краін.
+Choose countries	Выбраць краіны
+Countries	Краіны
+Limit Duration	Абмежаваць час
+Automatically close the poll at a set time.	Апытанне закрыецца аўтаматычна ў патрэбны час.
+New Checklist	Новы чэкліст
+Title	Загаловак
+Add a task…	Дадаць задачу…
+Allow Others to Add Tasks	Іншыя могуць дадаваць задачы
+Allow Others to Mark As Done	Іншыя могуць адзначаць выкананне
+Send location	Адправіць геапазіцыю
+Latitude, longitude	Шырата, даўгата
+Check on the map	Паглядзець на карце
+Music from your profile	Музыка з вашага профілю
+Add music to your profile to send it from here.	Дадайце музыку ў профіль, каб адпраўляць яе адсюль.
+New article	Новы артыкул
+Write something…	Напішыце нешта…
+Write with AI	Напісаць з ШІ
+Read the full article	Чытаць артыкул цалкам
+Heading	Загаловак раздзела
+Subheading	Падзагаловак
+Text	Тэкст
+Formula	Формула
+Table	Табліца
+Bulleted list	Маркіраваны спіс
+Numbered list	Нумараваны спіс
+Code block	Блок кода
+Copy code	Капіраваць код
+Pullquote	Вынасная цытата
+Footer	Падвал
+Text style	Стыль тэксту
+Media	Медыя
+video	відэа
+Settings style	Стыль наладаў
+Material You	Material You
+Expressive groups the sections into segmented cards. Material You shows a flat list with a highlighted pill, like Android settings.	Expressive збірае раздзелы ў сегментаваныя карткі. Material You — плоскі спіс з падсвечанай пілюляй, як у наладах Android.
+last seen {n} min ago	быў(ла) {n} {хвіліну|хвіліны|хвілін} таму
+last seen today at {n}:{n}	быў(ла) сёння ў {n}:{n}
+last seen yesterday at {n}:{n}	быў(ла) учора ў {n}:{n}
+last seen {n}.{n}.{n} at {n}:{n}	быў(ла) {n}.{n}.{n} у {n}:{n}
+bot	бот
+Couldn't edit the message	Не ўдалося змяніць паведамленне
+Side menu	Бакавое меню
+Over the chats	Паверх чатаў
+Push aside	Ссоўваць чаты
+Over the chats keeps the window still and dims it. Push aside moves the chats to make room for the menu.	Паверх чатаў — меню адкрываецца над зацемненым акном. Ссоўваць чаты — чаты ад'язджаюць управа і вызваляюць месца для меню.
+Add members	Дадаванне ўдзельнікаў
+Add new admins	Прызначэнне адміністратараў
+Admin actions from the last 48 hours.	Дзеянні адміністратараў за апошнія 48 гадзін.
+Admin rights	Правы адміністратара
+Admin title	Званне
+Administrators	Адміністратары
+Ban	Заблакіраваць
+Ban users	Блакіраванне карыстальнікаў
+Banned	Заблакіраваны
+Change chat info	Змяненне інфармацыі
+Closed	Закрыта
+Create topics	Стварэнне тэм
+Delete all their messages	Выдаліць усе яго паведамленні
+Delete messages	Выдаленне паведамленняў
+Delete stories of others	Выдаленне чужых гісторый
+Dismiss admin	Разжалаваць
+Edit admin rights	Змяніць правы адміністратара
+Edit member tags	Змяненне тэгаў удзельнікаў
+Edit messages of others	Змяненне чужых паведамленняў
+Edit own tag	Змяненне ўласнага тэга
+Edit restrictions	Змяніць абмежаванні
+Edit stories of others	Змяненне чужых гісторый
+Embed links	Папярэдні прагляд спасылак
+Exceptions	Выключэнні
+Invite users via link	Запрашэнне па спасылцы
+Load more	Загрузіць яшчэ
+Manage	Кіраванне
+Manage channel	Кіраванне каналам
+Manage direct messages	Кіраванне асабістымі паведамленнямі
+Manage group	Кіраванне групай
+Manage topics	Кіраванне тэмамі
+Manage video chats	Кіраванне відэачатамі
+Member tag	Тэг удзельніка
+Members	Удзельнікі
+Members can send one message per this interval.	Удзельнікі змогуць адпраўляць адно паведамленне за гэты інтэрвал.
+Name and description	Назва і апісанне
+New topic	Новая тэма
+No messages here yet…	Тут пакуль няма паведамленняў…
+Nobody here	Тут нікога няма
+Nothing happened lately	Апошнім часам нічога не адбывалася
+Permissions	Дазволы
+Pin messages	Замацаванне паведамленняў
+Post messages	Публікацыя паведамленняў
+Post stories	Публікацыя гісторый
+Preview	Папярэдні прагляд
+Promote	Прызначыць
+Promote to admin	Прызначыць адміністратарам
+Recent actions	Нядаўнія дзеянні
+Remain anonymous	Ананімнасць
+Remove from channel	Выдаліць з канала
+Remove from group	Выдаліць з групы
+Remove restrictions	Зняць абмежаванні
+Removed users	Выдаленыя карыстальнікі
+Restrict	Абмежаваць
+Restrictions	Абмежаванні
+Save tag	Захаваць тэг
+Send music	Адпраўка музыкі
+Send photos	Адпраўка фота
+Send polls	Адпраўка апытанняў
+Send stickers and GIFs	Адпраўка стыкераў і GIF
+Send text messages	Адпраўка паведамленняў
+Send video messages	Адпраўка відэапаведамленняў
+Send videos	Адпраўка відэа
+Send voice messages	Адпраўка галасавых
+Since	З
+Slow mode	Павольны рэжым
+Split the group into topics, each with its own messages.	Падзяліць групу на тэмы, у кожнай свае паведамленні.
+Subscribers	Падпісчыкі
+The title is set in the member card after saving.	Званне задаецца ў картцы ўдзельніка пасля захавання.
+They won't be able to come back through invite links.	Карыстальнік не зможа вярнуцца па запрашальнай спасылцы.
+This topic is closed	Тэма закрыта
+To add an administrator, open Members and pick someone.	Каб дадаць адміністратара, адкрыйце «Удзельнікі» і выберыце чалавека.
+Topic name	Назва тэмы
+Topics	Тэмы
+Topics need a supergroup	Для тэм патрэбна супергрупа
+Unban	Разблакіраваць
+What can members of this group do?	Што могуць удзельнікі гэтай групы?
+What can this admin do?	Што можа гэты адміністратар?
+You can't change anything for this member.	Вы не можаце нічога змяніць для гэтага ўдзельніка.
+owner	уладальнік
+admin	адмін
+banned	заблакіраваны
+restricted	абмежаваны
+restricted, left	абмежаваны, выйшаў
+You don't have the rights to do this.	У вас няма правоў на гэта дзеянне.
+Only the admin who promoted this member can change them.	Змяніць гэтага ўдзельніка можа толькі той адміністратар, які яго прызначыў.
+This chat has too many administrators.	У гэтым чаце зашмат адміністратараў.
+This user's privacy settings don't allow this.	Налады прыватнасці карыстальніка не дазваляюць гэта зрабіць.
+Nothing changed.	Нічога не змянілася.
+Received Gift	Атрыманы падарунак
+Unknown sender	Невядомы адпраўнік
+This gift is visible on your profile.	Гэты падарунак бачны ў вашым профілі.
+This gift is hidden from your profile.	Гэты падарунак схаваны з вашага профілю.
+Show	Паказаць
+Hide from profile	Схаваць з профілю
+Show on profile	Паказаць у профілі
+Convert to {n} Stars	Абмяняць на {n} {зорку|зоркі|зорак}
+Convert to 1 Star	Абмяняць на 1 зорку
+Convert to Stars?	Абмяняць на зоркі?
+Convert	Абмяняць
+The gift will disappear from your profile and you will get {n} Stars. This can't be undone.	Падарунак знікне з профілю, а вы атрымаеце {n} {зорку|зоркі|зорак}. Гэта дзеянне нельга адмяніць.
+Reply privately…	Адказаць асабіста…
+Reply sent	Адказ адпраўлены
+{n} views	{n} {прагляд|прагляды|праглядаў}
+No views yet	Праглядаў пакуль няма
+Like	Падабаецца
+Unlike	Прыбраць адзнаку
+Undo	Адрабіць
+Redo	Паўтарыць
+List	Спіс
+Caption	Подпіс
+What should the article be about?	Пра што будзе артыкул?
+Error	Памылка
+Divider	Раздзельнік
+Remove photo	Прыбраць фота
+Attach photo	Прымацаваць фота
+Remove option	Выдаліць варыянт
+You have added the maximum number of options.	Дададзена максімальная колькасць варыянтаў.
+Remove task	Выдаліць задачу
+Checklists	Чэклісты
+Badge text	Тэкст значкі
+Reset badge	Скінуць значку
+Save badge	Захаваць значку
+Checksum mismatch	Кантрольная сума не супадае
+Library not found in the archive	Бібліятэка не знойдзена ў архіве
+Downloading call components…	Загрузка кампанентаў званкоў…
+Requesting…	Запыт…
+Ringing…	Выклік…
+Incoming video call	Уваходны відэазванок
+Exchanging encryption keys…	Абмен ключамі шыфравання…
+Call ended	Званок завершаны
+Decline	Адхіліць
+Turn camera off	Выключыць камеру
+Turn camera on	Уключыць камеру
+End call	Завяршыць званок
+Stop sharing	Спыніць дэманстрацыю
+Share screen	Дэманстрацыя экрана
+Nothing to share	Няма чаго паказваць
+Calls aren't available on this device	Званкі недаступныя на гэтай прыладзе
+Call declined	Званок адхілены
+No answer	Няма адказу
+Disconnected	Злучэнне перарвана
+Couldn't connect	Не ўдалося падключыцца
+Couldn't start the call	Не ўдалося пачаць званок
+Telegram doesn't share this list	Telegram не паказвае гэты спіс
+Delete for everyone	Выдаліць для ўсіх
+Call	Патэлефанаваць
+Video call	Відэазванок
+All Gifts	Усе падарункі
+Add Collection	Дадаць калекцыю
+No gifts here yet	Тут пакуль няма падарункаў
+New collection	Новая калекцыя
+Collection name	Назва калекцыі
+Not found	Не знойдзена
+Notifications for chats	Апавяшчэнні з чатаў
+Events	Падзеі
+Contact joined Telegram	Кантакт далучыўся да Telegram
+Pinned messages	Замацаваныя паведамленні
+Badge counter	Лічыльнік на значцы
+Include muted chats in unread count	Улічваць чаты без гуку ў лічыльніку непрачытаных
+Include muted chats in folder counters	Улічваць чаты без гуку ў лічыльніках папак
+Count unread messages	Лічыць непрачытаныя паведамленні
+Use system notifications	Сістэмныя апавяшчэнні
+Respect system Focus mode	Улічваць сістэмны рэжым «Не турбаваць»
+No pop-ups or sounds while Do Not Disturb is on.	Без усплывальных акон і гукаў, пакуль уключаны рэжым «Не турбаваць».
+Display for notifications	Экран для апавяшчэнняў
+Location on the screen	Размяшчэнне на экране
+Notifications count	Колькасць апавяшчэнняў
+Show notifications from	Паказваць апавяшчэнні з
+All accounts	Усіх акаўнтаў
+Turn this off if you want to receive notifications only from the account you are currently using.	Выключыце, каб атрымліваць апавяшчэнні толькі з бягучага акаўнта.
+Global settings	Агульныя налады
+Desktop notifications	Апавяшчэнні на працоўным стале
+Flash the taskbar icon	Мільгаць іконкай на панэлі задач
+Allow sound	Дазволіць гук
+Volume	Гучнасць
+Enter the code you received.	Увядзіце атрыманы код.
+All Stories	Усе гісторыі
+Add Album	Дадаць альбом
+No stories here yet	Тут пакуль няма гісторый
+New album	Новы альбом
+Album name	Назва альбома
+Story Archive	Архіў гісторый
+You haven't posted any stories yet	Вы яшчэ не публікавалі гісторый
+This story isn't supported yet	Гэтая гісторыя пакуль не падтрымліваецца
+Live	Жывыя
+Add image or video	Дадаць фота або відэа
+Stories	Гісторыі
+This collectible wasn't found	Калекцыйны падарунак не знойдзены
+Link copied	Спасылка скапіравана
+Quantity	Колькасць
+Uncommon	Незвычайны
+Rare	Рэдкі
+Epic	Эпічны
+Legendary	Легендарны
+Hold to record a video message	Затрымайце, каб запісаць кружок
+Slide up to lock	Правядзіце ўверх, каб замацаваць
+Hold to record a voice message, click for a video message	Затрымайце для галасавога, націсніце для кружка
+Hold to record a video message, click for a voice message	Затрымайце для кружка, націсніце для галасавога
+Paste coordinates or a map link, for example 55.7539, 37.6208.	Устаўце каардынаты альбо спасылку на карту, напрыклад 55.7539, 37.6208.
+API ID	API ID
+API hash	API hash
+We've sent the code in Telegram on your other device.	Мы адправілі код у Telegram на іншай вашай прыладзе.
+We've sent the code by SMS.	Мы адправілі код па SMS.
+We're calling you with the code.	Мы тэлефануем вам, каб прадыктаваць код.
+We've sent the code with a missed call.	Мы адправілі код прапушчаным звонкам.
+We've sent the code on Fragment.	Мы адпраўце код на Fragment.
+Too many attempts. Try again in {n}:{n}	Зашмат спробаў. Паўторыце праз {n}:{n}
+Two-step verification is on. Hint:	Уключана двухэтапная праверка. Падказка:
+{n} more digit	Яшчэ {n} {лічба|лічбы|лічбаў}
+{n} more digits	Яшчэ {n} {лічба|лічбы|лічбаў}
+This sign-in step is not supported yet. Finish it in another Telegram app.	Гэты крок уваходу пакуль не падтрымліваецца. Завяршыце яго ў іншай праграме Telegram.
+Discuss	Абмеркаванне
+Read all mentions	Прочытаць усе згадкі
+Read all reactions	Прочытаць усе рэакцыі
+Next unread mention	Наступная згадка
+Next unread reaction	Наступная рэакцыя
+Blocked users	Заблакіраваныя
+No blocked users	Няма заблакіраваных
+Unblock	Разблакіраваць
+Show more	Паказаць яшчэ
+None	Няма
+Blocked users can't send you messages or add you to groups. They will not see your profile photos, stories, online and last seen status.	Заблакіраваныя карыстальнікі не могуць пісаць вам і дадаваць вас у групы. Яны не ўбачаць вашыя фота профілю, гісторыі, статус «у сетцы» і час апошняга візіту.
+Auto-delete	Аўтавыдаленне
+Auto-delete messages	Аўтавыдаленне паведамленняў
+Automatically delete new messages sent in this chat after a certain period of time.	Аўтаматычна выдаляць новыя паведамленні ў гэтым чаце праз выбраны час.
+Automatically delete messages in new chats you start after a certain period of time.	Аўтаматычна выдаляць паведамленні ў новых чатах, якія вы пачынаеце, праз выбраны час.
+{n} sec	{n} с
+{n} min	{n} мін
+{n} h	{n} г
+1 week	1 тыдзень
+2 weeks	2 тыдні
+1 month	1 месяц
+3 months	3 месяцы
+6 months	6 месяцаў
+1 year	1 год
+Save as image	Захаваць як выяву
+Delete sticker	Выдаліць стыкер
+Invite links	Спасылкі-запрашэнні
+Primary link	Асноўная спасылка
+Additional links	Дадатковыя спасылкі
+Create a new link	Стварыць новую спасылку
+You can create additional invite links that have a limited time or number of uses, or that need admin approval.	Можна стварыць дадатковыя спасылкі з абмежаваннем па часе альбо колькасці выкарыстанняў, альбо з ухваленнем адміністратара.
+Revoked links	Адкліканыя спасылкі
+Revoke link	Адклікаць спасылку
+The current primary link will stop working and a new one will be created.	Бягучая асноўная спасылка перастане працаваць, замест яе будзе створана новая.
+This link will stop working. Anyone who has it won't be able to join.	Спасылка перастане працаваць. Тых, у каго яна ёсць, не змогуць далучыцца.
+Revoke	Адклікаць
+Share link	Падзяліцца спасылкай
+Edit link	Змяніць спасылку
+Delete link	Выдаліць спасылку
+New link	Новая спасылка
+Link name (optional)	Назва спасылкі (неабавязкова)
+Request admin approval	Ухваленне адміністратара
+New members will need to be approved by an admin.	Новых удзельнікаў мусіць ухваліць адмін.
+Limit by time period	Абмежаваць па часе
+Limit by number of users	Абмежаваць па колькасці ўдзельнікаў
+No limit	Без абмежаванняў
+Never	Ніколі
+1 day	1 дзень
+{n} joined	{n} далучыліся
+{n} requests	{n} {заяўка|заяўкі|заяўак}
+{n} left	засталося {n}
+expired	сплынула
+until {date}	да {date}
+{n} member	{n} {удзельнік|удзельнікі|удзельнікаў}
+{n} members	{n} {удзельнік|удзельнікі|удзельнікаў}
+{n} subscriber	{n} {падпісчык|падпісчыкі|падпісчыкаў}
+{n} subscribers	{n} {падпісчык|падпісчыкі|падпісчыкаў}
+Secret chat	Сакрэтны чат
+Encryption key	Ключ шыфравання
+Start secret chat	Пачаць сакрэтны чат
+Waiting for the contact to get online…	Чакаем, пакуль суразмоўца з'явіцца ў сетцы…
+Secret chat cancelled	Сакрэтны чат адменены
+If this image and text look the same on {name}'s device, your chat is 100% secure.	Калі гэтая выява і тэкст такія ж, як на прыладзе {name}, ваш чат абаронены на 100%.
+Chat theme	Тэма чата
+No theme	Без тэмы
+Choose wallpaper	Выбраць шпалеры
+Reset wallpaper	Скінуць шпалеры
+The theme and wallpaper are shown to both you and your contact.	Тэму і шпалеры ўбачаць і вы, і суразмоўца.
+Wear	Надзець
+Take off	Зняць
+Transfer	Перадаць
+Sell	Прадаць
+Change price	Змяніць цану
+Remove from sale	Зняць з продажу
+Share	Падзяліцца
+Transfer gift?	Перадаць падарунак?
+Sell gift	Прадаць падарунак
+Price in Stars	Цана ў зорках
+Enter a number of Stars	Увядзіце колькасць зорак
+Upgrade gift	Палепшыць падарунак
+Keep sender's name and comment	Захаваць імя адпраўніка і каментар
+Upgrade for free	Палепшыць бясплатна
+Upgrade for {n} Stars	Палепшыць за {n} {зорку|зоркі|зорак}
+Turn your gift into a unique collectible that you can wear, sell or transfer.	Пераўтварыце падарунак ва ўнікальны калекцыйны, які можна надзець, прадаць альбо перадаць.
+This gift can't be worn	Гэты падарунак нельга надзець
+Upgrade failed	Не ўдалося палепшыць
+Mini apps	Міні-праграмы
+Spoof client as Android	Прыкідвацца кліентам Android
+Mini apps see pixelGram as Telegram for Android. Some apps unlock mobile-only features.	Міні-праграмы бачаць pixelGram як Telegram для Android. Некаторыя адкрываюць функцыі, даступныя толькі на тэлефонах.
+Reload page	Перазагрузіць
+Left-click on the photo to edit.	Націсніце левай кнопкай на фота, каб змяніць.
+High Quality	Высокая якасць
+Hide with Spoiler	Схаваць пад спойлер
+Rotate	Павярнуць
+Mirror	Адлюстраваць
+Original	Зыходнае
+Free	Свабодна
+Pen	Ручка
+Marker	Маркер
+Blur	Размыццё
+Eraser	Гумка
+Brush size	Памер пэндзля
+Draw	Маляванне
+Sticker	Стыкер
+Shapes	Фігуры
+Rectangle	Прамавугольнік
+Star	Зорка
+Bubble	Бурбалка
+Filled	З заліўкай
+Couldn't open this photo	Не ўдалося адкрыць гэта фота
+Add text	Дадаць тэкст
+Edit text	Змяніць тэкст
+Color	Колер
+{n} photo	{n} фота
+{n} photos	{n} фота
+{n} video	{n} відэа
+{n} videos	{n} відэа
+{n} file	{n} {файл|файлы|файлаў}
+{n} files	{n} {файл|файлы|файлаў}
+{n} media file	{n} {медыяфайл|медыяфайлы|медыяфайлаў}
+{n} media files	{n} {медыяфайл|медыяфайлы|медыяфайлаў}
+{n} GIF	{n} GIF
+{n} GIFs	{n} GIF
+Input	Увод
+Capitalize sentences	Вялікая літара ў пачатку сказа
+The first letter of each sentence becomes a capital letter as you type.	Першая літара кожнага сказа робіцца вялікай падчас набору.
+Video chat	Відэачат
+Live stream	Трансляцыя
+Start video chat	Пачаць відэачат
+Start live stream	Пачаць трансляцыю
+Start video chat?	Пачаць відэачат?
+Start live stream?	Пачаць трансляцыю?
+Members of this group will be able to join the video chat.	Удзельнікі групы змогуць далучыцца да відэачата.
+Subscribers will be able to watch and listen to your live stream.	Падпісчыкі змогуць глядзець і слухаць вашу трансляцыю.
+Stream with other apps	Трансляцыя праз іншыя праграмы
+Use OBS or another app to stream over RTMP.	Выкарыстоўвайце OBS альбо іншую праграму для трансляцыі па RTMP.
+Paste these into your streaming app. Keep the stream key secret.	Устаўце гэтыя даныя ў праграму для трансляцый. Нікому не паведамляйце ключ трансляцыі.
+Server URL	URL сервера
+Stream key	Ключ трансляцыі
+Couldn't get the stream key	Не ўдалося атрымаць ключ трансляцыі
+No one is here yet	Пакуль нікога няма
+{n} watching	{n} {глядач|глядачы|глядачоў}
+{n} participant	{n} {удзельнік|удзельнікі|удзельнікаў}
+{n} participants	{n} {удзельнік|удзельнікі|удзельнікаў}
+Watch	Глядзець
+Join call	Далучыцца да званка
+End live stream?	Завяршыць трансляцыю?
+End video chat?	Завяршыць відэачат?
+The live stream will end for all viewers.	Трансляцыя завершыцца для ўсіх глядачоў.
+The video chat will end for all participants.	Відэачат завершыцца для ўсіх удзельнікаў.
+End	Завяршыць
+End live stream	Завяршыць трансляцыю
+End video chat	Завяршыць відэачат
+LIVE	У ЭФІРЫ
+Joining…	Далучэнне…
+Video chat ended	Відэачат завершаны
+Live stream ended	Трансляцыя завершана
+Your screen	Ваш экран
+wants to speak	хоча выступіць
+speaking	гаворыць
+muted for you	заглушаны для вас
+muted	мікрафон выключаны
+listening	слухае
+Allow to speak	Дазволіць гаварыць
+Mute for everyone	Выключыць мікрафон для ўсіх
+Unmute for me	Уключыць гук для мяне
+Mute for me	Заглушыць для мяне
+Lower hand	Апусціць руку
+Raise hand	Падняць руку
+Hand raised	Рука паднята
+Waiting for the stream…	Чаканне трансляцыі…
+The stream has no video yet	У трансляцыі пакуль няма відэа
+Stop video	Выкл. відэа
+Screen	Экран
+Leave	Выйсці
+You left the video chat	Вы пакінулі відэачат
+Couldn't join the video chat	Не ўдалося далучыцца да відэачата
+Screen sharing stopped	Дэманстрацыя экрана спынена
+Couldn't share the screen	Не ўдалося паказаць экран
+Leave the current video chat first	Спачатку выйдзіце з бягучага відэачата
+Finish the current call first	Спачатку завяршыце бягучы званок
+Loading…	Загрузка…
+Update failed	Не ўдалося абнавіць
+Proxy	Праксі
+Use proxy	Выкарыстоўваць праксі
+Add proxy	Дадаць праксі
+Edit proxy	Змяніць праксі
+Proxies	Праксі-серверы
+Connection	Злучэнне
+Server	Сервер
+Port	Порт
+Type	Тып
+Secret	Сакрэт
+Proxy link	Спасылка на праксі
+Username (optional)	Імя карыстальніка (неабавязкова)
+Password (optional)	Пароль (неабавязкова)
+Unavailable	Недаступны
+ms	мс
+Add a proxy first	Спачатку дадайце праксі
+Connect	Падключыцца
+Proxy on	Праксі укл.
+Connect to Telegram through a SOCKS5, HTTP or MTProto proxy. The proxy is used by all accounts.	Падключайцеся да Telegram праз праксі SOCKS5, HTTP альбо MTProto. Праксі выкарыстоўваецца ўсімі акаўнтамі.
+Connect through this proxy? It will be used by all accounts.	Падключыцца праз гэты праксі? Ён будзе выкарыстоўвацца ўсімі акаўнтамі.
+All reactions	Усе рэакцыі
+Some reactions	Некаторыя рэакцыі
+No reactions	Без рэакцый
+Choose which reactions people can use.	Выберыце, якія рэакцыі можна ставіць.
+Linked channel	Звязаны канал
+Comments under posts are sent to the discussion group.	Каментарыі да пастоў трапляюць у групу абмеркавання.
+This group is used for comments of the linked channel.	Гэтая група выкарыстоўваецца для каментароў звязанага канала.
+Discussion group	Група абмеркавання
+Unlink group	Адвязаць групу
+Unlink channel	Адвязаць канал
+You have no groups that can be linked. Create a public group first.	Няма груп, якія можна звязаць. Спачатку стварыце публічную групу.
+Choose a group	Выберыце групу
+Statistics	Статыстыка
+Statistics are not available for this chat	Статыстыка для гэтага чата недаступная
+Views per post	Праглядаў на пост
+Shares per post	Рэпостаў на пост
+Reactions per post	Рэакцый на пост
+Views per story	Праглядаў на гісторыю
+Shares per story	Рэпостаў на гісторыю
+Reactions per story	Рэакцый на гісторыю
+Viewing members	Чытаючыя ўдзельнікі
+Posting members	Пішучыя ўдзельнікі
+Notifications enabled	Апавяшчэнні ўключаны
+Boosts	Бусты
+Level	Узровень
+Premium subscribers	Падпісчыкі з Premium
+Boost link	Спасылка для буста
+Thanks for the boost!	Дзякуй за буст!
+Boost channel	Бусціць канал
+Boost group	Бусціць групу
+Boosting needs Telegram Premium	Для буста патрэбен Telegram Premium
+You already boost this chat	Вы ўжо бусціце гэты чат
+All your boosts are on cooldown	Усе вашыя бусты на перазарадцы
+New story	Новая гісторыя
+Post story	Апублікаваць гісторыю
+Choose a photo or video	Выберыце фота або відэа
+Choose another file	Выбраць іншы файл
+Who can see it	Хто ўбачыць
+Everyone	Усе
+Close friends	Блізкія сябры
+Disappears after	Знікне праз
+Keep on my profile	Пакінуць у профілі
+Keep on the channel page	Пакінуць на старонцы канала
+Post	Апублікаваць
+Posting more stories needs Telegram Premium	Для публікацыі большай колькасці гісторый патрэбен Telegram Premium
+The channel needs more boosts to post stories	Каналу патрэбна больш бустаў для гісторый
+Too many active stories	Зашмат актыўных гісторый
+Weekly story limit reached	Дасягнуты тыднёвы ліміт гісторый
+Monthly story limit reached	Дасягнуты месячны ліміт гісторый
+Translate	Перакласці
+Translation	Пераклад
+Translation failed	Не ўдалося перакласці
+Report	Паскардзіцца
+Comment (optional)	Каментар (неабавязкова)
+Describe the problem	Апішыце праблему
+Select the messages you want to report, then choose Report again.	Вылучце паведамленні, на якія хочаце паскардзіцца, і зноў выберыце «Паскардзіцца».
+Thank you! Your report will be reviewed by Telegram moderators.	Дзякуй! Мадэратары Telegram разглянуць вашу скаргу.
+Report failed	Не ўдалося адправіць скаргу
+Transcribe	Расшыфраваць
+Couldn't recognize speech	Не ўдалося распазнаць маўленне
+Two-step verification	Двухэтапная аўтэнтыфікацыя
+Your account is protected by an additional password. You'll need it when you log in on a new device.	Акаўнт абаронены дадатковым паролем. Ён спатрэбіцца пры ўваходзе на новай прыладзе.
+Hint	Падказка
+Recovery email is set	Пошта для аднаўлення ўказана
+No recovery email	Пошта для аднаўлення не ўказана
+Change password	Змяніць пароль
+Turn password off	Адключыць пароль
+Set an additional password that will be required when you log in on a new device.	Задайце дадатковы пароль, які спатрэбіцца пры ўваходзе на новай прыладзе.
+Current password	Бягучы пароль
+New password	Новы пароль
+Repeat password	Паўторыце пароль
+Hint (optional)	Падказка (неабавязкова)
+Recovery email (optional)	Пошта для аднаўлення (неабавязкова)
+Enter your current password to turn two-step verification off.	Увядзіце бягучы пароль, каб адключыць двухэтапную аўтэнтыфікацыю.
+Enter the code we sent to	Увядзіце код, адпраўлены на
+Two-step verification settings are saved.	Налады двухэтапнай аўтэнтыфікацыі захаваны.
+Confirm	Пацвердзіць
+Password is too short	Пароль занадта кароткі
+Passwords don't match	Паролі не супадаюць
+The hint must be different from the password	Падказка мусіць адрознівацца ад пароля
+Something went wrong	Нешта пайшло не так
+join request	заяўка на далучэнне
+join requests	заяўак на далучэнне
+Join requests	Заяўкі на далучэнне
+No pending requests	Няма новых заяўак
+Dismiss	Адхіліць
+Add	Дадаць
+Approve new members	Ухваляць новых удзельнікаў
+New subscribers need an admin's approval.	Новым падпісчыкам патрэбна ўхваленне адміністратара.
+New members need an admin's approval.	Новым удзельнікам патрэбна ўхваленне адміністратара.
+Once	Адзін раз
+15 min	15 мін
+8 hours	8 гадзін
+Live location	Трансляцыя геапазіцыі
+live	у эфіры
+Sharing ended	Трансляцыя завершана
+Rendering	Адмалёўка
+Applies after restart. Auto uses DirectX on Windows and switches to OpenGL if pixelGram closed unexpectedly twice in a row.	Ужываецца пасля перазапуску. «Аўта» выкарыстоўвае DirectX у Windows і пераключаецца на OpenGL, калі pixelGram двойчы запар закрыўся з памылкай.
+Auto	Аўто
+Software	Праграмная
+General	Асноўныя
+Window and system	Акно і сістэма
+Other	Іншае
+Theme and colors	Тэма і колеры
+Fonts	Шрыфты
+Side menu and settings	Бакавое меню і налады
+Message actions	Дзеянні з паведамленнямі
+Disable number rounding	Адключыць акругленне лікаў
+Show 1,234 views instead of 1.2K.	Паказваць 1 234 прагляды замест 1,2 тыс.
+Filter Zalgo	Фільтр «Залго»
+Removes stacked Zalgo symbols from names and messages.	Выдаляе накладзеныя сімвалы «Zalgo» з імёнаў і паведамленняў.
+Website	Вэб-сайт
+Credits	Падзякі
+Ideas for the preferences layout and some features	Ідэі для ўстройства наладаў і некаторых функцый
+These features are still in testing and may change or break.	Гэтыя функцыі пакуль тэсціруюцца і могуць змяніцца альбо перастаць працаваць.
+Python in messages	Python у паведамленнях
+Run Python from messages	Запуск Python з паведамленняў
+Looking for Python…	Шукаем Python…
+Interpreter	Інтэрпрэтатар
+Python 3 was not found. Install it from python.org, then restart pixelGram.	Python 3 не знойдзены. Устанавіце яго з python.org і перазапусціце pixelGram.
+Python 3 was not found. Install it with your package manager, then restart pixelGram.	Python 3 не знойдзены. Устанавіце яго праз менеджар пакетаў і перазапусціце pixelGram.
+Packages	Пакеты
+Install packages from PyPI for your code, for example requests. They are stored in the pixelGram data folder.	Устанавіце для свайго кода пакеты з PyPI, напрыклад requests. Яны захоўваюцца ў папцы даных pixelGram.
+Package name	Назва пакета
+Install	Устанавіць
+Installing…	Устаноўка…
+Calculator in the message field	Калькулятар у полі ўводу паведамлення
+Type an example ending with =, like 5+5=, to see the answer in gray. Press → to insert it.	Увядзіце прыклад, які канчаецца знакам =, напрыклад 5+5=, і адказ з'явіцца шэрым. Націсніце →, каб уставіць яго.
+Ideas for the preferences layout, the calculator in the message field and more	Ідэі для ўстройства наладаў, калькулятара ў полі ўводу і не толькі
+Chat list title	Загаловак спісу чатаў
+The text above the chat list. Your username updates when you change it.	Тэкст над спісам чатаў. Імя карыстальніка абнаўляецца, калі вы яго змяняеце.
+Title text	Тэкст загалоўка
+Experimental	Эксперыментальныя функцыі
+Custom text	Свой тэкст
+Add these lines to ~/.config/matugen/config.toml, then run matugen. pixelGram applies new colors automatically.	Дадайце гэтыя радкі ў ~/.config/matugen/config.toml і запусціце matugen. pixelGram ужывае новыя колеры аўтаматычна.
+Noto is Google's latest emoji set and is built in. Noto 3D is the new style from Android 17: each emoji is loaded from Google the first time it is shown. Apple is the iOS set (Emoji 16), loaded the same way.	Noto — навейшы набор эмодзі ад Google, ён убудаваны ў кліент. Noto 3D — новы стыль з Android 17: кожны эмодзі загружаецца з сервераў Google пры першым паказе. Apple — набор з iOS (Emoji 16), загружаецца гэтак жа.
+Messages, Poll votes	Паведамленні, галасы ў апытаннях
+Shown by your desktop's notification daemon instead of pixelGram's own Material 3 cards.	Паказваюцца сістэмным дэманам апавяшчэнняў замест уласных картак Material 3 у pixelGram.
+Portable mode	Партатыўны рэжым
+Folder title	Подпісы папак
+Names with icons	Назвы з іконкамі
+Names only	Толькі назвы
+Icons only	Толькі іконкі
+The title above the chat list shows the name of the open folder.	Загаловак над спісам чатаў паказвае назву адкрытай папкі.
+Capsules	Капсулы
+Icons	Іконкі
+Material Symbols by Google.	Іконкі Material Symbols ад Google.
+Solar Icon Set by 480 Design.	Набор іконак Solar ад студыі 480 Design.
+Icons from Telegram Desktop.	Іконкі з Telegram Desktop.
+Material Symbols icons	Іконкі Material Symbols
+Solar icon set	Набор іконак Solar
+Telegram Desktop icons	Іконкі Telegram Desktop
+Google, Apache License 2.0	Google, ліцэнзія Apache 2.0
+480 Design, CC BY 4.0	480 Design, ліцэнзія CC BY 4.0
+Telegram, GPL v3	Telegram, ліцэнзія GPL v3
+A Telegram client with Material 3 Expressive, built on TDLib.	Кліент Telegram у стылі Material 3 Expressive на аснове TDLib.
+Google's latest emoji set.	Навейшы набор эмодзі ад Google.
+Google's new 3D emoji style from Android 17.	Новы аб'ёмны стыль эмодзі ад Google з Android 17.
+Apple's emoji set from iOS (Emoji 16).	Набор эмодзі ад Apple з iOS (Emoji 16).
+Used by pixelGram in	Выкарыстоўваецца pixelGram у папцы
+Media and files	Медыя і файлы
+Clear cache	Ачысціць кэш
+B	Б
+KB	КБ
+MB	МБ
+GB	ГБ
+TB	ТБ
+Output	Вывад
+(no output)	(без вываду)
+Send .py "code" and pixelGram runs it on this computer, then sends the output in a quote and the code as a code block. Only messages you send are run.	Адпраўце .py "код", і pixelGram выканае яго на гэтым камп'ютары, а потым адправіць вывад цытатай, а код — блокам кода. Выконваюцца толькі вашыя паведамленні.
+Mute notifications	Без гуку
+For 1 hour	На 1 гадзіну
+For 8 hours	На 8 гадзін
+For 1 day	На 1 дзень
+For 7 days	На 7 дзён
+Forever	Назаўсёды
+Mark as unread	Пазначыць як непрачытанае
+Set Wallpaper	Устанавіць шпалеры
+Disable Sharing	Забараніць перасылку
+Enable Sharing	Дазволіць перасылку
+Go to beginning	Перайсці ў пачатак
+Export chat history	Экспарт гісторыі чата
+Send a Gift	Адправіць падарунак
+Auto-Delete	Аўтавыдаленне
+Only you will see this name.	Гэта імя ўбачыце толькі вы.
+Use original name	Зыходнае імя
+Text messages are exported without media files.	Тэкставыя паведамленні экспартуюцца без медыяфайлаў.
+Export failed	Не ўдалося экспартаваць
+Export	Экспартаваць
+Open folder	Адкрыць папку
+Hide my name and message	Схаваць маё імя і паведамленне
+Send for	Адправіць за
+Deleted Account	Выдалены акаўнт
+Replies	Адказы
+Writing messages isn't allowed in this group.	У гэтай групе забаронена пісаць паведамленні.
+The admins of this group have restricted your ability to send messages until	Адміністратары групы абмежавалі вам адпраўку паведамленняў да
+The admins of this group have restricted your ability to send messages.	Адміністратары групы абмежавалі вам адпраўку паведамленняў.
+Name on active	Назва ў актыўнай
+Deleted message	Выдаленае паведамленне
+Unread counters in secondary color	Лічыльнікі другасным колерам
+Use the secondary palette color for unread badges instead of the accent.	Лічыльнікі непрачытаных будуць другаснага колеру палітры замест акцэнтнага.
+Chat list	Спіс чатаў
+Avatar size	Памер аватараў
+Full screen	Поўнаэкранны рэжым
+Also toggles with F11.	Таксама пераключаецца клавішай F11.
+View votes	Прагляд галасоў
+Poll results	Вынікі апытання
+Interface scale	Маштаб інтэрфейса
+Default interface scale	Маштаб па змаўчанні
+Follow the system scale.	Як у сістэме.
+Remix Icon by Remix Design.	Набор іконак Remix Icon ад Remix Design.
+Send GIF with caption	Адправіць GIF з подпісам
+Set a reminder	Нагадаць
+Scheduled messages	Адкладзеныя паведамленні
+Reminders	Напамінкі
+No scheduled messages	Няма адкладзеных паведамленняў
+When online	Калі будзе ў сетцы
+Copy Text	Капіраваць тэкст
+Send Now	Адправіць зараз
+Reschedule	Перанесці
+Jump to date	Перайсці да даты
+Select days	Выбраць дні
+Delete all messages from this day?	Выдаліць усе паведамленні за гэты дзень?
+Delete all messages from the selected days?	Выдаліць усе паведамленні за выбраныя дні?
+Also delete for	Таксама выдаліць для
+Search for messages	Пошук паведамленняў
+Who can find me by my number	Хто можа знайсці мяне па нумары
+Who can see my phone number	Хто бачыць мой нумар
+Add exceptions	Выключэнні
+Add users or groups to override the settings above.	Дадайце карыстальнікаў альбо групы, каб зрабіць выключэнне з наладаў вышэй.
+1 user	1 карыстальнік
+users	карыст.
+Chats you are in	Чаты, у якіх вы ўдзельнічаеце
+chats	чатаў
+Apply this theme	Ужыць гэтую тэму
+This theme file could not be read	Не ўдалося прачытаць файл тэмы
+Colors are adapted to Material You	Колеры адаптаваны пад Material You
+added the message below for all empty chats.	дадаў(ла) паведамленне ніжэй для ўсіх пустых чатаў.
+How?	Як?
+No messages here yet...	Тут пакуль няма паведамленняў...
+Send a message or click on the greeting below	Адпраўце паведамленне альбо націсніце на прывітанне ніжэй
+Start page	Стартавая старонка
+Choose sticker	Выбраць стыкер
+Random	Выпадковы
+Choosing a sticker is available with Telegram Premium.	Выбар стыкера даступны з Telegram Premium.
+You can customize the message people see before they start a chat with you.	Вы можаце наладзіць паведамленне, якое людзі бачаць перад тым, як пачаць з вамі чат.
+Telegram Premium users can set a custom title, message and sticker that people see before they start a chat. Set yours in My profile → Start page.	Карыстальнікі Telegram Premium могуць задаць свой загаловак, паведамленне і стыкер, якія бачаць людзі перад пачаткам чата. Наладзьце свае ў «Мой профіль» → «Стартавая старонка».
+Have you seen the new theme?	Бачыў новую тэму?
+Looks great!	Выглядае выдатна!
+Apply it in one click	Ужываецца ў адзін пстрык
+set	усталявана
+of	з
+Retry sending	Паўтарыць адпраўку
+Cancel sending	Скасаваць адпраўку
+Track	Трэк
+Synced lyrics	Сінхронізаваны тэкст
+Lyrics	Тэкст
+No lyrics found	Тэкст не знойдзены
+There are no lyrics for this track on LRCLIB.	Для гэтага трэка няма тэксту на LRCLIB.
+Instrumental	Інструментал
+This track is marked as having no lyrics.	Гэты трэк пазначаны як трэк без слоў.
+Profile music	Музыка профілю
+Shuffle	Перамяшаць
+Queue	Чарга
+Full player	Поўны плэер
+Collapse player	Згарнуць плэер
+By window size	Па памеры акна
+One side	З аднаго боку
+Both sides	З розных бакоў
+One side puts every message on the left with avatars, like Telegram Desktop in a wide window.	«З аднаго боку» ставіць усе паведамленні злева з аватаркамі, як Telegram Desktop у шырокім акне.
+Full screen with F11	Поўны экран па F11
+Press F11 to switch the window to full screen and back.	Націсніце F11, каб разгарнуць акно на ўвесь экран і назад.
+Save to Music	Захаваць у «Музыку»
+Details	Падрабязнасці
+Format	Фармат
+Bitrate	Бітрэйт
+Sample rate	Частата дыскрэтызацыі
+File size	Памер файла
+File name	Імя файла
+File path	Шлях да файла
+Chats you can view	Чаты, якія можна праглядаць
+Hidden chats	Схаваныя чаты
+Community	Супольнасць
+Paid media	Платнае медыя
+Local photo	Лакальнае фота
+Only on this device	Толькі на гэтай прыладзе
+Set photo for me	Устанавіць фота для сябе
+Only you will see it, on all your devices	Будзе бачна толькі вам, на ўсіх вашых прыладах
+Suggest photo	Прапанаваць фота
+Choose file	Выбраць файл
+Paste from clipboard	Уставіць з буфера абмену
+No image in the clipboard	У буферы абмену няма выявы
+Local photo, only on this device	Лакальнае фота, толькі на гэтай прыладзе
+Photo set by you	Фота ўстаноўлена вамі
+Unlock for {star} {n}	Разблакіраваць за {star} {n}
+Remove photo	Прыбраць фота
+This message contains emoji from this pack:	У гэтым паведамленні эмодзі з набора:
+This message contains emoji from these packs:	У гэтым паведамленні эмодзі з набораў:
+Send emoji	Адправіць эмодзі
+Copy emoji	Капіраваць эмодзі
+Copy emoji ID	Капіраваць ID эмодзі
+View emoji set	Адкрыць набор эмодзі
+pixelGram Preferences from {file} will replace your current ones. Accounts stay as they are.	Налады pixelGram з {file} заменяць бягучыя. Акаўнты застануцца як ёсць.
+Gift from {name}	Падарунак ад {name}
+{name} sent you a gift for {stars}	{name} адправіў(ла) вам падарунак за {stars}
+Rounded icons	Скругленыя іконкі
+Material Symbols Rounded instead of the sharp outlined style	Material Symbols Rounded замест вострага контурнага стылю
+Spoiler	Спойлер
+Send message as…	Адпраўляць паведамленні як…
+Choose whether you want to be displayed as your personal account or as your channel.	Выберыце, як вы хочаце адлюстроўвацца: як асабісты акаўнт альбо як канал.
+personal account	асабісты акаўнт
+channel	канал
+Scrollbars	Палосы пракруткі
+Thin scrollbars in the chat list and the player	Тонкія палосы пракруткі ў спісе чатаў і ў плэеры
+Remove emoji	Выдаліць эмодзі
+Add emoji	Дадаць эмодзі
+Remove stickers	Выдаліць стыкеры
+Add stickers	Дадаць стыкеры
+Back swipe	Свайп назад
+Swipe to go back	Вяртанне свайпам
+Swipe right with two fingers to go back, with the arrow from Android. Only for laptops: needs a touchpad.	Правядзіце двума пальцамі направа, каб вярнуцца назад, са стрэлкай як у Android. Толькі для ноўтбукаў: патрэбен тачпад.
+{name} can set it as their photo	{name} зможа паставіць яго сабе на аватарку
+Suggested profile photo	Прапанавана фота профілю
+You suggested this photo for {name}'s Telegram profile.	Вы прапанавалі гэта фота для профілю {name} у Telegram.
+{name} suggests this photo for your Telegram profile.	{name} прапануе гэта фота для вашага профілю ў Telegram.
+View Photo	Паглядзець фота
+{a}/{b} Reacted	{a}/{b} адрэагавалі
+{n} Reacted	Рэакцый: {n}
+{n} Seen	Праглядаў: {n}
+today at {time}	сёння ў {time}
+yesterday at {time}	учора ў {time}
+{date} at {time}	{date} у {time}
+This emoji is from the {pack} pack	Гэты эмодзі з набора «{pack}»
+View pack	Адкрыць набор
+Remove local photo	Прыбраць лакальнае фота
+Remove photo for me	Прыбраць фота для сябе
+Use this photo	Куды паставіць фота
+{file} has the .{ext} extension. It can run programs on your computer. Open it only if you trust the sender.	У файла {file} пашырэнне .{ext}. Ён можа запускаць праграмы на камп'ютары. Адкрывайце яго, толькі калі давяраеце адпраўніку.
+Save Power on Low Battery	Эканомія пры нізкім зарадзе
+Battery saver is on, animations are paused	Уключана эканомія зараду, анімацыі на паўзе
+Turn off all animations while your laptop is in battery saver mode	Адключаць усе анімацыі, пакуль ноўтбук у рэжыме эканоміі зараду
+Money	Грошы
+NEW	NEW
+Add Funds	Папоўніць
+Transactions	Транзакцыі
+Collectibles	Калекцыі
+Setting up your wallet…	Ствараем гаманец…
+Wallet is not available for this account.	Гаманец недаступны для гэтага акаўнта.
+Looking for transactions	Шукаем транзакцыі
+No transactions yet	Транзакцый пакуль няма
+No collectibles yet	Калекцый пакуль няма
+Share your address or QR code to receive GRAM.	Падзяліцеся адрасам альбо QR-кодам, каб атрымаць GRAM.
+Copy address	Капіраваць адрас
+Balance:	Баланс:
+Key changed	Ключ зменены
+Collectible	Калекцыйны прадмет
+Failed	Памылка
+Tiles	Пліткі
+Side menu items	Пункты бакавога меню
+Shown when available	З'явіцца, калі даступна
+Night mode	Начны рэжым
+Drag items by the handle to reorder them or to move them between the tiles at the top and the list. Tap an item to hide it, tap a hidden one to bring it back.	Перацягвайце пункты за ручку, каб мяняць парадак альбо пераносіць іх паміж пліткамі зверху і спісам. Націсніце на пункт, каб схаваць яго, а на схаваны — каб вярнуць.
+Hidden items	Схаваныя
+Your balance is public due to blockchain transparency.	Баланс бачны ўсім: у блокчейне ўсе гаманцы адкрытыя.
+{name} owns {amount} Grams on the TON blockchain.	{name} валодае {amount} GRAM у блокчейне TON.
+{name} doesn't own any Grams yet.	У {name} пакуль няма GRAM.
+Open My Wallet	Адкрыць мой гаманец
+How does it work?	Як гэта працуе?
+How It Works	Як гэта працуе
+Send Money Instantly	Імгненныя пераводы
+Send Grams in any chat, just like sharing a photo.	Адпраўляйце GRAM у любым чаце, як фота.
+No Fees	Без камісій
+First transfers each day are free, the rest cost almost nothing.	Першыя пераводы кожны дзень бясплатныя, астатнія амаль нічога не каштуюць.
+Blockchain Verified	Праверана блокчейнам
+All transactions are recorded and verifiable on a public ledger.	Усе транзакцыі запісваюцца ў публічны рэестр, і іх можна праверыць.
+Send Money	Адправіць грошы
+Developers	Распрацоўшчыкі
+Sponsors	Спонсары
+Testers	Тэсціроўшчыкі
+Standing on the shoulders of	Мы стаім на плячах
+Thank you for using pixelGram	Дзякуй, што карыстаецеся pixelGram
+Free software under the GNU General Public License v3	Свабоднае ПЗ пад ліцэнзіяй GNU GPL v3
+with Kotlin, Compose Multiplatform and TDLib	на Kotlin, Compose Multiplatform і TDLib
+Refresh	Абнавіць
+Owner ID copied	ID уладальніка скапіраваны
+Pick from photo	Выбраць з фота
+Send as file	Адправіць як файл
+Open setting	Адкрыць наладу
+Installed: {build}	Устаноўлена: {build}
+pixelGram {version} is out ({commit})	Вышаў pixelGram {version} ({commit})
+New nightly {commit} is out	Вышла новая начная зборка {commit}
+Downloading {name}… {percent}%	Загрузка {name}… {percent}%
+Downloaded {file}.	Спампавана: {file}.
+Not enough free disk space to download the update.	Недастаткова месца на дыску, каб спампаваць абнаўленне.
+There isn't enough free space on the disk for pixelGram to start. Free up some space and restart pixelGram.	На дыску недастаткова месца для запуску pixelGram. Вызваліце месца і перазапусціце pixelGram.
+Restart	Перазапусціць
+Profile panel	Панэль профілю
+Hide profile panel	Схаваць панэль профілю
+Show less	Згарнуць
+Read more	Чытаць далей
+Repeat: off	Паўтор: выкл.
+Repeat: all	Паўтор: усе
+Repeat: one	Паўтор: адзін трэк
+Speed	Хуткасць
+Close full player	Згарнуць плэер
+Rail	Рэйка
+Style on the left	Стыль злева
+Left is a Material 3 navigation rail or a capsule beside the chat list.	Злева: панэль навігацыі Material 3 альбо капсула побач са спісам чатаў.
+Top is a bar of tabs or a capsule above the chat list.	Зверху: укладкі альбо капсула над спісам чатаў.
+Left is a Material 3 navigation rail.	Злева: панэль навігацыі Material 3.
+Pills	Пілюлі
+Top is a bar of tabs, a capsule or pills above the chat list.	Зверху: укладкі, капсула альбо пілюлі над спісам чатаў.
+Video message	Відэапаведамленне
+Contact	Кантакт
+Created «{title}»	Створаны чат «{title}»
+Created the group «{title}»	Створана група «{title}»
+Changed the name to «{title}»	Назва зменена на «{title}»
+Updated the photo	Фота абноўлена
+Changed the chat theme to {name}	Тэма чата зменена на {name}
+Changed the chat theme	Тэма чата зменена
+Disabled the chat theme	Тэма чата адключана
+Removed the photo	Фота выдалена
+Added new members	Дададзены новыя ўдзельнікі
+joined the group	далучыўся да групы
+Joined via invite link	Далучэнне па спасылцы-запрашэнні
+Joined the chat	Далучэнне да чата
+Left the chat	Выхад з чата
+Pinned a message	Замацавана паведамленне
+Took a screenshot	Зроблены скрыншот
+Joined Telegram	Цяпер у Telegram
+The group was upgraded to a supergroup	Група пераўтворана ў супергрупу
+Disabled auto-delete	Аўтавыдаленне выключана
+Enabled auto-delete	Аўтавыдаленне ўключана
+Created the topic «{name}»	Створана тэма «{name}»
+Started a video chat	Пачаўся відэачат
+Chips	Чыпы
+Top is a bar of tabs, a capsule or chips above the chat list.	Зверху: укладкі, капсула альбо чыпы над спісам чатаў.
+Mobile backup	Копія з тэлефона
+This backup was made in pixelGram for Android. Mobile and desktop settings are different, so it can't be applied here.	Гэтая копія зроблена ў pixelGram для Android. Налады тэлефона і камп'ютара розныя, таму ўжыць яе тут нельга.
+Stop poll	Спыніць апытанне
+Similar	Падобныя
+No similar channels	Падобных каналаў няма
+New sticker set	Новы набор стыкераў
+Latin letters, digits and underscores	Лацінскія літары, лічбы і падкрэсліванні
+Link is available	Спасылка свабодная
+This link is already taken	Гэтая спасылка ўжо занята
+This link is not valid	Недапушчальная спасылка
+Images are resized to 512 px. Each sticker needs an emoji.	Выявы змяншаюцца да 512 px. Кожнаму стыкеру патрэбен эмодзі.
+Add images	Дадаць выявы
+PNG, JPG or WEBP	PNG, JPG альбо WEBP
+Choose images	Выберыце выявы
+Some images could not be opened	Некаторыя выявы не ўдалося адкрыць
+Couldn't create the sticker set	Не ўдалося стварыць набор
+Trending sticker sets	Папулярныя наборы
+Sticker sets	Наборы стыкераў
+{n} stickers	{n} {стыкер|стыкеры|стыкераў}
+Support Development	Падтрымаць распрацоўку
+pixelGram is made by one person in their free time. Every donation helps keep it going.	pixelGram робіць адзін чалавек у вольны час. Кожны донат дапамагае праекту жыць.
+Supporters get	Што атрымліваюць тыя, хто падтрымаў
+Numbered badge · 2 TON or 2 USDT	Нумарная значка · 2 TON альбо 2 USDT
+A pixelGram badge with your own number next to your name, visible to everyone using pixelGram on desktop and Android.	Значка pixelGram з вашым асабістым нумарам побач з імем. Яе бачаць усе карыстальнікі pixelGram на камп'ютары і Android.
+Custom badge · 5 TON or 5 USDT	Свая значка · 5 TON альбо 5 USDT
+Pick any emoji or premium emoji and your own caption for the badge. You can change it whenever you like.	Выберыце любы эмодзі альбо прэміум-эмодзі і свой подпіс да значкі. Мяняць яго можна калі заўгодна.
+How to get it	Як атрымаць
+Make a donation	Зрабіце перавод
+Send TON or USDT to one of the addresses below.	Адпраўце TON альбо USDT на адзін з адрасоў ніжэй.
+Send proof of payment	Прышліце пацвярджэнне
+Receive your badge	Атрымайце значку
+Once the payment is checked, the badge appears on your profile within a few minutes.	Пасля праверкі пераводу значка з'явіцца ў вашым профілі на працягу некалькіх хвілін.
+Support	Падтрымка
+Support development	Падтрымаць распрацоўку
+Donate TON or USDT and get a unique badge	Заданатце TON альбо USDT і атрымайце ўнікальную значку
+{name} supported pixelGram and earned unique supporter badge #{n}!	{name} падтрымаў(ла) pixelGram і атрымаў(ла) унікальную значку падтрымкі #{n}!
+Supporter Badge #{n}	Значка падтрымкі #{n}
+Send @jettaxp a screenshot of the transfer with the amount and date.	Адпраўце @jettaxp скрыншот пераводу з сумай і датай.
+Message @jettaxp	Напісаць @jettaxp
+Telegram Premium	Telegram Premium
+Telegram Stars	Зоркі Telegram
+You are subscribed to Telegram Premium. Thank you for supporting Telegram!	У вас ёсць Telegram Premium. Дзякуй за падтрымку Telegram!
+Go beyond the limits and unlock dozens of exclusive features by subscribing to Telegram Premium.	Выйдзіце за рамкі абмежаванняў і адкрыйце дзясяткі эксклюзіўных магчымасцей з падпіскай Telegram Premium.
+Annual	Гадавая
+Monthly	Месячная
+{n} years	{n} {год|гады|гадоў}
+/month	/мес.
+Subscribe for {price} per year	Падпісацца за {price} у год
+Subscribe for {price} per month	Падпісацца за {price} у месяц
+Unlimited posting, priority order, stealth mode, permanent view history and more.	Безлімітная публікацыя, прыярытэт у стужцы, рэжым інкогніта, сталая гісторыя праглядаў і шмат іншага.
+Unlimited cloud storage	Безлімітнае воблака
+4 GB per document, unlimited storage for your chats and media.	4 ГБ на файл, неабмежаванае сховішча для чатаў і медыя.
+Doubled limits	Падвоеныя ліміты
+Up to 1000 channels, 30 folders, 10 pins, 20 public links, 4 accounts and more.	Да 1000 каналаў, 30 папак, 10 замацовак, 20 публічных спасылак, 4 акаўнтаў і не толькі.
+Telegram Business	Telegram Business
+Location, opening hours, quick replies and other business features.	Адрас, гадзіны працы, хуткія адказы і іншыя магчымасці для бізнесу.
+Faster downloads	Хуткая загрузка
+No more limits on the speed with which media and documents are downloaded.	Ніякіх абмежаванняў хуткасці спампоўкі медыя і файлаў.
+Voice-to-text	Расшыфроўка галасавых
+Read the transcript of any incoming voice message.	Чытайце тэкст любога ўваходнага галасавога паведамлення.
+Real-time translation	Пераклад чатаў
+Translate whole chats in real time with one click.	Перакладайце цэлыя чаты ў рэальным часе адным пстрыкам.
+No ads	Без рэкламы
+No more ads in public channels.	Ніякай рэкламы ў публічных каналах.
+Infinite reactions	Бясконцыя рэакцыі
+React with thousands of emoji, several per message.	Рэагуйце тысячамі эмодзі, па некалькі на паведамленне.
+Animated emoji	Анімаваныя эмодзі
+Use hundreds of animated emoji from different packs in messages.	Сотні анімаваных эмодзі з розных набораў у паведамленнях.
+Emoji status	Эмодзі-статус
+Choose any emoji to show next to your name.	Любы эмодзі побач з вашым імем.
+Premium badge	Значка Premium
+A special badge next to your name showing that you support Telegram.	Асаблівая значка побач з імем, якая паказвае, што вы падтрымліваеце Telegram.
+Choose how to pay	Выберыце спосаб аплаты
+Card	Картай
+Telegram's official payment form	Афіцыйная платёжная форма Telegram
+TON on Fragment	TON на Fragment
+Pay with TON through fragment.com	Аплата TON праз fragment.com
+Buy Stars to unlock content and services in bots and mini apps on Telegram.	Купляйце зоркі, каб адкрываць кантэнт і паслугі ў ботах і міні-праграмах Telegram.
+your balance	ваш баланс
+Top up	Папоўніць
+Stars purchase	Купля зорак
+Gift sent	Адпраўлены падарунак
+Converted gift	Канвертаваны падарунак
+Bot purchase	Купля ў боце
+Media purchase	Купля медыя
+Star reaction	Зорачная рэакцыя
+Subscription	Падпіска
+Sold by {name}	Прадавец: {name}
+Your balance: ⭐ {n}	Ваш баланс: ⭐ {n}
+Pay ⭐ {n}	Аплаціць ⭐ {n}
+Not enough Stars. Top up your balance in Settings → Telegram Stars.	Недастаткова зорак. Папоўніце баланс у Налады → Зоркі Telegram.
+Continue to payment	Перайсці да аплаты
+The payment page opens in your browser.	Старонка аплаты адкрыецца ў браўзеры.
+This payment can't be completed in pixelGram yet.	Гэты плацёж пакуль нельга правесці ў pixelGram.
+Payment failed	Аплата не прайшла
+{name} set this emoji from «{pack}» as their current status.	{name} устанавіў(ла) гэты эмодзі з набора «{pack}» як статус.
+{name} set this emoji as their current status.	{name} устанавіў(ла) гэты эмодзі як статус.
+Emoji statuses are a premium feature. Other features included in Telegram Premium:	Эмодзі-статусы — функцыя Premium. Што яшчэ ўваходзіць у Telegram Premium:
+Learn about Telegram Premium	Падрабязна пра Telegram Premium
+Copy selected text	Капіраваць вылучанае
+Copy all text	Капіраваць увесь тэкст
+Card number	Нумар карты
+Invalid card number	Няправільны нумар карты
+MM	ММ
+YY	ГГ
+Invalid expiry date	Няправільны тэрмін дзеяння
+Cardholder name	Імя ўладальніка
+Country	Краіна
+Postal code	Паштовы індэкс
+Email	Пошта
+Pay {sum}	Аплаціць {sum}
+Card details go straight to {provider} and are never stored in pixelGram.	Даныя карты ідуць адразу ў {provider} і не захоўваюцца ў pixelGram.
+Couldn't verify the card. Check the details and try again.	Не ўдалося праверыць карту. Праверце даныя і паспрабуйце зноў.
+More options	Іншыя варыянты
+Streamer mode	Рэжым стрымера
+Hides private details while you stream or record your screen. Names, usernames and profile info turn into a blur you can click to peek; phone numbers are covered with Material shapes. Messages stay readable.	Хавае асабістыя даныя, пакуль вы стрыміце альбо запісваеце экран. Імёны, юзернеймы і даныя профілю размываюцца — націсніце, каб падгледзець; нумары тэлефонаў закрываюцца фігурамі Material. Паведамленні застаюцца чытэльнымі.
+OBS is running	OBS запушчаны
+Switch in the side menu	Пераключальнік у бакавым меню
+Turn streamer mode on and off right from the main menu.	Уключайце і выключайце рэжым стрымера проста з галоўнага меню.
+Turn on automatically	Уключаць аўтаматычна
+When pixelGram starts	Пры запуску pixelGram
+When OBS is open	Калі адкрыты OBS
+If you turn it off by hand, it stays off until OBS is closed and opened again.	Калі выключыць уручную, рэжым не ўключыцца, пакуль OBS не закроюць і не адкроюць зноў.
+When OBS records or streams	Калі OBS піша альбо стрыміць
+Uses the OBS WebSocket server (Tools → WebSocket Server Settings).	Выкарыстоўвае сервер OBS WebSocket (Інструменты → Налады сервера WebSocket).
+Password	Пароль
+What to hide	Што хаваць
+Blur names and profile info	Размываць імёны і даныя профілю
+Chat titles, senders, usernames, bio and other profile rows. Click a blur to peek.	Назвы чатаў, адпраўнікі, імёны карыстальнікаў, апісанні і іншыя радкі профілю. Націсніце на размыццё, каб падгледзець.
+Cover phone numbers	Закрываць нумары тэлефонаў
+Yours and other people's numbers are replaced with Material shapes.	Ваш нумар і нумары іншых людзей замяняюцца фігурамі Material.
+Blur message previews	Размываць прагляды паведамленняў
+Last messages in the chat list.	Апошнія паведамленні ў спісе чатаў.
+Collapse the chat list	Згортваць спіс чатаў
+Show only avatars while streaming.	Падчас стрыму паказваць толькі аватаркі.
+Solid color	Суцэльны колер
+Initials	Ініцыялы
+Keep photos	Пакінуць фота
+Solid color hides photos completely, Initials keeps the first letter (or two for longer names) on a solid background.	Суцэльны колер цалкам хавае фота, «Ініцыялы» пакідаюць першую літару (альбо дзве для доўгіх імёнаў) на аднастайным фоне.
+Streamer mode switch	Пераключальнік рэжыму стрымера
+Turn streamer mode on and off right from the side menu.	Уключайце і выключайце рэжым стрымера проста з бакавога меню.
+Owner Tags	Тэгі ўладальніка
+Admin Tags	Тэгі адмінаў
+Member Tags	Тэгі ўдзельнікаў
+Edit My Tag	Змяніць мой тэг
+Member Tag	Тэг удзельніка
+Admin Tag	Тэг адміна
+Owner Tag	Тэг уладальніка
+Edit tag	Змяніць тэг
+purple	фіялетавы
+green	зялёны
+gray	шэры
+owner tag	тэг уладальніка
+admin tag	тэг адміна
+member tag	тэг удзельніка
+Frequent contacts	Частыя кантакты
+Search chats and messages	Шукайце чаты і паведамленні
+This %s tag	Гэты %s тэг
+is %1$s's %2$s in %3$s.	— %2$s %1$s у чаце %3$s.
+Share your role, title or how you're known in this group. Your tag is visible to all members.	Пазначце сваю ролю, пасаду альбо як вас ведаюць у гэтай групе. Ваш тэг бачны ўсім удзельнікам.
+%d photos	%d фота
+%d videos	%d відэа
+%d files	Файлаў: %d
+%d audio files	Аўдыя: %d
+%d media	Медыя: %d
+Usernames	Імёны карыстальнікаў
+Active	Актыўныя
+No active usernames	Няма актыўных імёнаў карыстальніка
+Inactive	Неактыўныя
+Main username	Асноўнае імя карыстальніка
+Editable username	Змяняльнае імя карыстальніка
+Tap the circle to choose the main username.	Націсніце на кружок, каб выбраць асноўнае імя карыстальніка.
+Activate	Актываваць
+Deactivate	Дэактываваць
+a-z, 0-9 and underscores, at least 5 characters. Leave empty to remove it.	a-z, 0-9 і падкрэсліванні, мінімум 5 сімвалаў. Пакіньце пустым, каб выдаліць.
+Other active usernames are switched on and off here. New collectible usernames are acquired in Fragment.	Астатнія актыўныя імёны ўключаюцца і выключаюцца тут. Новыя калекцыйныя імёны набываюцца ў Fragment.
+Saving…	Захаванне…
+Animate shapes	Анімаваць фігуры
+Slowly rotate the shapes at different speeds.	Павольна кручыць фігуры з рознай хуткасцю.
+Sent	Адпраўлена
+Received	Атрымана
+GRAM transfer	Перавод GRAM
+Gram wallet	GRAM-гаманец

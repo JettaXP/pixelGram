@@ -135,7 +135,7 @@ Banner removed	Баннер убран
 Personal channel	Личный канал
 You have no public channels to show. Create a channel and give it a public link first.	У вас нет публичных каналов. Сначала создайте канал и дайте ему публичную ссылку.
 The channel and its latest post appear on your profile.	Канал и его последний пост появятся в профиле.
-Set new photo	Новое фото
+Set new photo	Задать новое фото
 Photo or video	Фото или видео
 Camera	Камера
 No camera found	Камера не найдена
@@ -446,7 +446,7 @@ Clear	Очистить
 Search messages in	Искать сообщения в
 Searching…	Поиск…
 1 message found	Найдено 1 сообщение
-{n} messages found	Найдено: {n}
+{n} messages found	Найдено {n} {сообщение|сообщения|сообщений}
 Chats	Чаты
 Smileys & Emotion	Смайлы и эмоции
 People & Body	Люди
@@ -473,7 +473,7 @@ Underline	Подчёркнутый
 Strikethrough	Зачёркнутый
 Quote	Цитата
 Monospace	Моноширинный
-Spoiler	Скрытый
+Spoiler	Спойлер
 Create link	Ссылка
 Date	Дата
 Leave a comment	Оставить комментарий
@@ -489,7 +489,7 @@ Voice message	Голосовое сообщение
 Sound	Звук
 Repeat	Повтор
 Close player	Закрыть плеер
-Play	Играть
+Play	Воспроизвести
 Pause	Пауза
 Previous photo	Предыдущее фото
 Next photo	Следующее фото
@@ -531,11 +531,11 @@ Mute	Без звука
 Add to folder	В папку
 Open in new window	Открыть в новом окне
 Unmute	Включить звук
-View profile	Профиль
+View profile	Открыть профиль
 To beginning	В начало
 Unpin	Открепить
 Pin	Закрепить
-Unarchive	Из архива
+Unarchive	Убрать из архива
 Archive	В архив
 Unblock bot	Разблокировать бота
 Unblock user	Разблокировать
@@ -551,10 +551,10 @@ All messages in this chat will be deleted for you.	Все сообщения в 
 The chat will be removed from your chat list.	Чат будет удалён из списка.
 They won't be able to message you.	Он не сможет вам писать.
 Block	Заблокировать
-View stickers	Стикеры
-View sticker	Стикер
-View theme	Тема
-View background	Фон
+View stickers	Открыть стикеры
+View sticker	Открыть стикер
+View theme	Открыть тему
+View background	Открыть фон
 Open bot	Открыть бота
 Send message	Написать
 View channel	Открыть канал
@@ -564,7 +564,7 @@ View message	Открыть сообщение
 Join	Вступить
 Open app	Открыть приложение
 Add folder	Добавить папку
-View story	История
+View story	Открыть историю
 Show in folder	Показать в папке
 Copy text	Копировать текст
 Copy file path	Копировать путь
@@ -602,7 +602,7 @@ Transaction	Транзакция
 Duration	Длительность
 Gift	Подарок
 Import settings?	Импортировать настройки?
-Import	Импорт
+Import	Импортировать
 Pin message	Закрепить сообщение
 Would you like to pin this message?	Закрепить это сообщение?
 Notify all subscribers	Уведомить всех подписчиков
@@ -667,7 +667,7 @@ Voice	Голосовые
 Nothing here yet	Здесь пока ничего нет
 Open link	Открыть ссылку
 Open	Открыть
-Go to message	К сообщению
+Go to message	Перейти к сообщению
 No groups in common	Нет общих групп
 Saved Messages	Избранное
 My Notes	Мои заметки
@@ -746,7 +746,7 @@ Version {n}.{n}.{n}	Версия {n}.{n}.{n}
 Pinned message	Закреплённое сообщение
 Pinned message #{n}	Закреплённое сообщение №{n}
 Unread messages	Непрочитанные сообщения
-Mark as read	Прочитано
+Mark as read	Прочитать
 Wallpapers	Обои
 Recent	Недавние
 GIF	GIF
@@ -797,7 +797,7 @@ Edit contact	Изменить контакт
 Delete contact	Удалить контакт
 Only you will see this name. They stay out of your contacts.	Это имя видите только вы. В контакты человек не добавляется.
 Restore original name	Вернуть исходное имя
-Restore window size and position	Запоминать размер и положение окна
+Restore window size and position	Восстанавливать размер и положение окна
 Empty chat area	Пустая область чата
 Material shapes	Фигуры Material
 Shapes behind the hint when no chat is open.	Фигуры за подсказкой, когда чат не открыт.
@@ -1028,14 +1028,14 @@ Attach photo	Прикрепить фото
 Remove option	Удалить вариант
 You have added the maximum number of options.	Добавлено максимальное число вариантов.
 Remove task	Удалить задачу
-Checklists	Чек-листы
+Checklists	Чеклисты
 Badge text	Текст значка
 Reset badge	Сбросить значок
 Save badge	Сохранить значок
 Checksum mismatch	Контрольная сумма не совпадает
 Library not found in the archive	Библиотека не найдена в архиве
 Downloading call components…	Загрузка компонентов звонков…
-Requesting…	Запрос…
+Requesting…	Идёт запрос…
 Ringing…	Вызов…
 Incoming video call	Входящий видеозвонок
 Exchanging encryption keys…	Обмен ключами шифрования…
@@ -1151,7 +1151,7 @@ Invite links	Ссылки-приглашения
 Primary link	Основная ссылка
 Additional links	Дополнительные ссылки
 Create a new link	Создать новую ссылку
-You can create additional invite links that have a limited time or number of uses, or that need admin approval.	Можно создать дополнительные ссылки с ограничением по времени или числу использований, или с одобрением админом.
+You can create additional invite links that have a limited time or number of uses, or that need admin approval.	Можно создать дополнительные ссылки с ограничением по времени или числу использований, или с одобрением администратора.
 Revoked links	Отозванные ссылки
 Revoke link	Отозвать ссылку
 The current primary link will stop working and a new one will be created.	Текущая основная ссылка перестанет работать, вместо неё будет создана новая.
@@ -1162,8 +1162,8 @@ Edit link	Изменить ссылку
 Delete link	Удалить ссылку
 New link	Новая ссылка
 Link name (optional)	Название ссылки (необязательно)
-Request admin approval	Одобрение админом
-New members will need to be approved by an admin.	Новых участников должен будет одобрить админ.
+Request admin approval	Одобрение администратора
+New members will need to be approved by an admin.	Новых участников должен будет одобрить администратор.
 Limit by time period	Ограничить по времени
 Limit by number of users	Ограничить по числу участников
 No limit	Без ограничений
@@ -1204,13 +1204,13 @@ Upgrade gift	Улучшить подарок
 Keep sender's name and comment	Сохранить имя отправителя и комментарий
 Upgrade for free	Улучшить бесплатно
 Upgrade for {n} Stars	Улучшить за {n} {звезду|звезды|звёзд}
-Turn your gift into a unique collectible that you can wear, sell or transfer.	Превратите подарок в уникальный коллекционный, который можно надеть, продать или передать.
+Turn your gift into a unique collectible that you can wear, sell or transfer.	Превратите подарок в уникальный коллекционный подарок, который можно надеть, продать или передать.
 This gift can't be worn	Этот подарок нельзя надеть
 Upgrade failed	Не удалось улучшить
 Mini apps	Мини-приложения
 Spoof client as Android	Притворяться Android-клиентом
 Mini apps see pixelGram as Telegram for Android. Some apps unlock mobile-only features.	Мини-приложения видят pixelGram как Telegram для Android. Некоторые открывают функции только для телефонов.
-Reload page	Перезагрузить
+Reload page	Перезагрузить страницу
 Left-click on the photo to edit.	Нажмите левой кнопкой на фото, чтобы отредактировать.
 High Quality	Высокое качество
 Hide with Spoiler	Скрыть под спойлер
@@ -1218,7 +1218,7 @@ Rotate	Повернуть
 Mirror	Отразить
 Original	Исходное
 Free	Свободно
-Pen	Ручка
+Pen	Перо
 Marker	Маркер
 Blur	Размытие
 Eraser	Ластик
@@ -1303,7 +1303,7 @@ Couldn't share the screen	Не удалось показать экран
 Leave the current video chat first	Сначала выйдите из текущего видеочата
 Finish the current call first	Сначала завершите текущий звонок
 Loading…	Загрузка…
-Update failed	Обновление не удалось
+Update failed	Не удалось обновить
 Proxy	Прокси
 Use proxy	Использовать прокси
 Add proxy	Добавить прокси
@@ -1384,7 +1384,7 @@ Thank you! Your report will be reviewed by Telegram moderators.	Спасибо! 
 Report failed	Не удалось отправить жалобу
 Transcribe	Расшифровать
 Couldn't recognize speech	Не удалось распознать речь
-Two-step verification	Двухэтапная аутентификация
+Two-step verification	Двухэтапная проверка
 Your account is protected by an additional password. You'll need it when you log in on a new device.	Аккаунт защищён дополнительным паролем. Он понадобится при входе на новом устройстве.
 Hint	Подсказка
 Recovery email is set	Почта для восстановления указана
@@ -1397,9 +1397,9 @@ New password	Новый пароль
 Repeat password	Повторите пароль
 Hint (optional)	Подсказка (необязательно)
 Recovery email (optional)	Почта для восстановления (необязательно)
-Enter your current password to turn two-step verification off.	Введите текущий пароль, чтобы отключить двухэтапную аутентификацию.
+Enter your current password to turn two-step verification off.	Введите текущий пароль, чтобы отключить двухэтапную проверку.
 Enter the code we sent to	Введите код, отправленный на
-Two-step verification settings are saved.	Настройки двухэтапной аутентификации сохранены.
+Two-step verification settings are saved.	Настройки двухэтапной проверки сохранены.
 Confirm	Подтвердить
 Password is too short	Пароль слишком короткий
 Passwords don't match	Пароли не совпадают
@@ -1508,7 +1508,7 @@ Go to beginning	Перейти в начало
 Export chat history	Экспорт истории чата
 Send a Gift	Отправить подарок
 Auto-Delete	Автоудаление
-Only you will see this name.	Это имя увидите только вы.
+Only you will see this name.	Это имя видите только вы.
 Use original name	Оригинальное имя
 Text messages are exported without media files.	Текстовые сообщения экспортируются без медиафайлов.
 Export failed	Не удалось экспортировать
@@ -1519,17 +1519,17 @@ Send for	Отправить за
 Deleted Account	Удалённый аккаунт
 Replies	Ответы
 Writing messages isn't allowed in this group.	В этой группе запрещено писать сообщения.
-The admins of this group have restricted your ability to send messages until	Администраторы группы ограничили вам отправку сообщений до
-The admins of this group have restricted your ability to send messages.	Администраторы группы ограничили вам отправку сообщений.
+The admins of this group have restricted your ability to send messages until	Администраторы группы запретили вам отправлять сообщения до
+The admins of this group have restricted your ability to send messages.	Администраторы группы запретили вам отправлять сообщения.
 Name on active	Название у активной
 Deleted message	Удалённое сообщение
 Unread counters in secondary color	Счётчики вторичным цветом
-Use the secondary palette color for unread badges instead of the accent.	Счётчики непрочитанных будут вторичного цвета палитры вместо акцентного.
+Use the secondary palette color for unread badges instead of the accent.	Счётчики непрочитанных будут окрашены вторичным цветом палитры вместо акцентного.
 Chat list	Список чатов
 Avatar size	Размер аватарок
 Full screen	Полноэкранный режим
 Also toggles with F11.	Также переключается клавишей F11.
-View votes	Просмотр голосов
+View votes	Показать голоса
 Poll results	Результаты опроса
 Interface scale	Масштаб интерфейса
 Default interface scale	Масштаб по умолчанию
@@ -1644,7 +1644,7 @@ Remove stickers	Удалить стикеры
 Add stickers	Добавить стикеры
 Back swipe	Свайп назад
 Swipe to go back	Возврат свайпом
-Swipe right with two fingers to go back, with the arrow from Android. Only for laptops: needs a touchpad.	Проведи двумя пальцами вправо, чтобы вернуться назад, со стрелкой как в Android. Только для ноутбуков: нужен тачпад.
+Swipe right with two fingers to go back, with the arrow from Android. Only for laptops: needs a touchpad.	Проведите двумя пальцами вправо, чтобы вернуться назад, со стрелкой как в Android. Только для ноутбуков: нужен тачпад.
 {name} can set it as their photo	{name} сможет поставить его себе на аватарку
 Suggested profile photo	Предложено фото профиля
 You suggested this photo for {name}'s Telegram profile.	Вы предложили это фото для профиля {name} в Telegram.
@@ -1660,13 +1660,13 @@ This emoji is from the {pack} pack	Этот эмодзи из набора «{pa
 View pack	Открыть набор
 Remove local photo	Убрать локальное фото
 Remove photo for me	Убрать фото для себя
-Use this photo	Куда поставить фото
+Use this photo	Использовать это фото
 {file} has the .{ext} extension. It can run programs on your computer. Open it only if you trust the sender.	У файла {file} расширение .{ext}. Он может запускать программы на компьютере. Открывайте его, только если доверяете отправителю.
 Save Power on Low Battery	Экономия при низком заряде
 Battery saver is on, animations are paused	Включена экономия заряда, анимации на паузе
 Turn off all animations while your laptop is in battery saver mode	Отключать все анимации, пока ноутбук в режиме экономии заряда
 Money	Деньги
-NEW	NEW
+NEW	НОВОЕ
 Add Funds	Пополнить
 Transactions	Транзакции
 Collectibles	Коллекции
@@ -1728,7 +1728,7 @@ Repeat: off	Повтор: выкл.
 Repeat: all	Повтор: все
 Repeat: one	Повтор: один трек
 Speed	Скорость
-Close full player	Свернуть плеер
+Close full player	Закрыть плеер
 Rail	Рейл
 Style on the left	Стиль слева
 Left is a Material 3 navigation rail or a capsule beside the chat list.	Слева: панель навигации Material 3 или капсула рядом со списком чатов.
@@ -1759,8 +1759,8 @@ Disabled auto-delete	Автоудаление выключено
 Enabled auto-delete	Автоудаление включено
 Created the topic «{name}»	Создана тема «{name}»
 Started a video chat	Начат видеочат
-Chips	Чипсы
-Top is a bar of tabs, a capsule or chips above the chat list.	Сверху: вкладки, капсула или чипсы над списком чатов.
+Chips	Чипы
+Top is a bar of tabs, a capsule or chips above the chat list.	Сверху: вкладки, капсула или чипы над списком чатов.
 Mobile backup	Копия с телефона
 This backup was made in pixelGram for Android. Mobile and desktop settings are different, so it can't be applied here.	Эта копия сделана в pixelGram для Android. Настройки телефона и десктопа разные, поэтому применить её здесь нельзя.
 Stop poll	Остановить опрос
@@ -1843,7 +1843,7 @@ your balance	ваш баланс
 Top up	Пополнить
 Stars purchase	Покупка звёзд
 Gift sent	Отправленный подарок
-Converted gift	Конвертированный подарок
+Converted gift	Обменянный подарок
 Bot purchase	Покупка в боте
 Media purchase	Покупка медиа
 Star reaction	Звёздная реакция
@@ -1851,7 +1851,7 @@ Subscription	Подписка
 Sold by {name}	Продавец: {name}
 Your balance: ⭐ {n}	Ваш баланс: ⭐ {n}
 Pay ⭐ {n}	Оплатить ⭐ {n}
-Not enough Stars. Top up your balance in Settings → Telegram Stars.	Недостаточно звёзд. Пополните баланс в Настройки → Звёзды Telegram.
+Not enough Stars. Top up your balance in Settings → Telegram Stars.	Недостаточно звёзд. Пополните баланс: Настройки → Звёзды Telegram.
 Continue to payment	Перейти к оплате
 The payment page opens in your browser.	Страница оплаты откроется в браузере.
 This payment can't be completed in pixelGram yet.	Этот платёж пока нельзя провести в pixelGram.
@@ -1883,7 +1883,7 @@ Turn streamer mode on and off right from the main menu.	Включайте и в
 Turn on automatically	Включать автоматически
 When pixelGram starts	При запуске pixelGram
 When OBS is open	Когда открыт OBS
-If you turn it off by hand, it stays off until OBS is closed and opened again.	Если выключить вручную, режим не включится, пока OBS не закроют и не откроют снова.
+If you turn it off by hand, it stays off until OBS is closed and opened again.	Если выключить вручную, режим останется выключенным, пока OBS не перезапустят.
 When OBS records or streams	Когда OBS пишет или стримит
 Uses the OBS WebSocket server (Tools → WebSocket Server Settings).	Использует сервер OBS WebSocket (Инструменты → Настройки сервера WebSocket).
 Password	Пароль

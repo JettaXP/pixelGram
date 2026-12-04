@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "com.pixelgram.desktop"
-version = "0.55.7"
+version = "0.55.8"
 description = "Material 3 Expressive Telegram desktop client"
 val codename = "Slanted"
 

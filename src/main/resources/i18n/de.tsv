@@ -1,0 +1,1946 @@
+# pixelGram: English → Deutsch. Format: englische Zeile<TAB>Übersetzung. {n} — Zahl, {Form1|Form2} — Mehrzahl.
+This account is already added to pixelGram	Dieses Konto ist bereits in pixelGram hinzugefügt
+pixelGram Updated!	pixelGram wurde aktualisiert!
+pixelGram is updating…	pixelGram wird aktualisiert…
+Open pixelGram	pixelGram öffnen
+Enable notifications	Mitteilungen aktivieren
+Disable notifications	Mitteilungen deaktivieren
+Quit pixelGram	pixelGram beenden
+Wrong passcode	Falsche PIN
+Enter passcode	PIN eingeben
+Checking…	Wird geprüft…
+You have the latest nightly.	Du hast bereits den neuesten Nightly-Build.
+Updates are unavailable right now.	Updates sind derzeit nicht verfügbar.
+A new version is being built. Try again in a few minutes.	Eine neue Version wird gerade gebaut. Versuche es in ein paar Minuten erneut.
+Download	Herunterladen
+Update	Aktualisieren
+Show file	Datei anzeigen
+Copy command	Befehl kopieren
+Check for updates	Nach Updates suchen
+Close	Schließen
+Delete	Löschen
+Unlock	Entsperren
+Minimize	Minimieren
+Restore	Wiederherstellen
+Maximize	Maximieren
+Custom corner	Eigene Ecke
+Circle	Kreis
+Square	Quadrat
+Slanted	Schräg
+Arch	Bogen
+Fan	Fächer
+Arrow	Pfeil
+Semicircle	Halbkreis
+Oval	Oval
+Pill	Pille
+Triangle	Dreieck
+Diamond	Raute
+Clamshell	Muschel
+Pentagon	Fünfeck
+Gem	Kristall
+Sunny	Sonnig
+Very sunny	Sehr sonnig
+4-sided cookie	Keks mit 4 Seiten
+6-sided cookie	Keks mit 6 Seiten
+7-sided cookie	Keks mit 7 Seiten
+9-sided cookie	Keks mit 9 Seiten
+12-sided cookie	Keks mit 12 Seiten
+Ghost-ish	Geisterhaft
+4-leaf clover	Kleeblatt mit 4 Blättern
+8-leaf clover	Kleeblatt mit 8 Blättern
+Burst	Strahlenkranz
+Soft burst	Weicher Strahlenkranz
+Boom	Explosion
+Soft boom	Weiche Explosion
+Flower	Blüte
+Puffy	Wölkchen
+Puffy diamond	Wolkige Raute
+Pixel circle	Pixelkreis
+Pixel triangle	Pixel-Dreieck
+Bun	Brötchen
+Heart	Herz
+This is an official pixelGram resource	Dies ist eine offizielle pixelGram-Ressource
+Official pixelGram resource	Offizielle pixelGram-Ressource
+Main developer of pixelGram	Hauptentwickler von pixelGram
+Developer of pixelGram	Entwickler von pixelGram
+Main sponsor of pixelGram	Hauptsponsor von pixelGram
+pixelGram tester, hunts bugs in the client	pixelGram-Tester, jagt Bugs im Client
+Back	Zurück
+Edit	Bearbeiten
+Copy	Kopieren
+QR code	QR-Code
+Incorrect password	Falsches Passwort
+Enter password	Passwort eingeben
+Sign in	Anmelden
+Finish it in another Telegram app.	Schließe den Vorgang in einer anderen Telegram-App ab.
+Too many attempts	Zu viele Versuche
+Cancel	Abbrechen
+Enter your API ID and API hash from my.telegram.org. They are stored only on this computer.	Gib deine API-ID und deinen API-Hash von my.telegram.org ein. Sie werden nur auf diesem Computer gespeichert.
+Continue	Weiter
+Two-step verification is on. Enter your password.	Die zweistufige Bestätigung ist aktiviert. Gib dein Passwort ein.
+Open Telegram on your phone → Settings → Devices → Link Desktop Device and scan this code.	Öffne Telegram auf deinem Handy → Einstellungen → Geräte → Desktop-Gerät verbinden und scanne diesen Code.
+Choose your country and enter your phone number.	Wähle dein Land aus und gib deine Telefonnummer ein.
+Loading countries…	Länder werden geladen…
+Invalid country code	Ungültige Landesvorwahl
+Choose a country	Land auswählen
+Code	Code
+Phone number	Telefonnummer
+Next	Weiter
+Search	Suchen
+in Telegram on your other device	in Telegram auf deinem anderen Gerät
+by SMS	per SMS
+by a phone call	per Anruf
+with a missed call	per verpasstem Anruf
+on Fragment	auf Fragment
+Send code by SMS	Code per SMS senden
+Call me with the code	Ruf mich mit dem Code an
+Get a missed call	Verpassten Anruf erhalten
+Send the code again	Code erneut senden
+Wrong number?	Falsche Nummer?
+Log in by QR code	Per QR-Code anmelden
+Notifications	Mitteilungen
+This is how new messages will look 🎉	So sehen neue Nachrichten aus 🎉
+Close all	Alle schließen
+My Profile	Mein Profil
+Not signed in	Nicht angemeldet
+Name	Name
+Phone	Telefon
+Username	Benutzername
+Bio	Bio
+Not set	Nicht festgelegt
+Birthday	Geburtstag
+Change personal channel	Persönlichen Kanal ändern
+Add personal channel	Persönlichen Kanal hinzufügen
+Remove	Entfernen
+First name	Vorname
+Last name	Nachname
+a-z, 0-9 and underscores, at least 5 characters. Leave empty to remove it.	a-z, 0-9 und Unterstriche, mindestens 5 Zeichen. Leer lassen, um ihn zu entfernen.
+Day	Tag
+Month	Monat
+Year	Jahr
+Year is optional. Clear the day to remove the birthday.	Das Jahr ist optional. Lösche den Tag, um den Geburtstag zu entfernen.
+Save	Speichern
+No photos yet	Noch keine Fotos
+Previous	Vorheriges
+Set as main	Als Hauptfoto festlegen
+Delete this photo?	Dieses Foto löschen?
+It will be removed from your profile for everyone.	Es wird für alle aus deinem Profil entfernt.
+Banner updated. Others will see it in a few minutes.	Banner aktualisiert. Andere sehen es in ein paar Minuten.
+This image can't be used as a banner	Dieses Bild kann nicht als Banner verwendet werden
+Banner	Banner
+From computer	Vom Computer
+From clipboard	Aus der Zwischenablage
+Remove banner	Banner entfernen
+Banner removed	Banner entfernt
+Personal channel	Persönlicher Kanal
+You have no public channels to show. Create a channel and give it a public link first.	Du hast keine öffentlichen Kanäle. Erstelle zuerst einen Kanal und gib ihm einen öffentlichen Link.
+The channel and its latest post appear on your profile.	Der Kanal und sein neuester Beitrag erscheinen in deinem Profil.
+Set new photo	Neues Foto festlegen
+Photo or video	Foto oder Video
+Camera	Kamera
+No camera found	Keine Kamera gefunden
+Take photo	Foto aufnehmen
+Music	Musik
+Hide	Ausblenden
+Remove from profile	Aus dem Profil entfernen
+Add to profile	Zum Profil hinzufügen
+Reorder	Neu anordnen
+Save as…	Speichern unter…
+Forward	Weiterleiten
+Regular	Regulär
+Medium	Mittel
+SemiBold	Halbfett
+Bold	Fett
+Tonal spot	Tonal Spot
+Expressive	Expressive
+Vibrant	Lebendig
+Fruit salad	Fruchtsalat
+Rainbow	Regenbogen
+Content	Inhalt
+Neutral	Neutral
+Monochrome	Monochrom
+Turn off animations to save battery and make pixelGram lighter on slow computers.	Deaktiviere Animationen, um Akku zu sparen und pixelGram auf langsamen Computern zu entlasten.
+Animated Stickers	Animierte Sticker
+Autoplay in panel	Autoplay im Panel
+Autoplay in chat	Autoplay im Chat
+Animated Emoji	Animierte Emoji
+Autoplay in messages	Autoplay in Nachrichten
+Autoplay Media	Medien automatisch abspielen
+GIFs	GIFs
+Videos	Videos
+Animations in Chats	Animationen in Chats
+Animated spoiler effect	Animierter Spoiler-Effekt
+Message animations	Nachrichtenanimationen
+Interface animations	Interface-Animationen
+Collapse	Einklappen
+Expand	Ausklappen
+Default	Standard
+Speakers and headphones	Lautsprecher und Kopfhörer
+Output device	Ausgabegerät
+Microphone	Mikrofon
+Input device	Eingabegerät
+Calls and video chats	Anrufe und Videochats
+Use the same devices for calls	Dieselben Geräte für Anrufe verwenden
+Other settings	Weitere Einstellungen
+Accept calls on this device	Anrufe auf diesem Gerät annehmen
+Open system sound preferences	Systemeinstellungen für Sound öffnen
+Camera preview	Kameravorschau
+No camera	Keine Kamera
+Drag folders to change their order. Folders sync with your other Telegram apps; Unread and Mentions live in pixelGram.	Ziehe Ordner, um ihre Reihenfolge zu ändern. Ordner werden mit deinen anderen Telegram-Apps synchronisiert; „Ungelesen“ und „Erwähnungen“ gibt es nur in pixelGram.
+My folders	Meine Ordner
+All chats	Alle Chats
+All	Alle
+Hidden	Versteckt
+All your chats	Alle deine Chats
+Chats with unread messages	Chats mit ungelesenen Nachrichten
+Mentions and unread private messages	Erwähnungen und ungelesene private Nachrichten
+Folder	Ordner
+Drag to reorder	Zum Neuanordnen ziehen
+Create new folder	Neuen Ordner erstellen
+Delete folder	Ordner löschen
+Edit folder	Ordner bearbeiten
+Folder name	Ordnername
+Contacts	Kontakte
+Non-contacts	Keine Kontakte
+Groups	Gruppen
+Channels	Kanäle
+Bots	Bots
+Muted	Stumm
+Read	Gelesen
+Archived	Archiviert
+Custom	Eigene
+New folder	Neuer Ordner
+Icon	Symbol
+Included chat types	Enthaltene Chat-Typen
+Exclude	Ausschließen
+Included chats	Enthaltene Chats
+Add chats	Chats hinzufügen
+Add at least one chat or chat type	Füge mindestens einen Chat oder Chat-Typ hinzu
+Create	Erstellen
+Done	Fertig
+Everybody	Alle
+My contacts	Meine Kontakte
+Nobody	Niemand
+Last seen & online	Zuletzt gesehen & online
+Profile photos	Profilfotos
+Forwarded messages	Weitergeleitete Nachrichten
+Calls	Anrufe
+Voice messages	Sprachnachrichten
+Gifts	Geschenke
+Saved Music	Gespeicherte Musik
+Invites	Einladungen
+Disabled	Deaktiviert
+1 min	1 Min.
+5 min	5 Min.
+1 hour	1 Stunde
+5 hours	5 Stunden
+Premium	Premium
+Security	Sicherheit
+Local passcode	Lokale PIN
+On	Ein
+Off	Aus
+Active sessions	Aktive Sitzungen
+Privacy	Privatsphäre
+Messages	Nachrichten
+Contacts and Premium	Kontakte und Premium
+Premium users	Premium-Nutzer
+Never share with	Niemals teilen mit
+Always share with	Immer teilen mit
+Group	Gruppe
+Add users or groups	Nutzer oder Gruppen hinzufügen
+Who can start a chat with you.	Wer einen Chat mit dir beginnen darf.
+My contacts and Premium users	Meine Kontakte und Premium-Nutzer
+Only Telegram Premium subscribers can limit this.	Das können nur Telegram-Premium-Abonnenten einschränken.
+Passcodes don't match	PINs stimmen nicht überein
+New passcode	Neue PIN
+Repeat passcode	PIN wiederholen
+Current passcode	Aktuelle PIN
+Auto-lock if away for	Bei Inaktivität sperren nach
+Change	Ändern
+Lock now	Jetzt sperren
+Turn passcode off	PIN deaktivieren
+Turn off	Deaktivieren
+This device	Dieses Gerät
+Rename	Umbenennen
+Logs out all devices except for this one.	Meldet alle Geräte außer diesem ab.
+Terminate all other sessions	Alle anderen Sitzungen beenden
+Active devices	Aktive Geräte
+Terminate	Beenden
+Terminate session?	Sitzung beenden?
+Terminate all other sessions?	Alle anderen Sitzungen beenden?
+Every device except this one will be logged out.	Alle Geräte außer diesem werden abgemeldet.
+Device name	Gerätename
+Other devices will see the new name after pixelGram restarts.	Andere Geräte sehen den neuen Namen nach dem Neustart von pixelGram.
+Info	Info
+Application	Anwendung
+System version	Systemversion
+Yes	Ja
+No	Nein
+Official app	Offizielle App
+Location	Standort
+This location estimate is based on the IP address and may not always be accurate.	Dieser Standort basiert auf der IP-Adresse und ist möglicherweise nicht immer genau.
+Terminate Session	Sitzung beenden
+Unknown	Unbekannt
+My Account	Mein Konto
+Notifications and Sounds	Mitteilungen und Töne
+Privacy and Security	Privatsphäre und Sicherheit
+Chat Settings	Chat-Einstellungen
+Folders	Ordner
+Advanced	Erweitert
+Speakers and Camera	Lautsprecher und Kamera
+Battery and Animations	Akku und Animationen
+Language	Sprache
+Appearance	Erscheinungsbild
+Avatars	Avatare
+Message bubbles	Sprechblasen
+Corners	Ecken
+About	Über
+pixelGram Preferences	pixelGram-Einstellungen
+Settings	Einstellungen
+More	Mehr
+Log out	Abmelden
+Categories	Kategorien
+Search settings	Einstellungen durchsuchen
+Appearance, avatars, bubbles	Erscheinungsbild, Avatare, Sprechblasen
+Personal	Persönlich
+Private	Privat
+Work	Arbeit
+Theme	Design
+Window	Fenster
+pixelGram title bar	pixelGram-Titelleiste
+Material 3 buttons instead of the system frame. Applies after restarting pixelGram.	Material-3-Schaltflächen statt dem Systemrahmen. Wird nach dem Neustart von pixelGram angewendet.
+Hide my phone number	Meine Telefonnummer ausblenden
+Cover your number with Material shapes in your profile and settings. Click it to peek.	Deine Nummer wird in Profil und Einstellungen mit Material-Formen verdeckt. Klicke sie an, um kurz nachzusehen.
+Seconds in message time	Sekunden in der Nachrichtenzeit
+Show 18:52:33 instead of 18:52 under messages.	Zeigt 18:52:33 statt 18:52 unter Nachrichten.
+Emoji	Emoji
+Your colors	Deine Farben
+Pick a style. Expressive, Vibrant and the others are the bright Material 3 Expressive schemes from Google's Material color utilities.	Wähle einen Stil. Expressive, Lebendig und die anderen sind die kräftigen Material-3-Expressive-Schemata aus Googles Material Color Utilities.
+Select a color	Farbe auswählen
+Slide to pick any hue, or use one of the presets below.	Ziehe, um einen beliebigen Farbton zu wählen, oder nimm eine der Voreinstellungen unten.
+Material You (matugen)	Material You (matugen)
+Dynamic colors from matugen	Dynamische Farben von matugen
+Colors follow your wallpaper. Overrides the accent color.	Farben folgen deinem Hintergrundbild. Überschreibt die Akzentfarbe.
+pixelGram applies new colors automatically.	pixelGram wendet neue Farben automatisch an.
+Copy config	Konfiguration kopieren
+Chat folders	Chat-Ordner
+Position	Position
+Left	Links
+Top	Oben
+The capsule is always on top.	Die Kapsel ist immer oben.
+Left is a Material 3 navigation rail, top is a bar above the chat list.	Links ist eine Material-3-Navigationsleiste, oben eine Leiste über der Chatliste.
+Style on top	Stil oben
+Tabs	Tabs
+Capsule	Kapsel
+Hide "All chats"	„Alle Chats“ ausblenden
+Only works when you have at least one folder.	Funktioniert nur, wenn du mindestens einen Ordner hast.
+The selected folder shows its name, the others only their icon. Try it here:	Der ausgewählte Ordner zeigt seinen Namen, die anderen nur ihr Symbol. Probiere es hier:
+Spacing	Abstände
+Height	Höhe
+Chat type	Chat-Typ
+Pick a shape for all chats, or a separate one for each kind of chat.	Wähle eine Form für alle Chats oder eine eigene für jede Chat-Art.
+Official Material 3 Expressive shapes.	Offizielle Material-3-Expressive-Formen.
+Same as all chats.	Wie bei allen Chats.
+Use the shape for all chats	Form für alle Chats verwenden
+Shape	Form
+Corner radius	Eckenradius
+Used by the "Custom corner" shape: 0% is a square, 50% is a circle.	Wird von der Form „Eigene Ecke“ verwendet: 0 % ist ein Quadrat, 50 % ein Kreis.
+Hi! How do the new corners look?	Hi! Wie gefallen dir die neuen Ecken?
+Way better with Material 3 ✨	Mit Material 3 viel besser ✨
+Tail corner	Ecke am Schwanz
+The corner next to the sender. Set it equal to the radius for fully round bubbles.	Die Ecke beim Absender. Setze sie auf den Radius, um völlig runde Blasen zu erhalten.
+Pick how round each kind of element is, everywhere in pixelGram.	Bestimme, wie rund jede Art von Element ist – überall in pixelGram.
+A list row	Eine Listenzeile
+Another one	Noch eine
+A card	Eine Karte
+Lists	Listen
+Grouped rows in settings, profiles and lists.	Gruppierte Zeilen in Einstellungen, Profilen und Listen.
+Cards	Karten
+Panels, cards and previews.	Panels, Karten und Vorschauen.
+Dialogs and bars	Dialoge und Leisten
+Dialogs, the message bar, pop-ups and sheets.	Dialoge, die Nachrichtenleiste, Pop-ups und Sheets.
+Menus and fields	Menüs und Felder
+Context menus and text fields.	Kontextmenüs und Textfelder.
+Reset to default	Auf Standard zurücksetzen
+Open profile	Profil öffnen
+Bubble corners, avatar shapes and colors are in pixelGram Preferences.	Sprechblasen-Ecken, Avatar-Formen und Farben findest du in den pixelGram-Einstellungen.
+Double click on a message	Doppelklick auf eine Nachricht
+Swipe actions	Wischgesten
+Hold the right mouse button on a message and drag it sideways, or swipe sideways on a touchpad. A right click without dragging still opens the menu.	Halte die rechte Maustaste auf einer Nachricht gedrückt und ziehe sie zur Seite oder wische seitlich auf dem Touchpad. Ein Rechtsklick ohne Ziehen öffnet weiterhin das Menü.
+Swipe left	Nach links wischen
+Swipe right	Nach rechts wischen
+Typing	Schreibstatus
+Show typing as a message bubble	Schreibstatus als Sprechblase anzeigen
+When off, only the chat header says that someone is typing.	Wenn aus, zeigt nur der Chatkopf, dass jemand schreibt.
+Reaction	Reaktion
+Reply	Antworten
+Nothing	Nichts
+Your messages	Deine Nachrichten
+Other people's messages	Nachrichten anderer
+Wallpaper	Hintergrundbild
+Shown behind every chat, except chats that have their own background in Telegram.	Wird hinter jedem Chat angezeigt, außer bei Chats, die in Telegram einen eigenen Hintergrund haben.
+No wallpaper	Kein Hintergrundbild
+Current	Aktuell
+Add image	Bild hinzufügen
+Dimming in dark theme	Abdunklung im dunklen Design
+Colors from wallpaper	Farben aus dem Hintergrundbild
+Pick the accent color from the wallpaper with Google's Material color utilities, the same way Android does.	Wähle die Akzentfarbe aus dem Hintergrundbild mit Googles Material Color Utilities – genau wie Android.
+Message font	Schriftart für Nachrichten
+The font and size of message text. Pick an installed font or load a .ttf or .otf file.	Schriftart und -größe des Nachrichtentexts. Wähle eine installierte Schriftart oder lade eine .ttf- oder .otf-Datei.
+The quick brown fox jumps over the lazy dog	Falsches Üben von Xylophonmusik quält jeden größeren Zwerg
+From file	Aus Datei
+Use this font everywhere	Diese Schriftart überall verwenden
+Menus, titles, settings and the chat list use it too, not only messages.	Menüs, Titel, Einstellungen und die Chatliste nutzen sie auch, nicht nur Nachrichten.
+Size	Größe
+Search fonts	Schriftarten suchen
+Notifications are disabled from the tray menu.	Mitteilungen sind im Tray-Menü deaktiviert.
+Sound for new messages	Ton für neue Nachrichten
+Plays when a message arrives in a chat that is not muted.	Spielt, wenn eine Nachricht in einem nicht stummgeschalteten Chat ankommt.
+Play sound	Ton abspielen
+Pop-ups	Pop-ups
+Show pop-up notifications	Pop-up-Mitteilungen anzeigen
+A card with the chat and message, closes by itself or on click.	Eine Karte mit Chat und Nachricht, schließt von selbst oder beim Klick.
+Style	Stil
+System	System
+Shown by your desktop's notification daemon (mako, swaync, dunst…).	Wird vom Mitteilungsdienst deiner Arbeitsfläche angezeigt (mako, swaync, dunst…).
+pixelGram's own Material 3 cards.	pixelGrams eigene Material-3-Karten.
+Show test notification	Test-Mitteilung anzeigen
+Data and storage	Daten und Speicher
+Data folder	Datenordner
+Open data folder	Datenordner öffnen
+Links	Links
+Channel	Kanal
+Backup	Backup
+Save pixelGram Preferences to a .backup file and send it to any chat, or load them from one. Accounts are not included.	Sichere die pixelGram-Einstellungen in einer .backup-Datei und sende sie in einen beliebigen Chat oder lade sie aus einer. Konten sind nicht enthalten.
+Export settings	Einstellungen exportieren
+Choose a chat to send the backup to	Wähle einen Chat für das Backup
+Couldn't create the backup.	Backup konnte nicht erstellt werden.
+Import settings	Einstellungen importieren
+Pick a .backup file	Wähle eine .backup-Datei
+That's not a pixelGram backup.	Das ist kein pixelGram-Backup.
+Reset	Zurücksetzen
+Reset all settings	Alle Einstellungen zurücksetzen
+Theme, colors, folders, corners, fonts and everything else in pixelGram	Design, Farben, Ordner, Ecken, Schriftarten und alles andere in pixelGram
+Reset all settings?	Alle Einstellungen zurücksetzen?
+Every pixelGram setting goes back to its default. Your accounts, chats and passcode stay.	Jede pixelGram-Einstellung kehrt zum Standard zurück. Konten, Chats und PIN bleiben.
+All settings were reset.	Alle Einstellungen wurden zurückgesetzt.
+Updates	Updates
+Check for updates on start	Beim Start nach Updates suchen
+Looks for a newer nightly build on GitHub.	Sucht auf GitHub nach einem neueren Nightly-Build.
+Settings imported.	Einstellungen importiert.
+Message database	Nachrichtendatenbank
+Language pack	Sprachpaket
+Logs	Protokolle
+Clearing…	Wird geleert…
+Clears downloaded media and files. Chats and messages stay, media downloads again when needed.	Leert heruntergeladene Medien und Dateien. Chats und Nachrichten bleiben, Medien werden bei Bedarf erneut geladen.
+Could not create the chat.	Chat konnte nicht erstellt werden.
+New Channel	Neuer Kanal
+New Group	Neue Gruppe
+Channel name	Kanalname
+Group name	Gruppenname
+Description (optional)	Beschreibung (optional)
+You can add members from the group after it is created.	Du kannst nach dem Erstellen Mitglieder zur Gruppe hinzufügen.
+Close search	Suche schließen
+Search messages	Nachrichten suchen
+Clear	Leeren
+Search messages in	Nachrichten suchen in
+Searching…	Suchen…
+1 message found	1 Nachricht gefunden
+{n} messages found	{n} {Nachricht|Nachrichten} gefunden
+Chats	Chats
+Smileys & Emotion	Smileys & Emotionen
+People & Body	Menschen & Körper
+Animals & Nature	Tiere & Natur
+Food & Drink	Essen & Trinken
+Travel & Places	Reisen & Orte
+Activities	Aktivitäten
+Objects	Objekte
+Symbols	Symbole
+Flags	Flaggen
+Menu	Menü
+Update available	Update verfügbar
+Archived chats	Archivierte Chats
+Draft: 	Entwurf: 
+You	Du
+Lock pixelGram	pixelGram sperren
+Unread	Ungelesen
+Mention	Erwähnung
+Mentions	Erwähnungen
+Unmuted	Ton an
+Bold	Fett
+Italic	Kursiv
+Underline	Unterstrichen
+Strikethrough	Durchgestrichen
+Quote	Zitat
+Monospace	Monospace
+Spoiler	Spoiler
+Create link	Link erstellen
+Date	Datum
+Leave a comment	Kommentar schreiben
+1 comment	1 Kommentar
+{n} comments	{n} {Kommentar|Kommentare}
+Discussion	Diskussion
+Comments	Kommentare
+No comments here yet…	Hier gibt es noch keine Kommentare…
+Join group	Gruppe beitreten
+Comment	Kommentieren
+Send	Senden
+Voice message	Sprachnachricht
+Sound	Ton
+Repeat	Wiederholen
+Close player	Player schließen
+Play	Abspielen
+Pause	Pause
+Previous photo	Vorheriges Foto
+Next photo	Nächstes Foto
+Photo	Foto
+Copy photo	Foto kopieren
+Cut	Ausschneiden
+Paste	Einfügen
+Formatting	Formatierung
+Select All	Alles auswählen
+Clear formatting	Formatierung entfernen
+Insert	Einfügen
+Scroll to the newest message	Zur neuesten Nachricht scrollen
+Choose a wallpaper	Hintergrundbild auswählen
+No results	Keine Ergebnisse
+More reactions	Weitere Reaktionen
+OK	OK
+Dark	Dunkel
+Light	Hell
+Shot	Screenshot
+Preferences	Einstellungen
+Show background	Hintergrund anzeigen
+Show date	Datum anzeigen
+Show colorful replies	Farbige Antworten anzeigen
+Message	Nachricht
+Select a chat to start messaging	Wähle einen Chat aus, um zu schreiben
+Night	Nacht
+Saved	Gespeichert
+New chat	Neuer Chat
+New message	Neue Nachricht
+New group	Neue Gruppe
+New channel	Neuer Kanal
+Signing in…	Anmeldung…
+Current account	Aktuelles Konto
+Add Account	Konto hinzufügen
+Accounts	Kontos
+Video	Video
+Can't play this video	Dieses Video kann nicht abgespielt werden
+Mute	Stummschalten
+Add to folder	Zu Ordner hinzufügen
+Open in new window	In neuem Fenster öffnen
+Unmute	Stumm aus
+View profile	Profil ansehen
+To beginning	Zum Anfang
+Unpin	Lösen
+Pin	Anheften
+Unarchive	Dearchivieren
+Archive	Archivieren
+Unblock bot	Bot entsperren
+Unblock user	Nutzer entsperren
+Stop and block bot	Bot stoppen und blockieren
+Block user	Nutzer blockieren
+Clear history	Verlauf löschen
+Delete chat	Chat löschen
+Leave channel	Kanal verlassen
+Leave group	Gruppe verlassen
+Clear history?	Verlauf löschen?
+Delete chat?	Chat löschen?
+All messages in this chat will be deleted for you.	Alle Nachrichten in diesem Chat werden für dich gelöscht.
+The chat will be removed from your chat list.	Der Chat wird aus deiner Chatliste entfernt.
+They won't be able to message you.	Die Person kann dir dann keine Nachrichten mehr senden.
+Block	Blockieren
+View stickers	Sticker ansehen
+View sticker	Sticker ansehen
+View theme	Design ansehen
+View background	Hintergrund ansehen
+Open bot	Bot öffnen
+Send message	Nachricht senden
+View channel	Kanal ansehen
+View group	Gruppe ansehen
+Boost	Boosten
+View message	Nachricht ansehen
+Join	Beitreten
+Open app	App öffnen
+Add folder	Ordner hinzufügen
+View story	Story ansehen
+Show in folder	Im Ordner anzeigen
+Copy text	Text kopieren
+Copy file path	Dateipfad kopieren
+Copy Link	Link kopieren
+Copy Callback Data	Callback-Daten kopieren
+Select	Auswählen
+Delete message?	Nachricht löschen?
+Stickers	Sticker
+Share stickers	Sticker teilen
+Copy link	Link kopieren
+1 Star	1 Star
+{n} Stars	{n} Stars
+From	Von
+To	An
+Price	Preis
+Can be converted to	Kann umgewandelt werden in
+Upgrade	Aufwerten
+Refunded	Erstattet
+Upgraded to a collectible	Zu einem Sammlerstück aufgewertet
+Converted to Stars	In Stars umgewandelt
+Shown on the profile	Im Profil sichtbar
+Not shown on the profile	Nicht im Profil sichtbar
+Status	Status
+Sender	Absender
+Hidden from others	Vor anderen verborgen
+Owner	Besitzer
+Number	Nummer
+Model	Modell
+Symbol	Symbol
+Backdrop	Hintergrund
+Value	Wert
+Stars	Stars
+Paid	Bezahlt
+Transaction	Transaktion
+Duration	Dauer
+Gift	Geschenk
+Import settings?	Einstellungen importieren?
+Import	Importieren
+Pin message	Nachricht anheften
+Would you like to pin this message?	Möchtest du diese Nachricht anheften?
+Notify all subscribers	Alle Abonnenten benachrichtigen
+Notify all members	Alle Mitglieder benachrichtigen
+Search in chat	Im Chat suchen
+Chat menu	Chat-Menü
+UNBLOCK	ENTSPERREN
+JOIN CHANNEL	KANAL BEITRETEN
+JOIN GROUP	GRUPPE BEITRETEN
+UNMUTE	TON AN
+MUTE	STUMM
+Forwarded from	Weitergeleitet von
+Views	Aufrufe
+Pinned	Angeheftet
+Edited	Bearbeitet
+Editing	Bearbeiten
+Attach files	Dateien anhängen
+Add a caption	Beschriftung hinzufügen
+Bot keyboard	Bot-Tastatur
+Forward to…	Weiterleiten an…
+Search chats	Chats suchen
+Send files	Dateien senden
+File	Datei
+Add files	Dateien hinzufügen
+Audio	Audio
+Canceled call	Abgebrochener Anruf
+Missed call	Verpasster Anruf
+Declined call	Abgelehnter Anruf
+Outgoing call	Ausgehender Anruf
+Incoming call	Eingehender Anruf
+Final results	Endergebnisse
+Anonymous quiz	Anonymes Quiz
+Quiz	Quiz
+Anonymous poll	Anonyme Umfrage
+Public poll	Öffentliche Umfrage
+1 vote	1 Stimme
+{n} votes	{n} {Stimme|Stimmen}
+Vote	Abstimmen
+Retract vote	Stimme zurückziehen
+Collectible gift	Sammlerstück-Geschenk
+View	Ansehen
+Can't open this file	Diese Datei kann nicht geöffnet werden
+Forward message without sender	Nachricht ohne Absender weiterleiten
+Cancel forwarding	Weiterleiten abbrechen
+Forward Message	Nachricht weiterleiten
+Show Sender Name	Absendernamen anzeigen
+Hide Sender Name	Absendernamen ausblenden
+Show Caption	Beschriftung anzeigen
+Hide Caption	Beschriftung ausblenden
+Change Recipient	Empfänger ändern
+Do Not Forward	Nicht weiterleiten
+You can remove the sender's name so that this message will look like it was sent by you.	Du kannst den Namen des Absenders entfernen, damit diese Nachricht aussieht, als hättest du sie gesendet.
+Drop files here	Dateien hier ablegen
+to send them as documents	um sie als Dokumente zu senden
+Drop images here	Bilder hier ablegen
+to send them without compression	um sie ohne Komprimierung zu senden
+Drop photos here	Fotos hier ablegen
+to send them in a quick way	um sie schnell zu senden
+Photos	Fotos
+Files	Dateien
+Voice	Sprachnachrichten
+Nothing here yet	Hier ist noch nichts
+Open link	Link öffnen
+Open	Öffnen
+Go to message	Zur Nachricht springen
+No groups in common	Keine gemeinsamen Gruppen
+Saved Messages	Gespeicherte Nachrichten
+My Notes	Meine Notizen
+Author Hidden	Autor verborgen
+Chat	Chat
+Favorites	Favoriten
+Recently used	Zuletzt verwendet
+Send without sound	Ohne Ton senden
+Schedule message	Nachricht planen
+Send when online	Senden, wenn online
+Remove from Favorites	Aus Favoriten entfernen
+Add to Favorites	Zu Favoriten hinzufügen
+View Sticker Set	Sticker-Paket ansehen
+Remove from Recent	Aus „Zuletzt“ entfernen
+Search GIFs	GIFs suchen
+Send at	Senden um
+Schedule	Planen
+What can this bot do?	Was kann dieser Bot?
+Start	Starten
+Hold to record a voice message	Zum Aufnehmen einer Sprachnachricht gedrückt halten
+Hold to record audio. Click to switch to video.	Zum Aufnehmen von Audio gedrückt halten. Klicken, um auf Video zu wechseln.
+Hold to record video. Click to switch to audio.	Zum Aufnehmen von Video gedrückt halten. Klicken, um auf Audio zu wechseln.
+Video messages aren't supported yet	Videonachrichten werden noch nicht unterstützt
+Slide to cancel	Zum Abbrechen wischen
+No recent calls.	Keine letzten Anrufe.
+Making calls is not supported yet, this is your call history.	Telefonieren wird noch nicht unterstützt, das ist deine Anrufliste.
+Outgoing	Ausgehend
+Missed	Verpasst
+Incoming	Eingehend
+You have no contacts yet.	Du hast noch keine Kontakte.
+Nothing found.	Nichts gefunden.
+Mutual contact: you're in their contacts too	Gegenseitiger Kontakt: Du bist auch in deren Kontakten
+Mutual contact	Gegenseitiger Kontakt
+Waiting for network…	Warte auf Netzwerk…
+Connecting to proxy…	Verbinde mit Proxy…
+Connecting…	Verbinde…
+Updating…	Aktualisiere…
+Telegram is taking too long to respond. Try again.	Telegram braucht zu lange für eine Antwort. Versuche es erneut.
+last seen recently	zuletzt kürzlich gesehen
+last seen within a week	zuletzt innerhalb einer Woche gesehen
+last seen within a month	zuletzt innerhalb eines Monats gesehen
+last seen a long time ago	zuletzt vor langer Zeit gesehen
+last seen just now	gerade eben gesehen
+online	online
+Comments are unavailable	Kommentare sind nicht verfügbar
+Anonymous	Anonym
+Copied	Kopiert
+This button isn't supported yet	Diese Schaltfläche wird noch nicht unterstützt
+Invalid phone number. Check the country code and number.	Ungültige Telefonnummer. Prüfe Landesvorwahl und Nummer.
+This phone number is banned in Telegram.	Diese Telefonnummer ist bei Telegram gesperrt.
+Wrong code. Try again.	Falscher Code. Versuche es erneut.
+The code has expired. Request a new one.	Der Code ist abgelaufen. Fordere einen neuen an.
+Enter the code.	Gib den Code ein.
+Wrong password.	Falsches Passwort.
+Too many attempts. Please wait a bit and try again.	Zu viele Versuche. Warte kurz und versuche es erneut.
+The API ID / hash are not valid. Check them on my.telegram.org.	API-ID / -Hash sind ungültig. Prüfe sie auf my.telegram.org.
+Something went wrong.	Etwas ist schiefgelaufen.
+Accept	Annehmen
+Download failed	Download fehlgeschlagen
+Unknown error	Unbekannter Fehler
+Install failed	Installation fehlgeschlagen
+Downloads	Downloads
+No microphone found	Kein Mikrofon gefunden
+Recording failed	Aufnahme fehlgeschlagen
+Private chats	Private Chats
+Forums	Foren
+There is no translation to this language yet	Für diese Sprache gibt es noch keine Übersetzung
+{n} selected	{n} ausgewählt
+Forward {n}	{n} weiterleiten
+Delete {n}	{n} löschen
+Shot {n}	Screenshot {n}
+{n} chats	{n} {Chat|Chats}
+{n} days	{n} {Tag|Tage}
+{n} months	{n} {Monat|Monate}
+Version {n}.{n}.{n}	Version {n}.{n}.{n}
+Pinned message	Angeheftete Nachricht
+Pinned message #{n}	Angeheftete Nachricht Nr. {n}
+Unread messages	Ungelesene Nachrichten
+Mark as read	Als gelesen markieren
+Wallpapers	Hintergrundbilder
+Recent	Zuletzt
+GIF	GIF
+Edit profile	Profil bearbeiten
+Window title bar	Fenstertitelleiste
+Show chat name	Chatnamen anzeigen
+Show active account	Aktives Konto anzeigen
+Total unread count	Ungelesene gesamt
+Use system window frame	Systemfensterrahmen verwenden
+Applies after restarting pixelGram.	Wird nach dem Neustart von pixelGram angewendet.
+System integration	Systemintegration
+Show tray icon	Tray-Symbol anzeigen
+Use monochrome icon	Monochromes Symbol verwenden
+Launch pixelGram when system starts	pixelGram beim Systemstart starten
+Launch minimized	Minimiert starten
+pixelGram starts in the tray: notifications work, the window opens from the tray icon.	pixelGram startet im Tray: Mitteilungen funktionieren, das Fenster öffnet sich über das Tray-Symbol.
+Save to GIFs	In GIFs speichern
+Saved to GIFs	In GIFs gespeichert
+Couldn't save the GIF	GIF konnte nicht gespeichert werden
+Friend of pixelGram	Freund von pixelGram
+Release to cancel	Loslassen zum Abbrechen
+Reactions	Reaktionen
+Always big reactions	Immer große Reaktionen
+Every reaction you set plays the big effect, like a long press.	Jede von dir gesetzte Reaktion spielt den großen Effekt, wie bei langem Drücken.
+Link	Link
+Description	Beschreibung
+Open	Öffnen
+Verified	Verifiziert
+Cursor	Cursor
+The text cursor in the message field.	Der Textcursor im Nachrichtenfeld.
+Liquid cursor	Flüssiger Cursor
+The cursor stretches like a drop when it moves.	Der Cursor zieht sich beim Bewegen wie ein Tropfen.
+Smooth cursor	Weicher Cursor
+The cursor glides to its new place instead of jumping.	Der Cursor gleitet an seine neue Position, statt zu springen.
+Cursor blinking	Cursor-Blinken
+Cursor stretch	Cursor-Streckung
+Handle stretch	Griff-Streckung
+Side pull	Seitenzug
+Cursor speed	Cursor-Geschwindigkeit
+Cursor width	Cursor-Breite
+Blink cycle	Blinkdauer
+Blink smoothness	Weichheit des Blinkens
+1 gift	1 Geschenk
+{n} gifts	{n} {Geschenk|Geschenke}
+Owner	Besitzer
+Add to contacts	Zu Kontakten hinzufügen
+Edit contact	Kontakt bearbeiten
+Delete contact	Kontakt löschen
+Only you will see this name. They stay out of your contacts.	Diesen Namen siehst nur du. Die Person wird nicht zu deinen Kontakten hinzugefügt.
+Restore original name	Originalnamen wiederherstellen
+Restore window size and position	Fenstergröße und -position wiederherstellen
+Empty chat area	Leerer Chatbereich
+Material shapes	Material-Formen
+Shapes behind the hint when no chat is open.	Formen hinter dem Hinweis, wenn kein Chat offen ist.
+typing…	schreibt…
+recording a voice message	nimmt eine Sprachnachricht auf
+sending a voice message	sendet eine Sprachnachricht
+recording a video message	nimmt eine Videonachricht auf
+sending a video message	sendet eine Videonachricht
+recording a video	nimmt ein Video auf
+sending a video	sendet ein Video
+sending a photo	sendet ein Foto
+sending a file	sendet eine Datei
+choosing a sticker	wählt einen Sticker aus
+choosing a location	wählt einen Standort aus
+choosing a contact	wählt einen Kontakt aus
+playing a game	spielt ein Spiel
+watching	schaut
+Copy emoji	Emoji kopieren
+Search emoji	Emoji suchen
+Search stickers	Sticker suchen
+Nothing found	Nichts gefunden
+Animated cursor	Animierter Cursor
+pixelGram draws its own animated cursor.	pixelGram zeichnet seinen eigenen animierten Cursor.
+Cursor style	Cursor-Stil
+Liquid	Flüssig
+Kitty trail	Kitty-Spur
+A trail follows the cursor on big jumps, the same way the kitty terminal does it.	Bei großen Sprüngen folgt eine Spur dem Cursor, genau wie im Kitty-Terminal.
+Trail front	Spuranfang
+Trail end	Spurende
+Trail start distance	Abstand für den Spurstart
+START	STARTEN
+Open this link?	Diesen Link öffnen?
+Open this file?	Diese Datei öffnen?
+Open anyway	Trotzdem öffnen
+An admin has to approve your request.	Ein Admin muss deine Anfrage bestätigen.
+Request to join	Beitrittsanfrage senden
+Join channel	Kanal beitreten
+Document	Dokument
+Poll	Umfrage
+Checklist	Checkliste
+Article	Artikel
+Attach	Anhängen
+Telegram Premium needed	Telegram Premium erforderlich
+New poll	Neue Umfrage
+Question	Frage
+Ask a question	Stelle eine Frage
+Add Description (optional)	Beschreibung hinzufügen (optional)
+Poll options	Umfrageoptionen
+Add an option…	Option hinzufügen…
+Show Who Voted	Zeigen, wer abgestimmt hat
+Display voter name on each option.	Zeigt den Namen der Wähler bei jeder Option.
+Allow Multiple Answers	Mehrere Antworten erlauben
+Voters can select more than one option.	Wähler können mehr als eine Option auswählen.
+Allow Adding Options	Hinzufügen von Optionen erlauben
+Participants can suggest new options.	Teilnehmer können neue Optionen vorschlagen.
+Allow Revoting	Neu abstimmen erlauben
+Voters can change their vote.	Wähler können ihre Stimme ändern.
+Shuffle Options	Optionen mischen
+Answers appear in random order for each voter.	Antworten erscheinen für jeden Wähler in zufälliger Reihenfolge.
+Set Correct Answer	Richtige Antwort festlegen
+Mark one or more options as the right answer.	Markiere eine oder mehrere Optionen als richtige Antwort.
+Explanation (optional)	Erklärung (optional)
+Restrict to Subscribers	Auf Abonnenten beschränken
+Only subscribers who joined 24+ hours ago can vote.	Nur Abonnenten, die vor über 24 Stunden beigetreten sind, können abstimmen.
+Limit by Country	Nach Land beschränken
+Only users from selected countries can vote.	Nur Nutzer aus ausgewählten Ländern können abstimmen.
+Choose countries	Länder auswählen
+Countries	Länder
+Limit Duration	Dauer begrenzen
+Automatically close the poll at a set time.	Schließt die Umfrage automatisch zu einer festen Zeit.
+New Checklist	Neue Checkliste
+Title	Titel
+Add a task…	Aufgabe hinzufügen…
+Allow Others to Add Tasks	Andere können Aufgaben hinzufügen
+Allow Others to Mark As Done	Andere können Aufgaben als erledigt markieren
+Send location	Standort senden
+Latitude, longitude	Breite, Länge
+Check on the map	Auf der Karte ansehen
+Music from your profile	Musik aus deinem Profil
+Add music to your profile to send it from here.	Füge Musik zu deinem Profil hinzu, um sie von hier zu senden.
+New article	Neuer Artikel
+Write something…	Schreibe etwas…
+Write with AI	Mit KI schreiben
+Read the full article	Ganzen Artikel lesen
+Heading	Überschrift
+Subheading	Zwischenüberschrift
+Text	Text
+Formula	Formel
+Table	Tabelle
+Bulleted list	Aufzählung
+Numbered list	Nummerierte Liste
+Code block	Codeblock
+Copy code	Code kopieren
+Pullquote	Pullquote
+Footer	Fußzeile
+Text style	Textstil
+Media	Medien
+video	Video
+Settings style	Einstellungsstil
+Material You	Material You
+Expressive groups the sections into segmented cards. Material You shows a flat list with a highlighted pill, like Android settings.	Expressive gruppiert die Abschnitte in segmentierte Karten. Material You zeigt eine flache Liste mit einer hervorgehobenen Pille, wie in den Android-Einstellungen.
+last seen {n} min ago	zuletzt vor {n} {Minute|Minuten} gesehen
+last seen today at {n}:{n}	zuletzt heute um {n}:{n} gesehen
+last seen yesterday at {n}:{n}	zuletzt gestern um {n}:{n} gesehen
+last seen {n}.{n}.{n} at {n}:{n}	zuletzt am {n}.{n}.{n} um {n}:{n} gesehen
+bot	Bot
+Couldn't edit the message	Nachricht konnte nicht bearbeitet werden
+Side menu	Seitenmenü
+Over the chats	Über den Chats
+Push aside	Chats zur Seite schieben
+Over the chats keeps the window still and dims it. Push aside moves the chats to make room for the menu.	„Über den Chats“ hält das Fenster still und dimmt es. „Zur Seite schieben“ verschiebt die Chats, um Platz für das Menü zu schaffen.
+Add members	Mitglieder hinzufügen
+Add new admins	Admins ernennen
+Admin actions from the last 48 hours.	Admin-Aktionen der letzten 48 Stunden.
+Admin rights	Admin-Rechte
+Admin title	Admin-Titel
+Administrators	Administratoren
+Ban	Verbannen
+Ban users	Nutzer verbannen
+Banned	Verbannt
+Change chat info	Chat-Info ändern
+Closed	Geschlossen
+Create topics	Themen erstellen
+Delete all their messages	Alle ihre Nachrichten löschen
+Delete messages	Nachrichten löschen
+Delete stories of others	Stories anderer löschen
+Dismiss admin	Admin-Rolle entziehen
+Edit admin rights	Admin-Rechte bearbeiten
+Edit member tags	Mitglieder-Tags bearbeiten
+Edit messages of others	Nachrichten anderer bearbeiten
+Edit own tag	Eigenen Tag bearbeiten
+Edit restrictions	Einschränkungen bearbeiten
+Edit stories of others	Stories anderer bearbeiten
+Embed links	Links einbetten
+Exceptions	Ausnahmen
+Invite users via link	Nutzer per Link einladen
+Load more	Mehr laden
+Manage	Verwalten
+Manage channel	Kanal verwalten
+Manage direct messages	Direkte Nachrichten verwalten
+Manage group	Gruppe verwalten
+Manage topics	Themen verwalten
+Manage video chats	Videochats verwalten
+Member tag	Mitglieder-Tag
+Members	Mitglieder
+Members can send one message per this interval.	Mitglieder können pro Intervall eine Nachricht senden.
+Name and description	Name und Beschreibung
+New topic	Neues Thema
+No messages here yet…	Hier gibt es noch keine Nachrichten…
+Nobody here	Niemand hier
+Nothing happened lately	In letzter Zeit ist nichts passiert
+Permissions	Berechtigungen
+Pin messages	Nachrichten anheften
+Post messages	Nachrichten posten
+Post stories	Stories posten
+Preview	Vorschau
+Promote	Zum Admin machen
+Promote to admin	Zum Admin machen
+Recent actions	Letzte Aktionen
+Remain anonymous	Anonym bleiben
+Remove from channel	Aus dem Kanal entfernen
+Remove from group	Aus der Gruppe entfernen
+Remove restrictions	Einschränkungen aufheben
+Removed users	Entfernte Nutzer
+Restrict	Einschränken
+Restrictions	Einschränkungen
+Save tag	Tag speichern
+Send music	Musik senden
+Send photos	Fotos senden
+Send polls	Umfragen senden
+Send stickers and GIFs	Sticker und GIFs senden
+Send text messages	Textnachrichten senden
+Send video messages	Videonachrichten senden
+Send videos	Videos senden
+Send voice messages	Sprachnachrichten senden
+Since	Seit
+Slow mode	Langsamer Modus
+Split the group into topics, each with its own messages.	Teile die Gruppe in Themen auf, jedes mit eigenen Nachrichten.
+Subscribers	Abonnenten
+The title is set in the member card after saving.	Der Titel wird nach dem Speichern in der Mitgliederkarte festgelegt.
+They won't be able to come back through invite links.	Die Person kann nicht über Einladungslinks zurückkommen.
+This topic is closed	Dieses Thema ist geschlossen
+To add an administrator, open Members and pick someone.	Um einen Administrator hinzuzufügen, öffne „Mitglieder“ und wähle jemanden aus.
+Topic name	Themenname
+Topics	Themen
+Topics need a supergroup	Themen brauchen eine Supergruppe
+Unban	Verbannung aufheben
+What can members of this group do?	Was können die Mitglieder dieser Gruppe tun?
+What can this admin do?	Was kann dieser Admin tun?
+You can't change anything for this member.	Du kannst für dieses Mitglied nichts ändern.
+owner	Besitzer
+admin	Admin
+banned	verbannt
+restricted	eingeschränkt
+restricted, left	eingeschränkt, ausgetreten
+You don't have the rights to do this.	Du hast nicht die Rechte dafür.
+Only the admin who promoted this member can change them.	Nur der Admin, der dieses Mitglied zum Admin gemacht hat, kann es ändern.
+This chat has too many administrators.	Dieser Chat hat zu viele Administratoren.
+This user's privacy settings don't allow this.	Die Privatsphäre-Einstellungen dieses Nutzers erlauben das nicht.
+Nothing changed.	Nichts hat sich geändert.
+Received Gift	Erhaltenes Geschenk
+Unknown sender	Unbekannter Absender
+This gift is visible on your profile.	Dieses Geschenk ist in deinem Profil sichtbar.
+This gift is hidden from your profile.	Dieses Geschenk ist in deinem Profil verborgen.
+Show	Anzeigen
+Hide from profile	Aus dem Profil ausblenden
+Show on profile	Im Profil anzeigen
+Convert to {n} Stars	In {n} Stars umwandeln
+Convert to 1 Star	In 1 Star umwandeln
+Convert to Stars?	In Stars umwandeln?
+Convert	Umwandeln
+The gift will disappear from your profile and you will get {n} Stars. This can't be undone.	Das Geschenk verschwindet aus deinem Profil und du erhältst {n} Stars. Das kann nicht rückgängig gemacht werden.
+Reply privately…	Privat antworten…
+Reply sent	Antwort gesendet
+{n} views	{n} {Aufruf|Aufrufe}
+No views yet	Noch keine Aufrufe
+Like	Gefällt mir
+Unlike	Gefällt mir entfernen
+Undo	Rückgängig
+Redo	Wiederholen
+List	Liste
+Caption	Beschriftung
+What should the article be about?	Worum soll der Artikel gehen?
+Error	Fehler
+Divider	Trennlinie
+Remove photo	Foto entfernen
+Attach photo	Foto anhängen
+Remove option	Option entfernen
+You have added the maximum number of options.	Du hast die maximale Anzahl an Optionen hinzugefügt.
+Remove task	Aufgabe entfernen
+Checklists	Checklisten
+Badge text	Abzeichentext
+Reset badge	Abzeichen zurücksetzen
+Save badge	Abzeichen speichern
+Checksum mismatch	Prüfsumme stimmt nicht überein
+Library not found in the archive	Bibliothek nicht im Archiv gefunden
+Downloading call components…	Anruf-Komponenten werden geladen…
+Requesting…	Wird angefragt…
+Ringing…	Es klingelt…
+Incoming video call	Eingehender Videoanruf
+Exchanging encryption keys…	Verschlüsselungsschlüssel werden ausgetauscht…
+Call ended	Anruf beendet
+Decline	Ablehnen
+Turn camera off	Kamera ausschalten
+Turn camera on	Kamera einschalten
+End call	Anruf beenden
+Stop sharing	Freigabe stoppen
+Share screen	Bildschirm freigeben
+Nothing to share	Nichts zum Freigeben
+Calls aren't available on this device	Anrufe sind auf diesem Gerät nicht verfügbar
+Call declined	Anruf abgelehnt
+No answer	Keine Antwort
+Disconnected	Getrennt
+Couldn't connect	Verbindung fehlgeschlagen
+Couldn't start the call	Anruf konnte nicht gestartet werden
+Telegram doesn't share this list	Telegram teilt diese Liste nicht
+Delete for everyone	Für alle löschen
+Call	Anrufen
+Video call	Videoanruf
+All Gifts	Alle Geschenke
+Add Collection	Sammlung hinzufügen
+No gifts here yet	Hier gibt es noch keine Geschenke
+New collection	Neue Sammlung
+Collection name	Sammlungsname
+Not found	Nicht gefunden
+Notifications for chats	Mitteilungen für Chats
+Events	Ereignisse
+Contact joined Telegram	Kontakt ist Telegram beigetreten
+Pinned messages	Angeheftete Nachrichten
+Badge counter	Zähler auf dem Symbol
+Include muted chats in unread count	Stumme Chats in den Ungelesen-Zähler einbeziehen
+Include muted chats in folder counters	Stumme Chats in Ordner-Zähler einbeziehen
+Count unread messages	Ungelesene Nachrichten zählen
+Use system notifications	System-Mitteilungen verwenden
+Respect system Focus mode	System-Fokusmodus berücksichtigen
+No pop-ups or sounds while Do Not Disturb is on.	Keine Pop-ups oder Töne, solange „Nicht stören“ aktiv ist.
+Display for notifications	Bildschirm für Mitteilungen
+Location on the screen	Position auf dem Bildschirm
+Notifications count	Anzahl der Mitteilungen
+Show notifications from	Mitteilungen anzeigen von
+All accounts	Alle Konten
+Turn this off if you want to receive notifications only from the account you are currently using.	Deaktiviere das, wenn du Mitteilungen nur vom Konto erhalten willst, das du gerade verwendest.
+Global settings	Globale Einstellungen
+Desktop notifications	Desktop-Mitteilungen
+Flash the taskbar icon	Taskleistensymbol blinken lassen
+Allow sound	Ton erlauben
+Volume	Lautstärke
+Enter the code you received.	Gib den Code ein, den du erhalten hast.
+All Stories	Alle Stories
+Add Album	Album hinzufügen
+No stories here yet	Hier gibt es noch keine Stories
+New album	Neues Album
+Album name	Albumname
+Story Archive	Story-Archiv
+You haven't posted any stories yet	Du hast noch keine Stories gepostet
+This story isn't supported yet	Diese Story wird noch nicht unterstützt
+Live	Live
+Add image or video	Bild oder Video hinzufügen
+Stories	Stories
+This collectible wasn't found	Dieses Sammlerstück wurde nicht gefunden
+Link copied	Link kopiert
+Quantity	Anzahl
+Uncommon	Ungewöhnlich
+Rare	Selten
+Epic	Episch
+Legendary	Legendär
+Hold to record a video message	Zum Aufnehmen einer Videonachricht gedrückt halten
+Slide up to lock	Nach oben wischen zum Sperren
+Hold to record a voice message, click for a video message	Für eine Sprachnachricht gedrückt halten, für eine Videonachricht klicken
+Hold to record a video message, click for a voice message	Für eine Videonachricht gedrückt halten, für eine Sprachnachricht klicken
+Paste coordinates or a map link, for example 55.7539, 37.6208.	Füge Koordinaten oder einen Karten-Link ein, zum Beispiel 55.7539, 37.6208.
+API ID	API-ID
+API hash	API-Hash
+We've sent the code in Telegram on your other device.	Wir haben den Code in Telegram auf deinem anderen Gerät gesendet.
+We've sent the code by SMS.	Wir haben den Code per SMS gesendet.
+We're calling you with the code.	Wir rufen dich an und nennen dir den Code.
+We've sent the code with a missed call.	Wir haben den Code per verpasstem Anruf gesendet.
+We've sent the code on Fragment.	Wir haben den Code auf Fragment gesendet.
+Too many attempts. Try again in {n}:{n}	Zu viele Versuche. Versuche es in {n}:{n} erneut
+Two-step verification is on. Hint:	Die zweistufige Bestätigung ist aktiviert. Hinweis:
+{n} more digit	Noch {n} {Ziffer|Ziffern}
+{n} more digits	Noch {n} {Ziffer|Ziffern}
+This sign-in step is not supported yet. Finish it in another Telegram app.	Dieser Anmeldeschritt wird noch nicht unterstützt. Schließe ihn in einer anderen Telegram-App ab.
+Discuss	Diskutieren
+Read all mentions	Alle Erwähnungen lesen
+Read all reactions	Alle Reaktionen lesen
+Next unread mention	Nächste ungelesene Erwähnung
+Next unread reaction	Nächste ungelesene Reaktion
+Blocked users	Blockierte Nutzer
+No blocked users	Keine blockierten Nutzer
+Unblock	Entsperren
+Show more	Mehr anzeigen
+None	Keine
+Blocked users can't send you messages or add you to groups. They will not see your profile photos, stories, online and last seen status.	Blockierte Nutzer können dir keine Nachrichten senden und dich nicht zu Gruppen hinzufügen. Sie sehen deine Profilfotos, Stories sowie deinen Online- und Zuletzt-gesehen-Status nicht.
+Auto-delete	Auto-Löschen
+Auto-delete messages	Nachrichten automatisch löschen
+Automatically delete new messages sent in this chat after a certain period of time.	Neue Nachrichten in diesem Chat nach einer bestimmten Zeit automatisch löschen.
+Automatically delete messages in new chats you start after a certain period of time.	Nachrichten in neuen Chats, die du beginnst, nach einer bestimmten Zeit automatisch löschen.
+{n} sec	{n} Sek.
+{n} min	{n} Min.
+{n} h	{n} Std.
+1 week	1 Woche
+2 weeks	2 Wochen
+1 month	1 Monat
+3 months	3 Monate
+6 months	6 Monate
+1 year	1 Jahr
+Save as image	Als Bild speichern
+Delete sticker	Sticker löschen
+Invite links	Einladungslinks
+Primary link	Primärer Link
+Additional links	Zusätzliche Links
+Create a new link	Neuen Link erstellen
+You can create additional invite links that have a limited time or number of uses, or that need admin approval.	Du kannst zusätzliche Einladungslinks erstellen, die zeitlich oder nutzungsbegrenzt sind oder eine Admin-Bestätigung erfordern.
+Revoked links	Widerrufene Links
+Revoke link	Link widerrufen
+The current primary link will stop working and a new one will be created.	Der aktuelle primäre Link funktioniert nicht mehr und ein neuer wird erstellt.
+This link will stop working. Anyone who has it won't be able to join.	Dieser Link funktioniert nicht mehr. Wer ihn hat, kann nicht beitreten.
+Revoke	Widerrufen
+Share link	Link teilen
+Edit link	Link bearbeiten
+Delete link	Link löschen
+New link	Neuer Link
+Link name (optional)	Linkname (optional)
+Request admin approval	Admin-Bestätigung erforderlich
+New members will need to be approved by an admin.	Neue Mitglieder müssen von einem Admin bestätigt werden.
+Limit by time period	Nach Zeitraum begrenzen
+Limit by number of users	Nach Nutzeranzahl begrenzen
+No limit	Kein Limit
+Never	Niemals
+1 day	1 Tag
+{n} joined	{n} beigetreten
+{n} requests	{n} {Anfrage|Anfragen}
+{n} left	Noch {n}
+expired	abgelaufen
+until {date}	bis {date}
+{n} member	{n} {Mitglied|Mitglieder}
+{n} members	{n} {Mitglied|Mitglieder}
+{n} subscriber	{n} {Abonnent|Abonnenten}
+{n} subscribers	{n} {Abonnent|Abonnenten}
+Secret chat	Geheimer Chat
+Encryption key	Verschlüsselungsschlüssel
+Start secret chat	Geheimen Chat starten
+Waiting for the contact to get online…	Warte, bis der Kontakt online geht…
+Secret chat cancelled	Geheimer Chat abgebrochen
+If this image and text look the same on {name}'s device, your chat is 100% secure.	Wenn dieses Bild und dieser Text auf {name}s Gerät gleich aussehen, ist dein Chat zu 100 % sicher.
+Chat theme	Chat-Design
+No theme	Kein Design
+Choose wallpaper	Hintergrundbild auswählen
+Reset wallpaper	Hintergrundbild zurücksetzen
+The theme and wallpaper are shown to both you and your contact.	Design und Hintergrundbild sehen sowohl du als auch dein Kontakt.
+Wear	Tragen
+Take off	Ablegen
+Transfer	Übertragen
+Sell	Verkaufen
+Change price	Preis ändern
+Remove from sale	Aus dem Verkauf nehmen
+Share	Teilen
+Transfer gift?	Geschenk übertragen?
+Sell gift	Geschenk verkaufen
+Price in Stars	Preis in Stars
+Enter a number of Stars	Gib eine Anzahl von Stars ein
+Upgrade gift	Geschenk aufwerten
+Keep sender's name and comment	Name und Kommentar des Absenders behalten
+Upgrade for free	Kostenlos aufwerten
+Upgrade for {n} Stars	Für {n} Stars aufwerten
+Turn your gift into a unique collectible that you can wear, sell or transfer.	Verwandle dein Geschenk in ein einzigartiges Sammlerstück, das du tragen, verkaufen oder übertragen kannst.
+This gift can't be worn	Dieses Geschenk kann nicht getragen werden
+Upgrade failed	Aufwerten fehlgeschlagen
+Mini apps	Mini-Apps
+Spoof client as Android	Client als Android ausgeben
+Mini apps see pixelGram as Telegram for Android. Some apps unlock mobile-only features.	Mini-Apps sehen pixelGram als Telegram für Android. Manche Apps schalten Funktionen frei, die es sonst nur auf dem Handy gibt.
+Reload page	Seite neu laden
+Left-click on the photo to edit.	Klicke mit der linken Maustaste auf das Foto, um es zu bearbeiten.
+High Quality	Hohe Qualität
+Hide with Spoiler	Mit Spoiler ausblenden
+Rotate	Drehen
+Mirror	Spiegeln
+Original	Original
+Free	Frei
+Pen	Stift
+Marker	Marker
+Blur	Unschärfe
+Eraser	Radierer
+Brush size	Pinselgröße
+Draw	Zeichnen
+Sticker	Sticker
+Shapes	Formen
+Rectangle	Rechteck
+Star	Stern
+Bubble	Blase
+Filled	Gefüllt
+Couldn't open this photo	Dieses Foto konnte nicht geöffnet werden
+Add text	Text hinzufügen
+Edit text	Text bearbeiten
+Color	Farbe
+{n} photo	{n} Foto
+{n} photos	{n} Fotos
+{n} video	{n} Video
+{n} videos	{n} Videos
+{n} file	{n} {Datei|Dateien}
+{n} files	{n} {Datei|Dateien}
+{n} media file	{n} {Mediendatei|Mediendateien}
+{n} media files	{n} {Mediendatei|Mediendateien}
+{n} GIF	{n} GIF
+{n} GIFs	{n} GIFs
+Input	Eingabe
+Capitalize sentences	Satzanfänge großschreiben
+The first letter of each sentence becomes a capital letter as you type.	Der erste Buchstabe jedes Satzes wird beim Tippen großgeschrieben.
+Video chat	Videochat
+Live stream	Livestream
+Start video chat	Videochat starten
+Start live stream	Livestream starten
+Start video chat?	Videochat starten?
+Start live stream?	Livestream starten?
+Members of this group will be able to join the video chat.	Mitglieder dieser Gruppe können dem Videochat beitreten.
+Subscribers will be able to watch and listen to your live stream.	Abonnenten können deinen Livestream sehen und hören.
+Stream with other apps	Mit anderen Apps streamen
+Use OBS or another app to stream over RTMP.	Verwende OBS oder eine andere App, um über RTMP zu streamen.
+Paste these into your streaming app. Keep the stream key secret.	Füge diese Daten in deine Streaming-App ein. Halte den Stream-Schlüssel geheim.
+Server URL	Server-URL
+Stream key	Stream-Schlüssel
+Couldn't get the stream key	Stream-Schlüssel konnte nicht abgerufen werden
+No one is here yet	Hier ist noch niemand
+{n} watching	{n} Zuschauer
+{n} participant	{n} Teilnehmer
+{n} participants	{n} Teilnehmer
+Watch	Ansehen
+Join call	Anruf beitreten
+End live stream?	Livestream beenden?
+End video chat?	Videochat beenden?
+The live stream will end for all viewers.	Der Livestream endet für alle Zuschauer.
+The video chat will end for all participants.	Der Videochat endet für alle Teilnehmer.
+End	Beenden
+End live stream	Livestream beenden
+End video chat	Videochat beenden
+LIVE	LIVE
+Joining…	Beitritt…
+Video chat ended	Videochat beendet
+Live stream ended	Livestream beendet
+Your screen	Dein Bildschirm
+wants to speak	möchte sprechen
+speaking	spricht
+muted for you	für dich stumm
+muted	stumm
+listening	hört zu
+Allow to speak	Sprechen erlauben
+Mute for everyone	Für alle stummschalten
+Unmute for me	Für mich Ton an
+Mute for me	Für mich stummschalten
+Lower hand	Hand senken
+Raise hand	Hand heben
+Hand raised	Hand gehoben
+Waiting for the stream…	Warte auf den Stream…
+The stream has no video yet	Der Stream hat noch kein Video
+Stop video	Video stoppen
+Screen	Bildschirm
+Leave	Verlassen
+You left the video chat	Du hast den Videochat verlassen
+Couldn't join the video chat	Beitritt zum Videochat fehlgeschlagen
+Screen sharing stopped	Bildschirmfreigabe beendet
+Couldn't share the screen	Bildschirm konnte nicht freigegeben werden
+Leave the current video chat first	Verlasse zuerst den aktuellen Videochat
+Finish the current call first	Beende zuerst den aktuellen Anruf
+Loading…	Lädt…
+Update failed	Update fehlgeschlagen
+Proxy	Proxy
+Use proxy	Proxy verwenden
+Add proxy	Proxy hinzufügen
+Edit proxy	Proxy bearbeiten
+Proxies	Proxys
+Connection	Verbindung
+Server	Server
+Port	Port
+Type	Typ
+Secret	Secret
+Proxy link	Proxy-Link
+Username (optional)	Benutzername (optional)
+Password (optional)	Passwort (optional)
+Unavailable	Nicht verfügbar
+ms	ms
+Add a proxy first	Füge zuerst einen Proxy hinzu
+Connect	Verbinden
+Proxy on	Proxy aktiv
+Connect to Telegram through a SOCKS5, HTTP or MTProto proxy. The proxy is used by all accounts.	Verbinde dich über einen SOCKS5-, HTTP- oder MTProto-Proxy mit Telegram. Der Proxy gilt für alle Konten.
+Connect through this proxy? It will be used by all accounts.	Über diesen Proxy verbinden? Er gilt für alle Konten.
+All reactions	Alle Reaktionen
+Some reactions	Einige Reaktionen
+No reactions	Keine Reaktionen
+Choose which reactions people can use.	Wähle, welche Reaktionen genutzt werden können.
+Linked channel	Verknüpfter Kanal
+Comments under posts are sent to the discussion group.	Kommentare unter Beiträgen gehen in die Diskussionsgruppe.
+This group is used for comments of the linked channel.	Diese Gruppe wird für Kommentare des verknüpften Kanals verwendet.
+Discussion group	Diskussionsgruppe
+Unlink group	Gruppe entknüpfen
+Unlink channel	Kanal entknüpfen
+You have no groups that can be linked. Create a public group first.	Du hast keine Gruppen, die verknüpft werden können. Erstelle zuerst eine öffentliche Gruppe.
+Choose a group	Gruppe auswählen
+Statistics	Statistiken
+Statistics are not available for this chat	Statistiken sind für diesen Chat nicht verfügbar
+Views per post	Aufrufe pro Beitrag
+Shares per post	Shares pro Beitrag
+Reactions per post	Reaktionen pro Beitrag
+Views per story	Aufrufe pro Story
+Shares per story	Shares pro Story
+Reactions per story	Reaktionen pro Story
+Viewing members	Lesende Mitglieder
+Posting members	Schreibende Mitglieder
+Notifications enabled	Mitteilungen aktiviert
+Boosts	Boosts
+Level	Level
+Premium subscribers	Premium-Abonnenten
+Boost link	Boost-Link
+Thanks for the boost!	Danke für den Boost!
+Boost channel	Kanal boosten
+Boost group	Gruppe boosten
+Boosting needs Telegram Premium	Für Boosts ist Telegram Premium nötig
+You already boost this chat	Du boostest diesen Chat bereits
+All your boosts are on cooldown	Alle deine Boosts sind in der Abklingzeit
+New story	Neue Story
+Post story	Story posten
+Choose a photo or video	Foto oder Video auswählen
+Choose another file	Andere Datei auswählen
+Who can see it	Wer kann sie sehen
+Everyone	Alle
+Close friends	Enge Freunde
+Disappears after	Verschwindet nach
+Keep on my profile	In meinem Profil behalten
+Keep on the channel page	Auf der Kanalseite behalten
+Post	Posten
+Posting more stories needs Telegram Premium	Mehr Stories posten erfordert Telegram Premium
+The channel needs more boosts to post stories	Der Kanal braucht mehr Boosts, um Stories zu posten
+Too many active stories	Zu viele aktive Stories
+Weekly story limit reached	Wöchentliches Story-Limit erreicht
+Monthly story limit reached	Monatliches Story-Limit erreicht
+Translate	Übersetzen
+Translation	Übersetzung
+Translation failed	Übersetzung fehlgeschlagen
+Report	Melden
+Comment (optional)	Kommentar (optional)
+Describe the problem	Beschreibe das Problem
+Select the messages you want to report, then choose Report again.	Wähle die Nachrichten aus, die du melden willst, und wähle dann erneut „Melden“.
+Thank you! Your report will be reviewed by Telegram moderators.	Danke! Deine Meldung wird von Telegram-Moderatoren geprüft.
+Report failed	Melden fehlgeschlagen
+Transcribe	Transkribieren
+Couldn't recognize speech	Sprache konnte nicht erkannt werden
+Two-step verification	Zweistufige Bestätigung
+Your account is protected by an additional password. You'll need it when you log in on a new device.	Dein Konto ist durch ein zusätzliches Passwort geschützt. Du brauchst es, wenn du dich auf einem neuen Gerät anmeldest.
+Hint	Hinweis
+Recovery email is set	Wiederherstellungs-E-Mail ist festgelegt
+No recovery email	Keine Wiederherstellungs-E-Mail
+Change password	Passwort ändern
+Turn password off	Passwort deaktivieren
+Set an additional password that will be required when you log in on a new device.	Lege ein zusätzliches Passwort fest, das beim Anmelden auf einem neuen Gerät erforderlich ist.
+Current password	Aktuelles Passwort
+New password	Neues Passwort
+Repeat password	Passwort wiederholen
+Hint (optional)	Hinweis (optional)
+Recovery email (optional)	Wiederherstellungs-E-Mail (optional)
+Enter your current password to turn two-step verification off.	Gib dein aktuelles Passwort ein, um die zweistufige Bestätigung zu deaktivieren.
+Enter the code we sent to	Gib den Code ein, den wir gesendet haben an
+Two-step verification settings are saved.	Die Einstellungen der zweistufigen Bestätigung sind gespeichert.
+Confirm	Bestätigen
+Password is too short	Das Passwort ist zu kurz
+Passwords don't match	Passwörter stimmen nicht überein
+The hint must be different from the password	Der Hinweis muss sich vom Passwort unterscheiden
+Something went wrong	Etwas ist schiefgelaufen
+join request	Beitrittsanfrage
+join requests	Beitrittsanfragen
+Join requests	Beitrittsanfragen
+No pending requests	Keine offenen Anfragen
+Dismiss	Ablehnen
+Add	Hinzufügen
+Approve new members	Neue Mitglieder bestätigen
+New subscribers need an admin's approval.	Neue Abonnenten brauchen die Bestätigung eines Admins.
+New members need an admin's approval.	Neue Mitglieder brauchen die Bestätigung eines Admins.
+Once	Einmal
+15 min	15 Min.
+8 hours	8 Stunden
+Live location	Live-Standort
+live	live
+Sharing ended	Freigabe beendet
+Rendering	Rendern
+Applies after restart. Auto uses DirectX on Windows and switches to OpenGL if pixelGram closed unexpectedly twice in a row.	Wird nach dem Neustart angewendet. „Auto“ nutzt DirectX unter Windows und wechselt zu OpenGL, wenn pixelGram zweimal hintereinander unerwartet beendet wurde.
+Auto	Auto
+Software	Software
+General	Allgemein
+Window and system	Fenster und System
+Other	Sonstiges
+Theme and colors	Design und Farben
+Fonts	Schriftarten
+Side menu and settings	Seitenmenü und Einstellungen
+Message actions	Nachrichtenaktionen
+Disable number rounding	Zahlenrundung deaktivieren
+Show 1,234 views instead of 1.2K.	Zeigt 1.234 Aufrufe statt 1,2 Tsd.
+Filter Zalgo	Zalgo filtern
+Removes stacked Zalgo symbols from names and messages.	Entfernt gestapelte Zalgo-Symbole aus Namen und Nachrichten.
+Website	Webseite
+Credits	Credits
+Ideas for the preferences layout and some features	Ideen für das Einstellungslayout und einige Funktionen
+These features are still in testing and may change or break.	Diese Funktionen werden noch getestet und können sich ändern oder nicht mehr funktionieren.
+Python in messages	Python in Nachrichten
+Run Python from messages	Python aus Nachrichten ausführen
+Looking for Python…	Suche Python…
+Interpreter	Interpreter
+Python 3 was not found. Install it from python.org, then restart pixelGram.	Python 3 wurde nicht gefunden. Installiere es von python.org und starte pixelGram neu.
+Python 3 was not found. Install it with your package manager, then restart pixelGram.	Python 3 wurde nicht gefunden. Installiere es über deinen Paketmanager und starte pixelGram neu.
+Packages	Pakete
+Install packages from PyPI for your code, for example requests. They are stored in the pixelGram data folder.	Installiere Pakete aus PyPI für deinen Code, zum Beispiel requests. Sie liegen im pixelGram-Datenordner.
+Package name	Paketname
+Install	Installieren
+Installing…	Installation…
+Calculator in the message field	Rechner im Nachrichtenfeld
+Type an example ending with =, like 5+5=, to see the answer in gray. Press → to insert it.	Tippe eine Rechnung, die mit = endet, zum Beispiel 5+5=, um das Ergebnis grau zu sehen. Drücke →, um es einzufügen.
+Ideas for the preferences layout, the calculator in the message field and more	Ideen für das Einstellungslayout, den Rechner im Nachrichtenfeld und mehr
+Chat list title	Titel der Chatliste
+The text above the chat list. Your username updates when you change it.	Der Text über der Chatliste. Dein Benutzername aktualisiert sich, wenn du ihn änderst.
+Title text	Titeltext
+Experimental	Experimentell
+Custom text	Eigener Text
+Add these lines to ~/.config/matugen/config.toml, then run matugen. pixelGram applies new colors automatically.	Füge diese Zeilen zu ~/.config/matugen/config.toml hinzu und führe matugen aus. pixelGram wendet neue Farben automatisch an.
+Noto is Google's latest emoji set and is built in. Noto 3D is the new style from Android 17: each emoji is loaded from Google the first time it is shown. Apple is the iOS set (Emoji 16), loaded the same way.	Noto ist Googles neuestes Emoji-Set und eingebaut. Noto 3D ist der neue Stil aus Android 17: Jedes Emoji wird beim ersten Anzeigen von Google geladen. Apple ist das iOS-Set (Emoji 16), auf dieselbe Weise geladen.
+Messages, Poll votes	Nachrichten, Umfragenstimmen
+Shown by your desktop's notification daemon instead of pixelGram's own Material 3 cards.	Wird vom Mitteilungsdienst deiner Arbeitsfläche angezeigt, statt von pixelGrams eigenen Material-3-Karten.
+Portable mode	Portabler Modus
+Folder title	Ordner-Titel
+Names with icons	Namen mit Symbolen
+Names only	Nur Namen
+Icons only	Nur Symbole
+The title above the chat list shows the name of the open folder.	Der Titel über der Chatliste zeigt den Namen des offenen Ordners.
+Capsules	Kapseln
+Icons	Symbole
+Material Symbols by Google.	Material Symbols von Google.
+Solar Icon Set by 480 Design.	Solar-Icon-Set von 480 Design.
+Icons from Telegram Desktop.	Symbole aus Telegram Desktop.
+Material Symbols icons	Material-Symbols-Symbole
+Solar icon set	Solar-Icon-Set
+Telegram Desktop icons	Telegram-Desktop-Symbole
+Google, Apache License 2.0	Google, Apache License 2.0
+480 Design, CC BY 4.0	480 Design, CC BY 4.0
+Telegram, GPL v3	Telegram, GPL v3
+A Telegram client with Material 3 Expressive, built on TDLib.	Ein Telegram-Client mit Material 3 Expressive, auf TDLib aufgebaut.
+Google's latest emoji set.	Googles neuestes Emoji-Set.
+Google's new 3D emoji style from Android 17.	Googles neuer 3D-Emoji-Stil aus Android 17.
+Apple's emoji set from iOS (Emoji 16).	Apples Emoji-Set aus iOS (Emoji 16).
+Used by pixelGram in	Von pixelGram verwendet in
+Media and files	Medien und Dateien
+Clear cache	Cache leeren
+B	B
+KB	KB
+MB	MB
+GB	GB
+TB	TB
+Output	Ausgabe
+(no output)	(keine Ausgabe)
+Send .py "code" and pixelGram runs it on this computer, then sends the output in a quote and the code as a code block. Only messages you send are run.	Sende .py „Code“ und pixelGram führt es auf diesem Computer aus und sendet dann die Ausgabe als Zitat und den Code als Codeblock. Nur deine eigenen Nachrichten werden ausgeführt.
+Mute notifications	Mitteilungen stummschalten
+For 1 hour	Für 1 Stunde
+For 8 hours	Für 8 Stunden
+For 1 day	Für 1 Tag
+For 7 days	Für 7 Tage
+Forever	Für immer
+Mark as unread	Als ungelesen markieren
+Set Wallpaper	Hintergrundbild festlegen
+Disable Sharing	Weiterleiten verbieten
+Enable Sharing	Weiterleiten erlauben
+Go to beginning	Zum Anfang springen
+Export chat history	Chatverlauf exportieren
+Send a Gift	Ein Geschenk senden
+Auto-Delete	Automatisches Löschen
+Only you will see this name.	Diesen Namen siehst nur du.
+Use original name	Originalnamen verwenden
+Text messages are exported without media files.	Textnachrichten werden ohne Mediendateien exportiert.
+Export failed	Export fehlgeschlagen
+Export	Exportieren
+Open folder	Ordner öffnen
+Hide my name and message	Meinen Namen und meine Nachricht ausblenden
+Send for	Senden für
+Deleted Account	Gelöschtes Konto
+Replies	Antworten
+Writing messages isn't allowed in this group.	In dieser Gruppe darf man keine Nachrichten schreiben.
+The admins of this group have restricted your ability to send messages until	Die Admins dieser Gruppe haben dir das Senden von Nachrichten eingeschränkt bis
+The admins of this group have restricted your ability to send messages.	Die Admins dieser Gruppe haben dir das Senden von Nachrichten eingeschränkt.
+Name on active	Name beim aktiven Ordner
+Deleted message	Gelöschte Nachricht
+Unread counters in secondary color	Ungelesen-Zähler in Zweitfarbe
+Use the secondary palette color for unread badges instead of the accent.	Nutzt die zweite Palettenfarbe für Ungelesen-Badges statt der Akzentfarbe.
+Chat list	Chatliste
+Avatar size	Avatar-Größe
+Full screen	Vollbild
+Also toggles with F11.	Lässt sich auch mit F11 umschalten.
+View votes	Stimmen ansehen
+Poll results	Umfrageergebnisse
+Interface scale	Interface-Skalierung
+Default interface scale	Standard-Interface-Skalierung
+Follow the system scale.	Wie im System.
+Remix Icon by Remix Design.	Remix Icon von Remix Design.
+Send GIF with caption	GIF mit Beschriftung senden
+Set a reminder	Erinnerung setzen
+Scheduled messages	Geplante Nachrichten
+Reminders	Erinnerungen
+No scheduled messages	Keine geplanten Nachrichten
+When online	Wenn online
+Copy Text	Text kopieren
+Send Now	Jetzt senden
+Reschedule	Neu planen
+Jump to date	Zu Datum springen
+Select days	Tage auswählen
+Delete all messages from this day?	Alle Nachrichten von diesem Tag löschen?
+Delete all messages from the selected days?	Alle Nachrichten der ausgewählten Tage löschen?
+Also delete for	Außerdem löschen für
+Search for messages	Nach Nachrichten suchen
+Who can find me by my number	Wer mich über meine Nummer finden kann
+Who can see my phone number	Wer meine Telefonnummer sehen kann
+Add exceptions	Ausnahmen hinzufügen
+Add users or groups to override the settings above.	Füge Nutzer oder Gruppen hinzu, um die Einstellungen oben außer Kraft zu setzen.
+1 user	1 Nutzer
+users	Nutzer
+Chats you are in	Chats, in denen du bist
+chats	Chats
+Apply this theme	Dieses Design anwenden
+This theme file could not be read	Diese Design-Datei konnte nicht gelesen werden
+Colors are adapted to Material You	Farben sind an Material You angepasst
+added the message below for all empty chats.	hat die folgende Nachricht zu allen leeren Chats hinzugefügt.
+How?	Wie?
+No messages here yet...	Hier gibt es noch keine Nachrichten...
+Send a message or click on the greeting below	Sende eine Nachricht oder klicke auf die Begrüßung unten
+Start page	Startseite
+Choose sticker	Sticker auswählen
+Random	Zufällig
+Choosing a sticker is available with Telegram Premium.	Die Sticker-Auswahl gibt es mit Telegram Premium.
+You can customize the message people see before they start a chat with you.	Du kannst die Nachricht anpassen, die Leute sehen, bevor sie einen Chat mit dir beginnen.
+Telegram Premium users can set a custom title, message and sticker that people see before they start a chat. Set yours in My profile → Start page.	Telegram-Premium-Nutzer können eigenen Titel, eigene Nachricht und eigenen Sticker festlegen, die Leute sehen, bevor sie einen Chat beginnen. Stelle deine ein unter Mein Profil → Startseite.
+Have you seen the new theme?	Hast du das neue Design gesehen?
+Looks great!	Sieht super aus!
+Apply it in one click	Mit einem Klick anwenden
+set	festgelegt
+of	von
+Retry sending	Senden wiederholen
+Cancel sending	Senden abbrechen
+Track	Titel
+Synced lyrics	Synchronisierter Songtext
+Lyrics	Songtext
+No lyrics found	Kein Songtext gefunden
+There are no lyrics for this track on LRCLIB.	Für diesen Titel gibt es auf LRCLIB keinen Songtext.
+Instrumental	Instrumental
+This track is marked as having no lyrics.	Dieser Titel ist als textlos markiert.
+Profile music	Profil-Musik
+Shuffle	Zufallswiedergabe
+Queue	Warteschlange
+Full player	Großer Player
+Collapse player	Player einklappen
+By window size	Nach Fenstergröße
+One side	Eine Seite
+Both sides	Beide Seiten
+One side puts every message on the left with avatars, like Telegram Desktop in a wide window.	„Eine Seite“ setzt jede Nachricht mit Avataren nach links, wie Telegram Desktop in einem breiten Fenster.
+Full screen with F11	Vollbild mit F11
+Press F11 to switch the window to full screen and back.	Drücke F11, um das Fenster in den Vollbildmodus zu schalten und zurück.
+Save to Music	In Musik speichern
+Details	Details
+Format	Format
+Bitrate	Bitrate
+Sample rate	Abtastrate
+File size	Dateigröße
+File name	Dateiname
+File path	Dateipfad
+Chats you can view	Chats, die du ansehen kannst
+Hidden chats	Versteckte Chats
+Community	Community
+Paid media	Bezahlte Medien
+Local photo	Lokales Foto
+Only on this device	Nur auf diesem Gerät
+Set photo for me	Foto für mich festlegen
+Only you will see it, on all your devices	Nur du siehst es, auf all deinen Geräten
+Suggest photo	Foto vorschlagen
+Choose file	Datei auswählen
+Paste from clipboard	Aus der Zwischenablage einfügen
+No image in the clipboard	Kein Bild in der Zwischenablage
+Local photo, only on this device	Lokales Foto, nur auf diesem Gerät
+Photo set by you	Von dir festgelegtes Foto
+Unlock for {star} {n}	Freischalten für {star} {n}
+Remove photo	Foto entfernen
+This message contains emoji from this pack:	Diese Nachricht enthält Emoji aus diesem Paket:
+This message contains emoji from these packs:	Diese Nachricht enthält Emoji aus diesen Paketen:
+Send emoji	Emoji senden
+Copy emoji	Emoji kopieren
+Copy emoji ID	Emoji-ID kopieren
+View emoji set	Emoji-Paket ansehen
+pixelGram Preferences from {file} will replace your current ones. Accounts stay as they are.	pixelGram-Einstellungen aus {file} ersetzen deine aktuellen. Kontos bleiben, wie sie sind.
+Gift from {name}	Geschenk von {name}
+{name} sent you a gift for {stars}	{name} hat dir ein Geschenk für {stars} gesendet
+Rounded icons	Abgerundete Symbole
+Material Symbols Rounded instead of the sharp outlined style	Material Symbols Rounded statt dem scharfen Outline-Stil
+Spoiler	Spoiler
+Send message as…	Nachricht senden als…
+Choose whether you want to be displayed as your personal account or as your channel.	Wähle, ob du als dein persönliches Konto oder als dein Kanal angezeigt werden willst.
+personal account	persönliches Konto
+channel	Kanal
+Scrollbars	Scrollbalken
+Thin scrollbars in the chat list and the player	Schmale Scrollbalken in der Chatliste und im Player
+Remove emoji	Emoji entfernen
+Add emoji	Emoji hinzufügen
+Remove stickers	Sticker entfernen
+Add stickers	Sticker hinzufügen
+Back swipe	Zurückwischen
+Swipe to go back	Wischen zum Zurückgehen
+Swipe right with two fingers to go back, with the arrow from Android. Only for laptops: needs a touchpad.	Wische mit zwei Fingern nach rechts, um zurückzugehen – mit dem Pfeil wie bei Android. Nur für Laptops: braucht ein Touchpad.
+{name} can set it as their photo	{name} kann es als Profilfoto festlegen
+Suggested profile photo	Vorgeschlagenes Profilfoto
+You suggested this photo for {name}'s Telegram profile.	Du hast dieses Foto für {name}s Telegram-Profil vorgeschlagen.
+{name} suggests this photo for your Telegram profile.	{name} schlägt dieses Foto für dein Telegram-Profil vor.
+View Photo	Foto ansehen
+{a}/{b} Reacted	{a}/{b} haben reagiert
+{n} Reacted	{n} {Reaktion|Reaktionen}
+{n} Seen	Gesehen: {n}
+today at {time}	heute um {time}
+yesterday at {time}	gestern um {time}
+{date} at {time}	{date} um {time}
+This emoji is from the {pack} pack	Dieses Emoji ist aus dem Paket {pack}
+View pack	Paket ansehen
+Remove local photo	Lokales Foto entfernen
+Remove photo for me	Foto für mich entfernen
+Use this photo	Dieses Foto verwenden
+{file} has the .{ext} extension. It can run programs on your computer. Open it only if you trust the sender.	{file} hat die Endung .{ext}. Sie kann Programme auf deinem Computer ausführen. Öffne sie nur, wenn du dem Absender vertraust.
+Save Power on Low Battery	Energie bei niedrigem Akku sparen
+Battery saver is on, animations are paused	Energiesparmodus ist aktiv, Animationen sind pausiert
+Turn off all animations while your laptop is in battery saver mode	Alle Animationen abschalten, solange dein Laptop im Energiesparmodus ist
+Money	Geld
+NEW	NEU
+Add Funds	Guthaben hinzufügen
+Transactions	Transaktionen
+Collectibles	Sammlerstücke
+Setting up your wallet…	Deine Wallet wird eingerichtet…
+Wallet is not available for this account.	Die Wallet ist für dieses Konto nicht verfügbar.
+Looking for transactions	Suche nach Transaktionen
+No transactions yet	Noch keine Transaktionen
+No collectibles yet	Noch keine Sammlerstücke
+Share your address or QR code to receive GRAM.	Teile deine Adresse oder deinen QR-Code, um GRAM zu erhalten.
+Copy address	Adresse kopieren
+Balance:	Kontostand:
+Key changed	Schlüssel geändert
+Collectible	Sammlerstück
+Failed	Fehlgeschlagen
+Tiles	Kacheln
+Side menu items	Seitenmenü-Einträge
+Shown when available	Sichtbar, wenn verfügbar
+Night mode	Nachtmodus
+Drag items by the handle to reorder them or to move them between the tiles at the top and the list. Tap an item to hide it, tap a hidden one to bring it back.	Ziehe Einträge am Griff, um sie neu anzuordnen oder zwischen den Kacheln oben und der Liste zu verschieben. Tippe auf einen Eintrag, um ihn auszublenden, und auf einen ausgeblendeten, um ihn zurückzuholen.
+Hidden items	Ausgeblendete Einträge
+Your balance is public due to blockchain transparency.	Dein Kontostand ist öffentlich, weil die Blockchain transparent ist.
+{name} owns {amount} Grams on the TON blockchain.	{name} besitzt {amount} GRAM auf der TON-Blockchain.
+{name} doesn't own any Grams yet.	{name} besitzt noch keine GRAM.
+Open My Wallet	Meine Wallet öffnen
+How does it work?	Wie funktioniert das?
+How It Works	So funktioniert es
+Send Money Instantly	Sofort Geld senden
+Send Grams in any chat, just like sharing a photo.	Sende GRAM in jedem Chat – ganz wie beim Teilen eines Fotos.
+No Fees	Keine Gebühren
+First transfers each day are free, the rest cost almost nothing.	Die ersten Transfers jedes Tages sind kostenlos, die übrigen kosten fast nichts.
+Blockchain Verified	Blockchain-geprüft
+All transactions are recorded and verifiable on a public ledger.	Alle Transaktionen werden in einem öffentlichen Register aufgezeichnet und sind überprüfbar.
+Send Money	Geld senden
+Developers	Entwickler
+Sponsors	Sponsoren
+Testers	Tester
+Standing on the shoulders of	Wir stehen auf den Schultern von
+Thank you for using pixelGram	Danke, dass du pixelGram nutzt
+Free software under the GNU General Public License v3	Freie Software unter der GNU General Public License v3
+with Kotlin, Compose Multiplatform and TDLib	mit Kotlin, Compose Multiplatform und TDLib
+Refresh	Aktualisieren
+Owner ID copied	Besitzer-ID kopiert
+Pick from photo	Aus Foto auswählen
+Send as file	Als Datei senden
+Open setting	Einstellung öffnen
+Installed: {build}	Installiert: {build}
+pixelGram {version} is out ({commit})	pixelGram {version} ist da ({commit})
+New nightly {commit} is out	Neuer Nightly-Build {commit} ist da
+Downloading {name}… {percent}%	Lade {name} herunter… {percent}%
+Downloaded {file}.	Heruntergeladen: {file}.
+Not enough free disk space to download the update.	Nicht genug freier Speicherplatz, um das Update herunterzuladen.
+There isn't enough free space on the disk for pixelGram to start. Free up some space and restart pixelGram.	Auf der Festplatte ist nicht genug Platz, damit pixelGram starten kann. Schaffe Platz und starte pixelGram neu.
+Restart	Neu starten
+Profile panel	Profil-Panel
+Hide profile panel	Profil-Panel ausblenden
+Show less	Weniger anzeigen
+Read more	Mehr lesen
+Repeat: off	Wiederholen: aus
+Repeat: all	Wiederholen: alle
+Repeat: one	Wiederholen: Titel
+Speed	Geschwindigkeit
+Close full player	Großen Player schließen
+Rail	Rail
+Style on the left	Stil links
+Left is a Material 3 navigation rail or a capsule beside the chat list.	Links ist eine Material-3-Navigationsleiste oder eine Kapsel neben der Chatliste.
+Top is a bar of tabs or a capsule above the chat list.	Oben ist eine Leiste mit Tabs oder eine Kapsel über der Chatliste.
+Left is a Material 3 navigation rail.	Links ist eine Material-3-Navigationsleiste.
+Pills	Pillen
+Top is a bar of tabs, a capsule or pills above the chat list.	Oben ist eine Leiste mit Tabs, eine Kapsel oder Pillen über der Chatliste.
+Video message	Videonachricht
+Contact	Kontakt
+Created «{title}»	«{title}» erstellt
+Created the group «{title}»	Gruppe «{title}» erstellt
+Changed the name to «{title}»	Name zu «{title}» geändert
+Updated the photo	Foto aktualisiert
+Changed the chat theme to {name}	Chat-Design zu {name} geändert
+Changed the chat theme	Chat-Design geändert
+Disabled the chat theme	Chat-Design deaktiviert
+Removed the photo	Foto entfernt
+Added new members	Neue Mitglieder hinzugefügt
+joined the group	ist der Gruppe beigetreten
+Joined via invite link	Beitritt per Einladungslink
+Joined the chat	Beitritt zum Chat
+Left the chat	Chat verlassen
+Pinned a message	Nachricht angeheftet
+Took a screenshot	Screenshot gemacht
+Joined Telegram	Ist Telegram beigetreten
+The group was upgraded to a supergroup	Die Gruppe wurde zu einer Supergruppe hochgestuft
+Disabled auto-delete	Automatisches Löschen deaktiviert
+Enabled auto-delete	Automatisches Löschen aktiviert
+Created the topic «{name}»	Thema «{name}» erstellt
+Started a video chat	Videochat gestartet
+Chips	Chips
+Top is a bar of tabs, a capsule or chips above the chat list.	Oben ist eine Leiste mit Tabs, eine Kapsel oder Chips über der Chatliste.
+Mobile backup	Mobiles Backup
+This backup was made in pixelGram for Android. Mobile and desktop settings are different, so it can't be applied here.	Dieses Backup wurde in pixelGram für Android erstellt. Mobile und Desktop-Einstellungen unterscheiden sich, daher kann es hier nicht angewendet werden.
+Stop poll	Umfrage stoppen
+Similar	Ähnlich
+No similar channels	Keine ähnlichen Kanäle
+New sticker set	Neues Sticker-Paket
+Latin letters, digits and underscores	Lateinische Buchstaben, Ziffern und Unterstriche
+Link is available	Link ist verfügbar
+This link is already taken	Dieser Link ist bereits vergeben
+This link is not valid	Dieser Link ist ungültig
+Images are resized to 512 px. Each sticker needs an emoji.	Bilder werden auf 512 px verkleinert. Jeder Sticker braucht ein Emoji.
+Add images	Bilder hinzufügen
+PNG, JPG or WEBP	PNG, JPG oder WEBP
+Choose images	Bilder auswählen
+Some images could not be opened	Einige Bilder konnten nicht geöffnet werden
+Couldn't create the sticker set	Sticker-Paket konnte nicht erstellt werden
+Trending sticker sets	Angesagte Sticker-Pakete
+Sticker sets	Sticker-Pakete
+{n} stickers	{n} Sticker
+Support Development	Entwicklung unterstützen
+pixelGram is made by one person in their free time. Every donation helps keep it going.	pixelGram wird von einer Person in deren Freizeit gemacht. Jede Spende hilft, das Projekt am Laufen zu halten.
+Supporters get	Unterstützer bekommen
+Numbered badge · 2 TON or 2 USDT	Nummern-Abzeichen · 2 TON oder 2 USDT
+A pixelGram badge with your own number next to your name, visible to everyone using pixelGram on desktop and Android.	Ein pixelGram-Abzeichen mit deiner eigenen Nummer neben deinem Namen, sichtbar für alle, die pixelGram auf Desktop und Android nutzen.
+Custom badge · 5 TON or 5 USDT	Eigenes Abzeichen · 5 TON oder 5 USDT
+Pick any emoji or premium emoji and your own caption for the badge. You can change it whenever you like.	Wähle ein beliebiges Emoji oder Premium-Emoji und deine eigene Beschriftung für das Abzeichen. Du kannst es jederzeit ändern.
+How to get it	So bekommst du es
+Make a donation	Mach eine Spende
+Send TON or USDT to one of the addresses below.	Sende TON oder USDT an eine der Adressen unten.
+Send proof of payment	Sende einen Zahlungsnachweis
+Receive your badge	Erhalte dein Abzeichen
+Once the payment is checked, the badge appears on your profile within a few minutes.	Sobald die Zahlung geprüft ist, erscheint das Abzeichen innerhalb weniger Minuten in deinem Profil.
+Support	Unterstützung
+Support development	Entwicklung unterstützen
+Donate TON or USDT and get a unique badge	Spende TON oder USDT und erhalte ein einzigartiges Abzeichen
+{name} supported pixelGram and earned unique supporter badge #{n}!	{name} hat pixelGram unterstützt und das einzigartige Unterstützer-Abzeichen #{n} erhalten!
+Supporter Badge #{n}	Unterstützer-Abzeichen #{n}
+Send @jettaxp a screenshot of the transfer with the amount and date.	Sende @jettaxp einen Screenshot der Überweisung mit Betrag und Datum.
+Message @jettaxp	Schreibe @jettaxp
+Telegram Premium	Telegram Premium
+Telegram Stars	Telegram Stars
+You are subscribed to Telegram Premium. Thank you for supporting Telegram!	Du hast Telegram Premium. Danke, dass du Telegram unterstützt!
+Go beyond the limits and unlock dozens of exclusive features by subscribing to Telegram Premium.	Überschreite die Grenzen und schalte mit Telegram Premium Dutzende exklusive Funktionen frei.
+Annual	Jährlich
+Monthly	Monatlich
+{n} years	{n} {Jahr|Jahre}
+/month	/Monat
+Subscribe for {price} per year	Für {price} pro Jahr abonnieren
+Subscribe for {price} per month	Für {price} pro Monat abonnieren
+Unlimited posting, priority order, stealth mode, permanent view history and more.	Unbegrenztes Posten, Priorität in der Liste, Inkognito-Modus, dauerhafte Aufruf-Historie und mehr.
+Unlimited cloud storage	Unbegrenzter Cloud-Speicher
+4 GB per document, unlimited storage for your chats and media.	4 GB pro Dokument, unbegrenzter Speicher für deine Chats und Medien.
+Doubled limits	Verdoppelte Limits
+Up to 1000 channels, 30 folders, 10 pins, 20 public links, 4 accounts and more.	Bis zu 1000 Kanäle, 30 Ordner, 10 angeheftete Nachrichten, 20 öffentliche Links, 4 Konten und mehr.
+Telegram Business	Telegram Business
+Location, opening hours, quick replies and other business features.	Standort, Öffnungszeiten, Schnellantworten und weitere Business-Funktionen.
+Faster downloads	Schnellere Downloads
+No more limits on the speed with which media and documents are downloaded.	Keine Limits mehr für die Downloadgeschwindigkeit von Medien und Dokumenten.
+Voice-to-text	Sprache-in-Text
+Read the transcript of any incoming voice message.	Lies das Transkript jeder eingehenden Sprachnachricht.
+Real-time translation	Echtzeitübersetzung
+Translate whole chats in real time with one click.	Übersetze ganze Chats in Echtzeit mit einem Klick.
+No ads	Keine Werbung
+No more ads in public channels.	Keine Werbung mehr in öffentlichen Kanälen.
+Infinite reactions	Unendliche Reaktionen
+React with thousands of emoji, several per message.	Reagiere mit tausenden Emojis, mehreren pro Nachricht.
+Animated emoji	Animierte Emoji
+Use hundreds of animated emoji from different packs in messages.	Nutze hunderte animierte Emoji aus verschiedenen Paketen in Nachrichten.
+Emoji status	Emoji-Status
+Choose any emoji to show next to your name.	Wähle ein beliebiges Emoji, das neben deinem Namen erscheint.
+Premium badge	Premium-Abzeichen
+A special badge next to your name showing that you support Telegram.	Ein besonderes Abzeichen neben deinem Namen, das zeigt, dass du Telegram unterstützt.
+Choose how to pay	Wähle, wie du bezahlen willst
+Card	Karte
+Telegram's official payment form	Telegrams offizielles Zahlungsformular
+TON on Fragment	TON auf Fragment
+Pay with TON through fragment.com	Mit TON über fragment.com bezahlen
+Buy Stars to unlock content and services in bots and mini apps on Telegram.	Kaufe Stars, um Inhalte und Dienste in Bots und Mini-Apps auf Telegram freizuschalten.
+your balance	dein Guthaben
+Top up	Aufladen
+Stars purchase	Kauf von Stars
+Gift sent	Geschenk gesendet
+Converted gift	Umgewandeltes Geschenk
+Bot purchase	Bot-Kauf
+Media purchase	Medien-Kauf
+Star reaction	Star-Reaktion
+Subscription	Abonnement
+Sold by {name}	Verkauft von {name}
+Your balance: ⭐ {n}	Dein Guthaben: ⭐ {n}
+Pay ⭐ {n}	Zahle ⭐ {n}
+Not enough Stars. Top up your balance in Settings → Telegram Stars.	Nicht genug Stars. Lade dein Guthaben auf unter Einstellungen → Telegram Stars.
+Continue to payment	Weiter zur Zahlung
+The payment page opens in your browser.	Die Zahlungsseite öffnet sich in deinem Browser.
+This payment can't be completed in pixelGram yet.	Diese Zahlung kann in pixelGram noch nicht abgeschlossen werden.
+Payment failed	Zahlung fehlgeschlagen
+{name} set this emoji from «{pack}» as their current status.	{name} hat dieses Emoji aus «{pack}» als aktuellen Status gesetzt.
+{name} set this emoji as their current status.	{name} hat dieses Emoji als aktuellen Status gesetzt.
+Emoji statuses are a premium feature. Other features included in Telegram Premium:	Emoji-Status sind eine Premium-Funktion. Weitere Funktionen in Telegram Premium:
+Learn about Telegram Premium	Mehr über Telegram Premium erfahren
+Copy selected text	Ausgewählten Text kopieren
+Copy all text	Gesamten Text kopieren
+Card number	Kartennummer
+Invalid card number	Ungültige Kartennummer
+MM	MM
+YY	JJ
+Invalid expiry date	Ungültiges Ablaufdatum
+Cardholder name	Name des Karteninhabers
+Country	Land
+Postal code	Postleitzahl
+Email	E-Mail
+Pay {sum}	Zahle {sum}
+Card details go straight to {provider} and are never stored in pixelGram.	Kartendaten gehen direkt an {provider} und werden nie in pixelGram gespeichert.
+Couldn't verify the card. Check the details and try again.	Karte konnte nicht verifiziert werden. Prüfe die Angaben und versuche es erneut.
+More options	Weitere Optionen
+Streamer mode	Streamer-Modus
+Hides private details while you stream or record your screen. Names, usernames and profile info turn into a blur you can click to peek; phone numbers are covered with Material shapes. Messages stay readable.	Verbirgt private Details, während du streamst oder den Bildschirm aufnimmst. Namen, Benutzernamen und Profilinfos werden zu einer Unschärfe, die du anklicken kannst, um kurz nachzusehen; Telefonnummern werden mit Material-Formen verdeckt. Nachrichten bleiben lesbar.
+OBS is running	OBS läuft
+Switch in the side menu	Schalter im Seitenmenü
+Turn streamer mode on and off right from the main menu.	Schalte den Streamer-Modus direkt im Hauptmenü ein und aus.
+Turn on automatically	Automatisch einschalten
+When pixelGram starts	Wenn pixelGram startet
+When OBS is open	Wenn OBS offen ist
+If you turn it off by hand, it stays off until OBS is closed and opened again.	Wenn du ihn von Hand ausschaltest, bleibt er aus, bis OBS geschlossen und wieder geöffnet wird.
+When OBS records or streams	Wenn OBS aufzeichnet oder streamt
+Uses the OBS WebSocket server (Tools → WebSocket Server Settings).	Nutzt den OBS-WebSocket-Server (Werkzeuge → Einstellungen des WebSocket-Servers).
+Password	Passwort
+What to hide	Was verborgen werden soll
+Blur names and profile info	Namen und Profilinfos unscharf machen
+Chat titles, senders, usernames, bio and other profile rows. Click a blur to peek.	Chat-Titel, Absender, Benutzernamen, Bio und andere Profilzeilen. Klicke auf eine Unschärfe, um kurz nachzusehen.
+Cover phone numbers	Telefonnummern verdecken
+Yours and other people's numbers are replaced with Material shapes.	Deine Nummer und die anderer werden durch Material-Formen ersetzt.
+Blur message previews	Nachrichtenvorschauen unscharf machen
+Last messages in the chat list.	Die letzten Nachrichten in der Chatliste.
+Collapse the chat list	Chatliste einklappen
+Show only avatars while streaming.	Zeigt beim Streaming nur Avatare.
+Solid color	Volltonfarbe
+Initials	Initialen
+Keep photos	Fotos behalten
+Solid color hides photos completely, Initials keeps the first letter (or two for longer names) on a solid background.	Volltonfarbe versteckt Fotos komplett, „Initialen“ behalten den ersten Buchstaben (oder zwei bei langen Namen) auf einfarbigem Hintergrund.
+Streamer mode switch	Streamer-Modus-Schalter
+Turn streamer mode on and off right from the side menu.	Schalte den Streamer-Modus direkt im Seitenmenü ein und aus.
+Owner Tags	Besitzer-Tags
+Admin Tags	Admin-Tags
+Member Tags	Mitglieder-Tags
+Edit My Tag	Meinen Tag bearbeiten
+Member Tag	Mitglieder-Tag
+Admin Tag	Admin-Tag
+Owner Tag	Besitzer-Tag
+Edit tag	Tag bearbeiten
+purple	Lila
+green	Grün
+gray	Grau
+owner tag	Besitzer-Tag
+admin tag	Admin-Tag
+member tag	Mitglieder-Tag
+Frequent contacts	Häufige Kontakte
+Search chats and messages	Suche Chats und Nachrichten
+This %s tag	Dieses %s-Tag
+is %1$s's %2$s in %3$s.	ist %2$s von %1$s in %3$s.
+Share your role, title or how you're known in this group. Your tag is visible to all members.	Teile deine Rolle, deinen Titel oder wie man dich in dieser Gruppe kennt. Dein Tag ist für alle Mitglieder sichtbar.
+%d photos	%d Fotos
+%d videos	%d Videos
+%d files	%d Dateien
+%d audio files	%d Audiodateien
+%d media	%d Medien
+Usernames	Benutzernamen
+Active	Aktiv
+No active usernames	Keine aktiven Benutzernamen
+Inactive	Inaktiv
+Main username	Haupt-Benutzername
+Editable username	Bearbeitbarer Benutzername
+Tap the circle to choose the main username.	Tippe auf den Kreis, um den Haupt-Benutzernamen zu wählen.
+Activate	Aktivieren
+Deactivate	Deaktivieren
+a-z, 0-9 and underscores, at least 5 characters. Leave empty to remove it.	a-z, 0-9 und Unterstriche, mindestens 5 Zeichen. Leer lassen, um ihn zu entfernen.
+Other active usernames are switched on and off here. New collectible usernames are acquired in Fragment.	Andere aktive Benutzernamen werden hier ein- und ausgeschaltet. Neue Sammler-Benutzernamen gibt es auf Fragment.
+Saving…	Speichern…
+Animate shapes	Formen animieren
+Slowly rotate the shapes at different speeds.	Dreht die Formen langsam mit unterschiedlichen Geschwindigkeiten.
+Sent	Gesendet
+Received	Empfangen
+GRAM transfer	GRAM-Transfer
+Gram wallet	Gram-Wallet
