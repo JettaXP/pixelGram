@@ -57,10 +57,10 @@ pushes that trigger the workflow, and via `workflow_dispatch`.
    download), and commit. CI regenerates `gradle-sources.json` for that tag
    and commits it.
 3. Copy `xyz.jettax.pixelgram.yml`, `xyz.jettax.pixelgram.desktop`,
-   `xyz.jettax.pixelgram.metainfo.xml`, `flathub-offline.init.gradle` and
-   `gradle-sources.json` from the branch into the Flathub app repository
-   (once accepted, `flathub/xyz.jettax.pixelgram`), and open the update PR
-   **by hand** — see the AI note below.
+   `xyz.jettax.pixelgram.metainfo.xml`, `flathub-offline.init.gradle`,
+   `gradle-sources.json` and any file under `patches/` from the branch into
+   the Flathub app repository (once accepted, `flathub/xyz.jettax.pixelgram`),
+   and open the update PR **by hand** — see the AI note below.
 
 ## Submitting to Flathub
 
