@@ -101,6 +101,12 @@ modules:
       - type: archive
         url: https://github.com/JettaXP/pixelGram/archive/refs/tags/v0.55.7.tar.gz
         sha256: ac176145a8d223e8b6a55769d2266f3607c6c35ab01c8b5de7db5741de387a8f
+      # v0.55.7 was tagged seven minutes before the upstream "Fix smart cast in
+      # self-join check" commit (5905e301, on main); without it :compileKotlin
+      # fails on Telegram.kt:3746. Drop this patch once the manifest moves to a
+      # release that contains the fix.
+      - type: patch
+        path: patches/0001-Fix-smart-cast-in-self-join-check.patch
       - type: file
         url: https://services.gradle.org/distributions/gradle-8.14.3-bin.zip
         sha256: bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531

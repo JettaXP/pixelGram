@@ -348,6 +348,10 @@ jobs:
           curl -fsSLo pixelgram-source.tar.gz "$SOURCE_URL"
           echo "$SOURCE_SHA256  pixelgram-source.tar.gz" | sha256sum -c
           mkdir src && tar xzf pixelgram-source.tar.gz -C src --strip-components=1
+          for p in "$GITHUB_WORKSPACE"/packaging/flatpak/patches/*.patch; do
+            test -e "$p" || break
+            patch -d src -p1 --batch < "$p"
+          done
           cd src
           # Maven Central throttles now and then (HTTP 429); each try keeps what it fetched.
           for attempt in 1 2 3; do

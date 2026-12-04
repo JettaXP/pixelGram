@@ -23,6 +23,10 @@ the same approach Flathub accepted for other Compose Desktop apps
   Gradle module cache (CI runs it for you, see below).
 - `gradle-sources.json` — generated, committed. Everything the offline build
   downloads, laid out as a Maven repository under `offline-repository/`.
+- `patches/` — small backports the pinned release needs to compile (Flathub
+  style). The capture job applies every patch in the directory before building;
+  the manifest lists each one as a `type: patch` source. Drop a patch once the
+  manifest moves to a release that contains it upstream.
 
 Icons are installed from the release tag itself (`packaging/icons/hicolor/`),
 so no icon files live here.
