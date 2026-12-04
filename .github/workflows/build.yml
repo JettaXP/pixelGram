@@ -350,19 +350,39 @@ jobs:
           mkdir src && tar xzf pixelgram-source.tar.gz -C src --strip-components=1
           cd src
           # Maven Central throttles now and then (HTTP 429); each try keeps what it fetched.
-          for attempt in 1 2 3 4 5 6; do
+          for attempt in 1 2 3; do
             ./gradlew --no-daemon --console=plain :createDistributable > "$RUNNER_TEMP/capture.log" 2>&1 && exit 0
-            grep -q 'status code 429' "$RUNNER_TEMP/capture.log" || break
-            echo "attempt $attempt: Maven Central throttled the capture, trying again."
-            sleep $((attempt * 60))
+            if grep -q 'status code 429' "$RUNNER_TEMP/capture.log"; then
+              echo "attempt $attempt: Maven Central throttled the capture, trying again."
+              sleep $((attempt * 90))
+            elif [ "$attempt" -lt 3 ]; then
+              echo "attempt $attempt: the capture build failed, trying again."
+              sleep $((attempt * 30))
+            fi
           done
           tail -n 40 "$RUNNER_TEMP/capture.log"
+          # Surface the reason in check annotations; gradle prints the cause in the
+          # "What went wrong" section.
+          sed -n '/What went wrong/,/^$/p' "$RUNNER_TEMP/capture.log" | head -n 6 | sed 's/^/::error::/' || true
+          grep -E '^Could not (GET|HEAD|resolve)|^Caused by|^Execution failed' "$RUNNER_TEMP/capture.log" | sort -u | head -n 6 | sed 's/^/::error::/' || true
           exit 1
+
+      - name: Upload the capture log.
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flatpak-capture-log
+          path: ${{ runner.temp }}/capture.log
+          if-no-files-found: ignore
 
       - name: Generate gradle-sources.json.
         run: |
           python3 packaging/flatpak/tools/gradle-cache-to-sources.py \
-            "$RUNNER_TEMP/flatpak-gradle-home" "$RUNNER_TEMP/gradle-sources.json"
+            "$RUNNER_TEMP/flatpak-gradle-home" "$RUNNER_TEMP/gradle-sources.json" 2> "$RUNNER_TEMP/generator.log" || {
+            cat "$RUNNER_TEMP/generator.log"
+            sed 's/^/::error::/' "$RUNNER_TEMP/generator.log" | head -n 20
+            exit 1
+          }
           python3 - "$RUNNER_TEMP/gradle-sources.json" <<'EOF'
           import json, sys
           sources = json.load(open(sys.argv[1]))
