@@ -5,6 +5,12 @@ on:
     branches: [main]
     tags: ['v*']
     paths: ['build.gradle.kts']
+  pull_request:
+    # Only the Flatpak validation runs on pull requests; every other job
+    # skips itself for this event.
+    paths:
+      - packaging/flatpak/**
+      - .github/workflows/build.yml
   workflow_dispatch:
 
 concurrency:
@@ -308,3 +314,133 @@ jobs:
             sleep $((attempt * 10))
           done
           exit 1
+
+  flatpak-deps:
+    name: Flatpak (offline Maven sources)
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Pin the release the manifest builds.
+        run: |
+          python3 - >> "$GITHUB_ENV" <<'EOF'
+          import yaml
+          manifest = yaml.safe_load(open('packaging/flatpak/xyz.jettax.pixelgram.yml'))
+          source = next(s for s in manifest['modules'][0]['sources'] if s.get('type') == 'archive')
+          print('SOURCE_URL=' + source['url'])
+          print('SOURCE_SHA256=' + source['sha256'])
+          EOF
+
+      - name: Capture the release's Maven dependencies.
+        env:
+          GRADLE_USER_HOME: ${{ runner.temp }}/flatpak-gradle-home
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLo pixelgram-source.tar.gz "$SOURCE_URL"
+          echo "$SOURCE_SHA256  pixelgram-source.tar.gz" | sha256sum -c
+          mkdir src && tar xzf pixelgram-source.tar.gz -C src --strip-components=1
+          cd src
+          # Maven Central throttles now and then (HTTP 429); each try keeps what it fetched.
+          for attempt in 1 2 3 4 5 6; do
+            ./gradlew --no-daemon --console=plain :createDistributable > "$RUNNER_TEMP/capture.log" 2>&1 && exit 0
+            grep -q 'status code 429' "$RUNNER_TEMP/capture.log" || break
+            echo "attempt $attempt: Maven Central throttled the capture, trying again."
+            sleep $((attempt * 60))
+          done
+          tail -n 40 "$RUNNER_TEMP/capture.log"
+          exit 1
+
+      - name: Generate gradle-sources.json.
+        run: |
+          python3 packaging/flatpak/tools/gradle-cache-to-sources.py \
+            "$RUNNER_TEMP/flatpak-gradle-home" "$RUNNER_TEMP/gradle-sources.json"
+          python3 - "$RUNNER_TEMP/gradle-sources.json" <<'EOF'
+          import json, sys
+          sources = json.load(open(sys.argv[1]))
+          assert sources, 'no sources were generated'
+          assert all(s.get('sha256') for s in sources), 'a source is not pinned'
+          print(f'gradle-sources.json: {len(sources)} pinned Maven files')
+          EOF
+
+      - name: Upload gradle-sources.json.
+        uses: actions/upload-artifact@v4
+        with:
+          name: flatpak-gradle-sources
+          path: ${{ runner.temp }}/gradle-sources.json
+          if-no-files-found: error
+
+      - name: Commit gradle-sources.json when it changed.
+        id: sources
+        if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          if [ -f packaging/flatpak/gradle-sources.json ] && cmp -s "$RUNNER_TEMP/gradle-sources.json" packaging/flatpak/gradle-sources.json; then
+            echo "unchanged"
+            echo "changed=0" >> "$GITHUB_OUTPUT"
+          else
+            cp "$RUNNER_TEMP/gradle-sources.json" packaging/flatpak/gradle-sources.json
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add packaging/flatpak/gradle-sources.json
+            git commit -m "Flatpak: regenerate offline Maven sources for the pinned release"
+            echo "changed=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Push.
+        if: steps.sources.outputs.changed == '1'
+        env:
+          BRANCH: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref_name }}
+        run: |
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase -q origin "$BRANCH" && git push origin "HEAD:$BRANCH" && exit 0
+            sleep $((attempt * 10))
+          done
+          exit 1
+
+  flatpak:
+    name: Flatpak (build and lint)
+    needs: [flatpak-deps]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-26.08
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Offline Maven sources.
+        uses: actions/download-artifact@v4
+        with:
+          name: flatpak-gradle-sources
+          path: packaging/flatpak
+
+      - name: Build.
+        run: |
+          flatpak-builder --force-clean --repo=repo --default-branch=stable \
+            --mirror-screenshots-url=https://dl.flathub.org/media/ \
+            builddir packaging/flatpak/xyz.jettax.pixelgram.yml
+
+      - name: Lint.
+        run: |
+          flatpak-builder-lint appstream packaging/flatpak/xyz.jettax.pixelgram.metainfo.xml
+          flatpak-builder-lint manifest packaging/flatpak/xyz.jettax.pixelgram.yml
+          flatpak-builder-lint repo repo
+
+      - name: Bundle.
+        run: |
+          flatpak build-bundle repo pixelGram-x86_64.flatpak xyz.jettax.pixelgram stable \
+            --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
+
+      - name: Upload the bundle.
+        uses: actions/upload-artifact@v4
+        with:
+          name: pixelGram-flatpak-bundle
+          path: pixelGram-x86_64.flatpak

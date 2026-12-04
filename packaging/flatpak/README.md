@@ -1,0 +1,99 @@
+# Flatpak packaging for pixelGram
+
+App ID: **`xyz.jettax.pixelgram`** (from `pixelgram.jettax.xyz`).
+
+The Flathub manifest builds the pinned release **from source, offline**:
+Flathub builders have no network inside `build-commands`, so Gradle runs with
+`--offline` against a pinned, local copy of every Maven artifact it needs —
+the same approach Flathub accepted for other Compose Desktop apps
+(`com.prof18.feedflow`) and Gradle apps in general.
+
+## Files
+
+- `xyz.jettax.pixelgram.yml` — the Flathub manifest. Everything it needs is a
+  pinned source: the release tag's GitHub archive, the Gradle distribution,
+  `gradle-sources.json` (every Maven artifact the build resolves, generated),
+  and the `path` sources below.
+- `xyz.jettax.pixelgram.desktop` — XDG desktop entry.
+- `xyz.jettax.pixelgram.metainfo.xml` — AppStream metainfo (keep the release
+  list in sync when tagging).
+- `flathub-offline.init.gradle` — Gradle init script that replaces every
+  repository `settings.gradle.kts` declares with the local offline repository.
+- `tools/gradle-cache-to-sources.py` — generates `gradle-sources.json` from a
+  Gradle module cache (CI runs it for you, see below).
+- `gradle-sources.json` — generated, committed. Everything the offline build
+  downloads, laid out as a Maven repository under `offline-repository/`.
+
+Icons are installed from the release tag itself (`packaging/icons/hicolor/`),
+so no icon files live here.
+
+## CI
+
+`.github/workflows/build.yml` has two jobs:
+
+- `flatpak-deps` — downloads the archive the manifest pins, runs
+  `:createDistributable` online against a fresh Gradle user home, turns the
+  resulting module cache into `gradle-sources.json`, uploads it as an artifact
+  and commits it to the branch when it changed.
+- `flatpak` — installs the generated `gradle-sources.json` next to the
+  manifest, builds with `flatpak-builder` (in the
+  `ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-26.08` container)
+  with `--mirror-screenshots-url=https://dl.flathub.org/media/` like Flathub's
+  own builder, then runs `flatpak-builder-lint` on the manifest and the built
+  repository, and uploads the `.flatpak` bundle.
+
+Both run on pull requests touching `packaging/flatpak/**` or the workflow, on
+pushes that trigger the workflow, and via `workflow_dispatch`.
+
+## Each release
+
+1. Add the release to the metainfo's `<releases>` before tagging.
+2. After the release, point the manifest's `archive` source at the new tag's
+   URL and sha256 (`sha256sum` of the `archive/refs/tags/vX.Y.Z.tar.gz`
+   download), and commit. CI regenerates `gradle-sources.json` for that tag
+   and commits it.
+3. Copy `xyz.jettax.pixelgram.yml`, `xyz.jettax.pixelgram.desktop`,
+   `xyz.jettax.pixelgram.metainfo.xml`, `flathub-offline.init.gradle` and
+   `gradle-sources.json` from the branch into the Flathub app repository
+   (once accepted, `flathub/xyz.jettax.pixelgram`), and open the update PR
+   **by hand** — see the AI note below.
+
+## Submitting to Flathub
+
+Submission pull requests go from a fork of `flathub/flathub` against its
+`new-pr` branch. Before / while submitting:
+
+- **Domain verification.** `xyz.jettax.pixelgram` is verified by serving the
+  token Flathub provides at
+  `https://pixelgram.jettax.xyz/.well-known/org.flathub.VerifiedApps.txt`.
+  This site is served from the `docs/` directory, so the token file goes to
+  `docs/.well-known/org.flathub.VerifiedApps.txt`.
+- **Generative AI policy.** Flathub forbids AI tools from opening or
+  automating its pull requests (or writing their descriptions and review
+  replies), and requires AI-assisted packaging to be disclosed. These files
+  were prepared with AI assistance (Mistral Vibe) — the manifest and README
+  say so — so a **person** must open the submission PR and answer the review.
+- **Architectures.** The manifest builds x86_64 only: TDLib, JavaFX, Skiko
+  and JavaCV/FFmpeg natives are selected by host architecture in
+  `build.gradle.kts`, and the JavaCV/FFmpeg natives ship for linux-x86_64
+  only as of v0.55.7.
+
+## Building locally
+
+```bash
+flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+# generate gradle-sources.json (or take the committed one)
+python3 tools/gradle-cache-to-sources.py ~/.gradle gradle-sources.json
+flatpak-builder --user --force-clean --repo=repo --default-branch=stable \
+  --mirror-screenshots-url=https://dl.flathub.org/media/ \
+  builddir xyz.jettax.pixelgram.yml
+flatpak-builder-lint manifest xyz.jettax.pixelgram.yml
+flatpak-builder-lint repo repo
+flatpak build-bundle repo pixelGram.flatpak xyz.jettax.pixelgram stable \
+  --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
+```
+
+Note: the generator's probe list and the init script cover exactly the four
+repositories `settings.gradle.kts` declares (Gradle Plugin Portal, Maven
+Central, Google Maven, TDLight's mchv). New repositories in settings require
+touching both.
