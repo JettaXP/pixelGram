@@ -451,18 +451,46 @@ jobs:
         run: |
           flatpak-builder --force-clean --repo=repo --default-branch=stable \
             --mirror-screenshots-url=https://dl.flathub.org/media/ \
-            builddir packaging/flatpak/xyz.jettax.pixelgram.yml
+            builddir packaging/flatpak/xyz.jettax.pixelgram.yml 2>&1 | tee build.log || {
+            tail -n 30 build.log | sed 's/^/::error::/'
+            exit 1
+          }
 
       - name: Lint.
         run: |
-          flatpak-builder-lint appstream packaging/flatpak/xyz.jettax.pixelgram.metainfo.xml
-          flatpak-builder-lint manifest packaging/flatpak/xyz.jettax.pixelgram.yml
-          flatpak-builder-lint repo repo
+          flatpak-builder-lint appstream packaging/flatpak/xyz.jettax.pixelgram.metainfo.xml 2>&1 | tee appstream-lint.log || {
+            tail -n 20 appstream-lint.log | sed 's/^/::error::/'
+            exit 1
+          }
+          flatpak-builder-lint manifest packaging/flatpak/xyz.jettax.pixelgram.yml 2>&1 | tee manifest-lint.log || {
+            tail -n 20 manifest-lint.log | sed 's/^/::error::/'
+            exit 1
+          }
+          flatpak-builder-lint repo repo 2>&1 | tee repo-lint.log || {
+            tail -n 20 repo-lint.log | sed 's/^/::error::/'
+            exit 1
+          }
 
       - name: Bundle.
         run: |
           flatpak build-bundle repo pixelGram-x86_64.flatpak xyz.jettax.pixelgram stable \
-            --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo
+            --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo 2>&1 | tee bundle.log || {
+            tail -n 20 bundle.log | sed 's/^/::error::/'
+            exit 1
+          }
+
+      - name: Upload the build logs.
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flatpak-build-logs
+          path: |
+            build.log
+            appstream-lint.log
+            manifest-lint.log
+            repo-lint.log
+            bundle.log
+          if-no-files-found: ignore
 
       - name: Upload the bundle.
         uses: actions/upload-artifact@v4
