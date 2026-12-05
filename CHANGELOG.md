@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.56.4 Pixel Circle
+
+- Moved the icon pack preview row and description directly below the icon pack selector in Appearance settings.
+
 ## 0.56.3 Pixel Circle
 
 - Snowfall now starts entering from the top when enabled and lets remaining flakes fall past the bottom when disabled.
