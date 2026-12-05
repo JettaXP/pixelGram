@@ -37,6 +37,7 @@ import com.pixelgram.desktop.ui.main.VideoPlayer
 import androidx.compose.ui.ExperimentalComposeUiApi
 import javax.swing.JOptionPane
 import com.pixelgram.desktop.ui.CrashHandler
+import com.pixelgram.desktop.ui.components.Text
 import com.pixelgram.desktop.core.SingleInstance
 import androidx.compose.ui.window.LocalWindowExceptionHandlerFactory
 import androidx.compose.ui.window.ApplicationScope
@@ -54,8 +55,15 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -111,6 +119,8 @@ import com.pixelgram.desktop.ui.theme.appColorScheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.awt.SystemTray
+import java.awt.Toolkit
+import java.awt.datatransfer.StringSelection
 import kotlinx.coroutines.MainScope
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -563,9 +573,75 @@ private fun ApplicationScope.PixelApp() {
                 PhotoViewer.current?.let { photo ->
                     key(photo) { PhotoViewerOverlay(photo, settings) }
                 }
+                var changelog by remember { mutableStateOf<String?>(null) }
+                LaunchedEffect(Unit) {
+                    if (settings.lastSeenVersion.value != BuildConfig.VERSION) {
+                        val section = com.pixelgram.desktop.core.Changelog.section(BuildConfig.VERSION)
+                        if (section.isNullOrBlank()) settings.lastSeenVersion.value = BuildConfig.VERSION else changelog = section
+                    }
+                }
+                changelog?.let { section ->
+                    val closeChangelog = {
+                        changelog = null
+                        settings.lastSeenVersion.value = BuildConfig.VERSION
+                    }
+                    com.pixelgram.desktop.ui.components.expressive.AlertDialog(
+                        onDismissRequest = closeChangelog,
+                        title = {
+                            com.pixelgram.desktop.ui.components.Text(
+                                "${com.pixelgram.desktop.core.tr("pixelGram updated to")} ${BuildConfig.VERSION}",
+                                translate = false,
+                            )
+                        },
+                        text = {
+                            Box(
+                                Modifier
+                                    .heightIn(max = 320.dp)
+                                    .verticalScroll(rememberScrollState()),
+                            ) {
+                                com.pixelgram.desktop.ui.components.Text(section, translate = false)
+                            }
+                        },
+                        confirmButton = {
+                            com.pixelgram.desktop.ui.components.expressive.TextButton(onClick = closeChangelog) {
+                                com.pixelgram.desktop.ui.components.Text("Close")
+                            }
+                        },
+                    )
+                }
             }
+            CrashReport()
         }
     }
+}
+
+@Composable
+private fun CrashReport() {
+    val file = remember { AppPaths.lastCrashFile }
+    var text by remember { mutableStateOf(runCatching { file.takeIf { it.isFile }?.readText() }.getOrNull()) }
+    val shown = text ?: return
+    val close = {
+        file.delete()
+        text = null
+    }
+    AlertDialog(
+        onDismissRequest = close,
+        title = { Text("pixelGram Crashed last time") },
+        text = {
+            Box(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState())) {
+                Text(shown, translate = false, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(shown), null)
+                    close()
+                },
+            ) { Text("Copy") }
+        },
+        dismissButton = { TextButton(onClick = close) { Text("Close") } },
+    )
 }
 
 private val devScreen: String? = System.getProperty("pixelgram.screen")

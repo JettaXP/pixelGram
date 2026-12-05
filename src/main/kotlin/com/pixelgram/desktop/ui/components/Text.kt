@@ -85,12 +85,13 @@ fun Text(
     minLines: Int = 1,
     onTextLayout: ((TextLayoutResult) -> Unit)? = null,
     style: TextStyle = LocalTextStyle.current,
+    translate: Boolean = true,
 ) {
     val danger = com.pixelgram.desktop.ui.components.expressive.LocalDangerSink.current
     val error = androidx.compose.material3.MaterialTheme.colorScheme.error
     if (danger != null && color == error) androidx.compose.runtime.SideEffect { danger.value = true }
     androidx.compose.material3.Text(
-        tr(text),
+        if (translate) tr(text) else text,
         modifier = modifier.highlightIf(text).linkTarget(text),
         color = if (danger != null && color == error) Color.Unspecified else color,
         fontSize = fontSize,

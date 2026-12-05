@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "com.pixelgram.desktop"
-version = "0.56.5"
+version = "0.56.6"
 description = "Material 3 Expressive Telegram desktop client"
 val codename = "Pixel Circle"
 
@@ -127,6 +127,10 @@ val generateBuildConfig by tasks.registering {
 
 kotlin.sourceSets.named("main") {
     kotlin.srcDir(generateBuildConfig)
+}
+
+tasks.processResources {
+    from("CHANGELOG.md")
 }
 
 val installerVersion: String = run {

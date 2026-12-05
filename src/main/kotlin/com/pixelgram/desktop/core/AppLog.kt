@@ -36,7 +36,12 @@ object AppLog {
             pruneCrashes()
             file.writeText("${LocalDateTime.now()} pixelGram ${BuildConfig.VERSION} ${BuildConfig.CODENAME} (${BuildConfig.COMMIT}) on ${System.getProperty("os.name")} ${System.getProperty("os.version")}, Java ${System.getProperty("java.version")}\n")
         }
-        Thread.setDefaultUncaughtExceptionHandler { thread, error -> write("Uncaught error in ${thread.name}", error) }
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching { AppPaths.lastCrashFile.writeText(crashReportText(error)) }
+            write("Uncaught error in ${thread.name}", error)
+            previous?.uncaughtException(thread, error)
+        }
         runCatching {
             writeMarker()
             Runtime.getRuntime().addShutdownHook(Thread { running.delete() })
@@ -92,12 +97,17 @@ object AppLog {
         val text = entry(message, error)
         System.err.print(text)
         runCatching { file.appendText(text) }
+        runCatching { AppPaths.lastCrashFile.writeText(crashReportText(error)) }
         runCatching {
             val recent = file.takeIf { it.isFile }?.readLines()?.takeLast(CrashContextLines)?.joinToString("\n").orEmpty()
             File(AppPaths.logsDir, "crash-${LocalDateTime.now().format(stamp)}.log")
                 .writeText("pixelGram ${BuildConfig.VERSION} ${BuildConfig.CODENAME} (${BuildConfig.COMMIT})\n\n$text\nRecent log:\n$recent\n")
         }
     }
+
+    private fun crashReportText(error: Throwable) =
+        "pixelGram ${BuildConfig.VERSION} · ${System.getProperty("os.name")} ${System.getProperty("os.version")} · ${System.getProperty("os.arch")} · Java ${System.getProperty("java.version")}\n" +
+            error.stackTraceToString()
 
     private fun entry(message: String, error: Throwable?) = buildString {
         append(LocalDateTime.now()).append(' ').append(message).append('\n')

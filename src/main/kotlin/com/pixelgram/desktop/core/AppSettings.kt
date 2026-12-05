@@ -162,6 +162,7 @@ class AppSettings private constructor(private val props: Properties, private val
     val saveOnLowBattery = bool("saveOnLowBattery", true)
     val sideMenuLayout = string("sideMenuLayout", "")
     val checkUpdates = bool("checkUpdates", true)
+    val lastSeenVersion = string("lastSeenVersion", "")
     val doubleClickOwn = enum("doubleClickOwn", DoubleClickAction.Reaction)
     val settingsStyle = enum("settingsStyle", SettingsStyle.Expressive)
     val sideMenuStyle = enum("sideMenuStyle", SideMenuStyle.Overlay)
@@ -275,7 +276,7 @@ class AppSettings private constructor(private val props: Properties, private val
         unreadFolder, unreadFolderName, unreadFolderIcon, mentionsFolder, mentionsFolderName, mentionsFolderIcon,
         capsuleFolders, pillFolders, capsuleSpacing, capsuleHeight, chatListWidth, customTitleBar, messageSeconds, hidePhone, streamerMode, streamerOnStartup, streamerWithObs, streamerWithObsOutput, obsPort, obsPassword, streamerCompactList, streamerAvatars, streamerHideNames, streamerHidePhones, streamerHidePreviews, streamerRailToggle, exactNumbers, zalgoFilter, pythonMessages, inlineMath, titleText, titleCustom, folderTitle, iconPack, roundedIcons, scrollbars, backSwipe, saveOnLowBattery, sideMenuLayout, checkUpdates,
         listAvatarSize, fullscreen, windowsToasts, defaultScale, interfaceScale, secondaryBadges, messageSides,
-        doubleClickOwn, doubleClickOther, doubleClickEmoji, swipeLeft, swipeRight, typingBubble, autoCapitalize, settingsStyle, sideMenuStyle,
+        doubleClickOwn, doubleClickOther, doubleClickEmoji, swipeLeft, swipeRight, typingBubble, autoCapitalize, settingsStyle, sideMenuStyle, lastSeenVersion,
         avatarShape, avatarCorner, dynamicAppIcon, appIconVariant,
         bubbleRadius, bubbleTailRadius, cornerLists, cornerCards, cornerDialogs, cornerMenus,
         wallpaper, wallpaperDim, wallpaperColors, messageFont, messageFontSize, fontEverywhere,
@@ -289,7 +290,7 @@ class AppSettings private constructor(private val props: Properties, private val
     private val localOnly = setOf(apiId, apiHash, accounts, activeAccount, proxies, proxySelected, proxyOn, renderApi, outputDevice, inputDevice, cameraDevice, windowBounds, autostart, launchMinimized)
 
     fun resetAll() {
-        val keep = localOnly + setOf(passcodeHash, passcodeSalt, autoLockMinutes, deviceName)
+        val keep = localOnly + setOf(passcodeHash, passcodeSalt, autoLockMinutes, deviceName, lastSeenVersion)
         all.filter { it !in keep }.forEach { it.reset() }
     }
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.56.6 Pixel Circle
+
+- Added crash report dialog ("pixelGram Crashed last time") on launch after an uncaught crash with Close and Copy buttons.
+- Added one-time update changelog dialog ("pixelGram updated to <version>") shown once after each app update with a Close button.
+
 ## 0.56.5 Pixel Circle
 
 - Increased snowfall speed and added bottom exit margin so snowflakes fall past the bottom edge before disappearing.

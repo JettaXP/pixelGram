@@ -58,6 +58,8 @@ object AppPaths {
         if (account == 0) File(dataDir, "tdlib") else File(dataDir, "accounts/$account")
     val settingsFile: File get() = File(dataDir, "settings.properties")
 
+    val lastCrashFile: File get() = File(dataDir, "last_crash.txt")
+
     val nativesDir: File get() = File(dataDir, "natives").apply { mkdirs() }
 
     val logsDir: File get() = File(dataDir, "logs").apply { mkdirs() }
