@@ -68,11 +68,12 @@ fun Snowfall(enabled: Boolean, modifier: Modifier = Modifier) {
                         }
                     }
 
+                    val marginPx = 32f * density.density
                     val iter = state.flakes.listIterator()
                     while (iter.hasNext()) {
                         val flake = iter.next()
                         flake.yPx += flake.speedPxPerSec * dt
-                        if (flake.yPx - flake.radiusPx > h) {
+                        if (flake.yPx - flake.radiusPx > h + marginPx) {
                             if (enabled) {
                                 flake.xRatio = Random.nextFloat()
                                 flake.yPx = -flake.radiusPx - Random.nextFloat() * 40f * density.density
@@ -130,7 +131,7 @@ private fun createTopFlake(heightPx: Float, density: Float, stagger: Boolean): S
     val big = Random.nextFloat() < 0.3f
     val radiusDp = if (big) Random.nextFloat() * 1.2f + 2.4f else Random.nextFloat() * 1f + 1.2f
     val radiusPx = radiusDp * density
-    val speedDp = if (big) Random.nextFloat() * 22f + 42f else Random.nextFloat() * 16f + 24f
+    val speedDp = if (big) Random.nextFloat() * 40f + 80f else Random.nextFloat() * 32f + 48f
     val yStart = if (stagger) -radiusPx - Random.nextFloat() * heightPx else -radiusPx
     return Snowflake(
         xRatio = Random.nextFloat(),

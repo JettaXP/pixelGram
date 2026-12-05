@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.56.5 Pixel Circle
+
+- Increased snowfall speed and added bottom exit margin so snowflakes fall past the bottom edge before disappearing.
+
 ## 0.56.4 Pixel Circle
 
 - Moved the icon pack preview row and description directly below the icon pack selector in Appearance settings.
