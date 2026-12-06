@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.56.11 Pixel Circle
+
+- Fixed chat list not scrolling to the bottom when sending messages, media, stickers, voice/video notes, or comments (replaced in-composition `requestScrollToItem(0)` with post-layout `LaunchedEffect` scroll, handled `firstVisibleItemScrollOffset > 0`, returned detached history to latest on send, and added auto-scroll to post comments).
+
 ## 0.56.10 Pixel Circle
 
 - Fixed `@Replies` chat detection (`RepliesUserId = 1271266957L` instead of `708513L`) so the localized "Replies" title, removal of the "bot" subtitle and "Forwarded from" header, cross-chat reply quote cards, "View in chat" footer, Mute/Unmute bar, and actual reply author name/avatar now activate cleanly.

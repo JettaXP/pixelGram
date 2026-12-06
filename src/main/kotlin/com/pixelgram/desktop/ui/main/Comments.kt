@@ -40,6 +40,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -133,6 +134,24 @@ fun CommentsView(post: UiMessage, telegram: Telegram, settings: AppSettings, onO
         true
     }
     val thread = telegram.activeThread
+    val listState = remember(post.key) { androidx.compose.foundation.lazy.LazyListState() }
+    val newestComment = telegram.threadMessages.firstOrNull()?.key
+    val seenComment = remember(post.key) { arrayOf(newestComment) }
+    LaunchedEffect(post.key, newestComment) {
+        if (newestComment == null) {
+            seenComment[0] = null
+            return@LaunchedEffect
+        }
+        if (newestComment == seenComment[0]) return@LaunchedEffect
+        seenComment[0] = newestComment
+        val own = telegram.threadMessages.firstOrNull()?.isOutgoing == true
+        if (own || listState.firstVisibleItemIndex <= 1) {
+            androidx.compose.runtime.withFrameNanos { }
+            if (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0) {
+                listState.animateScrollToItem(0)
+            }
+        }
+    }
     var replyTo by remember(post.key) { mutableStateOf<UiMessage?>(null) }
     var deleting by remember(post.key) { mutableStateOf<UiMessage?>(null) }
     var forwarding by remember(post.key) { mutableStateOf<UiMessage?>(null) }
@@ -173,6 +192,7 @@ fun CommentsView(post: UiMessage, telegram: Telegram, settings: AppSettings, onO
                     error != null -> Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
                     thread == null -> LoadingIndicator()
                     else -> LazyColumn(
+                        state = listState,
                         reverseLayout = true,
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
