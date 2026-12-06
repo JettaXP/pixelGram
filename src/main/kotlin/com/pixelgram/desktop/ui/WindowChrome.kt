@@ -50,6 +50,8 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.FrameWindowScope
 import com.pixelgram.desktop.core.AppPaths
@@ -149,7 +151,27 @@ class WindowChrome(private val window: Window, private val scope: CoroutineScope
         }
     }
 
-    private val native: Boolean by lazy { (window as? ComposeWindow)?.isUndecorated == true && com.pixelgram.desktop.core.WindowsFrame.nativeAnimations(handle) }
+    private val native: Boolean by lazy {
+        (window as? ComposeWindow)?.isUndecorated == true &&
+            com.pixelgram.desktop.core.WindowsFrame.nativeAnimations(handle, ::toggleMaximized, ::nativeMaximized)
+    }
+
+    fun nativeMaximized(value: Boolean) {
+        if (maximized != value) maximized = value
+    }
+
+    fun captionArea(rect: Rectangle?) {
+        com.pixelgram.desktop.core.WindowsFrame.setCaptionArea(handle, rect)
+    }
+
+    fun maximizeArea(rect: Rectangle?) {
+        com.pixelgram.desktop.core.WindowsFrame.setMaximizeArea(handle, rect)
+    }
+
+    fun clearTitleAreas() {
+        com.pixelgram.desktop.core.WindowsFrame.setCaptionArea(handle, null)
+        com.pixelgram.desktop.core.WindowsFrame.setMaximizeArea(handle, null)
+    }
 
     fun prepare() {
         if (AppPaths.isWindows) native
@@ -262,6 +284,9 @@ fun FrameWindowScope.MacTitleBar() {
 @Composable
 fun FrameWindowScope.TitleBar(chrome: WindowChrome, onClose: () -> Unit, title: String? = null) {
     val lastClick = remember { longArrayOf(0L) }
+    DisposableEffect(chrome) {
+        onDispose { chrome.clearTitleAreas() }
+    }
     Row(
         modifier = Modifier.fillMaxWidth().height(TitleBarHeight).background(MaterialTheme.colorScheme.surfaceContainer),
         verticalAlignment = Alignment.CenterVertically,
@@ -270,6 +295,7 @@ fun FrameWindowScope.TitleBar(chrome: WindowChrome, onClose: () -> Unit, title: 
             Modifier
                 .weight(1f)
                 .fillMaxHeight()
+                .onGloballyPositioned { chrome.captionArea(it.boundsInWindow().toAwt()) }
                 .pointerInput(Unit) {
                     awaitPointerEventScope {
                         while (true) {
@@ -299,6 +325,7 @@ fun FrameWindowScope.TitleBar(chrome: WindowChrome, onClose: () -> Unit, title: 
             if (chrome.maximized) Icons.Filled.WindowRestore else Icons.Filled.WindowMaximize,
             if (chrome.maximized) "Restore" else "Maximize",
             onClick = chrome::toggleMaximized,
+            onPlaced = { chrome.maximizeArea(it.toAwt()) },
         )
         TitleButton(Icons.Filled.WindowClose, "Close", danger = true, onClick = onClose)
         Spacer(Modifier.width(6.dp))
@@ -309,8 +336,17 @@ val TitleBarHeight = 40.dp
 private val MacTitleBarHeight = 28.dp
 private const val DoubleClickMs = 400L
 
+private fun androidx.compose.ui.geometry.Rect.toAwt(): Rectangle =
+    Rectangle(left.toInt(), top.toInt(), width.toInt(), height.toInt())
+
 @Composable
-private fun TitleButton(icon: ImageVector, label: String, danger: Boolean = false, onClick: () -> Unit) {
+private fun TitleButton(
+    icon: ImageVector,
+    label: String,
+    danger: Boolean = false,
+    onClick: () -> Unit,
+    onPlaced: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null,
+) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val colors = MaterialTheme.colorScheme
@@ -329,6 +365,7 @@ private fun TitleButton(icon: ImageVector, label: String, danger: Boolean = fals
             .clip(CircleShape)
             .background(container)
             .hoverable(interaction)
+            .onGloballyPositioned { onPlaced?.invoke(it.boundsInWindow()) }
             .pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) {

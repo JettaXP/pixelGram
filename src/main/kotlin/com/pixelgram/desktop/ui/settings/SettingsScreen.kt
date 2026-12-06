@@ -6,6 +6,8 @@ import kotlin.math.roundToInt
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.focusRequester
 import com.pixelgram.desktop.ui.icons.outlined.Edit
+import com.pixelgram.desktop.ui.icons.outlined.Event
+import com.pixelgram.desktop.ui.icons.outlined.Verified
 import com.pixelgram.desktop.ui.icons.outlined.Star
 import com.pixelgram.desktop.ui.icons.outlined.WorkspacePremium
 import com.pixelgram.desktop.ui.icons.outlined.Payments
@@ -17,7 +19,7 @@ import com.pixelgram.desktop.ui.icons.outlined.Settings
 import com.pixelgram.desktop.core.PythonRunner
 import com.pixelgram.desktop.ui.icons.outlined.DataObject
 import com.pixelgram.desktop.ui.icons.outlined.Computer
-import com.pixelgram.desktop.ui.icons.outlined.MoreHoriz
+import com.pixelgram.desktop.ui.icons.outlined.Category
 import com.pixelgram.desktop.ui.icons.outlined.FormatListBulleted
 import com.pixelgram.desktop.ui.icons.outlined.Keyboard
 import com.pixelgram.desktop.ui.icons.outlined.ArrowForward
@@ -105,6 +107,33 @@ import com.pixelgram.desktop.ui.icons.automirrored.outlined.OpenInNew
 import com.pixelgram.desktop.ui.icons.filled.Check
 import com.pixelgram.desktop.ui.icons.filled.Close
 import com.pixelgram.desktop.ui.icons.filled.MoreVert
+import com.pixelgram.desktop.ui.icons.filled.AutoAwesome
+import com.pixelgram.desktop.ui.icons.filled.BatterySaver
+import com.pixelgram.desktop.ui.icons.filled.Category
+import com.pixelgram.desktop.ui.icons.filled.ChatBubble
+import com.pixelgram.desktop.ui.icons.filled.Computer
+import com.pixelgram.desktop.ui.icons.filled.DataObject
+import com.pixelgram.desktop.ui.icons.filled.Face
+import com.pixelgram.desktop.ui.icons.filled.Folder
+import com.pixelgram.desktop.ui.icons.filled.FormatListBulleted
+import com.pixelgram.desktop.ui.icons.filled.Headphones
+import com.pixelgram.desktop.ui.icons.filled.Info
+import com.pixelgram.desktop.ui.icons.filled.Keyboard
+import com.pixelgram.desktop.ui.icons.filled.Lock
+import com.pixelgram.desktop.ui.icons.filled.Notifications
+import com.pixelgram.desktop.ui.icons.filled.Palette
+import com.pixelgram.desktop.ui.icons.filled.Person
+import com.pixelgram.desktop.ui.icons.filled.RoundedCorner
+import com.pixelgram.desktop.ui.icons.filled.Settings
+import com.pixelgram.desktop.ui.icons.filled.Star
+import com.pixelgram.desktop.ui.icons.filled.SwipeRight
+import com.pixelgram.desktop.ui.icons.filled.TextFields
+import com.pixelgram.desktop.ui.icons.filled.Translate
+import com.pixelgram.desktop.ui.icons.filled.Tune
+import com.pixelgram.desktop.ui.icons.filled.Videocam
+import com.pixelgram.desktop.ui.icons.filled.VpnKey
+import com.pixelgram.desktop.ui.icons.filled.WorkspacePremium
+import com.pixelgram.desktop.ui.icons.automirrored.filled.Chat
 import com.pixelgram.desktop.ui.icons.outlined.AccountCircle
 import com.pixelgram.desktop.ui.icons.outlined.AlternateEmail
 import com.pixelgram.desktop.ui.icons.outlined.AutoAwesome
@@ -166,6 +195,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pixelgram.desktop.BuildConfig
@@ -185,6 +216,7 @@ import com.pixelgram.desktop.telegram.fullName
 import com.pixelgram.desktop.ui.AvatarShape
 import com.pixelgram.desktop.ui.auth.QrCode
 import com.pixelgram.desktop.ui.EasterEgg
+import com.pixelgram.desktop.ui.PixelgramLogo
 import com.pixelgram.desktop.ui.IsraelBlue
 import com.pixelgram.desktop.ui.IsraelWhite
 import com.pixelgram.desktop.ui.currentAppIconVariant
@@ -206,37 +238,39 @@ import it.tdlight.jni.TdApi
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 
-private enum class Section(val title: String, val icon: ImageVector, val pixel: Boolean = false, val parent: Section? = null, val inline: Boolean = false) {
-    Profile("My Profile", Icons.Outlined.Person),
-    Notifications("Notifications and Sounds", Icons.Outlined.Notifications),
-    Privacy("Privacy and Security", Icons.Outlined.Lock),
-    ChatSettings("Chat Settings", Icons.Outlined.ChatBubbleOutline),
-    Folders("Folders", Icons.Outlined.Folder),
-    Advanced("Advanced", Icons.Outlined.Tune),
-    Proxy("Proxy", Icons.Outlined.VpnKey),
-    SpeakersCamera("Speakers and Camera", Icons.Outlined.Headphones),
-    Battery("Battery and Animations", Icons.Outlined.BatterySaver),
-    Language("Language", Icons.Outlined.Translate),
-    Premium("Telegram Premium", Icons.Outlined.WorkspacePremium),
-    Stars("Telegram Stars", Icons.Outlined.Star),
-    General("General", Icons.Outlined.Settings, pixel = true),
-    Appearance("Appearance", Icons.Outlined.Palette, pixel = true),
-    Chats("Chats", Icons.AutoMirrored.Outlined.Chat, pixel = true),
-    Actions("Message actions", Icons.Outlined.SwipeRight, pixel = true),
-    Window("Window and system", Icons.Outlined.Computer, pixel = true),
-    Streamer("Streamer mode", Icons.Outlined.Videocam, pixel = true),
-    Experimental("Experimental", Icons.Outlined.DataObject, pixel = true),
-    Other("Other", Icons.Outlined.MoreHoriz, pixel = true),
-    Fonts("Fonts", Icons.Outlined.TextFields, pixel = true, parent = Appearance),
-    Avatars("Avatars", Icons.Outlined.Face, pixel = true, parent = Appearance),
-    AppIcon("App icon", Icons.Outlined.AutoAwesome, pixel = true, parent = Appearance),
-    Bubbles("Message bubbles", Icons.Outlined.ChatBubbleOutline, pixel = true, parent = Appearance, inline = true),
-    Corners("Corners", Icons.Outlined.RoundedCorner, pixel = true, parent = Appearance, inline = true),
-    FolderStyle("Chat folders", Icons.Outlined.Folder, pixel = true, parent = Appearance, inline = true),
-    Navigation("Side menu and settings", Icons.Outlined.FormatListBulleted, pixel = true, parent = Appearance, inline = true),
-    Cursor("Cursor", Icons.Outlined.Keyboard, pixel = true, parent = Chats),
-    About("About", Icons.Outlined.Info, pixel = true, parent = Other, inline = true),
+private enum class Section(val title: String, val icon: ImageVector, val filled: ImageVector? = null, val pixel: Boolean = false, val parent: Section? = null, val inline: Boolean = false) {
+    Profile("My Profile", Icons.Outlined.Person, Icons.Filled.Person),
+    Notifications("Notifications and Sounds", Icons.Outlined.Notifications, Icons.Filled.Notifications),
+    Privacy("Privacy and Security", Icons.Outlined.Lock, Icons.Filled.Lock),
+    ChatSettings("Chat Settings", Icons.Outlined.ChatBubbleOutline, Icons.Filled.ChatBubble),
+    Folders("Folders", Icons.Outlined.Folder, Icons.Filled.Folder),
+    Advanced("Advanced", Icons.Outlined.Tune, Icons.Filled.Tune),
+    Proxy("Proxy", Icons.Outlined.VpnKey, Icons.Filled.VpnKey),
+    SpeakersCamera("Speakers and Camera", Icons.Outlined.Headphones, Icons.Filled.Headphones),
+    Battery("Battery and Animations", Icons.Outlined.BatterySaver, Icons.Filled.BatterySaver),
+    Language("Language", Icons.Outlined.Translate, Icons.Filled.Translate),
+    Premium("Telegram Premium", Icons.Outlined.WorkspacePremium, Icons.Filled.WorkspacePremium),
+    Stars("Telegram Stars", Icons.Outlined.Star, Icons.Filled.Star),
+    General("General", Icons.Outlined.Settings, Icons.Filled.Settings, pixel = true),
+    Appearance("Appearance", Icons.Outlined.Palette, Icons.Filled.Palette, pixel = true),
+    Chats("Chats", Icons.AutoMirrored.Outlined.Chat, Icons.AutoMirrored.Filled.Chat, pixel = true),
+    Actions("Message actions", Icons.Outlined.SwipeRight, Icons.Filled.SwipeRight, pixel = true),
+    Window("Window and system", Icons.Outlined.Computer, Icons.Filled.Computer, pixel = true),
+    Streamer("Streamer mode", Icons.Outlined.Videocam, Icons.Filled.Videocam, pixel = true),
+    Experimental("Experimental", Icons.Outlined.DataObject, Icons.Filled.DataObject, pixel = true),
+    Other("Other", Icons.Outlined.Category, Icons.Filled.Category, pixel = true),
+    Fonts("Fonts", Icons.Outlined.TextFields, Icons.Filled.TextFields, pixel = true, parent = Appearance),
+    Avatars("Avatars", Icons.Outlined.Face, Icons.Filled.Face, pixel = true, parent = Appearance),
+    AppIcon("App icon", Icons.Outlined.AutoAwesome, Icons.Filled.AutoAwesome, pixel = true, parent = Appearance),
+    Bubbles("Message bubbles", Icons.Outlined.ChatBubbleOutline, Icons.Filled.ChatBubble, pixel = true, parent = Appearance, inline = true),
+    Corners("Corners", Icons.Outlined.RoundedCorner, Icons.Filled.RoundedCorner, pixel = true, parent = Appearance, inline = true),
+    FolderStyle("Chat folders", Icons.Outlined.Folder, Icons.Filled.Folder, pixel = true, parent = Appearance, inline = true),
+    Navigation("Side menu and settings", Icons.Outlined.FormatListBulleted, Icons.Filled.FormatListBulleted, pixel = true, parent = Appearance, inline = true),
+    Cursor("Cursor", Icons.Outlined.Keyboard, Icons.Filled.Keyboard, pixel = true, parent = Chats),
+    About("About", Icons.Outlined.Info, Icons.Filled.Info, pixel = true, parent = Other, inline = true),
 }
+
+private val Section.activeIcon: ImageVector get() = filled ?: icon
 
 private val Section.subsections: List<Section> get() = Section.entries.filter { it.parent == this && !it.inline }
 
@@ -248,6 +282,7 @@ private const val DisabledAlpha = 0.38f
 private const val ScaleStep = 5f
 
 private const val PixelPreferencesTitle = "pixelGram Preferences"
+private const val TitleDotsMs = 450L
 private const val HighlightHoldMs = 2_500L
 private val SettingsMenuWidth = 220.dp
 
@@ -375,15 +410,34 @@ fun SettingsScreen(
                     }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
+                    var titleDots by remember { mutableStateOf(false) }
+                    LaunchedEffect(inPreferences) {
+                        if (inPreferences) {
+                            titleDots = true
+                            kotlinx.coroutines.delay(TitleDotsMs)
+                            titleDots = false
+                        } else {
+                            titleDots = false
+                        }
+                    }
                     val titleFx = effects<Float>()
+                    val titleSlide = MaterialTheme.motionScheme.fastSpatialSpec<IntOffset>()
                     AnimatedContent(
-                        targetState = inPreferences,
-                        transitionSpec = { (fadeIn(titleFx) togetherWith fadeOut(titleFx)).using(null) },
+                        targetState = when {
+                            !inPreferences -> "Settings"
+                            titleDots -> "•••"
+                            else -> PixelPreferencesTitle
+                        },
+                        transitionSpec = {
+                            val involved = targetState == "•••" || initialState == "•••"
+                            (if (involved) slideInHorizontally(titleSlide) { it / 10 } + fadeIn(titleFx) else fadeIn(titleFx)) togetherWith
+                                (if (involved) slideOutHorizontally(titleSlide) { -it / 10 } + fadeOut(titleFx) else fadeOut(titleFx))
+                        },
                         contentAlignment = Alignment.CenterStart,
                         modifier = Modifier.weight(1f),
-                    ) { preferences ->
+                    ) { title ->
                         Text(
-                            if (preferences) PixelPreferencesTitle else "Settings",
+                            title,
                             style = MaterialTheme.typography.titleLarge,
                             maxLines = 1,
                             softWrap = false,
@@ -458,7 +512,7 @@ fun SettingsScreen(
                     val items = Section.entries.filter { it.pixel && it.parent == null }
                     SegmentedGroup {
                         items.forEachIndexed { index, item ->
-                            NavItem(index, items.size, item.title, item.icon, item == section || item == section.parent, settings.settingsStyle.value == com.pixelgram.desktop.core.SettingsStyle.MaterialYou) {
+                            NavItem(index, items.size, item.title, item.icon, item.activeIcon, item == section || item == section.parent, settings.settingsStyle.value == com.pixelgram.desktop.core.SettingsStyle.MaterialYou) {
                                 section = item
                             }
                         }
@@ -510,7 +564,7 @@ fun SettingsScreen(
                     ) {
                         items.forEachIndexed { index, item ->
                             key(item) {
-                                NavItem(index, items.size, item.title, item.icon, item == section, settings.settingsStyle.value == com.pixelgram.desktop.core.SettingsStyle.MaterialYou) {
+                                NavItem(index, items.size, item.title, item.icon, item.activeIcon, item == section, settings.settingsStyle.value == com.pixelgram.desktop.core.SettingsStyle.MaterialYou) {
                                     section = item
                                 }
                             }
@@ -717,17 +771,19 @@ private fun NavItem(
     count: Int,
     title: String,
     icon: ImageVector,
+    activeIcon: ImageVector,
     selected: Boolean,
     flat: Boolean,
     onClick: () -> Unit,
 ) {
+    val shown = if (selected) activeIcon else icon
     if (!flat) {
         SegmentedListItem(
             colors = com.pixelgram.desktop.ui.components.rowColors(),
             selected = selected,
             onClick = onClick,
             shapes = groupShapes(index, count),
-            leadingContent = { Icon(icon, contentDescription = null) },
+            leadingContent = { Icon(shown, contentDescription = null) },
         ) {
             Text(title)
         }
@@ -750,7 +806,7 @@ private fun NavItem(
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp),
     ) {
-        Icon(icon, contentDescription = null, tint = if (selected) colors.onPrimary else colors.onSurfaceVariant)
+        Icon(shown, contentDescription = null, tint = if (selected) colors.onPrimary else colors.onSurfaceVariant)
         Text(title, style = MaterialTheme.typography.titleMedium, color = content, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
@@ -803,7 +859,7 @@ private fun PreferencesEntry(onClick: () -> Unit) {
             leadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
             trailingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
         ),
-        leadingContent = { Icon(Icons.Outlined.AutoAwesome, contentDescription = null) },
+        leadingContent = { Icon(PixelgramLogo, contentDescription = null) },
         headlineContent = { Text(PixelPreferencesTitle) },
         supportingContent = { Text("Appearance, avatars, bubbles") },
         trailingContent = {
@@ -1196,1268 +1252,3 @@ private fun NavigationSection(settings: AppSettings) {
     )
 
     SegmentedGroup {
-        SwitchRow(0, 1, "Streamer mode switch", "Turn streamer mode on and off right from the side menu.", settings.streamerRailToggle.value) { settings.streamerRailToggle.value = it }
-    }
-
-    Header("Side menu items")
-    Description("Drag items by the handle to reorder them or to move them between the tiles at the top and the list. Tap an item to hide it, tap a hidden one to bring it back.")
-    SideMenuEditor(settings)
-
-    Header("Settings style")
-    Description("Expressive groups the sections into segmented cards. Material You shows a flat list with a highlighted pill, like Android settings.")
-    SettingsStyleChoice(settings)
-}
-
-@Composable
-private fun FolderStyleSection(settings: AppSettings) {
-    Header("Chat folders")
-    Text("Position", style = MaterialTheme.typography.bodyLarge)
-    val left = settings.materialFolders.value && !settings.capsuleFolders.value
-    ConnectedChoice(
-        options = listOf(true to "Left", false to "Top"),
-        selected = left,
-        onSelect = {
-            settings.materialFolders.value = it
-            if (it) {
-                settings.capsuleFolders.value = false
-                settings.pillFolders.value = false
-            }
-        },
-    )
-    AnimatedDescription(
-        if (left) "Left is a Material 3 navigation rail." else "Top is a bar of tabs, a capsule or chips above the chat list."
-    )
-    Reveal(!left) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Style on top", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
-            ConnectedChoice(
-                options = listOf(0 to "Tabs", 1 to "Capsule", 2 to "Chips"),
-                selected = if (settings.capsuleFolders.value) 1 else if (settings.pillFolders.value) 2 else 0,
-                onSelect = {
-                    settings.capsuleFolders.value = it == 1
-                    settings.pillFolders.value = it == 2
-                },
-            )
-        }
-    }
-    Reveal(!left && settings.pillFolders.value) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Header("Folder title")
-            ConnectedChoice(
-                listOf(
-                    com.pixelgram.desktop.core.FolderTitle.NamesAndIcons to "Names with icons",
-                    com.pixelgram.desktop.core.FolderTitle.Names to "Names only",
-                    com.pixelgram.desktop.core.FolderTitle.Icons to "Icons only",
-                    com.pixelgram.desktop.core.FolderTitle.ActiveName to "Name on active",
-                ),
-                settings.folderTitle.value,
-                { settings.folderTitle.value = it },
-            )
-            Reveal(settings.folderTitle.value == com.pixelgram.desktop.core.FolderTitle.Icons) {
-                Description("The title above the chat list shows the name of the open folder.")
-            }
-        }
-    }
-
-    Header("Capsules")
-    Text("Spacing", style = MaterialTheme.typography.bodyLarge)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Slider(
-            value = settings.capsuleSpacing.value.toFloat(),
-            onValueChange = { settings.capsuleSpacing.value = it.toInt() },
-            valueRange = 0f..16f,
-            steps = 15,
-            modifier = Modifier.weight(1f),
-        )
-        Text("${settings.capsuleSpacing.value} dp", modifier = Modifier.width(64.dp).padding(start = 12.dp))
-        ResetButton(settings.capsuleSpacing)
-    }
-    Text("Height", style = MaterialTheme.typography.bodyLarge)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Slider(
-            value = settings.capsuleHeight.value.toFloat(),
-            onValueChange = { settings.capsuleHeight.value = it.toInt() },
-            valueRange = 56f..80f,
-            steps = 23,
-            modifier = Modifier.weight(1f),
-        )
-        Text("${settings.capsuleHeight.value} dp", modifier = Modifier.width(64.dp).padding(start = 12.dp))
-        ResetButton(settings.capsuleHeight)
-    }
-
-    Header("Chat list")
-    Text("Avatar size", style = MaterialTheme.typography.bodyLarge)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Slider(
-            value = settings.listAvatarSize.value.toFloat(),
-            onValueChange = { settings.listAvatarSize.value = it.toInt() },
-            valueRange = 32f..80f,
-            steps = 23,
-            modifier = Modifier.weight(1f),
-        )
-        Text("${settings.listAvatarSize.value} dp", modifier = Modifier.width(64.dp).padding(start = 12.dp))
-        ResetButton(settings.listAvatarSize)
-    }
-    SwitchRow(
-        index = 0,
-        count = 1,
-        title = "Unread counters in secondary color",
-        subtitle = "Use the secondary palette color for unread badges instead of the accent.",
-        checked = settings.secondaryBadges.value,
-        onChange = { settings.secondaryBadges.value = it },
-    )
-}
-
-@Composable
-private fun SubsectionLinks(parent: Section, onOpen: (Section) -> Unit) {
-    val items = parent.subsections
-    Header("More")
-    SegmentedGroup {
-        items.forEachIndexed { index, item ->
-            SegmentedListItem(
-                colors = com.pixelgram.desktop.ui.components.rowColors(),
-                onClick = { onOpen(item) },
-                shapes = groupShapes(index, items.size),
-                leadingContent = { Icon(item.icon, contentDescription = null) },
-                trailingContent = { Icon(Icons.Outlined.ArrowForward, contentDescription = null) },
-            ) {
-                Text(item.title)
-            }
-        }
-    }
-}
-
-@Composable
-private fun EmojiStyleChoice(settings: AppSettings) {
-    ConnectedChoice(
-        options = listOf(EmojiStyle.Noto to "Noto", EmojiStyle.Noto3D to "Noto 3D", EmojiStyle.Apple to "Apple"),
-        selected = settings.emojiStyle.value,
-        onSelect = { settings.emojiStyle.value = it },
-    )
-    EmojiText("😀 😍 🥳 🫠 🤔 👍 🎉 ❤️ 🔥 🐱 🍕 🚀", fontSize = 30.sp, modifier = Modifier.padding(vertical = 4.dp))
-    AnimatedDescription(
-        when (settings.emojiStyle.value) {
-            EmojiStyle.Noto -> "Google's latest emoji set."
-            EmojiStyle.Noto3D -> "Google's new 3D emoji style from Android 17."
-            EmojiStyle.Apple -> "Apple's emoji set from iOS (Emoji 16)."
-        },
-    )
-}
-
-@Composable
-private fun ThemeModeButtons(settings: AppSettings) = ConnectedChoice(
-    options = ThemeMode.entries.map { it to it.name },
-    selected = if (settings.israelLogo.value) ThemeMode.Light else settings.themeMode.value,
-    onSelect = { if (!settings.israelLogo.value) settings.themeMode.value = it },
-)
-
-@Composable
-internal fun <T> ConnectedChoice(
-    options: List<Pair<T, String>>,
-    selected: T,
-    onSelect: (T) -> Unit,
-    enabled: (T) -> Boolean = { true },
-    translate: Boolean = true,
-    separate: Boolean = com.pixelgram.desktop.ui.theme.LocalAppSettings.current?.settingsStyle?.value == com.pixelgram.desktop.core.SettingsStyle.MaterialYou,
-) {
-    Row(horizontalArrangement = Arrangement.spacedBy(if (separate) SeparateGap else ButtonGroupDefaults.ConnectedSpaceBetween)) {
-        options.forEachIndexed { index, (value, label) ->
-            ToggleButton(
-                checked = selected == value,
-                onCheckedChange = { onSelect(value) },
-                enabled = enabled(value),
-                shapes = when {
-                    separate -> androidx.compose.material3.ToggleButtonDefaults.shapes()
-                    index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    index == options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                },
-            ) {
-                if (translate) Text(label) else androidx.compose.material3.Text(label)
-            }
-        }
-    }
-}
-
-@Composable
-private fun AvatarsSection(settings: AppSettings) {
-    var kind by remember { mutableStateOf<AvatarKind?>(null) }
-    val current = settings.avatarShapeFor(kind)
-    val corner = settings.avatarCorner.value
-    val pick = { shape: AvatarShape ->
-        val target = kind
-        if (target == null) settings.avatarShape.value = shape else settings.avatarKindShapes.getValue(target).value = shape.name
-    }
-
-    Header("Chat type")
-    Description("Pick a shape for all chats, or a separate one for each kind of chat.")
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(selected = kind == null, onClick = { kind = null }, label = { Text("All chats") })
-        AvatarKind.entries.forEach { entry ->
-            FilterChip(
-                selected = kind == entry,
-                onClick = { kind = entry },
-                label = { Text(entry.title) },
-                leadingIcon = settings.kindShape(entry)?.let { shape ->
-                    { ShapePreview(shape, corner, 16.dp, selected = true) }
-                },
-            )
-        }
-    }
-    Spacer(Modifier.height(8.dp))
-
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        ShapePreview(current, corner, 96.dp, selected = true)
-        Column {
-            AnimatedContent(
-                targetState = current,
-                transitionSpec = { com.pixelgram.desktop.ui.components.Motion.content() },
-            ) { shape ->
-                Text(shape.title, style = MaterialTheme.typography.titleMedium)
-            }
-            val override = kind?.let(settings::kindShape)
-            if (kind != null) {
-                Description(if (override == null) "Same as all chats." else "Only for ${kind?.title?.lowercase()}.")
-            }
-            Reveal(override != null) {
-                TextButton(onClick = { kind?.let { settings.avatarKindShapes.getValue(it).value = "" } }) {
-                    Text("Use the shape for all chats")
-                }
-            }
-        }
-    }
-
-    Header("Shape")
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        AvatarShape.entries.forEach { shape ->
-            val selected = shape == current
-            val tile by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-                MaterialTheme.motionScheme.defaultEffectsSpec(),
-            )
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .width(88.dp)
-                    .clip(MaterialTheme.shapes.large)
-                    .background(tile)
-                    .clickable { pick(shape) }
-                    .padding(8.dp),
-            ) {
-                ShapePreview(shape, corner, 48.dp, selected)
-                Text(
-                    shape.title,
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
-        }
-    }
-
-    Header("Corner radius")
-    Description("Used by the \"Custom corner\" shape: 0% is a square, 50% is a circle.")
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Slider(
-            value = corner.toFloat(),
-            onValueChange = { settings.avatarCorner.value = it.toInt() },
-            valueRange = 0f..50f,
-            steps = 49,
-            enabled = current == AvatarShape.Custom,
-            modifier = Modifier.weight(1f),
-        )
-        Text("$corner%", modifier = Modifier.width(56.dp).padding(start = 12.dp))
-        ResetButton(settings.avatarCorner)
-    }
-}
-
-@Composable
-private fun BubblesSection(settings: AppSettings) {
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            MessageBubble(
-                UiMessage(1, 0, 0, 0, false, 1_700_000_000, "Hi! How do the new corners look?"),
-                senderName = null,
-                settings = settings,
-            )
-            MessageBubble(
-                UiMessage(2, 0, 0, 0, true, 1_700_000_060, "Way better with Material 3 ✨"),
-                senderName = null,
-                settings = settings,
-            )
-        }
-    }
-
-    Header("Corner radius")
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Slider(
-            value = settings.bubbleRadius.value.toFloat(),
-            onValueChange = { settings.bubbleRadius.value = it.toInt() },
-            valueRange = 0f..32f,
-            steps = 31,
-            modifier = Modifier.weight(1f),
-        )
-        Text("${settings.bubbleRadius.value} dp", modifier = Modifier.width(64.dp).padding(start = 12.dp))
-        ResetButton(settings.bubbleRadius)
-    }
-
-    Header("Tail corner")
-    Description("The corner next to the sender. Set it equal to the radius for fully round bubbles.")
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Slider(
-            value = settings.bubbleTailRadius.value.toFloat(),
-            onValueChange = { settings.bubbleTailRadius.value = it.toInt() },
-            valueRange = 0f..32f,
-            steps = 31,
-            modifier = Modifier.weight(1f),
-        )
-        Text("${settings.bubbleTailRadius.value} dp", modifier = Modifier.width(64.dp).padding(start = 12.dp))
-        ResetButton(settings.bubbleTailRadius)
-    }
-}
-
-@Composable
-private fun CornersSection(settings: AppSettings) {
-    Description("Pick how round each kind of element is, everywhere in pixelGram.")
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        listOf("A list row", "Another one").forEachIndexed { index, title ->
-            Surface(
-                shape = groupShapes(index, 2).shape,
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                ) {
-                    Icon(if (index == 0) Icons.Outlined.RoundedCorner else Icons.Outlined.Palette, contentDescription = null)
-                    Text(title)
-                }
-            }
-        }
-    }
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-    ) {
-        Text("A card", modifier = Modifier.padding(20.dp), style = MaterialTheme.typography.titleMedium)
-    }
-    CornerSlider("Lists", "Grouped rows in settings, profiles and lists.", settings.cornerLists, 0..32)
-    CornerSlider("Cards", "Panels, cards and previews.", settings.cornerCards, 0..40)
-    CornerSlider("Dialogs and bars", "Dialogs, the message bar, pop-ups and sheets.", settings.cornerDialogs, 0..48)
-    CornerSlider("Menus and fields", "Context menus and text fields.", settings.cornerMenus, 0..28)
-    TextButton(
-        onClick = {
-            settings.cornerLists.value = 20
-            settings.cornerCards.value = 24
-            settings.cornerDialogs.value = 28
-            settings.cornerMenus.value = 16
-        },
-        modifier = Modifier.padding(top = 8.dp),
-    ) { Text("Reset to default") }
-}
-
-@Composable
-private fun ResetButton(setting: com.pixelgram.desktop.core.Setting<Int>) {
-    IconButton(onClick = { setting.reset() }, enabled = setting.value != setting.default) {
-        Icon(Icons.Outlined.RestartAlt, contentDescription = "Reset to default")
-    }
-}
-
-@Composable
-private fun CornerSlider(title: String, description: String, setting: com.pixelgram.desktop.core.Setting<Int>, range: IntRange) {
-    Header(title)
-    Description(description)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Slider(
-            value = setting.value.toFloat(),
-            onValueChange = { setting.value = it.toInt() },
-            valueRange = range.first.toFloat()..range.last.toFloat(),
-            modifier = Modifier.weight(1f),
-        )
-        Text("${setting.value} dp", modifier = Modifier.width(64.dp).padding(start = 12.dp))
-        ResetButton(setting)
-    }
-}
-
-@Composable
-private fun CursorSection(settings: AppSettings) {
-    CursorSettings(settings)
-}
-
-@Composable
-private fun ChatSettingsSection(settings: AppSettings) {
-    WallpaperSettings(settings)
-    Header("Theme")
-    ThemeModeButtons(settings)
-    ColorsSection(settings)
-}
-
-@Composable
-private fun FontsSection(settings: AppSettings) {
-    MessageFontSettings(settings)
-}
-
-@Composable
-private fun ChatsSection(settings: AppSettings, onOpen: (Section) -> Unit) {
-    Header("Messages")
-    ConnectedChoice(
-        listOf(
-            com.pixelgram.desktop.core.MessageSides.Auto to "By window size",
-            com.pixelgram.desktop.core.MessageSides.OneSide to "One side",
-            com.pixelgram.desktop.core.MessageSides.BothSides to "Both sides",
-        ),
-        settings.messageSides.value,
-        { settings.messageSides.value = it },
-    )
-    Description("One side puts every message on the left with avatars, like Telegram Desktop in a wide window.")
-    Header("Reactions")
-    SwitchRow(
-        0,
-        1,
-        "Always big reactions",
-        "Every reaction you set plays the big effect, like a long press.",
-        settings.bigReactions.value,
-    ) { settings.bigReactions.value = it }
-    Header("Empty chat area")
-    SwitchRow(
-        0,
-        1,
-        "Material shapes",
-        "Shapes behind the hint when no chat is open.",
-        settings.emptyShapes.value,
-    ) { settings.emptyShapes.value = it }
-    SwitchRow(
-        0,
-        1,
-        "Animate shapes",
-        "Slowly rotate the shapes at different speeds.",
-        settings.emptyShapesMotion.value,
-    ) { settings.emptyShapesMotion.value = it }
-    Header("Typing")
-    SwitchRow(
-        0,
-        1,
-        "Show typing as a message bubble",
-        "When off, only the chat header says that someone is typing.",
-        settings.typingBubble.value,
-    ) { settings.typingBubble.value = it }
-    Header("Input")
-    SegmentedGroup {
-        SwitchRow(
-            0,
-            2,
-            "Capitalize sentences",
-            "The first letter of each sentence becomes a capital letter as you type.",
-            settings.autoCapitalize.value,
-        ) { settings.autoCapitalize.value = it }
-        SwitchRow(
-            1,
-            2,
-            "Calculator in the message field",
-            "Type an example ending with =, like 5+5=, to see the answer in gray. Press → to insert it.",
-            settings.inlineMath.value,
-        ) { settings.inlineMath.value = it }
-    }
-    Header("Interface scale")
-    SwitchRow(0, 1, "Default interface scale", "Follow the system scale.", settings.defaultScale.value) { settings.defaultScale.value = it }
-    Reveal(!settings.defaultScale.value) {
-        var draft by remember { mutableStateOf(settings.interfaceScale.value.toFloat()) }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Slider(
-                value = draft,
-                onValueChange = { draft = (kotlin.math.round(it / ScaleStep) * ScaleStep) },
-                onValueChangeFinished = { settings.interfaceScale.value = kotlin.math.round(draft).toInt() },
-                valueRange = com.pixelgram.desktop.ui.theme.MinScale.toFloat()..com.pixelgram.desktop.ui.theme.MaxScale.toFloat(),
-                steps = (com.pixelgram.desktop.ui.theme.MaxScale - com.pixelgram.desktop.ui.theme.MinScale) / 5 - 1,
-                modifier = Modifier.weight(1f),
-            )
-            Text("${kotlin.math.round(draft).toInt()}%", modifier = Modifier.width(64.dp).padding(start = 12.dp))
-        }
-    }
-    SubsectionLinks(Section.Chats, onOpen)
-}
-
-@Composable
-private fun ActionsSection(settings: AppSettings) {
-    Header("Double click on a message")
-    val options = listOf(
-        DoubleClickAction.Reaction to "Reaction",
-        DoubleClickAction.Reply to "Reply",
-        DoubleClickAction.Nothing to "Nothing",
-    )
-    val ownOptions = options.take(2) + (DoubleClickAction.Edit to "Edit") + options.drop(2)
-    Text("Your messages", style = MaterialTheme.typography.bodyLarge)
-    ConnectedChoice(ownOptions, settings.doubleClickOwn.value, { settings.doubleClickOwn.value = it })
-    Text("Other people's messages", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
-    ConnectedChoice(options, settings.doubleClickOther.value, { settings.doubleClickOther.value = it })
-    Header("Swipe actions")
-    Description("Hold the right mouse button on a message and drag it sideways, or swipe sideways on a touchpad. A right click without dragging still opens the menu.")
-    val swipeOptions = listOf(
-        SwipeAction.Reply to "Reply",
-        SwipeAction.React to "Reaction",
-        SwipeAction.Pin to "Pin",
-        SwipeAction.Forward to "Forward",
-        SwipeAction.Copy to "Copy",
-        SwipeAction.Select to "Select",
-        SwipeAction.Off to "Off",
-    )
-    SegmentedGroup {
-        SwipeActionRow(Icons.Outlined.SwipeLeft, "Swipe left", settings.swipeLeft, swipeOptions, 0, 2)
-        SwipeActionRow(Icons.Outlined.SwipeRight, "Swipe right", settings.swipeRight, swipeOptions, 1, 2)
-    }
-    val quickReaction = DoubleClickAction.Reaction in listOf(settings.doubleClickOwn.value, settings.doubleClickOther.value) ||
-        SwipeAction.React in listOf(settings.swipeLeft.value, settings.swipeRight.value)
-    Reveal(quickReaction) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Reaction", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
-            DoubleClickEmoji(settings)
-        }
-    }
-}
-
-@Composable
-private fun SwipeActionRow(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    setting: com.pixelgram.desktop.core.Setting<SwipeAction>,
-    options: List<Pair<SwipeAction, String>>,
-    index: Int,
-    count: Int,
-) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        SegmentedListItem(
-            colors = com.pixelgram.desktop.ui.components.rowColors(),
-            onClick = { open = true },
-            shapes = groupShapes(index, count),
-            leadingContent = { Icon(icon, contentDescription = null) },
-            trailingContent = {
-                val enter = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-                val exit = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-                AnimatedContent(
-                    targetState = setting.value,
-                    transitionSpec = { fadeIn(enter) togetherWith fadeOut(exit) },
-                ) { value ->
-                    Text(
-                        options.firstOrNull { it.first == value }?.second.orEmpty(),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            },
-        ) { Text(title) }
-        Box(Modifier.align(Alignment.TopEnd)) {
-            com.pixelgram.desktop.ui.components.GroupedMenu(expanded = open, onDismiss = { open = false }) {
-                com.pixelgram.desktop.ui.components.MenuGroups(
-                    listOf(
-                        options.map { (value, label) ->
-                            com.pixelgram.desktop.ui.components.MenuEntry(
-                                value.icon,
-                                label,
-                                trailing = if (value == setting.value) Icons.Filled.Check else null,
-                            ) {
-                                setting.value = value
-                                open = false
-                            }
-                        },
-                    ),
-                    width = SettingsMenuWidth,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun WallpaperSettings(settings: AppSettings) {
-    val scope = rememberCoroutineScope()
-    Header("Wallpaper")
-    Description("Shown behind every chat, except chats that have their own background in Telegram.")
-    val path = settings.wallpaper.value
-    val recent = remember(path) { com.pixelgram.desktop.ui.main.Wallpapers.recent() }
-    if (recent.isEmpty()) {
-        Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-            modifier = Modifier.fillMaxWidth().height(WallpaperPreviewHeight),
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text("No wallpaper", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    } else {
-        val carousel = androidx.compose.material3.carousel.rememberCarouselState { recent.size }
-        androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel(
-            state = carousel,
-            preferredItemWidth = WallpaperItemWidth,
-            itemSpacing = 8.dp,
-            modifier = Modifier.fillMaxWidth().height(WallpaperPreviewHeight),
-        ) { index ->
-            val file = recent[index]
-            val selected = file.absolutePath == path
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .maskClip(MaterialTheme.shapes.extraLarge)
-                    .clickable { scope.launch { com.pixelgram.desktop.ui.main.Wallpapers.use(settings, file) } },
-                contentAlignment = Alignment.Center,
-            ) {
-                com.pixelgram.desktop.ui.main.FileImage(com.pixelgram.desktop.ui.main.Wallpapers.poster(file.absolutePath), Modifier.fillMaxSize(), androidx.compose.ui.layout.ContentScale.Crop)
-                if (com.pixelgram.desktop.ui.main.Wallpapers.isVideo(file.absolutePath)) {
-                    Surface(
-                        shape = CircleShape,
-                        color = Color.Black.copy(alpha = 0.45f),
-                        contentColor = Color.White,
-                        modifier = Modifier.align(Alignment.TopStart).padding(10.dp),
-                    ) {
-                        Text("Live", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
-                    }
-                }
-                androidx.compose.animation.AnimatedVisibility(
-                    selected,
-                    enter = androidx.compose.animation.scaleIn(com.pixelgram.desktop.ui.components.Motion.spatial()) + androidx.compose.animation.fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()),
-                    exit = androidx.compose.animation.scaleOut(com.pixelgram.desktop.ui.components.Motion.fastSpatial()) + androidx.compose.animation.fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()),
-                ) {
-                    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.size(56.dp)) {
-                        Icon(Icons.Filled.Check, contentDescription = "Current", tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(14.dp))
-                    }
-                }
-            }
-        }
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-        Button(onClick = {
-            scope.launch { com.pixelgram.desktop.ui.main.Wallpapers.pick()?.let { com.pixelgram.desktop.ui.main.Wallpapers.install(settings, it) } }
-        }) { Text("Add image or video") }
-        if (path.isNotBlank()) {
-            OutlinedButton(onClick = { com.pixelgram.desktop.ui.main.Wallpapers.remove(settings) }) { Text("No wallpaper") }
-        }
-    }
-    if (path.isNotBlank()) {
-        Text("Dimming in dark theme", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Slider(
-                value = settings.wallpaperDim.value.toFloat(),
-                onValueChange = { settings.wallpaperDim.value = it.toInt() },
-                valueRange = 0f..80f,
-                modifier = Modifier.weight(1f),
-            )
-            Text("${settings.wallpaperDim.value}%", modifier = Modifier.width(64.dp).padding(start = 12.dp))
-            ResetButton(settings.wallpaperDim)
-        }
-    }
-    SwitchRow(
-        index = 0,
-        count = 1,
-        title = "Colors from wallpaper",
-        subtitle = "Pick the accent color from the wallpaper with Google's Material color utilities, the same way Android does.",
-        checked = settings.wallpaperColors.value,
-        onChange = {
-            settings.wallpaperColors.value = it
-            if (it) scope.launch { com.pixelgram.desktop.ui.main.Wallpapers.applyColors(settings) }
-        },
-    )
-}
-
-private val WallpaperPreviewHeight = 180.dp
-private val WallpaperItemWidth = 260.dp
-
-@Composable
-private fun MessageFontSettings(settings: AppSettings) {
-    val scope = rememberCoroutineScope()
-    var choosing by remember { mutableStateOf(false) }
-    Header("Message font")
-    Description("The font and size of message text. Pick an installed font or load a .ttf or .otf file.")
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            MessageBubble(UiMessage(1, 0, 0, 0, false, 1_700_000_000, "The quick brown fox jumps over the lazy dog"), senderName = null, settings = settings)
-            MessageBubble(UiMessage(2, 0, 0, 0, true, 1_700_000_060, "Съешь же ещё этих мягких французских булок 🥐"), senderName = null, settings = settings)
-        }
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
-        Button(onClick = { choosing = true }) { Text(com.pixelgram.desktop.ui.theme.MessageFonts.label(settings.messageFont.value)) }
-        OutlinedButton(onClick = {
-            scope.launch {
-                val file = runCatching {
-                    io.github.vinceglb.filekit.FileKit.openFilePicker(
-                        type = io.github.vinceglb.filekit.dialogs.FileKitType.File(listOf("ttf", "otf")),
-                    )?.file
-                }.getOrNull() ?: return@launch
-                val dir = java.io.File(com.pixelgram.desktop.core.AppPaths.dataDir, "fonts/${file.nameWithoutExtension}").apply { mkdirs() }
-                runCatching {
-                    com.pixelgram.desktop.ui.theme.MessageFonts.siblings(file).forEach { it.copyTo(dir.resolve(it.name), overwrite = true) }
-                }.onSuccess {
-                    settings.messageFont.value = com.pixelgram.desktop.ui.theme.MessageFonts.FilePrefix + dir.resolve(file.name).absolutePath
-                }
-            }
-        }) { Text("From file") }
-        if (settings.messageFont.value.isNotBlank()) {
-            TextButton(onClick = { settings.messageFont.value = "" }) { Text("Default") }
-        }
-    }
-    SwitchRow(
-        index = 0,
-        count = 1,
-        title = "Use this font everywhere",
-        subtitle = "Menus, titles, settings and the chat list use it too, not only messages.",
-        checked = settings.fontEverywhere.value,
-        onChange = { settings.fontEverywhere.value = it },
-    )
-    Text("Size", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Slider(
-            value = settings.messageFontSize.value.toFloat(),
-            onValueChange = { settings.messageFontSize.value = it.toInt() },
-            valueRange = 12f..24f,
-            modifier = Modifier.weight(1f),
-        )
-        Text("${settings.messageFontSize.value} sp", modifier = Modifier.width(64.dp).padding(start = 12.dp))
-        ResetButton(settings.messageFontSize)
-    }
-    if (choosing) FontPickerDialog(settings) { choosing = false }
-}
-
-@Composable
-private fun CursorSettings(settings: AppSettings) {
-    Header("Cursor")
-    Description("The text cursor in the message field.")
-    val custom = settings.liquidCursor.value
-    val kitty = settings.cursorStyle.value == com.pixelgram.desktop.core.CursorStyle.Kitty
-    SwitchRow(0, 1, "Animated cursor", "pixelGram draws its own animated cursor.", custom) { settings.liquidCursor.value = it }
-    Reveal(custom) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Cursor style", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
-            ConnectedChoice(
-                listOf(com.pixelgram.desktop.core.CursorStyle.Liquid to "Liquid", com.pixelgram.desktop.core.CursorStyle.Kitty to "Kitty trail"),
-                settings.cursorStyle.value,
-                { settings.cursorStyle.value = it },
-            )
-            Description(if (kitty) "A trail follows the cursor on big jumps, the same way the kitty terminal does it." else "The cursor stretches like a drop when it moves.")
-        }
-    }
-    Reveal(custom && !kitty) {
-        Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-            SwitchRow(0, 2, "Smooth cursor", "The cursor glides to its new place instead of jumping.", settings.smoothCursor.value) { settings.smoothCursor.value = it }
-            SwitchRow(1, 2, "Cursor blinking", null, settings.cursorBlink.value) { settings.cursorBlink.value = it }
-        }
-    }
-    Reveal(custom && kitty) {
-        SwitchRow(0, 1, "Cursor blinking", null, settings.cursorBlink.value) { settings.cursorBlink.value = it }
-    }
-    Reveal(custom && !kitty) {
-        Column {
-            CursorSlider("Cursor stretch", settings.cursorStretch, 0..100, "")
-            CursorSlider("Handle stretch", settings.handleStretch, 0..100, "%")
-            CursorSlider("Side pull", settings.sidePull, 0..100, "%")
-            CursorSlider("Cursor speed", settings.cursorSpeed, 1..100, "")
-        }
-    }
-    Reveal(custom && kitty) {
-        Column {
-            CursorSlider("Trail front", settings.trailFast, 20..500, " ms", step = 10)
-            CursorSlider("Trail end", settings.trailSlow, 50..1000, " ms", step = 10)
-            CursorSlider("Trail start distance", settings.trailThreshold, 0..10, "")
-        }
-    }
-    CursorSlider("Cursor width", settings.cursorWidth, 1..6, " dp")
-    CursorSlider("Blink cycle", settings.blinkCycle, 300..2000, " ms", step = 100)
-    CursorSlider("Blink smoothness", settings.blinkSmoothness, 0..100, "%")
-}
-
-@Composable
-private fun CursorSlider(title: String, setting: com.pixelgram.desktop.core.Setting<Int>, range: IntRange, unit: String, step: Int = 1) {
-    Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp))
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Slider(
-            value = setting.value.toFloat(),
-            onValueChange = { setting.value = (it / step).roundToInt() * step },
-            valueRange = range.first.toFloat()..range.last.toFloat(),
-            modifier = Modifier.weight(1f),
-        )
-        Text("${setting.value}$unit", modifier = Modifier.width(72.dp).padding(start = 12.dp))
-        ResetButton(setting)
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun FontPickerDialog(settings: AppSettings, onDismiss: () -> Unit) {
-    var query by remember { mutableStateOf("") }
-    val families = com.pixelgram.desktop.ui.theme.MessageFonts.systemFamilies
-    val shown = remember(query) { listOf("") + families.filter { it.contains(query, ignoreCase = true) } }
-    BasicAlertDialog(onDismissRequest = onDismiss) {
-        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.width(420.dp).height(560.dp)) {
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Message font", style = MaterialTheme.typography.headlineSmall)
-                OutlinedTextField(query, { query = it }, placeholder = { Text("Search fonts") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    items(shown.size) { index ->
-                        val value = shown[index]
-                        val selected = settings.messageFont.value == value
-                        SegmentedListItem(
-                            colors = com.pixelgram.desktop.ui.components.rowColors(),
-                            onClick = {
-                                settings.messageFont.value = value
-                                onDismiss()
-                            },
-                            shapes = groupShapes(index, shown.size),
-                            trailingContent = if (selected) {
-                                { Icon(Icons.Filled.Check, contentDescription = null) }
-                            } else null,
-                        ) {
-                            Text(
-                                com.pixelgram.desktop.ui.theme.MessageFonts.label(value),
-                                fontFamily = com.pixelgram.desktop.ui.theme.MessageFonts.family(value) ?: MaterialTheme.typography.bodyLarge.fontFamily,
-                            )
-                        }
-                    }
-                }
-                com.pixelgram.desktop.ui.components.expressive.OutlinedButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { Text("Close") }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DoubleClickEmoji(settings: AppSettings) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        QuickReactions.forEach { emoji ->
-            val selected = settings.doubleClickEmoji.value == emoji
-            val tile by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                MaterialTheme.motionScheme.defaultEffectsSpec(),
-            )
-            val corner by animateDpAsState(if (selected) 14.dp else 24.dp, MaterialTheme.motionScheme.fastSpatialSpec())
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(corner))
-                    .background(tile)
-                    .clickable { settings.doubleClickEmoji.value = emoji },
-            ) {
-                EmojiText(emoji, fontSize = 24.sp)
-            }
-        }
-    }
-}
-
-private val QuickReactions = listOf("❤", "❤‍🔥", "👍", "🔥", "😁", "🥰", "👏", "🎉", "🤩", "😢", "🤔", "🤯", "😱", "🙏", "👌", "🕊", "💯", "⚡", "🏆", "💔", "👀")
-
-private data class SystemRow(
-    val title: String,
-    val checked: Boolean,
-    val visible: Boolean,
-    val subtitle: String? = null,
-    val onChange: (Boolean) -> Unit,
-)
-
-@Composable
-private fun WindowSection(settings: AppSettings) {
-    Header("Rendering")
-    Description("Applies after restart. Auto uses DirectX on Windows and switches to OpenGL if pixelGram closed unexpectedly twice in a row.")
-    ConnectedChoice(
-        listOf("Auto" to "Auto", "DirectX" to "DirectX", "OpenGL" to "OpenGL", "Software" to "Software"),
-        settings.renderApi.value,
-        { settings.renderApi.value = it },
-        enabled = { it != "DirectX" || com.pixelgram.desktop.core.AppPaths.isWindows },
-    )
-    Header("Window")
-    SwitchRow(0, 1, "Full screen with F11", "Press F11 to switch the window to full screen and back.", settings.fullscreen.value) { settings.fullscreen.value = it }
-    Header("Window title bar")
-    val titleRows = buildList {
-        add(Triple("Show chat name", settings.titleChatName.value) { value: Boolean -> settings.titleChatName.value = value })
-        add(Triple("Show active account", settings.titleAccount.value) { value: Boolean -> settings.titleAccount.value = value })
-        add(Triple("Total unread count", settings.titleUnread.value) { value: Boolean -> settings.titleUnread.value = value })
-        if (!AppPaths.isMac) {
-            add(Triple("Use system window frame", !settings.customTitleBar.value) { value: Boolean -> settings.customTitleBar.value = !value })
-        }
-    }
-    SegmentedGroup {
-        titleRows.forEachIndexed { index, (title, checked, change) ->
-            SwitchRow(index, titleRows.size, title, if (title == "Use system window frame") "Applies after restarting pixelGram." else null, checked, change)
-        }
-    }
-    Header("System integration")
-    val autostart = com.pixelgram.desktop.core.Autostart.supported
-    val systemRows = buildList {
-        add(SystemRow("Show tray icon", settings.trayIcon.value, true) { settings.trayIcon.value = it })
-        add(SystemRow("Use monochrome icon", settings.trayMonochrome.value, settings.trayIcon.value) { settings.trayMonochrome.value = it })
-        add(SystemRow("Restore window size and position", settings.restoreWindow.value, true) { settings.restoreWindow.value = it })
-        if (autostart) {
-            add(SystemRow("Launch pixelGram when system starts", settings.autostart.value, true) { value ->
-                settings.autostart.value = value
-                Thread { com.pixelgram.desktop.core.Autostart.apply(value) }.start()
-            })
-            add(
-                SystemRow(
-                    "Launch minimized",
-                    settings.launchMinimized.value,
-                    settings.autostart.value,
-                    "pixelGram starts in the tray: notifications work, the window opens from the tray icon.",
-                ) { settings.launchMinimized.value = it },
-            )
-        }
-    }
-    val shown = systemRows.filter { it.visible }
-    SegmentedGroup {
-        systemRows.forEach { row ->
-            val index = shown.indexOf(row)
-            val last = remember { mutableStateOf(index to shown.size) }
-            if (index >= 0) last.value = index to shown.size
-            Reveal(row.visible) {
-                SwitchRow(last.value.first, last.value.second, row.title, row.subtitle, row.checked, row.onChange)
-            }
-        }
-    }
-}
-
-@Composable
-private fun StreamerSection(settings: AppSettings) {
-    val streamer = com.pixelgram.desktop.core.StreamerMode
-    Description("Hides private details while you stream or record your screen. Names, usernames and profile info turn into a blur you can click to peek; phone numbers are covered with Material shapes. Messages stay readable.")
-    SegmentedGroup {
-        SwitchRow(0, 1, "Streamer mode", if (streamer.obsRunning) "OBS is running" else null, settings.streamerMode.value) { streamer.toggle(it) }
-    }
-    Header("Turn on automatically")
-    SegmentedGroup {
-        SwitchRow(0, 3, "When pixelGram starts", null, settings.streamerOnStartup.value) { settings.streamerOnStartup.value = it }
-        SwitchRow(1, 3, "When OBS is open", "If you turn it off by hand, it stays off until OBS is closed and opened again.", settings.streamerWithObs.value) { settings.streamerWithObs.value = it }
-        SwitchRow(2, 3, "When OBS records or streams", "Uses the OBS WebSocket server (Tools → WebSocket Server Settings).", settings.streamerWithObsOutput.value) { settings.streamerWithObsOutput.value = it }
-    }
-    Reveal(settings.streamerWithObsOutput.value) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-            OutlinedTextField(
-                settings.obsPort.value.toString(),
-                { v -> v.filter(Char::isDigit).take(5).toIntOrNull()?.let { settings.obsPort.value = it } },
-                label = { Text("Port") },
-                singleLine = true,
-                modifier = Modifier.width(140.dp),
-            )
-            OutlinedTextField(
-                settings.obsPassword.value,
-                { settings.obsPassword.value = it },
-                label = { Text("Password") },
-                singleLine = true,
-                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
-    Header("What to hide")
-    SegmentedGroup {
-        SwitchRow(0, 4, "Blur names and profile info", "Chat titles, senders, usernames, bio and other profile rows. Click a blur to peek.", settings.streamerHideNames.value) { settings.streamerHideNames.value = it }
-        SwitchRow(1, 4, "Cover phone numbers", "Yours and other people's numbers are replaced with Material shapes.", settings.streamerHidePhones.value) { settings.streamerHidePhones.value = it }
-        SwitchRow(2, 4, "Blur message previews", "Last messages in the chat list.", settings.streamerHidePreviews.value) { settings.streamerHidePreviews.value = it }
-        SwitchRow(3, 4, "Collapse the chat list", "Show only avatars while streaming.", settings.streamerCompactList.value) { settings.streamerCompactList.value = it }
-    }
-    Header("Avatars")
-    ConnectedChoice(
-        com.pixelgram.desktop.core.StreamerAvatars.entries.map { it to it.title },
-        settings.streamerAvatars.value,
-        { settings.streamerAvatars.value = it },
-    )
-    Description("Solid color hides photos completely, Initials keeps the first letter (or two for longer names) on a solid background.")
-}
-
-@Composable
-private fun ExperimentalSection(settings: AppSettings) {
-    val scope = rememberCoroutineScope()
-    var version by remember { mutableStateOf<String?>(null) }
-    var checked by remember { mutableStateOf(false) }
-    var name by remember { mutableStateOf("") }
-    var installing by remember { mutableStateOf(false) }
-    var log by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) {
-        version = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { PythonRunner.version() }.getOrNull() }
-        checked = true
-    }
-    Description("These features are still in testing and may change or break.")
-    Header("Back swipe")
-    SwitchRow(
-        0,
-        1,
-        "Swipe to go back",
-        "Swipe right with two fingers to go back, with the arrow from Android. Only for laptops: needs a touchpad.",
-        settings.backSwipe.value,
-    ) { settings.backSwipe.value = it }
-    Header("Python in messages")
-    SwitchRow(
-        0,
-        1,
-        "Run Python from messages",
-        "Send .py \"code\" and pixelGram runs it on this computer, then sends the output in a quote and the code as a code block. Only messages you send are run.",
-        settings.pythonMessages.value,
-    ) { settings.pythonMessages.value = it }
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-        Text(PythonExample, style = MaterialTheme.typography.bodySmall, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, modifier = Modifier.padding(12.dp))
-    }
-    AnimatedDescription(
-        when {
-            !checked -> "Looking for Python…"
-            version != null -> com.pixelgram.desktop.core.tr("Interpreter") + ": " + version
-            AppPaths.isWindows -> "Python 3 was not found. Install it from python.org, then restart pixelGram."
-            else -> "Python 3 was not found. Install it with your package manager, then restart pixelGram."
-        }
-    )
-    Header("Packages")
-    Description("Install packages from PyPI for your code, for example requests. They are stored in the pixelGram data folder.")
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(
-            value = name,
-            onValueChange = { name = it.filter { c -> c.isLetterOrDigit() || c in "-_.=<>[]," } },
-            label = { Text("Package name") },
-            singleLine = true,
-            modifier = Modifier.weight(1f),
-        )
-        androidx.compose.material3.FilledTonalButton(
-            enabled = name.isNotBlank() && !installing && version != null,
-            onClick = {
-                installing = true
-                log = null
-                val target = name.trim()
-                scope.launch {
-                    val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { PythonRunner.install(target) }
-                    log = result.output.trim().lines().takeLast(PipLogLines).joinToString("\n")
-                    installing = false
-                    if (!result.failed) name = ""
-                }
-            },
-        ) { Text(if (installing) "Installing…" else "Install") }
-    }
-    log?.let { text ->
-        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-            Text(text, style = MaterialTheme.typography.bodySmall, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, modifier = Modifier.padding(12.dp))
-        }
-    }
-}
-
-private val PythonExample = ".py \"import requests\nprint(requests.get('https://api.ipify.org').text)\""
-private const val PipLogLines = 6
-private const val TitleLimit = 32
-
-@Composable
-private fun AdvancedSection(telegram: Telegram, settings: AppSettings) {
-    Header("Data and storage")
-    MemoryContent(telegram)
-    Header("Data folder")
-    Description(
-        (if (AppPaths.isPortable) com.pixelgram.desktop.core.tr("Portable mode") + ": " else "") + AppPaths.dataDir.absolutePath
-    )
-    OutlinedButton(onClick = {
-        Thread { runCatching { com.pixelgram.desktop.core.SystemOpen.file(AppPaths.dataDir) }.onFailure { com.pixelgram.desktop.core.AppLog.write("Open folder failed", it) } }.apply { isDaemon = true }.start()
-    }) {
-        Text("Open data folder")
-    }
-}
-
-private fun openUrl(url: String) {
-    com.pixelgram.desktop.ui.main.Links.openBrowser(url)
-}
-
-@Composable
-private fun AboutSection(telegram: Telegram, onOpenChat: (Long) -> Unit) {
-    Description("pixelGram ${BuildConfig.VERSION}. " + com.pixelgram.desktop.core.tr("A Telegram client with Material 3 Expressive, built on TDLib."))
-    Header("Support")
-    SegmentedGroup {
-        LinkItem(0, 1, Icons.Outlined.Payments, "Support development", "Donate TON or USDT and get a unique badge", trailing = false) {
-            com.pixelgram.desktop.ui.SupportProject.open = true
-        }
-    }
-    Header("Links")
-    SegmentedGroup {
-        LinkItem(0, 3, Icons.Outlined.Campaign, "Channel", "@$ChannelUsername") {
-            telegram.openPublicChat(ChannelUsername, onOpenChat, onFail = { openUrl(ChannelUrl) })
-        }
-        LinkItem(1, 3, Icons.Outlined.Code, "GitHub", "JettaXP/pixelGram") { openUrl(GitHubUrl) }
-        LinkItem(2, 3, Icons.Outlined.Language, "Website", WebsiteHost) { openUrl("https://$WebsiteHost") }
-    }
-}
-
-@Composable
-private fun OtherSection(telegram: Telegram, settings: AppSettings, onOpenChat: (Long) -> Unit, onOpen: (Section) -> Unit) {
-    val scope = rememberCoroutineScope()
-    var exporting by remember { mutableStateOf<File?>(null) }
-    var importing by remember { mutableStateOf<File?>(null) }
-    var status by remember { mutableStateOf<String?>(null) }
-
-    Header("Backup")
-    Description("Save pixelGram Preferences to a .backup file and send it to any chat, or load them from one. Accounts are not included.")
-    SegmentedGroup {
-        LinkItem(0, 2, Icons.Outlined.Upload, "Export settings", "Choose a chat to send the backup to", trailing = false) {
-            exporting = Backup.export(settings)
-            if (exporting == null) status = "Couldn't create the backup."
-        }
-        LinkItem(1, 2, Icons.Outlined.Download, "Import settings", "Pick a .backup file", trailing = false) {
-            scope.launch {
-                val file = Attachments.pick().firstOrNull()
-                when {
-                    file == null -> Unit
-                    Backup.isBackup(file.name) -> importing = file
-                    else -> status = "That's not a pixelGram backup."
-                }
-            }
-        }
-    }
-    Reveal(status != null) {
-        Text(status.orEmpty(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
-    }
-
-    Header("Reset")
-    var confirmReset by remember { mutableStateOf(false) }
-    SegmentedGroup {
-        LinkItem(0, 1, Icons.Outlined.RestartAlt, "Reset all settings", "Theme, colors, folders, corners, fonts and everything else in pixelGram", trailing = false) {
-            confirmReset = true
-        }
-    }
-    if (confirmReset) {
-        AlertDialog(
-            onDismissRequest = { confirmReset = false },
-            icon = { Icon(Icons.Outlined.RestartAlt, contentDescription = null) },
-            title = { Text("Reset all settings?") },
-            text = { Text("Every pixelGram setting goes back to its default. Your accounts, chats and passcode stay.") },
-            confirmButton = {
-                TextButton(onClick = {
-                    settings.resetAll()
-                    confirmReset = false
-                    status = "All settings were reset."
-                }) { Text("Reset", color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancel") } },
-        )
-    }
-
-    Header("Updates")
-    SwitchRow(
-        index = 0,
-        count = 1,
-        title = "Check for updates on start",
-        subtitle = "Looks for a newer nightly build on GitHub.",
-        checked = settings.checkUpdates.value,
-        onChange = { settings.checkUpdates.value = it },
-    )
-    UpdatePanel(onBeforeExit = {}, modifier = Modifier.padding(top = 8.dp))
-
-    exporting?.let { file ->
-        ForwardDialog(telegram, settings, onDismiss = { exporting = null }) { chatId ->
-            exporting = null
-            telegram.sendFiles(chatId, listOf(file), asPhotos = false, caption = "")
-            status = "Sent ${file.name}."
-        }
-    }
-    importing?.let { file ->
-        BackupImportDialog(file, settings) { done ->
-            importing = null
-            if (done != null) status = if (done) "Settings imported." else "Couldn't read ${file.name}."
-        }
-    }
-    if (Section.Other.subsections.isNotEmpty()) SubsectionLinks(Section.Other, onOpen)
-    InlineSection(Section.About) { AboutSection(telegram, onOpenChat) }
-}
-
-@Composable
-private fun LinkItem(
-    index: Int,
-    count: Int,
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    trailing: Boolean = true,
-    onClick: () -> Unit,
-) {
-    SegmentedListItem(
-        colors = com.pixelgram.desktop.ui.components.rowColors(),
-        onClick = onClick,
-        shapes = groupShapes(index, count),
-        leadingContent = { Icon(icon, contentDescription = null) },
-        supportingContent = { Text(subtitle) },
-        trailingContent = if (trailing) {
-            { Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null) }
-        } else {
-            null
-        },
-    ) {
-        Text(title)
-    }
-}
-
-object SettingsLink {
-    var request by mutableStateOf<String?>(null)
-
-    fun slug(text: String): String {
-        val words = text.split(Regex("[^A-Za-z0-9]+")).filter { it.isNotEmpty() }
-        return words.mapIndexed { index, word -> if (index == 0) word.lowercase() else word.lowercase().replaceFirstChar { it.uppercase() } }.joinToString("")
-    }
-
-    fun resolve(key: String): Pair<String, String?>? {
-        if (key.isBlank()) return null
-        Section.entries.firstOrNull { slug(it.title).equals(key, ignoreCase = true) || it.name.equals(key, ignoreCase = true) }?.let { return it.name to null }
-        return SettingsIndex.firstOrNull { (_, title) -> slug(title).equals(key, ignoreCase = true) }?.let { (section, title) -> section to title }
-    }
-
-    fun link(section: String, title: String?): String = "https://t.me/pixelSettings" + "?s=" + slug(title ?: Section.entries.firstOrNull { it.name == section }?.title ?: section)
-}
-
-@Composable
-private fun SettingsLinkHost(content: @Composable () -> Unit) {
-    val targets = remember { com.pixelgram.desktop.ui.components.LinkTargets { text -> SettingsLink.resolve(SettingsLink.slug(text))?.let { SettingsLink.link(it.first, it.second) } } }
-    var menu by remember { mutableStateOf<Pair<androidx.compose.ui.geometry.Offset, String>?>(null) }
-    var origin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    Box(
-        Modifier
-            .fillMaxSize()
-            .onGloballyPositioned { origin = it.positionInWindow() }
-            .pointerInput(Unit) {
-                val band = 28.dp.toPx()
-                val reach = 72.dp.toPx()
-                awaitPointerEventScope {
-                    while (true) {
-                        val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Main)
-                        if (event.type != androidx.compose.ui.input.pointer.PointerEventType.Press || !event.buttons.isSecondaryPressed) continue
-                        val change = event.changes.firstOrNull() ?: continue
-                        if (change.isConsumed) continue
-                        val at = change.position + origin
-                        val link = targets.find(at.x, at.y, band, reach) ?: continue
-                        change.consume()
-                        menu = change.position to link
-                    }
-                }
-            },
-    ) {
-        androidx.compose.runtime.CompositionLocalProvider(com.pixelgram.desktop.ui.components.LocalLinkTargets provides targets) { content() }
-        var shown by remember { mutableStateOf<Pair<androidx.compose.ui.geometry.Offset, String>?>(null) }
-        if (menu != null) shown = menu
-        shown?.let { (at, link) ->
-            Box(Modifier.offset { androidx.compose.ui.unit.IntOffset(at.x.toInt(), at.y.toInt()) }) {
-                DropdownMenu(expanded = menu != null, onDismissRequest = { menu = null }) {
-                    DropdownMenuItem(
-                        text = { Text("Copy link") },
-                        leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
-                        onClick = {
-                            menu = null
-                            java.awt.Toolkit.getDefaultToolkit().systemClipboard.setContents(java.awt.datatransfer.StringSelection(link), null)
-                        },
-                    )
-                }
-            }
-        }
-    }
-}

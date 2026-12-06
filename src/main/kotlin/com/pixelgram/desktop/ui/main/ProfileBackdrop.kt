@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -29,6 +31,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -117,6 +121,19 @@ fun PinnedGiftsOrbit(gifts: List<TdApi.UpgradedGift>, telegram: Telegram, avatar
                 kotlinx.coroutines.delay(i * StaggerMs)
                 enter.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 300f))
             }
+            val hover = remember(gift.name) { androidx.compose.foundation.interaction.MutableInteractionSource() }
+            val hovered by hover.collectIsHoveredAsState()
+            val motion = com.pixelgram.desktop.ui.components.Motion
+            val hoverScale by androidx.compose.animation.core.animateFloatAsState(
+                if (hovered) OrbitHoverScale else 1f,
+                motion.spatial(),
+                label = "orbit-scale",
+            )
+            val ring by androidx.compose.animation.animateColorAsState(
+                if (hovered) glow else Color.Transparent,
+                motion.effects(),
+                label = "orbit-ring",
+            )
             Box(
                 Modifier
                     .offset(x = x - OrbitSize / 2, y = y - OrbitSize / 2)
@@ -124,13 +141,15 @@ fun PinnedGiftsOrbit(gifts: List<TdApi.UpgradedGift>, telegram: Telegram, avatar
                     .graphicsLayer {
                         val v = enter.value
                         alpha = v.coerceIn(0f, 1f)
-                        val scale = 0.5f + 0.5f * v
+                        val scale = (0.5f + 0.5f * v) * hoverScale
                         scaleX = scale
                         scaleY = scale
                     }
                     .background(Brush.radialGradient(listOf(glow, glow.copy(alpha = 0f))), CircleShape)
                     .clip(CircleShape)
-                    .clickable { Links.open("https://t.me/nft/${gift.name}") },
+                    .border(OrbitRingWidth, ring, CircleShape)
+                    .pointerHoverIcon(PointerIcon.Hand)
+                    .clickable(interactionSource = hover, indication = null) { Links.open("https://t.me/nft/${gift.name}") },
                 contentAlignment = Alignment.Center,
             ) {
                 StickerView(gift.model?.sticker, telegram, 26.dp, animate = false)
@@ -157,4 +176,6 @@ private const val RadiusShare = 1.1f
 private const val FadeStart = 0.6f
 private const val StaggerMs = 60L
 private val OrbitSize = 44.dp
+private const val OrbitHoverScale = 1.15f
+private val OrbitRingWidth = 2.dp
 private val OrbitPad = 24.dp

@@ -2,6 +2,10 @@ package com.pixelgram.desktop.ui.main
 
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.hoverable
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.border
 import com.pixelgram.desktop.ui.icons.outlined.CardGiftcard
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
@@ -10,6 +14,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -307,12 +314,26 @@ private fun GiftCell(gift: TdApi.ReceivedGift, own: Boolean, telegram: Telegram,
     var active by remember(gift.receivedGiftId) { mutableStateOf(true) }
     LaunchedEffect(hovered) { if (hovered) active = true }
     val keepPlaying = remember { { hoveredNow } }
+    val motion = com.pixelgram.desktop.ui.components.Motion
+    val scale by animateFloatAsState(if (hovered) GiftHoverScale else 1f, motion.spatial(), label = "gift-scale")
+    val border by animateColorAsState(
+        if (hovered) MaterialTheme.colorScheme.primary else Color.Transparent,
+        motion.effects(),
+        label = "gift-border",
+    )
+    val borderWidth by animateDpAsState(if (hovered) GiftHoverBorder else 0.dp, motion.effects(), label = "gift-border-width")
     Box(
         modifier
             .aspectRatio(1f)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
             .clip(shape)
             .then(if (upgraded == null) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest) else Modifier)
+            .border(borderWidth, border, shape)
             .hoverable(hover)
+            .pointerHoverIcon(PointerIcon.Hand)
             .clickable(interactionSource = hover, indication = null) { open = true },
         contentAlignment = Alignment.Center,
     ) {
@@ -501,6 +522,8 @@ private fun ReceivedGiftDialog(gift: TdApi.ReceivedGift, own: Boolean, telegram:
 private const val GiftPreviews = 3
 private const val GiftColumns = 3
 private const val GiftCellType = "gift"
+private const val GiftHoverScale = 1.05f
+private val GiftHoverBorder = 2.dp
 
 @Composable
 private fun UpgradeGiftDialog(gift: TdApi.ReceivedGift, regular: TdApi.Gift, telegram: Telegram, onDismiss: () -> Unit, onUpgraded: (TdApi.UpgradedGift) -> Unit) {

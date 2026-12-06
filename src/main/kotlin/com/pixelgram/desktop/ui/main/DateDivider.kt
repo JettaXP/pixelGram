@@ -62,7 +62,30 @@ fun DatePill(unixSeconds: Int, elevation: Dp, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Wave(modifier: Modifier) {
+fun UnreadDivider(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier.fillMaxWidth().padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Wave(Modifier.weight(1f))
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+        ) {
+            Text(
+                com.pixelgram.desktop.core.tr("Unread messages"),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+            )
+        }
+        Wave(Modifier.weight(1f))
+    }
+}
+
+@Composable
+internal fun Wave(modifier: Modifier) {
     val color = MaterialTheme.colorScheme.outlineVariant
     Canvas(modifier.height(WaveHeight)) {
         val amplitude = WaveAmplitude.toPx()

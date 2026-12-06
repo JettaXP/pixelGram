@@ -31,7 +31,7 @@ private const val SnapCloserItems = 20
 private const val SnapToItem = 6
 
 @Composable
-fun ScrollDownButton(listState: LazyListState, modifier: Modifier = Modifier, forceVisible: Boolean = false, onLatest: (() -> Unit)? = null) {
+fun ScrollDownButton(listState: LazyListState, modifier: Modifier = Modifier, forceVisible: Boolean = false, unread: Int = 0, onLatest: (() -> Unit)? = null) {
     val away by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex >= ShowAfterItems } }
     var dismissed by remember { mutableStateOf(false) }
     LaunchedEffect(away) { if (!away) dismissed = false }
@@ -43,19 +43,32 @@ fun ScrollDownButton(listState: LazyListState, modifier: Modifier = Modifier, fo
         exit = scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         modifier = modifier,
     ) {
-        SmallFloatingActionButton(
-            onClick = {
-                dismissed = true
-                if (onLatest != null) return@SmallFloatingActionButton onLatest()
-                scope.launch {
-                    if (listState.firstVisibleItemIndex > SnapCloserItems) listState.scrollToItem(SnapToItem)
-                    listState.animateScrollToItem(0)
+        androidx.compose.material3.BadgedBox(
+            badge = {
+                if (unread > 0) {
+                    androidx.compose.material3.Badge(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ) {
+                        androidx.compose.material3.Text(if (unread > MaxBadge) "$MaxBadge+" else unread.toString())
+                    }
                 }
             },
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            elevation = FloatingActionButtonDefaults.loweredElevation(),
         ) {
-            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Scroll to the newest message")
+            SmallFloatingActionButton(
+                onClick = {
+                    dismissed = true
+                    if (onLatest != null) return@SmallFloatingActionButton onLatest()
+                    scope.launch {
+                        if (listState.firstVisibleItemIndex > SnapCloserItems) listState.scrollToItem(SnapToItem)
+                        listState.animateScrollToItem(0)
+                    }
+                },
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                elevation = FloatingActionButtonDefaults.loweredElevation(),
+            ) {
+                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Scroll to the newest message")
+            }
         }
     }
 }

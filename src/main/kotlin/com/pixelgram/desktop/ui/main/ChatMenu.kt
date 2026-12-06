@@ -114,6 +114,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -660,13 +661,17 @@ fun ChatInfoContent(
                     androidx.compose.animation.AnimatedContent(
                         showOriginal && originalName != null,
                         transitionSpec = { com.pixelgram.desktop.ui.components.Motion.content() },
-                        modifier = if (originalName != null) {
+                        modifier = Modifier.weight(1f, fill = false).then(if (originalName != null) {
                             Modifier.clip(RoundedCornerShape(12.dp)).clickable { showOriginal = !showOriginal }.padding(horizontal = 6.dp)
                         } else {
                             Modifier
-                        },
+                        }),
                     ) { original ->
-                        EmojiText(if (original) originalName.orEmpty() else custom, style = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center), modifier = Modifier.streamerBlur())
+                        com.pixelgram.desktop.ui.components.MarqueeText(
+                            if (original) originalName.orEmpty() else custom,
+                            style = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center),
+                            text = Modifier.streamerBlur(),
+                        )
                     }
                     com.pixelgram.desktop.ui.components.ProfileBadges(chat, telegram, 30.dp)
                 }
@@ -850,8 +855,10 @@ private fun ProfileAction(
     val container by animateColorAsState(if (checked) colors.secondaryContainer else colors.surfaceContainerHighest, animationSpec = com.pixelgram.desktop.ui.components.Motion.effects())
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    var height by remember { mutableStateOf(ActionRestFallback) }
+    val density = LocalDensity.current
     val corner by animateDpAsState(
-        if (pressed) ActionPressedCorner else ActionCorner,
+        if (pressed) ActionPressedCorner else height / 2,
         spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
     )
     Surface(
@@ -860,7 +867,7 @@ private fun ProfileAction(
         shape = RoundedCornerShape(corner),
         color = container,
         contentColor = if (checked) colors.onSecondaryContainer else colors.onSurface,
-        modifier = modifier,
+        modifier = modifier.onSizeChanged { size -> height = with(density) { size.height.toDp() } },
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -893,8 +900,8 @@ private fun ProfileAction(
 
 private val ActionMinLabel = 9.sp
 private val MenuWidth = 260.dp
-private val ActionCorner = 18.dp
-private val ActionPressedCorner = 32.dp
+private val ActionPressedCorner = 12.dp
+private val ActionRestFallback = 64.dp
 
 private val DialogBannerHeight = 140.dp
 private val DialogMaxHeight = 640.dp

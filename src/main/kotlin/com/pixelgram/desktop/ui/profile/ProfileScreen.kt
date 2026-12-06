@@ -60,7 +60,6 @@ import com.pixelgram.desktop.ui.components.InfoRow
 import com.pixelgram.desktop.ui.components.UsernameQrButton
 import com.pixelgram.desktop.ui.components.PageScaffold
 import com.pixelgram.desktop.ui.main.Attachments
-import com.pixelgram.desktop.ui.theme.EmojiText
 import com.pixelgram.desktop.ui.theme.EmojiVisualTransformation
 import it.tdlight.jni.TdApi
 import java.io.File
@@ -145,7 +144,12 @@ fun ProfileContent(
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            EmojiText(name, style = MaterialTheme.typography.headlineMediumEmphasized, modifier = Modifier.streamerBlur())
+            com.pixelgram.desktop.ui.components.MarqueeText(
+                name,
+                modifier = Modifier.weight(1f, fill = false),
+                style = MaterialTheme.typography.headlineMediumEmphasized,
+                text = Modifier.streamerBlur(),
+            )
             com.pixelgram.desktop.ui.components.UserBadge.of(me.id)?.let { com.pixelgram.desktop.ui.components.UserBadgeView(it, telegram, 30.dp) }
                 ?: com.pixelgram.desktop.ui.components.SupporterBadge(me.id, name, telegram, 30.dp, label = true)
         }

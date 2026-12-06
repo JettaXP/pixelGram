@@ -3,6 +3,32 @@ package com.pixelgram.desktop.ui.components
 import com.pixelgram.desktop.ui.icons.filled.Check
 import com.pixelgram.desktop.ui.components.expressive.popIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import com.pixelgram.desktop.ui.icons.Icons
+import com.pixelgram.desktop.ui.icons.outlined.CalendarMonth
+import com.pixelgram.desktop.ui.icons.outlined.Headphones
+import com.pixelgram.desktop.ui.icons.outlined.TaskAlt
+import com.pixelgram.desktop.ui.components.expressive.AlertDialog
+import com.pixelgram.desktop.ui.components.expressive.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -185,12 +211,14 @@ fun SupporterBadge(userId: Long, name: String, telegram: com.pixelgram.desktop.t
     val custom = com.pixelgram.desktop.core.CustomBadges.of(userId)
     if (number == null && custom == null) return
     val logo = rememberPixelgramLogo()
+    if (custom == null && logo == null) return
     val scheme = MaterialTheme.colorScheme
     val editable = custom != null || com.pixelgram.desktop.core.CustomBadges.allowed(userId)
-    var tip by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf(false) }
+    var dialog by remember(userId) { mutableStateOf(false) }
+    var notice by remember(userId) { mutableStateOf<String?>(null) }
     var shownLabel by remember(userId) { mutableStateOf(label && number != null) }
-    val notice = custom?.text?.takeIf { it.isNotBlank() }
+    val noticeText = custom?.text?.takeIf { it.isNotBlank() }
         ?: com.pixelgram.desktop.core.tr("{name} supported pixelGram and earned unique supporter badge #{n}!").replace("{name}", name.ifBlank { "User" }).replace("{n}", number?.toString().orEmpty())
     Box(
         contentAlignment = Alignment.Center,
@@ -199,9 +227,10 @@ fun SupporterBadge(userId: Long, name: String, telegram: com.pixelgram.desktop.t
             .then(if (custom == null) Modifier.clip(MaterialShapes.Cookie12Sided.toShape()).background(scheme.tertiary) else Modifier)
             .then(if (editable && telegram?.me?.id == userId) Modifier.onSecondaryPress { editing = true } else Modifier)
             .pointerHoverIcon(PointerIcon.Hand)
-            .clickable(interactionSource = null, indication = null) { tip = notice },
+            .clickable(interactionSource = null, indication = null) {
+                if (custom != null) notice = noticeText else if (number != null) dialog = true
+            },
     ) {
-        BadgeTip(tip) { tip = null }
         if (shownLabel && number != null) BadgeLabel(com.pixelgram.desktop.core.tr("Supporter Badge #{n}").replace("{n}", number.toString())) { shownLabel = false }
         when {
             custom != null -> com.pixelgram.desktop.ui.main.BadgeEmoji(custom, size)
@@ -211,7 +240,151 @@ fun SupporterBadge(userId: Long, name: String, telegram: com.pixelgram.desktop.t
             com.pixelgram.desktop.ui.main.BadgeEditor(telegram, userId, custom) { editing = false }
         }
     }
+    if (dialog && number != null) {
+        if (telegram?.me?.id == userId) SupporterPerksDialog(number) { dialog = false }
+        else SupporterOtherDialog(number, name.ifBlank { com.pixelgram.desktop.core.tr("This user") }) { dialog = false }
+    }
+    notice?.let { text ->
+        AlertDialog(
+            onDismissRequest = { notice = null },
+            title = { Text(text) },
+            confirmButton = { TextButton(onClick = { notice = null }) { Text(com.pixelgram.desktop.core.tr("Close")) } },
+        )
+    }
 }
+
+@Composable
+private fun SupporterPerksDialog(number: Int, onDismiss: () -> Unit) {
+    val logo = rememberPixelgramLogo()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { logo?.let { Icon(it, contentDescription = null, tint = supporterLogoTint(), modifier = Modifier.size(SheetLogoSize)) } },
+        title = { Text(com.pixelgram.desktop.core.tr("Supporter Perks")) },
+        text = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Text(
+                    com.pixelgram.desktop.core.tr("You are supporter #{n}. Here is what you have unlocked:").replace("{n}", number.toString()),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(androidx.compose.material3.ListItemDefaults.SegmentedGap)) {
+                    SupporterPerkRow(Icons.Outlined.TaskAlt, com.pixelgram.desktop.core.tr("Numbered Badge"), com.pixelgram.desktop.core.tr("Your personal number appears next to your name for every user."), 0)
+                    SupporterPerkRow(Icons.Outlined.Headphones, com.pixelgram.desktop.core.tr("Now Playing"), com.pixelgram.desktop.core.tr("Show what you are listening to on Last.fm or stats.fm right in your profile."), 1)
+                    SupporterPerkRow(Icons.Outlined.CalendarMonth, com.pixelgram.desktop.core.tr("Exact registration date"), com.pixelgram.desktop.core.tr("See the exact account creation date of other users in their profiles."), 2)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(com.pixelgram.desktop.core.tr("Got it")) } },
+    )
+}
+
+@Composable
+private fun SupporterOtherDialog(number: Int, name: String, onDismiss: () -> Unit) {
+    val logo = rememberPixelgramLogo()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                logo?.let { Icon(it, contentDescription = null, tint = supporterLogoTint(), modifier = Modifier.size(SheetLogoSize)) }
+                Spacer(Modifier.height(24.dp))
+                SupporterBadgePill(com.pixelgram.desktop.core.tr("Pixel Badge #{n}").replace("{n}", number.toString()))
+            }
+        },
+        title = {
+            MarqueeText(
+                com.pixelgram.desktop.core.tr("{name} supports pixelGram").replace("{name}", name),
+                modifier = Modifier.fillMaxWidth(),
+                alignment = Alignment.Center,
+            )
+        },
+        text = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                Text(
+                    com.pixelgram.desktop.core.tr("Supporters get these perks:"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(androidx.compose.material3.ListItemDefaults.SegmentedGap)) {
+                    SupporterPerkRow(Icons.Outlined.TaskAlt, com.pixelgram.desktop.core.tr("Numbered Badge"), com.pixelgram.desktop.core.tr("A numbered badge shown next to their name for every user."), 0)
+                    SupporterPerkRow(Icons.Outlined.Headphones, com.pixelgram.desktop.core.tr("Now Playing"), com.pixelgram.desktop.core.tr("Their current track from Last.fm or stats.fm shown right in the profile."), 1)
+                    SupporterPerkRow(Icons.Outlined.CalendarMonth, com.pixelgram.desktop.core.tr("Exact registration date"), com.pixelgram.desktop.core.tr("See the exact account creation date of other users in their profiles."), 2)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(com.pixelgram.desktop.core.tr("Got it")) } },
+    )
+}
+
+@Composable
+private fun SupporterPerkRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, description: String, index: Int) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(groupShapes(index, PerkCount).shape)
+            .background(scheme.surfaceContainerHighest)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+    ) {
+        Box(Modifier.size(PerkIconBox).clip(CircleShape).background(scheme.secondaryContainer), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = scheme.onSecondaryContainer, modifier = Modifier.size(PerkIconSize))
+        }
+        Column(Modifier.padding(start = 14.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = scheme.onSurface)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun supporterLogoTint(): Color {
+    val scheme = MaterialTheme.colorScheme
+    return if (scheme.surface.luminance() < 0.5f) lerp(scheme.primary, Color.White, 0.65f) else scheme.primary
+}
+
+@Composable
+private fun SupporterBadgePill(text: String) {
+    val scheme = MaterialTheme.colorScheme
+    val animate = Motion.scheme !== com.pixelgram.desktop.core.InstantMotion
+    val shift = if (animate) rememberInfiniteTransition(label = "pill-shift").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2000, easing = androidx.compose.animation.core.LinearEasing), repeatMode = RepeatMode.Reverse),
+        label = "shift",
+    ).value else 0.5f
+    val first = lerp(scheme.primaryContainer, scheme.tertiaryContainer, shift)
+    val second = lerp(scheme.tertiaryContainer, scheme.primaryContainer, shift)
+    Box(
+        Modifier
+            .clip(CircleShape)
+            .drawBehind {
+                drawRoundRect(
+                    brush = Brush.linearGradient(
+                        listOf(first, second, first),
+                        start = Offset(0f, 0f),
+                        end = Offset(size.width, size.height),
+                    ),
+                    cornerRadius = CornerRadius(size.height / 2f, size.height / 2f),
+                )
+            }
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+    ) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+            color = scheme.onPrimaryContainer,
+        )
+    }
+}
+
+private val SheetLogoSize = 96.dp
+private const val PerkCount = 3
+private val PerkIconBox = 40.dp
+private val PerkIconSize = 22.dp
 
 @Composable
 fun BadgeLabel(text: String, onDone: () -> Unit) {
