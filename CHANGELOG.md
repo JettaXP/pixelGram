@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.56.10 Pixel Circle
+
+- Fixed `@Replies` chat detection (`RepliesUserId = 1271266957L` instead of `708513L`) so the localized "Replies" title, removal of the "bot" subtitle and "Forwarded from" header, cross-chat reply quote cards, "View in chat" footer, Mute/Unmute bar, and actual reply author name/avatar now activate cleanly.
+- Improved `@Replies` message grouping by `forwardOrigin`, reply quote chat title loading, and inaccessible/deleted target checks.
+
 ## 0.56.9 Pixel Circle
 
 - Fixed opening unread chats jumping to the bottom instead of scrolling to the last read message and placing the "Unread messages" divider above the first unread incoming message, while preserving unread status until messages are actually visible.

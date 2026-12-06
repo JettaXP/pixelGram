@@ -235,7 +235,7 @@ fun ChatActions(
                         val archived = ChatListKey.Archive in chat.positions
                         val saved = telegram.isSavedMessages(chat.id)
                         val person = chat.privateUserId != 0L && !saved
-                        val bot = telegram.isBot(chat)
+                        val bot = telegram.isBot(chat) && !telegram.isRepliesChat(chat.id)
                         val leaveLabel = if (chat.privateUserId != 0L) "Delete chat" else if (chat.isChannel) "Leave channel" else "Leave group"
                         val muteEntry = MenuEntry(
                             if (muted) Icons.Outlined.Notifications else Icons.Outlined.NotificationsOff,
