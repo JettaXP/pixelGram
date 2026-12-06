@@ -130,7 +130,7 @@ class ChatState(val id: Long) {
 
 const val SavedMessagesTitle = "Saved Messages"
 const val DeletedAccountTitle = "Deleted Account"
-const val RepliesUserId = 708513L
+const val RepliesUserId = 1271266957L
 
 enum class ConnectionStatus(val label: String?) {
     WaitingForNetwork("Waiting for network…"),
@@ -593,7 +593,7 @@ class Telegram(
 
     fun isSavedMessages(chatId: Long): Boolean = me?.id == chatId
 
-    fun isRepliesChat(chatId: Long): Boolean = chatId == RepliesUserId
+    fun isRepliesChat(chatId: Long): Boolean = chatId == RepliesUserId || chats[chatId]?.privateUserId == RepliesUserId
 
     fun status(chat: ChatState, id: Long, sending: Boolean, failed: Boolean): MessageStatus = when {
         failed -> MessageStatus.Failed
@@ -629,12 +629,24 @@ class Telegram(
     }
 
     fun openSourceMessage(chatId: Long, messageId: Long, done: (SourceMessageState) -> Unit) {
+        if (chatId == 0L) return done(SourceMessageState.Inaccessible)
         val check = {
-            if (messages[chatId]?.any { it.id == messageId } == true) {
+            if (messageId == 0L) {
+                done(if (chats[chatId]?.let(::isLeft) == true) SourceMessageState.Inaccessible else SourceMessageState.Missing)
+            } else if (messages[chatId]?.any { it.id == messageId } == true) {
                 done(SourceMessageState.Ready)
             } else {
                 send(TdApi.GetMessage(chatId, messageId)) { result ->
-                    if (result is TdApi.Message) done(SourceMessageState.Ready) else done(SourceMessageState.Missing)
+                    when {
+                        result is TdApi.Message -> done(SourceMessageState.Ready)
+                        chats[chatId]?.let(::isLeft) == true -> done(SourceMessageState.Inaccessible)
+                        (result as? TdApi.Error)?.message?.let {
+                            it.contains("CHANNEL_PRIVATE", ignoreCase = true) ||
+                                it.contains("accessible", ignoreCase = true) ||
+                                it.contains("kicked", ignoreCase = true)
+                        } == true -> done(SourceMessageState.Inaccessible)
+                        else -> done(SourceMessageState.Missing)
+                    }
                 }
             }
         }
@@ -3832,11 +3844,16 @@ fun TdApi.Message.toUi(): UiMessage {
         TdApi.Message().apply {
             id = crossReply.messageId
             chatId = crossChatId
-            senderId = (crossReply.origin as? TdApi.MessageOriginUser)?.let { TdApi.MessageSenderUser(it.senderUserId) } ?: TdApi.MessageSenderUser()
+            senderId = when (val origin = crossReply.origin) {
+                is TdApi.MessageOriginUser -> TdApi.MessageSenderUser(origin.senderUserId)
+                is TdApi.MessageOriginChat -> TdApi.MessageSenderChat(origin.senderChatId)
+                is TdApi.MessageOriginChannel -> TdApi.MessageSenderChat(origin.chatId)
+                else -> TdApi.MessageSenderUser()
+            }
             isOutgoing = true
             date = crossReply.originSendDate
             this.content = crossReply.content
-        }.toUi()
+        }.toUi().copy(forwardOrigin = crossReply.origin)
     }
     return UiMessage(
         id = id,
