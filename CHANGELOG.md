@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.56.9 Pixel Circle
+
+- Fixed opening unread chats jumping to the bottom instead of scrolling to the last read message and placing the "Unread messages" divider above the first unread incoming message, while preserving unread status until messages are actually visible.
+- Fixed Windows native window frame and Snap Layouts hit-testing (returning `HTTRANSPARENT` from child `SkiaLayer`, syncing maximized bounds in `WM_NCCALCSIZE`, DPI-accurate coordinates, and native `ShowWindow` maximize/restore).
+
 ## 0.56.8 Pixel Circle
 
 - Added Telegram-style `@Replies` chat UI (localized title, no "bot" label, no "Forwarded from" header, reply quote with optional media preview jumping to your original message, "View in chat" jumping to the reply, deleted message/channel pill notices, and Mute/Unmute button instead of text input).

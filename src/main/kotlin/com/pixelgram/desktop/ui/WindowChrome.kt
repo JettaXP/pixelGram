@@ -110,6 +110,7 @@ class WindowChrome(private val window: Window, private val scope: CoroutineScope
     }
 
     fun toggleMaximized() {
+        if (native && com.pixelgram.desktop.core.WindowsFrame.toggleMaximized(handle)) return
         val current = WindowsCorners.windowRect(handle)
         val work = WindowsCorners.workArea(handle)
         if (current != null && work != null) {
@@ -151,30 +152,51 @@ class WindowChrome(private val window: Window, private val scope: CoroutineScope
         }
     }
 
-    private val native: Boolean by lazy {
-        (window as? ComposeWindow)?.isUndecorated == true &&
-            com.pixelgram.desktop.core.WindowsFrame.nativeAnimations(handle, ::toggleMaximized, ::nativeMaximized)
-    }
+    var maxHovered by mutableStateOf(false)
+        private set
+    var usesNativeFrame by mutableStateOf(false)
+        private set
+
+    private var hooked = false
+
+    private val native: Boolean get() = hooked
 
     fun nativeMaximized(value: Boolean) {
-        if (maximized != value) maximized = value
+        if (maximized != value) {
+            maximized = value
+            updateCorners()
+        }
     }
 
-    fun captionArea(rect: Rectangle?) {
-        com.pixelgram.desktop.core.WindowsFrame.setCaptionArea(handle, rect)
+    fun captionArea(rect: Rectangle?, composeWidth: Int = 0, topEdgePx: Int = 0) {
+        com.pixelgram.desktop.core.WindowsFrame.setCaptionArea(handle, rect, composeWidth, topEdgePx)
     }
 
-    fun maximizeArea(rect: Rectangle?) {
-        com.pixelgram.desktop.core.WindowsFrame.setMaximizeArea(handle, rect)
+    fun maximizeArea(rect: Rectangle?, composeWidth: Int = 0, topEdgePx: Int = 0) {
+        com.pixelgram.desktop.core.WindowsFrame.setMaximizeArea(handle, rect, composeWidth, topEdgePx)
     }
 
     fun clearTitleAreas() {
+        maxHovered = false
         com.pixelgram.desktop.core.WindowsFrame.setCaptionArea(handle, null)
         com.pixelgram.desktop.core.WindowsFrame.setMaximizeArea(handle, null)
     }
 
     fun prepare() {
-        if (AppPaths.isWindows) native
+        if (!AppPaths.isWindows || hooked) return
+        val compose = window as? ComposeWindow ?: return
+        if (!compose.isUndecorated || handle == 0L) return
+        if (
+            com.pixelgram.desktop.core.WindowsFrame.nativeAnimations(
+                handle,
+                onMaximize = ::toggleMaximized,
+                onMaximized = ::nativeMaximized,
+                onMaxHover = { maxHovered = it },
+            )
+        ) {
+            hooked = true
+            usesNativeFrame = true
+        }
     }
 
     fun minimize() {
@@ -242,7 +264,10 @@ fun FrameWindowScope.rememberWindowChrome(): WindowChrome {
     DisposableEffect(window) {
         val listener = object : WindowAdapter() {
             override fun windowDeiconified(e: WindowEvent) = chrome.restored()
-            override fun windowOpened(e: WindowEvent) = chrome.updateCorners()
+            override fun windowOpened(e: WindowEvent) {
+                chrome.prepare()
+                chrome.updateCorners()
+            }
             override fun windowActivated(e: WindowEvent) = chrome.updateCorners()
         }
         val resize = object : java.awt.event.ComponentAdapter() {
@@ -284,29 +309,18 @@ fun FrameWindowScope.MacTitleBar() {
 @Composable
 fun FrameWindowScope.TitleBar(chrome: WindowChrome, onClose: () -> Unit, title: String? = null) {
     val lastClick = remember { longArrayOf(0L) }
+    val topEdgePx = with(androidx.compose.ui.platform.LocalDensity.current) { Edge.toPx().toInt() }
     DisposableEffect(chrome) {
         onDispose { chrome.clearTitleAreas() }
     }
     Row(
-        modifier = Modifier.fillMaxWidth().height(TitleBarHeight).background(MaterialTheme.colorScheme.surfaceContainer),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(TitleBarHeight)
+            .background(MaterialTheme.colorScheme.surfaceContainer),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        WindowDraggableArea(
-            Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                .onGloballyPositioned { chrome.captionArea(it.boundsInWindow().toAwt()) }
-                .pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            if (awaitPointerEvent().type != PointerEventType.Release) continue
-                            val now = System.currentTimeMillis()
-                            if (now - lastClick[0] < DoubleClickMs) chrome.toggleMaximized()
-                            lastClick[0] = now
-                        }
-                    }
-                },
-        ) {
+        val captionContent: @Composable () -> Unit = {
             Row(
                 modifier = Modifier.fillMaxSize().padding(start = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -320,12 +334,39 @@ fun FrameWindowScope.TitleBar(chrome: WindowChrome, onClose: () -> Unit, title: 
                 )
             }
         }
+        val captionModifier = Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .onGloballyPositioned { coords ->
+                val barWidth = coords.parentLayoutCoordinates?.size?.width ?: 0
+                chrome.captionArea(coords.boundsInWindow().toAwt(), barWidth, topEdgePx)
+            }
+        if (chrome.usesNativeFrame) {
+            Box(modifier = captionModifier) { captionContent() }
+        } else {
+            WindowDraggableArea(
+                captionModifier.pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            if (awaitPointerEvent().type != PointerEventType.Release) continue
+                            val now = System.currentTimeMillis()
+                            if (now - lastClick[0] < DoubleClickMs) chrome.toggleMaximized()
+                            lastClick[0] = now
+                        }
+                    }
+                },
+            ) { captionContent() }
+        }
         TitleButton(Icons.Filled.WindowMinimize, "Minimize", onClick = chrome::minimize)
         TitleButton(
             if (chrome.maximized) Icons.Filled.WindowRestore else Icons.Filled.WindowMaximize,
             if (chrome.maximized) "Restore" else "Maximize",
-            onClick = chrome::toggleMaximized,
-            onPlaced = { chrome.maximizeArea(it.toAwt()) },
+            onClick = if (chrome.usesNativeFrame) ({}) else chrome::toggleMaximized,
+            externalHovered = chrome.maxHovered,
+            onPlaced = { coords ->
+                val barWidth = coords.parentLayoutCoordinates?.size?.width ?: 0
+                chrome.maximizeArea(coords.boundsInWindow().toAwt(), barWidth, topEdgePx)
+            },
         )
         TitleButton(Icons.Filled.WindowClose, "Close", danger = true, onClick = onClose)
         Spacer(Modifier.width(6.dp))
@@ -345,10 +386,12 @@ private fun TitleButton(
     label: String,
     danger: Boolean = false,
     onClick: () -> Unit,
-    onPlaced: ((androidx.compose.ui.geometry.Rect) -> Unit)? = null,
+    externalHovered: Boolean = false,
+    onPlaced: ((androidx.compose.ui.layout.LayoutCoordinates) -> Unit)? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    val hovered by interaction.collectIsHoveredAsState()
+    val pointerHovered by interaction.collectIsHoveredAsState()
+    val hovered = pointerHovered || externalHovered
     val colors = MaterialTheme.colorScheme
     val container by animateColorAsState(
         when {
@@ -365,7 +408,7 @@ private fun TitleButton(
             .clip(CircleShape)
             .background(container)
             .hoverable(interaction)
-            .onGloballyPositioned { onPlaced?.invoke(it.boundsInWindow()) }
+            .onGloballyPositioned { onPlaced?.invoke(it) }
             .pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) {
