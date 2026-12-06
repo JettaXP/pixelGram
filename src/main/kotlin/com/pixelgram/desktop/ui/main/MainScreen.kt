@@ -1188,3 +1188,55 @@ private fun FooterLink(text: String, color: Color, onClick: () -> Unit) {
 private fun BuildTooltip(content: @Composable () -> Unit) {
     val build = com.pixelgram.desktop.BuildConfig.BUILD
     val lines = listOfNotNull(
+        com.pixelgram.desktop.core.tr("Build date") + ": " + com.pixelgram.desktop.BuildConfig.BUILD_DATE,
+        (com.pixelgram.desktop.core.tr("Build number") + ": " + build).takeIf { build > 0 },
+        com.pixelgram.desktop.core.tr("Codename") + ": " + com.pixelgram.desktop.BuildConfig.CODENAME,
+        "Java: " + System.getProperty("java.version"),
+    )
+    androidx.compose.material3.TooltipBox(
+        positionProvider = androidx.compose.material3.TooltipDefaults.rememberTooltipPositionProvider(androidx.compose.material3.TooltipAnchorPosition.Above),
+        tooltip = { PlainTooltip { androidx.compose.material3.Text(lines.joinToString("\n")) } },
+        state = androidx.compose.material3.rememberTooltipState(),
+    ) { content() }
+}
+
+@Composable
+private fun AboutDialog(onDismiss: () -> Unit) {
+    com.pixelgram.desktop.ui.components.expressive.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Column {
+                Text("pixelGram Desktop")
+                Text(
+                    com.pixelgram.desktop.core.tr("version") + " " + com.pixelgram.desktop.BuildConfig.VERSION + " " + com.pixelgram.desktop.BuildConfig.CODENAME,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                AboutLine("Unofficial Telegram client with Material 3 Expressive, built on the ", "Telegram API", "https://core.telegram.org/api", ".")
+                AboutLine("This software is licensed under ", "GNU GPL version 3", "https://www.gnu.org/licenses/gpl-3.0.html", ".")
+                AboutLine("Source code is available on ", "GitHub", "https://github.com/JettaXP/pixelGram", ".")
+                AboutLine("News and updates are posted in ", "@pixelgramclient", ChannelLink, ".")
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Close") } },
+    )
+}
+
+@Composable
+private fun AboutLine(before: String, link: String, url: String, after: String) {
+    val color = MaterialTheme.colorScheme.primary
+    androidx.compose.material3.Text(
+        androidx.compose.ui.text.buildAnnotatedString {
+            append(com.pixelgram.desktop.core.tr(before))
+            withLink(androidx.compose.ui.text.LinkAnnotation.Url(url, androidx.compose.ui.text.TextLinkStyles(androidx.compose.ui.text.SpanStyle(color = color)))) { append(com.pixelgram.desktop.core.tr(link)) }
+            append(after)
+        },
+        style = MaterialTheme.typography.bodyLarge,
+    )
+}
+
+private const val ChannelLink = "https://t.me/pixelgramclient"

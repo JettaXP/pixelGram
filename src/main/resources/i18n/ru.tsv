@@ -1076,3 +1076,911 @@ Count unread messages	Считать непрочитанные сообщени
 Use system notifications	Системные уведомления
 Respect system Focus mode	Учитывать режим «Не беспокоить»
 No pop-ups or sounds while Do Not Disturb is on.	Без всплывающих окон и звуков, пока включён режим «Не беспокоить».
+Display for notifications	Экран для уведомлений
+Location on the screen	Расположение на экране
+Notifications count	Количество уведомлений
+Show notifications from	Показывать уведомления из
+All accounts	Всех аккаунтов
+Turn this off if you want to receive notifications only from the account you are currently using.	Отключите, чтобы получать уведомления только из текущего аккаунта.
+Global settings	Общие настройки
+Desktop notifications	Уведомления на рабочем столе
+Flash the taskbar icon	Мигать значком на панели задач
+Allow sound	Разрешить звук
+Volume	Громкость
+Enter the code you received.	Введите полученный код.
+All Stories	Все истории
+Add Album	Добавить альбом
+No stories here yet	Здесь пока нет историй
+New album	Новый альбом
+Album name	Название альбома
+Story Archive	Архив историй
+You haven't posted any stories yet	Вы ещё не публиковали историй
+This story isn't supported yet	Эта история пока не поддерживается
+Live	Живые
+Add image or video	Добавить фото или видео
+Stories	Истории
+This collectible wasn't found	Коллекционный подарок не найден
+Link copied	Ссылка скопирована
+Quantity	Количество
+Uncommon	Необычный
+Rare	Редкий
+Epic	Эпический
+Legendary	Легендарный
+Hold to record a video message	Удерживайте, чтобы записать кружок
+Slide up to lock	Проведите вверх, чтобы закрепить
+Hold to record a voice message, click for a video message	Удерживайте для голосового, нажмите для кружка
+Hold to record a video message, click for a voice message	Удерживайте для кружка, нажмите для голосового
+Paste coordinates or a map link, for example 55.7539, 37.6208.	Вставьте координаты или ссылку на карту, например 55.7539, 37.6208.
+API ID	API ID
+API hash	API hash
+We've sent the code in Telegram on your other device.	Мы отправили код в Telegram на другом вашем устройстве.
+We've sent the code by SMS.	Мы отправили код по SMS.
+We're calling you with the code.	Мы звоним вам, чтобы продиктовать код.
+We've sent the code with a missed call.	Мы отправили код пропущенным звонком.
+We've sent the code on Fragment.	Мы отправили код на Fragment.
+Too many attempts. Try again in {n}:{n}	Слишком много попыток. Повторите через {n}:{n}
+Two-step verification is on. Hint:	Включена двухэтапная проверка. Подсказка:
+{n} more digit	Ещё {n} {цифра|цифры|цифр}
+{n} more digits	Ещё {n} {цифра|цифры|цифр}
+This sign-in step is not supported yet. Finish it in another Telegram app.	Этот шаг входа пока не поддерживается. Завершите его в другом приложении Telegram.
+Discuss	Обсуждение
+Read all mentions	Прочитать все упоминания
+Read all reactions	Прочитать все реакции
+Next unread mention	Следующее упоминание
+Next unread reaction	Следующая реакция
+Blocked users	Заблокированные
+No blocked users	Нет заблокированных
+Unblock	Разблокировать
+Show more	Показать ещё
+None	Нет
+Blocked users can't send you messages or add you to groups. They will not see your profile photos, stories, online and last seen status.	Заблокированные пользователи не могут писать вам и добавлять вас в группы. Они не увидят ваши фото профиля, истории, статус «в сети» и время последнего визита.
+Auto-delete	Автоудаление
+Auto-delete messages	Автоудаление сообщений
+Automatically delete new messages sent in this chat after a certain period of time.	Автоматически удалять новые сообщения в этом чате через выбранное время.
+Automatically delete messages in new chats you start after a certain period of time.	Автоматически удалять сообщения в новых чатах, которые вы начинаете, через выбранное время.
+{n} sec	{n} сек
+{n} min	{n} мин
+{n} h	{n} ч
+1 week	1 неделя
+2 weeks	2 недели
+1 month	1 месяц
+3 months	3 месяца
+6 months	6 месяцев
+1 year	1 год
+Save as image	Сохранить как картинку
+Delete sticker	Удалить стикер
+Invite links	Ссылки-приглашения
+Primary link	Основная ссылка
+Additional links	Дополнительные ссылки
+Create a new link	Создать новую ссылку
+You can create additional invite links that have a limited time or number of uses, or that need admin approval.	Можно создать дополнительные ссылки с ограничением по времени или числу использований, или с одобрением администратора.
+Revoked links	Отозванные ссылки
+Revoke link	Отозвать ссылку
+The current primary link will stop working and a new one will be created.	Текущая основная ссылка перестанет работать, вместо неё будет создана новая.
+This link will stop working. Anyone who has it won't be able to join.	Ссылка перестанет работать. Те, у кого она есть, не смогут вступить.
+Revoke	Отозвать
+Share link	Поделиться ссылкой
+Edit link	Изменить ссылку
+Delete link	Удалить ссылку
+New link	Новая ссылка
+Link name (optional)	Название ссылки (необязательно)
+Request admin approval	Одобрение администратора
+New members will need to be approved by an admin.	Новых участников должен будет одобрить администратор.
+Limit by time period	Ограничить по времени
+Limit by number of users	Ограничить по числу участников
+No limit	Без ограничений
+Never	Никогда
+1 day	1 день
+{n} joined	{n} вступили
+{n} requests	{n} {заявка|заявки|заявок}
+{n} left	осталось {n}
+expired	истекла
+until {date}	до {date}
+{n} member	{n} {участник|участника|участников}
+{n} members	{n} {участник|участника|участников}
+{n} subscriber	{n} {подписчик|подписчика|подписчиков}
+{n} subscribers	{n} {подписчик|подписчика|подписчиков}
+Secret chat	Секретный чат
+Encryption key	Ключ шифрования
+Start secret chat	Начать секретный чат
+Waiting for the contact to get online…	Ожидание, пока собеседник появится в сети…
+Secret chat cancelled	Секретный чат отменён
+If this image and text look the same on {name}'s device, your chat is 100% secure.	Если это изображение и текст совпадают с теми, что на устройстве {name}, ваш чат защищён на 100%.
+Chat theme	Тема чата
+No theme	Без темы
+Choose wallpaper	Выбрать обои
+Reset wallpaper	Сбросить обои
+The theme and wallpaper are shown to both you and your contact.	Тему и обои увидите и вы, и собеседник.
+Wear	Надеть
+Take off	Снять
+Transfer	Передать
+Sell	Продать
+Change price	Изменить цену
+Remove from sale	Снять с продажи
+Share	Поделиться
+Transfer gift?	Передать подарок?
+Sell gift	Продать подарок
+Price in Stars	Цена в звёздах
+Enter a number of Stars	Введите количество звёзд
+Upgrade gift	Улучшить подарок
+Keep sender's name and comment	Сохранить имя отправителя и комментарий
+Upgrade for free	Улучшить бесплатно
+Upgrade for {n} Stars	Улучшить за {n} {звезду|звезды|звёзд}
+Turn your gift into a unique collectible that you can wear, sell or transfer.	Превратите подарок в уникальный коллекционный подарок, который можно надеть, продать или передать.
+This gift can't be worn	Этот подарок нельзя надеть
+Upgrade failed	Не удалось улучшить
+Mini apps	Мини-приложения
+Spoof client as Android	Притворяться Android-клиентом
+Mini apps see pixelGram as Telegram for Android. Some apps unlock mobile-only features.	Мини-приложения видят pixelGram как Telegram для Android. Некоторые открывают функции только для телефонов.
+Reload page	Перезагрузить страницу
+Left-click on the photo to edit.	Нажмите левой кнопкой на фото, чтобы отредактировать.
+High Quality	Высокое качество
+Hide with Spoiler	Скрыть под спойлер
+Rotate	Повернуть
+Mirror	Отразить
+Original	Исходное
+Free	Свободно
+Pen	Перо
+Marker	Маркер
+Blur	Размытие
+Eraser	Ластик
+Brush size	Размер кисти
+Draw	Рисование
+Sticker	Стикер
+Shapes	Фигуры
+Rectangle	Прямоугольник
+Star	Звезда
+Bubble	Облачко
+Filled	С заливкой
+Couldn't open this photo	Не удалось открыть фото
+Add text	Добавить текст
+Edit text	Изменить текст
+Color	Цвет
+{n} photo	{n} фото
+{n} photos	{n} фото
+{n} video	{n} видео
+{n} videos	{n} видео
+{n} file	{n} {файл|файла|файлов}
+{n} files	{n} {файл|файла|файлов}
+{n} media file	{n} {медиафайл|медиафайла|медиафайлов}
+{n} media files	{n} {медиафайл|медиафайла|медиафайлов}
+{n} GIF	{n} GIF
+{n} GIFs	{n} GIF
+Input	Ввод
+Capitalize sentences	Заглавная буква в начале предложения
+The first letter of each sentence becomes a capital letter as you type.	Первая буква каждого предложения становится заглавной при вводе.
+Video chat	Видеочат
+Live stream	Трансляция
+Start video chat	Начать видеочат
+Start live stream	Начать трансляцию
+Start video chat?	Начать видеочат?
+Start live stream?	Начать трансляцию?
+Members of this group will be able to join the video chat.	Участники группы смогут присоединиться к видеочату.
+Subscribers will be able to watch and listen to your live stream.	Подписчики смогут смотреть и слушать вашу трансляцию.
+Stream with other apps	Трансляция через другие приложения
+Use OBS or another app to stream over RTMP.	Используйте OBS или другое приложение для трансляции по RTMP.
+Paste these into your streaming app. Keep the stream key secret.	Вставьте эти данные в приложение для трансляций. Никому не сообщайте ключ трансляции.
+Server URL	URL сервера
+Stream key	Ключ трансляции
+Couldn't get the stream key	Не удалось получить ключ трансляции
+No one is here yet	Пока никого нет
+{n} watching	{n} {зритель|зрителя|зрителей}
+{n} participant	{n} {участник|участника|участников}
+{n} participants	{n} {участник|участника|участников}
+Watch	Смотреть
+Join call	Присоединиться
+End live stream?	Завершить трансляцию?
+End video chat?	Завершить видеочат?
+The live stream will end for all viewers.	Трансляция завершится для всех зрителей.
+The video chat will end for all participants.	Видеочат завершится для всех участников.
+End	Завершить
+End live stream	Завершить трансляцию
+End video chat	Завершить видеочат
+LIVE	В ЭФИРЕ
+Joining…	Присоединение…
+Video chat ended	Видеочат завершён
+Live stream ended	Трансляция завершена
+Your screen	Ваш экран
+wants to speak	хочет выступить
+speaking	говорит
+muted for you	заглушён для вас
+muted	микрофон выключен
+listening	слушает
+Allow to speak	Разрешить говорить
+Mute for everyone	Выключить микрофон для всех
+Unmute for me	Включить звук для меня
+Mute for me	Заглушить для меня
+Lower hand	Опустить руку
+Raise hand	Поднять руку
+Hand raised	Рука поднята
+Waiting for the stream…	Ожидание трансляции…
+The stream has no video yet	В трансляции пока нет видео
+Stop video	Выкл. видео
+Screen	Экран
+Leave	Выйти
+You left the video chat	Вы покинули видеочат
+Couldn't join the video chat	Не удалось присоединиться к видеочату
+Screen sharing stopped	Демонстрация экрана остановлена
+Couldn't share the screen	Не удалось показать экран
+Leave the current video chat first	Сначала выйдите из текущего видеочата
+Finish the current call first	Сначала завершите текущий звонок
+Loading…	Загрузка…
+Update failed	Не удалось обновить
+Proxy	Прокси
+Use proxy	Использовать прокси
+Add proxy	Добавить прокси
+Edit proxy	Изменить прокси
+Proxies	Прокси-серверы
+Connection	Подключение
+Server	Сервер
+Port	Порт
+Type	Тип
+Secret	Секрет
+Proxy link	Ссылка на прокси
+Username (optional)	Имя пользователя (необязательно)
+Password (optional)	Пароль (необязательно)
+Unavailable	Недоступен
+ms	мс
+Add a proxy first	Сначала добавьте прокси
+Connect	Подключиться
+Proxy on	Прокси вкл.
+Connect to Telegram through a SOCKS5, HTTP or MTProto proxy. The proxy is used by all accounts.	Подключайтесь к Telegram через прокси SOCKS5, HTTP или MTProto. Прокси используется всеми аккаунтами.
+Connect through this proxy? It will be used by all accounts.	Подключиться через этот прокси? Он будет использоваться всеми аккаунтами.
+All reactions	Все реакции
+Some reactions	Некоторые реакции
+No reactions	Без реакций
+Choose which reactions people can use.	Выберите, какие реакции можно ставить.
+Linked channel	Привязанный канал
+Comments under posts are sent to the discussion group.	Комментарии к постам попадают в группу обсуждения.
+This group is used for comments of the linked channel.	Эта группа используется для комментариев привязанного канала.
+Discussion group	Группа обсуждения
+Unlink group	Отвязать группу
+Unlink channel	Отвязать канал
+You have no groups that can be linked. Create a public group first.	Нет групп, которые можно привязать. Сначала создайте публичную группу.
+Choose a group	Выберите группу
+Statistics	Статистика
+Statistics are not available for this chat	Статистика для этого чата недоступна
+Views per post	Просмотров на пост
+Shares per post	Репостов на пост
+Reactions per post	Реакций на пост
+Views per story	Просмотров на историю
+Shares per story	Репостов на историю
+Reactions per story	Реакций на историю
+Viewing members	Читающие участники
+Posting members	Пишущие участники
+Notifications enabled	Уведомления включены
+Boosts	Бусты
+Level	Уровень
+Premium subscribers	Подписчики с Premium
+Boost link	Ссылка для буста
+Thanks for the boost!	Спасибо за буст!
+Boost channel	Бустить канал
+Boost group	Бустить группу
+Boosting needs Telegram Premium	Для буста нужен Telegram Premium
+You already boost this chat	Вы уже бустите этот чат
+All your boosts are on cooldown	Все ваши бусты на перезарядке
+New story	Новая история
+Post story	Опубликовать историю
+Choose a photo or video	Выберите фото или видео
+Choose another file	Выбрать другой файл
+Who can see it	Кто увидит
+Everyone	Все
+Close friends	Близкие друзья
+Disappears after	Исчезнет через
+Keep on my profile	Оставить в профиле
+Keep on the channel page	Оставить на странице канала
+Post	Опубликовать
+Posting more stories needs Telegram Premium	Для публикации большего числа историй нужен Telegram Premium
+The channel needs more boosts to post stories	Каналу нужно больше бустов для историй
+Too many active stories	Слишком много активных историй
+Weekly story limit reached	Достигнут недельный лимит историй
+Monthly story limit reached	Достигнут месячный лимит историй
+Translate	Перевести
+Translation	Перевод
+Translation failed	Не удалось перевести
+Report	Пожаловаться
+Comment (optional)	Комментарий (необязательно)
+Describe the problem	Опишите проблему
+Select the messages you want to report, then choose Report again.	Выделите сообщения, на которые хотите пожаловаться, и снова выберите «Пожаловаться».
+Thank you! Your report will be reviewed by Telegram moderators.	Спасибо! Модераторы Telegram рассмотрят вашу жалобу.
+Report failed	Не удалось отправить жалобу
+Transcribe	Расшифровать
+Couldn't recognize speech	Не удалось распознать речь
+Two-step verification	Двухэтапная проверка
+Your account is protected by an additional password. You'll need it when you log in on a new device.	Аккаунт защищён дополнительным паролем. Он понадобится при входе на новом устройстве.
+Hint	Подсказка
+Recovery email is set	Почта для восстановления указана
+No recovery email	Почта для восстановления не указана
+Change password	Сменить пароль
+Turn password off	Отключить пароль
+Set an additional password that will be required when you log in on a new device.	Задайте дополнительный пароль, который понадобится при входе на новом устройстве.
+Current password	Текущий пароль
+New password	Новый пароль
+Repeat password	Повторите пароль
+Hint (optional)	Подсказка (необязательно)
+Recovery email (optional)	Почта для восстановления (необязательно)
+Enter your current password to turn two-step verification off.	Введите текущий пароль, чтобы отключить двухэтапную проверку.
+Enter the code we sent to	Введите код, отправленный на
+Two-step verification settings are saved.	Настройки двухэтапной проверки сохранены.
+Confirm	Подтвердить
+Password is too short	Пароль слишком короткий
+Passwords don't match	Пароли не совпадают
+The hint must be different from the password	Подсказка должна отличаться от пароля
+Something went wrong	Что-то пошло не так
+join request	заявка на вступление
+join requests	заявок на вступление
+Join requests	Заявки на вступление
+No pending requests	Нет новых заявок
+Dismiss	Отклонить
+Add	Добавить
+Approve new members	Одобрять новых участников
+New subscribers need an admin's approval.	Новым подписчикам нужно одобрение администратора.
+New members need an admin's approval.	Новым участникам нужно одобрение администратора.
+Once	Один раз
+15 min	15 мин
+8 hours	8 часов
+Live location	Трансляция геопозиции
+live	в эфире
+Sharing ended	Трансляция завершена
+Rendering	Отрисовка
+Applies after restart. Auto uses DirectX on Windows and switches to OpenGL if pixelGram closed unexpectedly twice in a row.	Применяется после перезапуска. «Авто» использует DirectX в Windows и переключается на OpenGL, если pixelGram дважды подряд закрылся с ошибкой.
+Auto	Авто
+Software	Программная
+General	Основные
+Window and system	Окно и система
+Other	Прочее
+Theme and colors	Тема и цвета
+Fonts	Шрифты
+Side menu and settings	Боковое меню и настройки
+Message actions	Действия с сообщениями
+Disable number rounding	Отключить округление чисел
+Show 1,234 views instead of 1.2K.	Показывать 1 234 просмотра вместо 1,2 тыс.
+Filter Zalgo	Фильтр «Залго»
+Removes stacked Zalgo symbols from names and messages.	Удаляет повторяющиеся символы «Zalgo» из имён и сообщений.
+Website	Веб-сайт
+Credits	Благодарности
+Ideas for the preferences layout and some features	Идеи для устройства настроек и некоторых функций
+These features are still in testing and may change or break.	Эти функции пока тестируются и могут измениться или перестать работать.
+Python in messages	Python в сообщениях
+Run Python from messages	Запуск Python из сообщений
+Looking for Python…	Ищем Python…
+Interpreter	Интерпретатор
+Python 3 was not found. Install it from python.org, then restart pixelGram.	Python 3 не найден. Установите его с python.org и перезапустите pixelGram.
+Python 3 was not found. Install it with your package manager, then restart pixelGram.	Python 3 не найден. Установите его через менеджер пакетов и перезапустите pixelGram.
+Packages	Пакеты
+Install packages from PyPI for your code, for example requests. They are stored in the pixelGram data folder.	Установите для своего кода пакеты из PyPI, например requests. Они хранятся в папке данных pixelGram.
+Package name	Название пакета
+Install	Установить
+Installing…	Установка…
+Calculator in the message field	Калькулятор в поле ввода сообщения
+Type an example ending with =, like 5+5=, to see the answer in gray. Press → to insert it.	Введите пример, заканчивающийся знаком =, например 5+5=, и ответ появится серым. Нажмите →, чтобы вставить его.
+Ideas for the preferences layout, the calculator in the message field and more	Идеи для устройства настроек, калькулятора в поле ввода и не только
+Chat list title	Заголовок списка чатов
+The text above the chat list. Your username updates when you change it.	Текст над списком чатов. Имя пользователя обновляется, когда вы его меняете.
+Title text	Текст заголовка
+Experimental	Экспериментальные функции
+Custom text	Свой текст
+Add these lines to ~/.config/matugen/config.toml, then run matugen. pixelGram applies new colors automatically.	Добавьте эти строки в ~/.config/matugen/config.toml и запустите matugen. pixelGram применит новые цвета автоматически.
+Noto is Google's latest emoji set and is built in. Noto 3D is the new style from Android 17: each emoji is loaded from Google the first time it is shown. Apple is the iOS set (Emoji 16), loaded the same way.	Noto — новейший набор эмодзи от Google, он встроен в клиент. Noto 3D — новый стиль из Android 17: каждый эмодзи загружается с серверов Google при первом показе. Apple — набор из iOS (Emoji 16), загружается так же.
+Messages, Poll votes	Сообщения, голоса в опросах
+Shown by your desktop's notification daemon instead of pixelGram's own Material 3 cards.	Показываются системным сервисом уведомлений вместо собственных карточек Material 3 в pixelGram.
+Portable mode	Портативный режим
+Folder title	Подписи папок
+Names with icons	Названия с иконками
+Names only	Только названия
+Icons only	Только иконки
+The title above the chat list shows the name of the open folder.	Заголовок над списком чатов показывает название открытой папки.
+Capsules	Капсулы
+Icons	Иконки
+Material Symbols by Google.	Иконки Material Symbols от Google.
+Solar Icon Set by 480 Design.	Набор иконок Solar от студии 480 Design.
+Icons from Telegram Desktop.	Иконки из Telegram Desktop.
+Material Symbols icons	Иконки Material Symbols
+Solar icon set	Набор иконок Solar
+Telegram Desktop icons	Иконки Telegram Desktop
+Google, Apache License 2.0	Google, лицензия Apache 2.0
+480 Design, CC BY 4.0	480 Design, лицензия CC BY 4.0
+Telegram, GPL v3	Telegram, лицензия GPL v3
+A Telegram client with Material 3 Expressive, built on TDLib.	Клиент Telegram в стиле Material 3 Expressive на основе TDLib.
+Google's latest emoji set.	Новейший набор эмодзи от Google.
+Google's new 3D emoji style from Android 17.	Новый объёмный стиль эмодзи от Google из Android 17.
+Apple's emoji set from iOS (Emoji 16).	Набор эмодзи от Apple из iOS (Emoji 16).
+Used by pixelGram in	Используется pixelGram в папке
+Media and files	Медиа и файлы
+Clear cache	Очистить кэш
+B	Б
+KB	КБ
+MB	МБ
+GB	ГБ
+TB	ТБ
+Output	Вывод
+(no output)	(нет вывода)
+Send .py "code" and pixelGram runs it on this computer, then sends the output in a quote and the code as a code block. Only messages you send are run.	Отправьте .py "код", и pixelGram выполнит его на этом компьютере, а затем отправит вывод в цитате, а код — блоком кода. Выполняются только ваши сообщения.
+Mute notifications	Без звука
+For 1 hour	На 1 час
+For 8 hours	На 8 часов
+For 1 day	На 1 день
+For 7 days	На 7 дней
+Forever	Навсегда
+Mark as unread	Пометить как непрочитанное
+Set Wallpaper	Установить обои
+Disable Sharing	Запретить пересылку
+Enable Sharing	Разрешить пересылку
+Go to beginning	Перейти в начало
+Export chat history	Экспорт истории чата
+Send a Gift	Отправить подарок
+Auto-Delete	Автоудаление
+Only you will see this name.	Это имя видите только вы.
+Use original name	Оригинальное имя
+Text messages are exported without media files.	Текстовые сообщения экспортируются без медиафайлов.
+Export failed	Не удалось экспортировать
+Export	Экспортировать
+Open folder	Открыть папку
+Hide my name and message	Скрыть моё имя и сообщение
+Send for	Отправить за
+Deleted Account	Удалённый аккаунт
+Replies	Ответы
+Writing messages isn't allowed in this group.	В этой группе запрещено писать сообщения.
+The admins of this group have restricted your ability to send messages until	Администраторы группы запретили вам отправлять сообщения до
+The admins of this group have restricted your ability to send messages.	Администраторы группы запретили вам отправлять сообщения.
+Name on active	Название у активной
+Deleted message	Удалённое сообщение
+Unread counters in secondary color	Счётчики вторичным цветом
+Use the secondary palette color for unread badges instead of the accent.	Счётчики непрочитанных будут окрашены вторичным цветом палитры вместо акцентного.
+Chat list	Список чатов
+Avatar size	Размер аватарок
+Full screen	Полноэкранный режим
+Also toggles with F11.	Также переключается клавишей F11.
+View votes	Показать голоса
+Poll results	Результаты опроса
+Interface scale	Масштаб интерфейса
+Default interface scale	Масштаб по умолчанию
+Follow the system scale.	Как в системе.
+Remix Icon by Remix Design.	Набор иконок Remix Icon от Remix Design.
+Send GIF with caption	Отправить GIF с подписью
+Set a reminder	Напомнить
+Scheduled messages	Отложенные сообщения
+Reminders	Напоминания
+No scheduled messages	Нет отложенных сообщений
+When online	Когда будет в сети
+Copy Text	Копировать текст
+Send Now	Отправить сейчас
+Reschedule	Перенести
+Jump to date	Перейти к дате
+Select days	Выбрать дни
+Delete all messages from this day?	Удалить все сообщения за этот день?
+Delete all messages from the selected days?	Удалить все сообщения за выбранные дни?
+Also delete for	Также удалить для
+Search for messages	Поиск сообщений
+Who can find me by my number	Кто может найти меня по номеру
+Who can see my phone number	Кто видит мой номер
+Add exceptions	Исключения
+Add users or groups to override the settings above.	Добавьте пользователей или группы, чтобы сделать исключение из настроек выше.
+1 user	1 пользователь
+users	польз.
+Chats you are in	Чаты, в которых вы состоите
+chats	чатов
+Apply this theme	Применить эту тему
+This theme file could not be read	Не удалось прочитать файл темы
+Colors are adapted to Material You	Цвета адаптированы под Material You
+added the message below for all empty chats.	добавил(а) сообщение ниже для всех пустых чатов.
+How?	Как?
+No messages here yet...	Здесь пока нет сообщений...
+Send a message or click on the greeting below	Отправьте сообщение или нажмите на приветствие ниже
+Start page	Стартовая страница
+Choose sticker	Выбрать стикер
+Random	Случайный
+Choosing a sticker is available with Telegram Premium.	Выбор стикера доступен с Telegram Premium.
+You can customize the message people see before they start a chat with you.	Вы можете настроить сообщение, которое люди видят перед тем, как начать с вами чат.
+Telegram Premium users can set a custom title, message and sticker that people see before they start a chat. Set yours in My profile → Start page.	Пользователи Telegram Premium могут задать свой заголовок, сообщение и стикер, которые видят люди перед началом чата. Настройте свои в «Мой профиль» → «Стартовая страница».
+Have you seen the new theme?	Видел новую тему?
+Looks great!	Выглядит здорово!
+Apply it in one click	Применяется в один клик
+set	установлено
+of	из
+Retry sending	Повторить отправку
+Cancel sending	Отменить отправку
+Track	Трек
+Synced lyrics	Синхронизированный текст
+Lyrics	Текст
+No lyrics found	Текст не найден
+There are no lyrics for this track on LRCLIB.	Для этого трека нет текста на LRCLIB.
+Instrumental	Инструментал
+This track is marked as having no lyrics.	Этот трек отмечен как трек без слов.
+Profile music	Музыка профиля
+Shuffle	Перемешать
+Queue	Очередь
+Full player	Полный плеер
+Collapse player	Свернуть плеер
+By window size	По размеру окна
+One side	С одной стороны
+Both sides	С разных сторон
+One side puts every message on the left with avatars, like Telegram Desktop in a wide window.	«С одной стороны» ставит все сообщения слева с аватарками, как Telegram Desktop в широком окне.
+Full screen with F11	Полный экран по F11
+Press F11 to switch the window to full screen and back.	Нажмите F11, чтобы развернуть окно на весь экран и обратно.
+Save to Music	Сохранить в «Музыку»
+Details	Подробности
+Format	Формат
+Bitrate	Битрейт
+Sample rate	Частота дискретизации
+File size	Размер файла
+File name	Имя файла
+File path	Путь к файлу
+Chats you can view	Чаты, которые можно просматривать
+Hidden chats	Скрытые чаты
+Community	Сообщество
+Paid media	Платное медиа
+Local photo	Локальное фото
+Only on this device	Только на этом устройстве
+Set photo for me	Установить фото для себя
+Only you will see it, on all your devices	Будет видно только вам, на всех ваших устройствах
+Suggest photo	Предложить фото
+Choose file	Выбрать файл
+Paste from clipboard	Вставить из буфера обмена
+No image in the clipboard	В буфере обмена нет изображения
+Local photo, only on this device	Локальное фото, только на этом устройстве
+Photo set by you	Фото установлено вами
+Unlock for {star} {n}	Раскрыть за {star} {n}
+Remove photo	Убрать фото
+This message contains emoji from this pack:	В этом сообщении эмодзи из набора:
+This message contains emoji from these packs:	В этом сообщении эмодзи из наборов:
+Send emoji	Отправить эмодзи
+Copy emoji	Копировать эмодзи
+Copy emoji ID	Копировать ID эмодзи
+View emoji set	Открыть набор эмодзи
+pixelGram Preferences from {file} will replace your current ones. Accounts stay as they are.	Настройки pixelGram из {file} заменят текущие. Аккаунты останутся как есть.
+Gift from {name}	Подарок от {name}
+{name} sent you a gift for {stars}	{name} отправил(а) вам подарок за {stars}
+Rounded icons	Скруглённые иконки
+Material Symbols Rounded instead of the sharp outlined style	Material Symbols Rounded вместо острого контурного стиля
+Spoiler	Спойлер
+Send message as…	Отправлять сообщения как…
+Choose whether you want to be displayed as your personal account or as your channel.	Выберите, как вы хотите отображаться: как личный аккаунт или как канал.
+personal account	личный аккаунт
+channel	канал
+Scrollbars	Полосы прокрутки
+Thin scrollbars in the chat list and the player	Тонкие полосы прокрутки в списке чатов и в плеере
+Remove emoji	Удалить эмодзи
+Add emoji	Добавить эмодзи
+Remove stickers	Удалить стикеры
+Add stickers	Добавить стикеры
+Back swipe	Свайп назад
+Swipe to go back	Возврат свайпом
+Swipe right with two fingers to go back, with the arrow from Android. Only for laptops: needs a touchpad.	Проведите двумя пальцами вправо, чтобы вернуться назад, со стрелкой как в Android. Только для ноутбуков: нужен тачпад.
+{name} can set it as their photo	{name} сможет поставить его себе на аватарку
+Suggested profile photo	Предложено фото профиля
+You suggested this photo for {name}'s Telegram profile.	Вы предложили это фото для профиля {name} в Telegram.
+{name} suggests this photo for your Telegram profile.	{name} предлагает это фото для вашего профиля в Telegram.
+View Photo	Посмотреть фото
+{a}/{b} Reacted	{a}/{b} отреагировали
+{n} Reacted	Реакций: {n}
+{n} Seen	Просмотров: {n}
+today at {time}	сегодня в {time}
+yesterday at {time}	вчера в {time}
+{date} at {time}	{date} в {time}
+This emoji is from the {pack} pack	Этот эмодзи из набора «{pack}»
+View pack	Открыть набор
+Remove local photo	Убрать локальное фото
+Remove photo for me	Убрать фото для себя
+Use this photo	Использовать это фото
+{file} has the .{ext} extension. It can run programs on your computer. Open it only if you trust the sender.	У файла {file} расширение .{ext}. Он может запускать программы на компьютере. Открывайте его, только если доверяете отправителю.
+Save Power on Low Battery	Экономия при низком заряде
+Battery saver is on, animations are paused	Включена экономия заряда, анимации на паузе
+Turn off all animations while your laptop is in battery saver mode	Отключать все анимации, пока ноутбук в режиме экономии заряда
+Money	Деньги
+NEW	НОВОЕ
+Add Funds	Пополнить
+Transactions	Транзакции
+Collectibles	Коллекции
+Setting up your wallet…	Создаём кошелёк…
+Wallet is not available for this account.	Кошелёк недоступен для этого аккаунта.
+Looking for transactions	Ищем транзакции
+No transactions yet	Транзакций пока нет
+No collectibles yet	Коллекций пока нет
+Share your address or QR code to receive GRAM.	Поделитесь адресом или QR-кодом, чтобы получить GRAM.
+Copy address	Скопировать адрес
+Balance:	Баланс:
+Key changed	Ключ изменён
+Collectible	Коллекционный предмет
+Failed	Ошибка
+Tiles	Плитки
+Side menu items	Пункты бокового меню
+Shown when available	Появится, когда доступно
+Night mode	Ночной режим
+Drag items by the handle to reorder them or to move them between the tiles at the top and the list. Tap an item to hide it, tap a hidden one to bring it back.	Перетаскивайте пункты за ручку, чтобы менять порядок или переносить их между плитками сверху и списком. Нажмите на пункт, чтобы скрыть его, а на скрытый — чтобы вернуть.
+Hidden items	Скрытые
+Your balance is public due to blockchain transparency.	Баланс виден всем: в блокчейне все кошельки открыты.
+{name} owns {amount} Grams on the TON blockchain.	{name} владеет {amount} GRAM в блокчейне TON.
+{name} doesn't own any Grams yet.	У {name} пока нет GRAM.
+Open My Wallet	Открыть мой кошелёк
+How does it work?	Как это работает?
+How It Works	Как это работает
+Send Money Instantly	Мгновенные переводы
+Send Grams in any chat, just like sharing a photo.	Отправляйте GRAM в любом чате, как фото.
+No Fees	Без комиссий
+First transfers each day are free, the rest cost almost nothing.	Первые переводы каждый день бесплатны, остальные почти ничего не стоят.
+Blockchain Verified	Проверено блокчейном
+All transactions are recorded and verifiable on a public ledger.	Все транзакции записываются в публичный реестр, и их можно проверить.
+Send Money	Отправить деньги
+Developers	Разработчики
+Sponsors	Спонсоры
+Testers	Тестировщики
+Standing on the shoulders of	Мы стоим на плечах
+Thank you for using pixelGram	Спасибо, что пользуетесь pixelGram
+Free software under the GNU General Public License v3	Свободное ПО под лицензией GNU GPL v3
+with Kotlin, Compose Multiplatform and TDLib	на Kotlin, Compose Multiplatform и TDLib
+Refresh	Обновить
+Owner ID copied	ID владельца скопирован
+Pick from photo	Выбрать с фото
+Send as file	Отправить как файл
+Open setting	Открыть настройку
+Installed: {build}	Установлено: {build}
+pixelGram {version} is out ({commit})	Вышел pixelGram {version} ({commit})
+New nightly {commit} is out	Вышла новая ночная сборка {commit}
+Downloading {name}… {percent}%	Загрузка {name}… {percent}%
+Downloaded {file}.	Загружено: {file}.
+Not enough free disk space to download the update.	Недостаточно места на диске, чтобы скачать обновление.
+There isn't enough free space on the disk for pixelGram to start. Free up some space and restart pixelGram.	На диске недостаточно места для запуска pixelGram. Освободите место и перезапустите pixelGram.
+Restart	Перезапустить
+Profile panel	Панель профиля
+Hide profile panel	Скрыть панель профиля
+Show less	Свернуть
+Read more	Читать далее
+Repeat: off	Повтор: выкл.
+Repeat: all	Повтор: все
+Repeat: one	Повтор: один трек
+Speed	Скорость
+Close full player	Закрыть плеер
+Rail	Рейл
+Style on the left	Стиль слева
+Left is a Material 3 navigation rail or a capsule beside the chat list.	Слева: панель навигации Material 3 или капсула рядом со списком чатов.
+Top is a bar of tabs or a capsule above the chat list.	Сверху: вкладки или капсула над списком чатов.
+Left is a Material 3 navigation rail.	Слева: панель навигации Material 3.
+Pills	Пилюли
+Top is a bar of tabs, a capsule or pills above the chat list.	Сверху: вкладки, капсула или пилюли над списком чатов.
+Video message	Видеосообщение
+Contact	Контакт
+Created «{title}»	Создан чат «{title}»
+Created the group «{title}»	Создана группа «{title}»
+Changed the name to «{title}»	Название изменено на «{title}»
+Updated the photo	Фото обновлено
+Changed the chat theme to {name}	Тема чата изменена на {name}
+Changed the chat theme	Тема чата изменена
+Disabled the chat theme	Тема чата отключена
+Removed the photo	Фото удалено
+Added new members	Добавлены новые участники
+joined the group	присоединился к группе
+left the group	покинул(а) группу
+Joined via invite link	Вступление по ссылке-приглашению
+Joined the chat	Вступление в чат
+Left the chat	Выход из чата
+Pinned a message	Закреплено сообщение
+Took a screenshot	Сделан скриншот
+Joined Telegram	Теперь в Telegram
+The group was upgraded to a supergroup	Группа преобразована в супергруппу
+Disabled auto-delete	Автоудаление выключено
+Enabled auto-delete	Автоудаление включено
+Created the topic «{name}»	Создана тема «{name}»
+Started a video chat	Начат видеочат
+Chips	Чипы
+Top is a bar of tabs, a capsule or chips above the chat list.	Сверху: вкладки, капсула или чипы над списком чатов.
+Mobile backup	Копия с телефона
+This backup was made in pixelGram for Android. Mobile and desktop settings are different, so it can't be applied here.	Эта копия сделана в pixelGram для Android. Настройки телефона и десктопа разные, поэтому применить её здесь нельзя.
+Stop poll	Остановить опрос
+Similar	Похожие
+No similar channels	Похожих каналов нет
+New sticker set	Новый набор стикеров
+Latin letters, digits and underscores	Латинские буквы, цифры и подчёркивания
+Link is available	Ссылка свободна
+This link is already taken	Эта ссылка уже занята
+This link is not valid	Недопустимая ссылка
+Images are resized to 512 px. Each sticker needs an emoji.	Картинки уменьшаются до 512 px. Каждому стикеру нужен эмодзи.
+Add images	Добавить картинки
+PNG, JPG or WEBP	PNG, JPG или WEBP
+Choose images	Выберите картинки
+Some images could not be opened	Некоторые картинки не удалось открыть
+Couldn't create the sticker set	Не удалось создать набор
+Trending sticker sets	Популярные наборы
+Sticker sets	Наборы стикеров
+{n} stickers	{n} {стикер|стикера|стикеров}
+Support Development	Поддержать разработку
+pixelGram is made by one person in their free time. Every donation helps keep it going.	pixelGram делает один человек в свободное время. Каждый донат помогает проекту жить.
+Supporters get	Что получают поддержавшие
+Numbered badge · 2 TON or 2 USDT	Номерной значок · 2 TON или 2 USDT
+A pixelGram badge with your own number next to your name, visible to everyone using pixelGram on desktop and Android.	Значок pixelGram с вашим личным номером рядом с именем. Его видят все пользователи pixelGram на компьютере и Android.
+Custom badge · 5 TON or 5 USDT	Свой значок · 5 TON или 5 USDT
+Pick any emoji or premium emoji and your own caption for the badge. You can change it whenever you like.	Выберите любой эмодзи или премиум-эмодзи и свою подпись к значку. Менять его можно когда угодно.
+How to get it	Как получить
+Make a donation	Сделайте перевод
+Send TON or USDT to one of the addresses below.	Отправьте TON или USDT на один из адресов ниже.
+Send proof of payment	Пришлите подтверждение
+Receive your badge	Получите значок
+Once the payment is checked, the badge appears on your profile within a few minutes.	После проверки перевода значок появится в вашем профиле в течение нескольких минут.
+Support	Поддержка
+Support development	Поддержать разработку
+Donate TON or USDT and get a unique badge	Задонатьте TON или USDT и получите уникальный значок
+{name} supported pixelGram and earned unique supporter badge #{n}!	{name} поддержал(а) pixelGram и получил(а) уникальный значок #{n}!
+Supporter Badge #{n}	pixel Badge #{n}
+Supporter Perks	Возможности саппортера
+You are supporter #{n}. Here is what you have unlocked:	Вы саппортер №{n}. Вот что вам открылось:
+Numbered Badge	Номерной бейдж
+Your personal number appears next to your name for every user.	Ваш личный номер виден рядом с вашим именем для каждого пользователя.
+Now Playing	Now Playing
+Show what you are listening to on Last.fm or stats.fm right in your profile.	Показывайте, что вы слушаете на Last.fm или stats.fm, прямо в профиле.
+Exact registration date	Точная дата регистрации
+See the exact account creation date of other users in their profiles.	Точная дата создания аккаунта других пользователей в их профилях.
+Pixel Badge #{n}	Pixel Badge #{n}
+{name} supports pixelGram	{name} поддерживает pixelGram
+Supporters get these perks:	У саппортеров есть эти возможности:
+A numbered badge shown next to their name for every user.	Номерной бейдж, который виден рядом с их именем для каждого пользователя.
+Their current track from Last.fm or stats.fm shown right in the profile.	Их текущий трек с Last.fm или stats.fm прямо в профиле.
+Got it	Понятно
+This user	Этот пользователь
+Send @jettaxp a screenshot of the transfer with the amount and date.	Отправьте @jettaxp скриншот перевода с суммой и датой.
+Message @jettaxp	Написать @jettaxp
+Telegram Premium	Telegram Premium
+Telegram Stars	Звёзды Telegram
+You are subscribed to Telegram Premium. Thank you for supporting Telegram!	У вас есть Telegram Premium. Спасибо за поддержку Telegram!
+Go beyond the limits and unlock dozens of exclusive features by subscribing to Telegram Premium.	Выйдите за рамки ограничений и откройте десятки эксклюзивных возможностей с подпиской Telegram Premium.
+Annual	Годовая
+Monthly	Месячная
+{n} years	{n} г.
+/month	/мес.
+Subscribe for {price} per year	Подписаться за {price} в год
+Subscribe for {price} per month	Подписаться за {price} в месяц
+Unlimited posting, priority order, stealth mode, permanent view history and more.	Безлимитная публикация, приоритет в ленте, режим инкогнито, постоянная история просмотров и многое другое.
+Unlimited cloud storage	Безлимитное облако
+4 GB per document, unlimited storage for your chats and media.	4 ГБ на файл, неограниченное хранилище для чатов и медиа.
+Doubled limits	Удвоенные лимиты
+Up to 1000 channels, 30 folders, 10 pins, 20 public links, 4 accounts and more.	До 1000 каналов, 30 папок, 10 закрепов, 20 публичных ссылок, 4 аккаунта и не только.
+Telegram Business	Telegram Business
+Location, opening hours, quick replies and other business features.	Адрес, часы работы, быстрые ответы и другие возможности для бизнеса.
+Faster downloads	Быстрая загрузка
+No more limits on the speed with which media and documents are downloaded.	Никаких ограничений скорости загрузки медиа и файлов.
+Voice-to-text	Расшифровка голосовых
+Read the transcript of any incoming voice message.	Читайте текст любого входящего голосового сообщения.
+Real-time translation	Перевод чатов
+Translate whole chats in real time with one click.	Переводите целые чаты в реальном времени одним нажатием.
+No ads	Без рекламы
+No more ads in public channels.	Никакой рекламы в публичных каналах.
+Infinite reactions	Бесконечные реакции
+React with thousands of emoji, several per message.	Реагируйте тысячами эмодзи, по несколько на сообщение.
+Animated emoji	Анимированные эмодзи
+Use hundreds of animated emoji from different packs in messages.	Сотни анимированных эмодзи из разных наборов в сообщениях.
+Emoji status	Эмодзи-статус
+Choose any emoji to show next to your name.	Любой эмодзи рядом с вашим именем.
+Premium badge	Значок Premium
+A special badge next to your name showing that you support Telegram.	Особый значок рядом с именем, показывающий, что вы поддерживаете Telegram.
+Choose how to pay	Выберите способ оплаты
+Card	Картой
+Telegram's official payment form	Официальная платёжная форма Telegram
+TON on Fragment	TON на Fragment
+Pay with TON through fragment.com	Оплата TON через fragment.com
+Buy Stars to unlock content and services in bots and mini apps on Telegram.	Покупайте звёзды, чтобы открывать контент и услуги в ботах и мини-приложениях Telegram.
+your balance	ваш баланс
+Top up	Пополнить
+Stars purchase	Покупка звёзд
+Gift sent	Отправленный подарок
+Converted gift	Обменянный подарок
+Bot purchase	Покупка в боте
+Media purchase	Покупка медиа
+Star reaction	Звёздная реакция
+Subscription	Подписка
+Sold by {name}	Продавец: {name}
+Your balance: ⭐ {n}	Ваш баланс: ⭐ {n}
+Pay ⭐ {n}	Оплатить ⭐ {n}
+Not enough Stars. Top up your balance in Settings → Telegram Stars.	Недостаточно звёзд. Пополните баланс: Настройки → Звёзды Telegram.
+Continue to payment	Перейти к оплате
+The payment page opens in your browser.	Страница оплаты откроется в браузере.
+This payment can't be completed in pixelGram yet.	Этот платёж пока нельзя провести в pixelGram.
+Payment failed	Оплата не прошла
+{name} set this emoji from «{pack}» as their current status.	{name} установил(а) этот эмодзи из набора «{pack}» как статус.
+{name} set this emoji as their current status.	{name} установил(а) этот эмодзи как статус.
+Emoji statuses are a premium feature. Other features included in Telegram Premium:	Эмодзи-статусы — функция Premium. Что ещё входит в Telegram Premium:
+Learn about Telegram Premium	Подробнее о Telegram Premium
+Copy selected text	Копировать выделенное
+Copy all text	Копировать весь текст
+Card number	Номер карты
+Invalid card number	Неверный номер карты
+MM	ММ
+YY	ГГ
+Invalid expiry date	Неверный срок действия
+Cardholder name	Имя владельца
+Country	Страна
+Postal code	Почтовый индекс
+Email	Почта
+Pay {sum}	Оплатить {sum}
+Card details go straight to {provider} and are never stored in pixelGram.	Данные карты уходят напрямую в {provider} и не сохраняются в pixelGram.
+Couldn't verify the card. Check the details and try again.	Не удалось проверить карту. Проверьте данные и попробуйте снова.
+More options	Другие варианты
+Streamer mode	Режим стримера
+Hides private details while you stream or record your screen. Names, usernames and profile info turn into a blur you can click to peek; phone numbers are covered with Material shapes. Messages stay readable.	Скрывает личные данные, пока вы стримите или записываете экран. Имена, юзернеймы и данные профиля размываются — нажмите, чтобы подсмотреть; номера телефонов закрываются фигурами Material. Сообщения остаются видны.
+OBS is running	OBS запущен
+Switch in the side menu	Переключатель в боковом меню
+Turn streamer mode on and off right from the main menu.	Включайте и выключайте режим стримера прямо из главного меню.
+Turn on automatically	Включать автоматически
+When pixelGram starts	При запуске pixelGram
+When OBS is open	Когда открыт OBS
+If you turn it off by hand, it stays off until OBS is closed and opened again.	Если выключить вручную, режим останется выключенным, пока OBS не перезапустят.
+When OBS records or streams	Когда OBS пишет или стримит
+Uses the OBS WebSocket server (Tools → WebSocket Server Settings).	Использует сервер OBS WebSocket (Инструменты → Настройки сервера WebSocket).
+Password	Пароль
+What to hide	Что скрывать
+Blur names and profile info	Размывать имена и данные профиля
+Chat titles, senders, usernames, bio and other profile rows. Click a blur to peek.	Названия чатов, отправители, юзернеймы, описание и другие строки профиля. Нажмите на размытие, чтобы подсмотреть.
+Cover phone numbers	Закрывать номера телефонов
+Yours and other people's numbers are replaced with Material shapes.	Ваш номер и номера других людей заменяются фигурами Material.
+Blur message previews	Размывать превью сообщений
+Last messages in the chat list.	Последние сообщения в списке чатов.
+Collapse the chat list	Сворачивать список чатов
+Show only avatars while streaming.	Во время стрима показывать только аватарки.
+Solid color	Сплошной цвет
+Initials	Инициалы
+Keep photos	Оставить фото
+Solid color hides photos completely, Initials keeps the first letter (or two for longer names) on a solid background.	Сплошной цвет полностью скрывает фото, «Инициалы» оставляют первую букву (или две для длинных имён) на однотонном фоне.
+Streamer mode switch	Переключатель режима стримера
+Turn streamer mode on and off right from the side menu.	Включайте и выключайте режим стримера прямо из бокового меню.
+Owner Tags	Теги владельца
+Admin Tags	Теги админов
+Member Tags	Теги участников
+Edit My Tag	Изменить мой тег
+Member Tag	Тег участника
+Admin Tag	Тег админа
+Owner Tag	Тег владельца
+Edit tag	Изменить тег
+purple	фиолетовый
+green	зелёный
+gray	серый
+owner tag	тег владельца
+admin tag	тег админа
+member tag	тег участника
+Frequent contacts	Частые контакты
+Search chats and messages	Ищите чаты и сообщения
+This %s tag	Этот %s тег
+is %1$s's %2$s in %3$s.	— %2$s %1$s в чате %3$s.
+Share your role, title or how you're known in this group. Your tag is visible to all members.	Укажите свою роль, должность или как вас знают в этой группе. Тег виден всем участникам.
+%d photos	%d фото
+%d videos	%d видео
+%d files	Файлов: %d
+%d audio files	Аудио: %d
+%d media	Медиа: %d
+Usernames	Имена пользователей
+Active	Активные
+No active usernames	Нет активных имён пользователя
+Inactive	Неактивные
+Main username	Основное имя пользователя
+Editable username	Изменяемое имя пользователя
+Tap the circle to choose the main username.	Нажмите на кружок, чтобы выбрать основное имя пользователя.
+Activate	Активировать
+Deactivate	Деактивировать
+a-z, 0-9 and underscores, at least 5 characters. Leave empty to remove it.	a-z, 0-9 и подчёркивания, минимум 5 символов. Оставьте пустым, чтобы удалить.
+Other active usernames are switched on and off here. New collectible usernames are acquired in Fragment.	Остальные активные имена включаются и выключаются здесь. Новые коллекционные имена приобретаются во Fragment.
+Saving…	Сохранение…
+Animate shapes	Анимировать фигуры
+Slowly rotate the shapes at different speeds.	Медленно вращать фигуры с разной скоростью.
+Sent	Отправлено
+Received	Получено
+GRAM transfer	Перевод GRAM
+Gram wallet	GRAM-кошелёк
+App icon	Иконка приложения
+Dynamic app icon	Динамическая иконка приложения
+Recolor the app icon to match your Material 3 palette.	Перекрашивает иконку приложения под вашу палитру Material 3.
+Apply	Применить
+Snow	Снег
+Snowflakes slowly drift down across the window.	Снежинки медленно опускаются по всему окну.
+pixelGram Crashed last time	pixelGram завершился с ошибкой в прошлый раз
+Message doesn't exist	Сообщение не найдено
+View in chat	Перейти в чат
+Message was deleted	Ответ был удален.
+Sorry, this channel is not accessible.	К сожалению, этот канал недоступен.
+Thank You for Your Support!	Спасибо за поддержку!
+Your badge is #{n}.	Ваш бейдж — #{n}.
+Learn more	Узнать больше
+Supporter Perks	Возможности саппортера
+You are supporter #{n}. Here is what you have unlocked:	Вы саппортер #{n}. Вот что вам открылось:
+Numbered Badge	Номерной бейдж
+Your personal number appears next to your name for every user.	Ваш личный номер виден рядом с вашим именем для каждого пользователя.
+Now Playing	Now Playing
+Show what you are listening to on Last.fm or stats.fm right in your profile.	Показывайте, что вы слушаете на Last.fm или stats.fm, прямо в профиле.
+Exact registration date	Точная дата регистрации
+See the exact account creation date of other users in their profiles.	Точная дата создания аккаунта других пользователей в их профилях.
