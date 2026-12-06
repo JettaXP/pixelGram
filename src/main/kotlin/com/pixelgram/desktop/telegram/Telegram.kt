@@ -1130,7 +1130,12 @@ class Telegram(
 
     val isPremium: Boolean get() = me?.isPremium == true
 
+    private fun snapToLatestIfDetached(chatId: Long) {
+        if (detached[chatId] == true) returnToLatest(chatId) {}
+    }
+
     fun sendContent(chatId: Long, content: TdApi.InputMessageContent, replyToId: Long = 0, done: (String?) -> Unit = {}) {
+        snapToLatestIfDetached(chatId)
         send(TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
@@ -1154,6 +1159,7 @@ class Telegram(
     }
 
     fun sendAudio(chatId: Long, audio: TdApi.Audio) {
+        snapToLatestIfDetached(chatId)
         send(TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
@@ -2790,6 +2796,7 @@ class Telegram(
         schedule: TdApi.MessageSchedulingState? = null,
     ) {
         if (text.isBlank()) return
+        if (schedule == null) snapToLatestIfDetached(chatId)
         send(TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
@@ -3233,6 +3240,7 @@ class Telegram(
     }
 
     fun forwardMessages(toChatId: Long, fromChatId: Long, ids: LongArray, sendCopy: Boolean = false, removeCaption: Boolean = false) {
+        snapToLatestIfDetached(toChatId)
         send(TdApi.ForwardMessages().apply {
             chatId = toChatId
             topicId = topicOf(toChatId)
@@ -3363,6 +3371,7 @@ class Telegram(
     }
 
     fun sendSticker(chatId: Long, sticker: TdApi.Sticker, replyToId: Long = 0, silent: Boolean = false, schedule: TdApi.MessageSchedulingState? = null) {
+        if (schedule == null) snapToLatestIfDetached(chatId)
         send(TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
@@ -3383,6 +3392,7 @@ class Telegram(
     }
 
     fun sendVoice(chatId: Long, voice: com.pixelgram.desktop.core.VoiceNote, replyToId: Long = 0, schedule: TdApi.MessageSchedulingState? = null) {
+        if (schedule == null) snapToLatestIfDetached(chatId)
         send(TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
@@ -3396,6 +3406,7 @@ class Telegram(
     }
 
     fun sendVideoNote(chatId: Long, note: com.pixelgram.desktop.core.VideoNote, replyToId: Long = 0, schedule: TdApi.MessageSchedulingState? = null) {
+        if (schedule == null) snapToLatestIfDetached(chatId)
         send(TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
@@ -3424,6 +3435,7 @@ class Telegram(
         schedule: TdApi.MessageSchedulingState? = null,
         caption: String = "",
     ) {
+        if (schedule == null) snapToLatestIfDetached(chatId)
         send(TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
@@ -3461,6 +3473,7 @@ class Telegram(
     }
 
     fun sendInlineResult(chatId: Long, queryId: Long, resultId: String, replyToId: Long = 0) {
+        snapToLatestIfDetached(chatId)
         send(TdApi.SendInlineQueryResultMessage(chatId, null, replyInput(replyToId), null, queryId, resultId, false)) { result ->
             if (result is TdApi.Error) AppLog.write("Inline send failed ${result.code}: ${result.message}")
         }
@@ -3662,6 +3675,7 @@ class Telegram(
         highQuality: Boolean = true,
     ) {
         if (System.getProperty("pixelgram.demo") == "true") return demoSendFiles(chatId, files, caption)
+        if (schedule == null) snapToLatestIfDetached(chatId)
         scope.launch(Dispatchers.IO) {
             val options = if (silent || schedule != null) {
                 TdApi.MessageSendOptions().apply {
