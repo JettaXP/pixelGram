@@ -192,6 +192,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.pixelgram.desktop.core.AppSettings
 import com.pixelgram.desktop.telegram.ChatState
+import com.pixelgram.desktop.telegram.DeletedAccountTitle
 import com.pixelgram.desktop.telegram.RepliesUserId
 import com.pixelgram.desktop.telegram.SourceMessageState
 import com.pixelgram.desktop.telegram.Telegram
@@ -271,7 +272,7 @@ private fun ChatViewContent(
     val isReplies = telegram.isRepliesChat(chat.id)
     val shown by remember(chat.id) { derivedStateOf { groupAlbums(messages.toList()) } }
     androidx.compose.runtime.SideEffect { ActiveChat.id = chat.id }
-    val groupStarts by remember(chat.id) { derivedStateOf { messageGroupStarts(shown) } }
+    val groupStarts by remember(chat.id, isReplies) { derivedStateOf { messageGroupStarts(shown, isReplies) } }
     val listState = rememberLazyListState()
     var jumping by remember(chat.id) { mutableStateOf(false) }
     var calendarAt by remember(chat.id) { mutableStateOf<Int?>(null) }
@@ -986,7 +987,7 @@ private fun ChatViewContent(
                     val itemModifier = Modifier
                         .padding(top = if (firstInRun && !newDay) GroupOuterGap else 0.dp)
                         .graphicsLayer { translationY = rise.value * size.height }
-                    val source = message.replySource?.takeIf { isReplies && message.crossReplyId != 0L }
+                    val source = message.replySource?.takeIf { isReplies && it.chatId != 0L && it.messageId != 0L }
                     val sourceGone = if (source == null) false else {
                         telegram.replyPreview(source.chatId, source.messageId)
                         telegram.replyDeleted(source.chatId, source.messageId)
@@ -1103,16 +1104,30 @@ private fun ChatViewContent(
                                 }
                             }
                             Box(Modifier.weight(1f)) {
-                            val groupChat = chat.isGroup && !chat.isChannel && !message.isOutgoing
+                            val replyOrigin = message.forwardOrigin?.takeIf { isReplies && !message.isOutgoing }
+                            val groupChat = (chat.isGroup && !chat.isChannel || isReplies) && !message.isOutgoing
                             val sentAsChat = chat.isGroup && !chat.isChannel && message.isOutgoing &&
                                 message.senderChatId != 0L && message.senderChatId != chat.id ||
                                 chat.isChannel && message.senderUserId != 0L
+                            val replyFooter: (@Composable () -> Unit)? = if (isReplies && (message.replySource != null || message.crossReplyChatId != 0L)) {
+                                val targetChatId = message.replySource?.chatId?.takeIf { it != 0L } ?: message.crossReplyChatId
+                                val targetMsgId = message.replySource?.messageId ?: 0L
+                                { ViewInChatRow { openSourceMessage(targetChatId, targetMsgId) } }
+                            } else {
+                                null
+                            }
                             MessageGestures(message, actions, itemModifier) {
                               Row(verticalAlignment = Alignment.Bottom) {
                                 if (groupChat || !chat.isChannel) {
                                     Box(if (groupChat) Modifier.width(SenderAvatarSlot) else Modifier.wideSlot(wideProgress)) {
                                         if (lastInRun) {
-                                            SenderAvatar(message, telegram, settings) { openSender(message) }
+                                            if (replyOrigin != null) {
+                                                OriginAvatar(replyOrigin, telegram, settings) {
+                                                    if (replyOrigin !is TdApi.MessageOriginHiddenUser) openOrigin(replyOrigin)
+                                                }
+                                            } else {
+                                                SenderAvatar(message, telegram, settings) { openSender(message) }
+                                            }
                                         }
                                     }
                                 }
@@ -1120,13 +1135,20 @@ private fun ChatViewContent(
                                     telegram = telegram,
                                     quote = quote,
                                     message = bubbleMessage,
-                                    footer = message.replySource?.takeIf { isReplies }?.let { source ->
-                                        { ViewInChatRow { openSourceMessage(source.chatId, source.messageId) } }
-                                    },
+                                    footer = replyFooter,
                                     modifier = Modifier.weight(1f),
-                                    senderName = if ((groupChat || sentAsChat) && firstInRun) telegram.senderName(message) else null,
-                                    senderTag = if (groupChat && firstInRun && !message.isOutgoing) telegram.senderTag(chat, message) else null,
-                                    onSender = { openSender(message) },
+                                    senderName = when {
+                                        replyOrigin != null && firstInRun -> telegram.forwardName(replyOrigin).ifBlank { DeletedAccountTitle }
+                                        (groupChat || sentAsChat) && firstInRun -> telegram.senderName(message)
+                                        else -> null
+                                    },
+                                    senderColorId = replyOrigin?.let(::originColorId),
+                                    senderTag = if (groupChat && !isReplies && firstInRun && !message.isOutgoing) telegram.senderTag(chat, message) else null,
+                                    onSender = if (replyOrigin != null) {
+                                        if (replyOrigin is TdApi.MessageOriginHiddenUser) null else ({ openOrigin(replyOrigin) })
+                                    } else {
+                                        { openSender(message) }
+                                    },
                                     onTag = if (message.isOutgoing) null else ({ tag -> TagDialogs.info = TagInfo(chat, telegram.senderName(message), tag.text, tag.rank) }),
                                     settings = settings,
                                     status = if (message.isOutgoing && !chat.isChannel) telegram.status(chat, message) else null,
@@ -1609,6 +1631,7 @@ fun MessageBubble(
     senderTag: SenderTag? = null,
     onTag: ((SenderTag) -> Unit)? = null,
     onSender: (() -> Unit)? = null,
+    senderColorId: Long? = null,
 ) {
     val seconds = settings.messageSeconds.value
     remember(message.chatId, message.id) { ReactionMemory.note(message) }
@@ -1641,11 +1664,11 @@ fun MessageBubble(
     }
     val bigEmoji = remember(message.text, message.entities, content) { bigCustomEmoji(message) }
     if (telegram != null && bigEmoji != null) {
-        BareMessage(message, telegram, settings, status, seconds, quote, modifier, onReact) { BigEmojiRow(bigEmoji) }
+        BareMessage(message, telegram, settings, status, seconds, quote, modifier, onReact, footer = footer) { BigEmojiRow(bigEmoji) }
         return
     }
     if (telegram != null && isBareContent(content)) {
-        BareMessage(message, telegram, settings, status, seconds, quote, modifier, onReact)
+        BareMessage(message, telegram, settings, status, seconds, quote, modifier, onReact, footer = footer)
         return
     }
     val colors = MaterialTheme.colorScheme
@@ -1704,7 +1727,7 @@ fun MessageBubble(
                             EmojiText(
                                 senderName,
                                 style = MaterialTheme.typography.labelLarge,
-                                color = senderColor(message.senderUserId.takeIf { it != 0L } ?: message.senderChatId),
+                                color = senderColor(senderColorId ?: message.senderUserId.takeIf { it != 0L } ?: message.senderChatId),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f, fill = false).then(if (onSender != null) Modifier.clip(RoundedCornerShape(6.dp)).clickable(onClick = onSender).pointerHoverIcon(androidx.compose.ui.input.pointer.PointerIcon.Hand) else Modifier).streamerBlur(clickable = false),
@@ -1938,6 +1961,7 @@ private fun BareMessage(
     quote: (@Composable () -> Unit)?,
     modifier: Modifier,
     onReact: ((String) -> Unit)?,
+    footer: (@Composable () -> Unit)? = null,
     body: @Composable () -> Unit = { BareContent(message, telegram) },
 ) {
     remember(message.chatId, message.id) { ReactionMemory.note(message) }
@@ -1983,8 +2007,16 @@ private fun BareMessage(
                     }
                 }
             }
-            if (quote == null) {
+            if (quote == null && footer == null) {
                 sticker()
+            } else if (quote == null) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    sticker()
+                    Surface(
+                        shape = RoundedCornerShape(BareQuoteCorner),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) { footer?.invoke() }
+                }
             } else {
                 val side: @Composable () -> Unit = {
                     Surface(
@@ -1992,7 +2024,10 @@ private fun BareMessage(
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier.widthIn(min = QuoteMinWidth, max = BareQuoteWidth),
                     ) {
-                        Box(Modifier.padding(4.dp)) { quote() }
+                        Column(Modifier.padding(4.dp)) {
+                            quote()
+                            footer?.invoke()
+                        }
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
@@ -2419,12 +2454,12 @@ private const val SpoilerRevealMs = 350
 internal val SenderAvatarSlot = 42.dp
 private val SenderAvatarSize = 34.dp
 
-private fun messageGroupStarts(list: List<UiMessage>): BooleanArray {
+private fun messageGroupStarts(list: List<UiMessage>, isReplies: Boolean = false): BooleanArray {
     val starts = BooleanArray(list.size)
     var count = 0
     for (i in list.indices.reversed()) {
         val older = list.getOrNull(i + 1)
-        val joins = sameSender(older, list[i]) && older != null && list[i].date - older.date <= GroupWindowSeconds && count < GroupLimit
+        val joins = sameSender(older, list[i], isReplies) && older != null && list[i].date - older.date <= GroupWindowSeconds && count < GroupLimit
         starts[i] = !joins
         count = if (joins) count + 1 else 1
     }
@@ -2436,10 +2471,59 @@ private const val GroupLimit = 100
 private val GroupInnerGap = 2.dp
 private val GroupOuterGap = 6.dp
 
-internal fun sameSender(other: UiMessage?, message: UiMessage): Boolean =
-    other != null && !other.service && other.isOutgoing == message.isOutgoing &&
-        other.senderUserId == message.senderUserId && other.senderChatId == message.senderChatId &&
-        sameDay(other.date, message.date)
+private fun originKey(origin: TdApi.MessageOrigin?): Any? = when (origin) {
+    is TdApi.MessageOriginUser -> origin.senderUserId
+    is TdApi.MessageOriginChat -> origin.senderChatId
+    is TdApi.MessageOriginChannel -> origin.chatId
+    is TdApi.MessageOriginHiddenUser -> origin.senderName
+    else -> null
+}
+
+private fun originColorId(origin: TdApi.MessageOrigin): Long = when (origin) {
+    is TdApi.MessageOriginUser -> origin.senderUserId
+    is TdApi.MessageOriginChat -> origin.senderChatId
+    is TdApi.MessageOriginChannel -> origin.chatId
+    is TdApi.MessageOriginHiddenUser -> origin.senderName.hashCode().toLong()
+    else -> 0L
+}
+
+internal fun sameSender(other: UiMessage?, message: UiMessage, isReplies: Boolean = false): Boolean {
+    if (other == null || other.service || other.isOutgoing != message.isOutgoing || !sameDay(other.date, message.date)) return false
+    if (isReplies && !message.isOutgoing && (other.forwardOrigin != null || message.forwardOrigin != null)) {
+        val otherKey = originKey(other.forwardOrigin)
+        return otherKey != null && otherKey == originKey(message.forwardOrigin)
+    }
+    return other.senderUserId == message.senderUserId && other.senderChatId == message.senderChatId
+}
+
+@Composable
+private fun OriginAvatar(origin: TdApi.MessageOrigin, telegram: Telegram, settings: AppSettings, onClick: (() -> Unit)?) {
+    when (origin) {
+        is TdApi.MessageOriginUser -> {
+            val name = telegram.userName(origin.senderUserId).ifBlank { DeletedAccountTitle }
+            val photo = telegram.users[origin.senderUserId]?.profilePhoto?.small
+            val local = com.pixelgram.desktop.core.LocalPhotos.get(origin.senderUserId)?.takeIf { java.io.File(it).isFile }
+            com.pixelgram.desktop.ui.components.Avatar(name, photo, telegram, settings, SenderAvatarSize, kind = com.pixelgram.desktop.core.AvatarKind.Private, onClick = onClick, localPath = local)
+        }
+        is TdApi.MessageOriginChat -> {
+            LaunchedEffect(origin.senderChatId) { if (telegram.chats[origin.senderChatId] == null) telegram.loadChat(origin.senderChatId) }
+            val chat = telegram.chats[origin.senderChatId]
+            val name = chat?.let(telegram::chatTitle).orEmpty()
+            com.pixelgram.desktop.ui.components.Avatar(name, chat?.photo, telegram, settings, SenderAvatarSize, kind = com.pixelgram.desktop.core.AvatarKind.Group, onClick = onClick)
+        }
+        is TdApi.MessageOriginChannel -> {
+            LaunchedEffect(origin.chatId) { if (telegram.chats[origin.chatId] == null) telegram.loadChat(origin.chatId) }
+            val chat = telegram.chats[origin.chatId]
+            val name = chat?.let(telegram::chatTitle).orEmpty()
+            com.pixelgram.desktop.ui.components.Avatar(name, chat?.photo, telegram, settings, SenderAvatarSize, kind = com.pixelgram.desktop.core.AvatarKind.Channel, onClick = onClick)
+        }
+        is TdApi.MessageOriginHiddenUser -> {
+            val name = origin.senderName.ifBlank { DeletedAccountTitle }
+            com.pixelgram.desktop.ui.components.Avatar(name, null, telegram, settings, SenderAvatarSize, kind = com.pixelgram.desktop.core.AvatarKind.Private, onClick = null)
+        }
+        else -> Unit
+    }
+}
 
 @Composable
 fun senderColor(id: Long): Color {
@@ -3676,18 +3760,23 @@ private fun RepliesQuote(telegram: Telegram, message: UiMessage, onClick: () -> 
     val tint = colors.primary
     val chatId = message.crossReplyChatId
     val id = message.crossReplyId
+    LaunchedEffect(chatId) {
+        if (chatId != 0L && telegram.chats[chatId] == null) telegram.loadChat(chatId)
+    }
     val original = telegram.replyPreview(chatId, id)
     val gone = original == null && telegram.replyDeleted(chatId, id)
     val preview = original ?: message.crossReplyPreview
-    val title = telegram.chats[chatId]?.title.orEmpty()
+    val title = telegram.chats[chatId]?.let(telegram::chatTitle).orEmpty()
     val name = when {
         gone -> com.pixelgram.desktop.core.tr("Deleted message")
-        preview != null -> telegram.senderName(preview).ifBlank { telegram.me?.fullName().orEmpty() }
+        original != null -> telegram.senderName(original).ifBlank { telegram.me?.fullName().orEmpty() }
+        preview != null -> preview.forwardOrigin?.let(telegram::forwardName)?.ifBlank { null }
+            ?: telegram.senderName(preview).ifBlank { telegram.me?.fullName().orEmpty() }
         else -> telegram.me?.fullName().orEmpty()
     }.ifBlank { com.pixelgram.desktop.core.tr("You") }
     val snippet = if (gone) "" else {
         preview?.text?.takeIf { it.isNotEmpty() }
-            ?: if (preview?.photo != null) "Photo" else preview?.let { contentText(it.content) }?.ifBlank { null }
+            ?: if (preview?.photo != null) com.pixelgram.desktop.core.tr("Photo") else preview?.let { contentText(it.content) }?.ifBlank { null }
             ?: "…"
     }
     Surface(
