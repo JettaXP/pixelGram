@@ -336,22 +336,33 @@ private fun ChatViewContent(
     }
     val newest = messages.firstOrNull()?.key
     val newestId = messages.firstOrNull()?.id ?: 0L
+    val newestAlbumCount = shown.firstOrNull()?.album?.size ?: 0
     val seenNewest = remember(chat.id) { arrayOf(newest) }
     val seenNewestId = remember(chat.id) { longArrayOf(newestId) }
-    if (newest != seenNewest[0]) {
+    val seenAlbumCount = remember(chat.id) { intArrayOf(newestAlbumCount) }
+    val wasAtBottom = remember(chat.id) { booleanArrayOf(true) }
+    androidx.compose.runtime.SideEffect {
+        wasAtBottom[0] = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset < StickToBottomPx
+    }
+    LaunchedEffect(chat.id, newest, newestAlbumCount) {
+        val prevNewest = seenNewest[0]
+        val prevId = seenNewestId[0]
+        val prevAlbum = seenAlbumCount[0]
+        if (newest == prevNewest && newestAlbumCount == prevAlbum) return@LaunchedEffect
+        val albumChangedOnly = newest == prevNewest
         seenNewest[0] = newest
-        val newer = newestId >= seenNewestId[0] && !jumping
         seenNewestId[0] = newestId
+        seenAlbumCount[0] = newestAlbumCount
+        if (jumping || (prevNewest == null && unreadDivider && !unreadHandled)) return@LaunchedEffect
+        val newer = newestId >= prevId || albumChangedOnly
         val own = newer && messages.firstOrNull()?.let { it.isOutgoing && !it.service } == true
-        if (own && listState.firstVisibleItemIndex > 0) {
-            scope.launch {
-                if (listState.firstVisibleItemIndex > JumpCloserItems) listState.scrollToItem(JumpLandingItem)
-                listState.animateScrollToItem(0)
-            }
-        } else if (!unreadDivider || unreadHandled) {
-            if (own || newer && listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset < StickToBottomPx) {
-                listState.requestScrollToItem(0)
-            }
+        if (!own && (!newer || !wasAtBottom[0] || (unreadDivider && !unreadHandled))) return@LaunchedEffect
+        withFrameNanos { }
+        if (own && listState.firstVisibleItemIndex > JumpCloserItems) listState.scrollToItem(JumpLandingItem)
+        if (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0) {
+            listState.animateScrollToItem(0)
+        } else {
+            listState.scrollToItem(0)
         }
     }
     val attachments = remember(chat.id) { DraftAttachments.list(chat.id) }
@@ -1445,10 +1456,14 @@ private fun ChatViewContent(
                         telegram.sendText(chat.id, text, replyId, entities, how.silent, how.schedule)
                     }
                 }
+                val scheduled = sendWith?.schedule != null
                 sendWith = null
                 if (edited == null) PendingForward.send(telegram, chat.id)
-                if (listState.firstVisibleItemIndex > 0) {
-                    scope.launch { listState.animateScrollToItem(0) }
+                if (edited == null && !scheduled && (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)) {
+                    scope.launch {
+                        if (listState.firstVisibleItemIndex > JumpCloserItems) listState.scrollToItem(JumpLandingItem)
+                        listState.animateScrollToItem(0)
+                    }
                 }
             },
         )
