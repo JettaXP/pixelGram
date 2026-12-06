@@ -299,41 +299,39 @@ private fun ChatViewContent(
     val openMarker = remember(chat.id, openTopic, openRevision) {
         if (telegram.isForum(chat) && openTopic == null) 0L else telegram.readMarker(chat.id)
     }
-    var unreadHandled by remember(chat.id, openTopic) { mutableStateOf(false) }
+    var unreadHandled by remember(chat.id, openTopic, openRevision) { mutableStateOf(false) }
     val unreadDivider = openUnread > 0 && openMarker > 0L
-    val unreadPillAt = if (unreadDivider) shown.indexOfFirst { it.id > openMarker && !it.isOutgoing } else -1
+    val unreadPillAt = if (unreadDivider) shown.indexOfLast { isUnreadMessage(it, openMarker) } else -1
     val unreadBelow by remember(chat.id, openTopic, openRevision) {
         derivedStateOf {
             if (!unreadDivider) 0
             else {
                 val first = listState.firstVisibleItemIndex
-                (0 until first).count { i -> shown.getOrNull(i)?.let { it.id > openMarker && !it.isOutgoing } == true }
+                (0 until first).sumOf { i -> shown.getOrNull(i)?.let { unreadCountIn(it, openMarker) } ?: 0 }
             }
         }
     }
     LaunchedEffect(chat.id, openTopic, openRevision, shown.size, jumping) {
         if (unreadHandled || !unreadDivider || shown.isEmpty() || jumping) return@LaunchedEffect
-        val unreadAt = shown.indexOfFirst { it.id > openMarker && !it.isOutgoing }
-        if (unreadAt < 0) {
-            unreadHandled = true
-        } else if (shown.last().id > openMarker) {
+        if (shown.last().id > openMarker) {
             unreadHandled = true
             jumping = true
-            telegram.jumpToMessage(chat.id, openMarker) {
+            telegram.jumpToUnread(chat.id, openMarker) {
                 scope.launch {
                     try {
                         withFrameNanos { }
-                        val at = shown.indexOfFirst { it.id > openMarker && !it.isOutgoing }
-                        if (at >= 0) listState.scrollToItem(at)
+                        val at = shown.indexOfLast { isUnreadMessage(it, openMarker) }
+                        if (at >= 0) scrollToUnreadAnchor(listState, at)
                     } finally {
                         jumping = false
                     }
                 }
             }
-        } else {
-            unreadHandled = true
-            listState.scrollToItem(unreadAt)
+            return@LaunchedEffect
         }
+        val unreadAt = shown.indexOfLast { isUnreadMessage(it, openMarker) }
+        unreadHandled = true
+        if (unreadAt >= 0) scrollToUnreadAnchor(listState, unreadAt)
     }
     val newest = messages.firstOrNull()?.key
     val newestId = messages.firstOrNull()?.id ?: 0L
@@ -349,7 +347,7 @@ private fun ChatViewContent(
                 if (listState.firstVisibleItemIndex > JumpCloserItems) listState.scrollToItem(JumpLandingItem)
                 listState.animateScrollToItem(0)
             }
-        } else if (!unreadHandled || !unreadDivider) {
+        } else if (!unreadDivider || unreadHandled) {
             if (own || newer && listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset < StickToBottomPx) {
                 listState.requestScrollToItem(0)
             }
@@ -1179,12 +1177,20 @@ private fun ChatViewContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
             ) {
-                LaunchedEffect(chat.id, listState) {
-                    androidx.compose.runtime.snapshotFlow { listState.layoutInfo.visibleItemsInfo.mapNotNull { (it.key as? Long)?.let { key -> shown.firstOrNull { m -> m.key == key }?.id } } }
-                        .collect { ids ->
-                            kotlinx.coroutines.delay(SeenDelayMs)
-                            telegram.sawMessages(chat.id, ids)
+                val focus = telegram.windowFocusState
+                LaunchedEffect(chat.id, listState, focus, jumping, unreadHandled) {
+                    if (!focus || jumping || (unreadDivider && !unreadHandled)) return@LaunchedEffect
+                    androidx.compose.runtime.snapshotFlow {
+                        listState.layoutInfo.visibleItemsInfo.flatMap { item ->
+                            val key = item.key as? Long ?: return@flatMap emptyList()
+                            val msg = shown.firstOrNull { m -> m.key == key } ?: return@flatMap emptyList()
+                            if (msg.album.isNotEmpty()) msg.album.map { it.id } else listOf(msg.id)
                         }
+                    }.collect { ids ->
+                        if (ids.isEmpty()) return@collect
+                        kotlinx.coroutines.delay(SeenDelayMs)
+                        telegram.sawMessages(chat.id, ids)
+                    }
                 }
                 val live = telegram.liveReactions[chat.id]?.size ?: 0
                 UnreadJumpButton(
@@ -2565,6 +2571,45 @@ private fun Modifier.wideSlot(progress: () -> Float): Modifier = graphicsLayer {
 private val WideChatWidth = 700.dp
 private val MessageEntranceShift = 14.dp
 private const val MessageEntranceMs = 220
+
+private fun messageMaxId(message: UiMessage): Long =
+    if (message.album.isEmpty()) message.id else maxOf(message.id, message.album.maxOf { it.id })
+
+private fun isUnreadMessage(message: UiMessage, marker: Long): Boolean =
+    !message.isOutgoing && messageMaxId(message) > marker
+
+private fun unreadCountIn(message: UiMessage, marker: Long): Int =
+    if (message.album.isEmpty()) {
+        if (!message.isOutgoing && message.id > marker) 1 else 0
+    } else {
+        message.album.count { !it.isOutgoing && it.id > marker }
+    }
+
+private suspend fun scrollToUnreadAnchor(listState: LazyListState, index: Int) {
+    if (index <= 0) {
+        listState.scrollToItem(0)
+        return
+    }
+    withFrameNanos { }
+    val before = listState.layoutInfo
+    val visible = before.visibleItemsInfo.firstOrNull { it.index == index }
+    if (visible != null) {
+        val start = before.viewportStartOffset + before.beforeContentPadding
+        val end = before.viewportEndOffset - before.afterContentPadding
+        if (visible.offset >= start && visible.offset + visible.size <= end) return
+    }
+    listState.scrollToItem(index)
+    withFrameNanos { }
+    val info = listState.layoutInfo
+    val item = info.visibleItemsInfo.firstOrNull { it.index == index } ?: return
+    val start = info.viewportStartOffset + info.beforeContentPadding
+    val end = info.viewportEndOffset - info.afterContentPadding
+    val viewport = end - start
+    val targetTop = start + minOf(viewport / 4, maxOf(0, (viewport - item.size) / 2))
+    val shift = item.offset - targetTop
+    val delta = if (info.reverseLayout) -shift.toFloat() else shift.toFloat()
+    if (delta != 0f) listState.scrollBy(delta)
+}
 
 private suspend fun revealMessage(listState: LazyListState, index: Int) {
     fun fit(): Float? {

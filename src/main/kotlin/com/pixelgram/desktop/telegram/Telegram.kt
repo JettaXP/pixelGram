@@ -1378,9 +1378,6 @@ class Telegram(
                         list.add(0, update.message.toUi().copy(fresh = true))
                     }
                 }
-                if (update.message.chatId in openChats && windowFocused && !update.message.isOutgoing) {
-                    markRead(update.message.chatId, listOf(update.message.id))
-                }
                 if (shouldNotify(update.message)) {
                     Notifications.onMessage?.invoke(this, update.message)
                 }
@@ -1690,18 +1687,14 @@ class Telegram(
         private set
     private val openChats = HashMap<Long, Int>()
 
+    var windowFocusState by mutableStateOf(true)
+        private set
+
     var windowFocused = true
         set(value) {
-            if (value && !field) readOpenChat()
             field = value
+            windowFocusState = value
         }
-
-    private fun readOpenChat() = openChats.keys.forEach(::readChat)
-
-    private fun readChat(chatId: Long) {
-        val ids = messages(chatId).take(50).filter { !it.isOutgoing }.map { it.id }
-        if (ids.isNotEmpty()) markRead(chatId, ids)
-    }
 
     private var synced = System.getProperty("pixelgram.demo") == "true"
 
@@ -1973,8 +1966,8 @@ class Telegram(
         topicNames[chatId] = name
         if (unread >= 0) topicUnread[chatId to topicId] = unread
         if (marker > 0L) topicReadInbox[chatId to topicId] = marker
-        topicOpenVersion[chatId] = (topicOpenVersion[chatId] ?: 0) + 1
         if (chatTopics[chatId] == topicId && messages(chatId).isNotEmpty()) return
+        topicOpenVersion[chatId] = (topicOpenVersion[chatId] ?: 0) + 1
         chatTopics[chatId] = topicId
         detached[chatId] = false
         resetHistory(chatId)
@@ -2400,8 +2393,17 @@ class Telegram(
         openChats[chatId] = (openChats[chatId] ?: 0) + 1
         send(TdApi.OpenChat().apply { this.chatId = chatId })
         val list = messages(chatId)
-        val waitsForTopic = chats[chatId]?.let(::isForum) == true && chatTopics[chatId] == null
-        if (list.isEmpty() && !waitsForTopic) loadMoreMessages(chatId) else if (list.isNotEmpty() && windowFocused) readChat(chatId)
+        val chat = chats[chatId]
+        val waitsForTopic = chat?.let(::isForum) == true && chatTopics[chatId] == null
+        if (waitsForTopic) return
+        val latestId = chat?.lastMessage?.id ?: 0L
+        val cachedNewestId = list.firstOrNull()?.id ?: 0L
+        if (list.isEmpty()) {
+            loadMoreMessages(chatId)
+        } else if (detached[chatId] != true && latestId > cachedNewestId) {
+            resetHistory(chatId)
+            loadMoreMessages(chatId)
+        }
     }
 
     fun closeChat(chatId: Long) {
@@ -2438,9 +2440,6 @@ class Telegram(
                 .sortedByDescending { it.id }
                 .map { it.toUi() }
             list.addAll(loaded)
-            if (loaded.isNotEmpty()) {
-                markRead(chatId, loaded.map { it.id })
-            }
             onLoaded(loaded.size)
         }
     }
@@ -2561,10 +2560,13 @@ class Telegram(
     val liveReactions = androidx.compose.runtime.snapshots.SnapshotStateMap<Long, androidx.compose.runtime.snapshots.SnapshotStateList<Long>>()
 
     fun sawMessages(chatId: Long, ids: List<Long>) {
-        if (ids.isEmpty()) return
+        if (ids.isEmpty() || !windowFocused) return
         liveReactions[chatId]?.let { list -> if (list.any { it in ids }) list.removeAll { it in ids } }
         val chat = chats[chatId] ?: return
-        if (chat.unreadReactions > 0 || chat.unreadMentions > 0) markRead(chatId, ids)
+        val topicUnreadCount = chatTopics[chatId]?.let { topicUnread[chatId to it] ?: 0 } ?: 0
+        if (chat.unreadCount > 0 || topicUnreadCount > 0 || chat.unreadReactions > 0 || chat.unreadMentions > 0 || chat.markedUnread) {
+            markRead(chatId, ids)
+        }
     }
 
     fun takeLiveReaction(chatId: Long): Long? = liveReactions[chatId]?.removeLastOrNull()
@@ -2633,16 +2635,18 @@ class Telegram(
 
     val detached = mutableStateMapOf<Long, Boolean>()
 
-    fun jumpToStart(chatId: Long, done: () -> Unit) = loadAround(chatId, 1, -(JumpPageSize - 1), done)
+    fun jumpToStart(chatId: Long, done: () -> Unit) = loadAround(chatId, 1, -(JumpPageSize - 1), false, done)
 
-    fun jumpToMessage(chatId: Long, messageId: Long, done: () -> Unit) = loadAround(chatId, messageId, -(JumpPageSize / 2), done)
+    fun jumpToMessage(chatId: Long, messageId: Long, done: () -> Unit) = loadAround(chatId, messageId, -(JumpPageSize / 2), false, done)
 
-    private fun loadAround(chatId: Long, fromId: Long, offset: Int, done: () -> Unit) {
+    fun jumpToUnread(chatId: Long, markerId: Long, done: () -> Unit) = loadAround(chatId, markerId, -(JumpPageSize / 2), true, done)
+
+    private fun loadAround(chatId: Long, fromId: Long, offset: Int, allowMissingAnchor: Boolean = false, done: () -> Unit) {
         val requested = generation(chatId)
         val collected = LinkedHashMap<Long, TdApi.Message>()
         fun finish() {
             if (collected.isEmpty() || requested != generation(chatId)) return done()
-            if (fromId > 1 && collected[fromId] == null) return done()
+            if (fromId > 1 && collected[fromId] == null && !(allowMissingAnchor && collected.values.any { it.id > fromId })) return done()
             resetHistory(chatId)
             messages(chatId).addAll(collected.values.sortedByDescending { it.id }.map { it.toUi() })
             detached[chatId] = true
