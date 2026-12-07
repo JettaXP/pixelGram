@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.56.12 Pixel Circle
+
+- Made the entire bottom "View in chat" footer bar in `@Replies` clickable across the full bubble width with a divider and rounded Material hover shape.
+- Fixed cross-chat and in-chat message jumps (from `@Replies` quote cards and "View in chat") landing nearby instead of centering on the target message, and prevented unread-divider auto-scroll from overriding an active message jump.
+- Added rounded Material hover highlight and larger vertical padding to the clickable chat header title row (such as "Saved Messages").
+
 ## 0.56.11 Pixel Circle
 
 - Fixed chat list not scrolling to the bottom when sending messages, media, stickers, voice/video notes, or comments (replaced in-composition `requestScrollToItem(0)` with post-layout `LaunchedEffect` scroll, handled `firstVisibleItemScrollOffset > 0`, returned detached history to latest on send, and added auto-scroll to post comments).
