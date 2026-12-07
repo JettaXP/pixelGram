@@ -612,7 +612,7 @@ class Telegram(
     )
 
     fun chatTitle(chat: ChatState): String = when {
-        isSavedMessages(chat.id) -> SavedMessagesTitle
+        isSavedMessages(chat.id) -> com.pixelgram.desktop.core.tr(SavedMessagesTitle)
         isRepliesChat(chat.id) -> com.pixelgram.desktop.core.tr("Replies")
         chat.privateUserId != 0L -> com.pixelgram.desktop.core.LocalNames.get(chat.privateUserId) ?: com.pixelgram.desktop.core.Tweaks.name(chat.title)
         else -> com.pixelgram.desktop.core.LocalNames.get(chat.id) ?: com.pixelgram.desktop.core.Tweaks.name(chat.title)
