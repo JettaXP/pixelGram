@@ -62,11 +62,13 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
@@ -282,7 +284,6 @@ private const val DisabledAlpha = 0.38f
 private const val ScaleStep = 5f
 
 private const val PixelPreferencesTitle = "pixelGram Preferences"
-private const val TitleDotsMs = 450L
 private const val HighlightHoldMs = 2_500L
 private val SettingsMenuWidth = 220.dp
 
@@ -410,44 +411,28 @@ fun SettingsScreen(
                     }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
-                    var titleDots by remember { mutableStateOf(false) }
-                    LaunchedEffect(inPreferences) {
-                        if (inPreferences) {
-                            titleDots = true
-                            kotlinx.coroutines.delay(TitleDotsMs)
-                            titleDots = false
-                        } else {
-                            titleDots = false
-                        }
-                    }
                     val titleFx = effects<Float>()
                     val titleSlide = MaterialTheme.motionScheme.fastSpatialSpec<IntOffset>()
                     AnimatedContent(
-                        targetState = when {
-                            !inPreferences -> "Settings"
-                            titleDots -> "•••"
-                            else -> PixelPreferencesTitle
-                        },
+                        targetState = if (inPreferences) PixelPreferencesTitle else "Settings",
                         transitionSpec = {
-                            val involved = targetState == "•••" || initialState == "•••"
-                            (if (involved) slideInHorizontally(titleSlide) { it / 10 } + fadeIn(titleFx) else fadeIn(titleFx)) togetherWith
-                                (if (involved) slideOutHorizontally(titleSlide) { -it / 10 } + fadeOut(titleFx) else fadeOut(titleFx))
+                            val forward = targetState == PixelPreferencesTitle
+                            (slideInHorizontally(titleSlide) { if (forward) it / 6 else -it / 6 } + fadeIn(titleFx)) togetherWith
+                                (slideOutHorizontally(titleSlide) { if (forward) -it / 6 else it / 6 } + fadeOut(titleFx))
                         },
                         contentAlignment = Alignment.CenterStart,
                         modifier = Modifier.weight(1f),
                     ) { title ->
-                        Text(
-                            title,
+                        com.pixelgram.desktop.ui.components.MarqueeText(
+                            com.pixelgram.desktop.core.tr(title),
                             style = MaterialTheme.typography.titleLarge,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                     AnimatedVisibility(
                         visible = !inPreferences,
-                        enter = fadeIn(effects()) + scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()),
-                        exit = fadeOut(effects()) + scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
+                        enter = expandHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeIn(effects()) + scaleIn(MaterialTheme.motionScheme.fastSpatialSpec()),
+                        exit = shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeOut(effects()) + scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
                     ) {
                       Row {
                         IconButton(onClick = {

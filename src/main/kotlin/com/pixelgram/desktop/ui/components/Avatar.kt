@@ -175,7 +175,7 @@ fun ChatAvatar(
     ) {
         Icon(
             if (replies) Icons.AutoMirrored.Outlined.Reply else Icons.Filled.Bookmark,
-            contentDescription = if (replies) "Replies" else SavedMessagesTitle,
+            contentDescription = com.pixelgram.desktop.core.tr(if (replies) "Replies" else SavedMessagesTitle),
             tint = colors.onPrimary,
             modifier = Modifier.size(size * 0.5f),
         )
