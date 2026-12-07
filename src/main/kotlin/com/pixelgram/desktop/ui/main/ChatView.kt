@@ -131,6 +131,7 @@ import com.pixelgram.desktop.ui.icons.automirrored.filled.Send
 import com.pixelgram.desktop.ui.icons.outlined.AttachFile
 import com.pixelgram.desktop.ui.icons.outlined.EmojiEmotions
 import com.pixelgram.desktop.ui.components.expressive.FilledIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.pixelgram.desktop.ui.components.expressive.IconButton
 import com.pixelgram.desktop.ui.components.expressive.IconToggleButton
@@ -300,7 +301,7 @@ private fun ChatViewContent(
     val openMarker = remember(chat.id, openTopic, openRevision) {
         if (telegram.isForum(chat) && openTopic == null) 0L else telegram.readMarker(chat.id)
     }
-    var unreadHandled by remember(chat.id, openTopic, openRevision) { mutableStateOf(false) }
+    var unreadHandled by remember(chat.id, openTopic, openRevision) { mutableStateOf(MessageSearch.jump?.first == chat.id) }
     val unreadDivider = openUnread > 0 && openMarker > 0L
     val unreadPillAt = if (unreadDivider) shown.indexOfLast { isUnreadMessage(it, openMarker) } else -1
     val unreadBelow by remember(chat.id, openTopic, openRevision) {
@@ -575,18 +576,19 @@ private fun ChatViewContent(
         val (jumpChat, jumpId) = MessageSearch.jump ?: return@LaunchedEffect
         if (jumpChat != chat.id) return@LaunchedEffect
         MessageSearch.jump = null
+        unreadHandled = true
         fun indexOf() = shown.indexOfFirst { it.id == jumpId || it.album.any { member -> member.id == jumpId } }
+        jumping = true
         try {
             if (indexOf() < 0) {
-                jumping = true
                 suspendCancellableCoroutine { continuation ->
                     telegram.jumpToMessage(chat.id, jumpId) { if (continuation.isActive) continuation.resume(Unit) }
                 }
-                withFrameNanos { }
+                repeat(2) { withFrameNanos { } }
             }
             val index = indexOf()
             if (index < 0) return@LaunchedEffect
-            revealMessage(listState, index)
+            revealMessage(listState, index) { indexOf() }
             highlight = jumpId to System.nanoTime()
         } finally {
             jumping = false
@@ -711,16 +713,16 @@ private fun ChatViewContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .onSizeChanged { headerWidth = it.width }
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(start = 8.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             AnimatedVisibility(
                 visible = onBack != null,
                 enter = expandHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()),
                 exit = shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()),
             ) {
-                IconButton(onClick = { onBack?.invoke() }) {
+                IconButton(onClick = { onBack?.invoke() }, modifier = Modifier.padding(start = 4.dp)) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                 }
             }
@@ -729,9 +731,10 @@ private fun ChatViewContent(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier
                     .weight(1f)
+                    .clip(RoundedCornerShape(16.dp))
                     .pointerHoverIcon(PointerIcon.Hand)
                     .clickable { if (telegram.isSavedMessages(chat.id)) savedHub = true else profileChat = chat }
-                    .padding(end = 8.dp),
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
             ) {
             ChatAvatar(chat, telegram, settings, size = 40.dp)
             Column(Modifier.weight(1f)) {
@@ -2030,6 +2033,7 @@ private fun BareMessage(
                     Surface(
                         shape = RoundedCornerShape(BareQuoteCorner),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.width(IntrinsicSize.Max).widthIn(min = QuoteMinWidth, max = BareQuoteWidth),
                     ) { footer?.invoke() }
                 }
             } else {
@@ -2710,29 +2714,57 @@ private suspend fun scrollToUnreadAnchor(listState: LazyListState, index: Int) {
     if (delta != 0f) listState.scrollBy(delta)
 }
 
-private suspend fun revealMessage(listState: LazyListState, index: Int) {
-    fun fit(): Float? {
+private suspend fun revealMessage(
+    listState: LazyListState,
+    initialIndex: Int,
+    resolveIndex: () -> Int = { initialIndex },
+) {
+    fun offsetToCenter(index: Int, comfortablyVisible: Boolean): Float? {
         val info = listState.layoutInfo
         val item = info.visibleItemsInfo.firstOrNull { it.index == index } ?: return null
         val start = info.viewportStartOffset + info.beforeContentPadding
         val end = info.viewportEndOffset - info.afterContentPadding
         val viewport = end - start
+        if (viewport <= 0) return 0f
         val top = item.offset
         val bottom = item.offset + item.size
-        if (top >= start && bottom <= end) return 0f
-        val shift = if (item.size <= viewport) top - (start + (viewport - item.size) / 2) else top - start
+        val margin = minOf(RevealEdgePaddingPx, viewport / 5)
+        if (comfortablyVisible && top >= start + margin && bottom <= end - margin) return 0f
+        val targetTop = if (item.size <= viewport) start + (viewport - item.size) / 2 else start
+        val shift = top - targetTop
         return if (info.reverseLayout) -shift.toFloat() else shift.toFloat()
     }
-    val visible = fit()
+    var index = resolveIndex().takeIf { it >= 0 } ?: return
+    repeat(3) {
+        if (listState.layoutInfo.totalItemsCount > index) return@repeat
+        withFrameNanos { }
+        index = resolveIndex().takeIf { it >= 0 } ?: return
+    }
+    val visible = offsetToCenter(index, comfortablyVisible = false)
     if (visible != null) {
-        if (visible != 0f) listState.animateScrollBy(visible, tween(RevealMs, easing = FastOutSlowInEasing))
+        val needed = offsetToCenter(index, comfortablyVisible = true)
+        if (needed != null && needed != 0f) {
+            listState.animateScrollBy(needed, tween(RevealMs, easing = FastOutSlowInEasing))
+        }
         return
     }
     listState.scrollToItem(index)
-    withFrameNanos { }
-    fit()?.takeIf { it != 0f }?.let { listState.scrollBy(it) }
+    repeat(3) {
+        withFrameNanos { }
+        val current = resolveIndex().takeIf { it >= 0 } ?: return
+        val delta = offsetToCenter(current, comfortablyVisible = false)
+        if (delta == null) {
+            listState.scrollToItem(current)
+        } else if (kotlin.math.abs(delta) > 1f) {
+            val moved = listState.scrollBy(delta)
+            if (kotlin.math.abs(moved) < 1f) return
+        } else {
+            return
+        }
+    }
 }
 
+private const val RevealEdgePaddingPx = 140
 private const val RevealMs = 260
 private const val JumpLandingItem = 6
 private const val WelcomeDelayMs = 700L
@@ -3847,19 +3879,27 @@ private val RepliesThumbSize = 42.dp
 @Composable
 private fun ViewInChatRow(onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier
-            .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
-            .pointerHoverIcon(PointerIcon.Hand)
-            .padding(vertical = 2.dp),
-    ) {
-        Icon(Icons.AutoMirrored.Outlined.Chat, contentDescription = null, tint = colors.primary, modifier = Modifier.size(14.dp))
-        Text(com.pixelgram.desktop.core.tr("View in chat"), style = MaterialTheme.typography.labelMedium, color = colors.primary)
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.primary, modifier = Modifier.size(14.dp))
+    Column(Modifier.fillMaxWidth()) {
+        HorizontalDivider(
+            modifier = Modifier.padding(horizontal = 10.dp),
+            color = colors.outlineVariant.copy(alpha = 0.45f),
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 4.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(onClick = onClick)
+                .pointerHoverIcon(PointerIcon.Hand)
+                .padding(horizontal = 8.dp, vertical = 7.dp),
+        ) {
+            Icon(Icons.AutoMirrored.Outlined.Chat, contentDescription = null, tint = colors.primary, modifier = Modifier.size(16.dp))
+            Text(com.pixelgram.desktop.core.tr("View in chat"), style = MaterialTheme.typography.labelLarge, color = colors.primary)
+            Spacer(Modifier.weight(1f))
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
+        }
     }
 }
 
