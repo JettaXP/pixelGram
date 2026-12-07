@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.56.13 Pixel Circle
+
+- Localized the "Saved Messages" chat title via `I18n.tr` in `Telegram.chatTitle` (using existing translations such as "Избранное") and avatar accessibility label.
+- Removed the intermediate "•••" placeholder in the pixelGram Preferences header, shrunk transitioning action buttons cleanly, and used smooth marquee title rendering so long localized titles animate directly without truncation dots.
+
 ## 0.56.12 Pixel Circle
 
 - Made the entire bottom "View in chat" footer bar in `@Replies` clickable across the full bubble width with a divider and rounded Material hover shape.
