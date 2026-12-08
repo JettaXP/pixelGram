@@ -1280,6 +1280,12 @@ class Telegram(
             is TdApi.UpdateForumTopic -> {
                 topicsVersion[update.chatId] = (topicsVersion[update.chatId] ?: 0) + 1
                 topicReadInbox[update.chatId to update.forumTopicId] = update.lastReadInboxMessageId
+                if (chatTopics[update.chatId] == update.forumTopicId) {
+                    val newestTopicMsg = messages[update.chatId]?.firstOrNull()?.id ?: 0L
+                    if (newestTopicMsg in 1L..update.lastReadInboxMessageId) {
+                        topicUnread[update.chatId to update.forumTopicId] = 0
+                    }
+                }
             }
             is TdApi.UpdateForumTopicInfo -> topicsVersion[update.info.chatId] = (topicsVersion[update.info.chatId] ?: 0) + 1
             is TdApi.UpdateSavedMessagesTopic -> savedTopics[update.topic.id] = update.topic
@@ -1395,6 +1401,11 @@ class Telegram(
                     if (list.none { it.id == update.message.id }) {
                         list.add(0, update.message.toUi().copy(fresh = true))
                     }
+                }
+                val forumTopicId = (update.message.topicId as? TdApi.MessageTopicForum)?.forumTopicId
+                if (!update.message.isOutgoing && forumTopicId != null) {
+                    val key = update.message.chatId to forumTopicId
+                    topicUnread[key] = (topicUnread[key] ?: 0) + 1
                 }
                 if (shouldNotify(update.message)) {
                     Notifications.onMessage?.invoke(this, update.message)
@@ -1980,12 +1991,22 @@ class Telegram(
         return topicUnread[chatId to topic] ?: 0
     }
 
-    fun selectTopic(chatId: Long, topicId: Int, name: String, unread: Int = -1, marker: Long = 0L) {
+    fun syncTopics(chatId: Long, list: List<TdApi.ForumTopic>) {
+        list.forEach { topic ->
+            val key = chatId to topic.info.forumTopicId
+            topicUnread[key] = topic.unreadCount
+            if (topic.lastReadInboxMessageId > 0L) topicReadInbox[key] = topic.lastReadInboxMessageId
+        }
+    }
+
+    fun selectTopic(chatId: Long, topicId: Int, name: String, unread: Int = -1, marker: Long = 0L, reopen: Boolean = false) {
         topicNames[chatId] = name
         if (unread >= 0) topicUnread[chatId to topicId] = unread
         if (marker > 0L) topicReadInbox[chatId to topicId] = marker
-        if (chatTopics[chatId] == topicId && messages(chatId).isNotEmpty()) return
+        val same = chatTopics[chatId] == topicId && messages(chatId).isNotEmpty()
+        if (same && !reopen) return
         topicOpenVersion[chatId] = (topicOpenVersion[chatId] ?: 0) + 1
+        if (same) return
         chatTopics[chatId] = topicId
         detached[chatId] = false
         resetHistory(chatId)
@@ -2581,9 +2602,17 @@ class Telegram(
         if (ids.isEmpty() || !windowFocused) return
         liveReactions[chatId]?.let { list -> if (list.any { it in ids }) list.removeAll { it in ids } }
         val chat = chats[chatId] ?: return
-        val topicUnreadCount = chatTopics[chatId]?.let { topicUnread[chatId to it] ?: 0 } ?: 0
-        if (chat.unreadCount > 0 || topicUnreadCount > 0 || chat.unreadReactions > 0 || chat.unreadMentions > 0 || chat.markedUnread) {
+        val topicId = if (isForum(chat)) chatTopics[chatId] else null
+        val topicUnreadCount = topicId?.let { topicUnread[chatId to it] ?: 0 } ?: 0
+        val marker = readMarker(chatId)
+        val hasUnreadVisible = marker > 0L && ids.any { id ->
+            id > marker && messages[chatId]?.firstOrNull { it.id == id || it.album.any { m -> m.id == id } }?.isOutgoing == false
+        }
+        if (chat.unreadCount > 0 || topicUnreadCount > 0 || hasUnreadVisible || chat.unreadReactions > 0 || chat.unreadMentions > 0 || chat.markedUnread) {
             markRead(chatId, ids)
+            if (topicId != null && chat.unreadReactions > 0) {
+                send(TdApi.ReadAllForumTopicReactions(chatId, topicId))
+            }
         }
     }
 
@@ -2591,7 +2620,13 @@ class Telegram(
 
     fun readAllReactions(chat: ChatState) {
         liveReactions.remove(chat.id)
-        send(TdApi.ReadAllChatReactions(chat.id))
+        if (isForum(chat)) {
+            forumTopics(chat.id) { topics ->
+                topics.forEach { topic -> send(TdApi.ReadAllForumTopicReactions(chat.id, topic.info.forumTopicId)) }
+            }
+        } else {
+            send(TdApi.ReadAllChatReactions(chat.id))
+        }
         chat.unreadReactions = 0
     }
 
@@ -2742,17 +2777,45 @@ class Telegram(
     }
 
     fun markChatRead(chat: ChatState) {
+        if (isForum(chat)) {
+            forumTopics(chat.id) { topics ->
+                val targets = topics.filter { it.lastMessage != null && (it.unreadCount > 0 || it.unreadMentionCount > 0 || it.unreadReactionCount > 0) }
+                targets.forEach { topic ->
+                    val lastId = topic.lastMessage?.id ?: return@forEach
+                    send(TdApi.ViewMessages().apply {
+                        this.chatId = chat.id
+                        messageIds = longArrayOf(lastId)
+                        source = TdApi.MessageSourceForumTopicHistory()
+                        forceRead = true
+                    }) { result ->
+                        if (result is TdApi.Error) AppLog.write("Forum markChatRead failed ${result.code}: ${result.message}")
+                    }
+                    if (topic.unreadMentionCount > 0) send(TdApi.ReadAllForumTopicMentions(chat.id, topic.info.forumTopicId))
+                    if (topic.unreadReactionCount > 0) send(TdApi.ReadAllForumTopicReactions(chat.id, topic.info.forumTopicId))
+                }
+                if (targets.isEmpty()) {
+                    chat.lastMessage?.id?.let { last -> markRead(chat.id, listOf(last)) }
+                }
+            }
+            if (chat.markedUnread) send(TdApi.ToggleChatIsMarkedAsUnread(chat.id, false))
+            return
+        }
         val last = chat.lastMessage?.id ?: return
         markRead(chat.id, listOf(last))
         if (chat.markedUnread) send(TdApi.ToggleChatIsMarkedAsUnread(chat.id, false))
     }
 
     private fun markRead(chatId: Long, ids: List<Long>) {
+        if (ids.isEmpty()) return
+        val forumTopic = chats[chatId]?.let(::isForum) == true && chatTopics[chatId] != null
         send(TdApi.ViewMessages().apply {
             this.chatId = chatId
             messageIds = ids.toLongArray()
+            source = if (forumTopic) TdApi.MessageSourceForumTopicHistory() else TdApi.MessageSourceChatHistory()
             forceRead = true
-        })
+        }) { result ->
+            if (result is TdApi.Error) AppLog.write("ViewMessages failed ${result.code}: ${result.message}")
+        }
     }
 
     fun canDeleteByDate(chat: ChatState): Boolean = chat.privateUserId != 0L && !isSecret(chat) || chat.isGroup && chat.supergroupId == 0L
