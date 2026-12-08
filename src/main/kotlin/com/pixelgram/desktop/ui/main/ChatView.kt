@@ -56,6 +56,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.AnimatedContent
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.geometry.CornerRadius
@@ -311,6 +312,11 @@ private fun ChatViewContent(
                 val first = listState.firstVisibleItemIndex
                 (0 until first).sumOf { i -> shown.getOrNull(i)?.let { unreadCountIn(it, openMarker) } ?: 0 }
             }
+        }
+    }
+    LaunchedEffect(chat.id, openTopic, openRevision) {
+        if (openTopic != null && !unreadDivider && MessageSearch.jump?.first != chat.id) {
+            listState.scrollToItem(0)
         }
     }
     LaunchedEffect(chat.id, openTopic, openRevision, shown.size, jumping) {
@@ -1214,7 +1220,7 @@ private fun ChatViewContent(
                 modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
             ) {
                 val focus = telegram.windowFocusState
-                LaunchedEffect(chat.id, listState, focus, jumping, unreadHandled) {
+                LaunchedEffect(chat.id, openTopic, openRevision, listState, focus, jumping, unreadHandled) {
                     if (!focus || jumping || (unreadDivider && !unreadHandled)) return@LaunchedEffect
                     androidx.compose.runtime.snapshotFlow {
                         listState.layoutInfo.visibleItemsInfo.flatMap { item ->
@@ -1222,8 +1228,8 @@ private fun ChatViewContent(
                             val msg = shown.firstOrNull { m -> m.key == key } ?: return@flatMap emptyList()
                             if (msg.album.isNotEmpty()) msg.album.map { it.id } else listOf(msg.id)
                         }
-                    }.collect { ids ->
-                        if (ids.isEmpty()) return@collect
+                    }.collectLatest { ids ->
+                        if (ids.isEmpty()) return@collectLatest
                         kotlinx.coroutines.delay(SeenDelayMs)
                         telegram.sawMessages(chat.id, ids)
                     }
