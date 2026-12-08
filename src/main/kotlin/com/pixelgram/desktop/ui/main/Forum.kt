@@ -114,37 +114,20 @@ fun ForumSidebar(chat: ChatState, telegram: Telegram, modifier: Modifier = Modif
     var reload by remember(chat.id) { mutableIntStateOf(0) }
     var creating by remember(chat.id) { mutableStateOf(false) }
     val version = telegram.topicsVersion(chat.id)
-    val open = { topic: TdApi.ForumTopic ->
-        telegram.selectTopic(chat.id, topic.info.forumTopicId, topic.info.name, topic.unreadCount, topic.lastReadInboxMessageId)
-        val id = topic.info.forumTopicId
-        topics = topics?.map { current ->
-            if (current.info.forumTopicId == id && (current.unreadCount > 0 || current.unreadMentionCount > 0)) {
-                TdApi.ForumTopic(
-                    current.info,
-                    current.lastMessage,
-                    current.order,
-                    current.isPinned,
-                    0,
-                    current.lastReadInboxMessageId,
-                    current.lastReadOutboxMessageId,
-                    0,
-                    current.unreadReactionCount,
-                    current.unreadPollVoteCount,
-                    current.notificationSettings,
-                    current.draftMessage,
-                )
-            } else {
-                current
-            }
-        }
+    val open = { topic: TdApi.ForumTopic, reopen: Boolean ->
+        telegram.selectTopic(chat.id, topic.info.forumTopicId, topic.info.name, topic.unreadCount, topic.lastReadInboxMessageId, reopen = reopen)
     }
     LaunchedEffect(chat.id, reload, version) {
-        if (topics != null) delay(TopicRefreshMs)
+        val initial = topics == null
+        if (!initial) delay(TopicRefreshMs)
         telegram.forumTopics(chat.id) { list ->
             topics = list
+            telegram.syncTopics(chat.id, list)
             val current = telegram.selectedTopic(chat.id)
             val chosen = list.firstOrNull { it.info.forumTopicId == current } ?: list.firstOrNull()
-            chosen?.let { open(it) }
+            if (chosen != null && (current == null || initial)) {
+                open(chosen, initial && chosen.unreadCount > 0)
+            }
         }
     }
     val selected = telegram.selectedTopic(chat.id)
@@ -179,7 +162,7 @@ fun ForumSidebar(chat: ChatState, telegram: Telegram, modifier: Modifier = Modif
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.fillMaxSize()) {
                 items(shown, key = { it.info.forumTopicId }) { topic ->
-                    TopicRow(topic, topic.info.forumTopicId == selected, telegram) { open(topic) }
+                    TopicRow(topic, topic.info.forumTopicId == selected, telegram) { open(topic, false) }
                 }
             }
         }

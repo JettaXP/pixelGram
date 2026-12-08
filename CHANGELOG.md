@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.56.14 Pixel Circle
+
+- Fixed forum topic messages not being marked as read: pass `MessageSourceForumTopicHistory` in `ViewMessages` when viewing forum topics, track topic unread counts across `UpdateNewMessage` / `UpdateForumTopic` / `GetForumTopics`, reset scroll & restart visibility seen tracking across topic switches (`collectLatest`), and mark all unread topics read in `markChatRead` / `readAllReactions`.
+
 ## 0.56.13 Pixel Circle
 
 - Localized the "Saved Messages" chat title via `I18n.tr` in `Telegram.chatTitle` (using existing translations such as "Избранное") and avatar accessibility label.
