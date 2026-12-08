@@ -74,10 +74,22 @@ class WindowChrome(private val window: Window, private val scope: CoroutineScope
         private set
 
     private var shaped = false
+    private var cachedHandle = 0L
+    private var disposed = false
 
     fun updateCorners() {
+        if (disposed) return
         val compose = window as? ComposeWindow ?: return
-        if (shaped || !WindowsCorners.apply(compose.windowHandle, round = !maximized && !fullscreen)) shapeCorners(compose)
+        if (!compose.isDisplayable) return
+        if (shaped) {
+            shapeCorners(compose)
+            return
+        }
+        if (AppPaths.isWindows) {
+            val hwnd = handle
+            if (hwnd == 0L || WindowsCorners.apply(hwnd, round = !maximized && !fullscreen)) return
+        }
+        shapeCorners(compose)
     }
 
     private fun shapeCorners(frame: ComposeWindow) {
@@ -95,7 +107,17 @@ class WindowChrome(private val window: Window, private val scope: CoroutineScope
     private var nativeRestore: Rectangle? = null
     private var job: Job? = null
 
-    private val handle: Long get() = (window as? ComposeWindow)?.windowHandle ?: 0L
+    // Cache the native HWND while displayable; ComposeWindow.windowHandle locks Skiko's DrawingSurface and throws during disposal.
+    private val handle: Long
+        get() {
+            if (disposed) return cachedHandle
+            val compose = window as? ComposeWindow ?: return 0L
+            if (!compose.isDisplayable) return cachedHandle
+            if (cachedHandle != 0L) return cachedHandle
+            val resolved = runCatching { compose.windowHandle }.getOrDefault(0L)
+            if (resolved != 0L) cachedHandle = resolved
+            return cachedHandle
+        }
 
     private fun workArea(): Rectangle {
         val config = window.graphicsConfiguration
@@ -110,9 +132,10 @@ class WindowChrome(private val window: Window, private val scope: CoroutineScope
     }
 
     fun toggleMaximized() {
-        if (native && com.pixelgram.desktop.core.WindowsFrame.toggleMaximized(handle)) return
-        val current = WindowsCorners.windowRect(handle)
-        val work = WindowsCorners.workArea(handle)
+        val hwnd = if (AppPaths.isWindows) handle else 0L
+        if (native && hwnd != 0L && com.pixelgram.desktop.core.WindowsFrame.toggleMaximized(hwnd)) return
+        val current = WindowsCorners.windowRect(hwnd)
+        val work = WindowsCorners.workArea(hwnd)
         if (current != null && work != null) {
             if (maximized) {
                 maximized = false
@@ -134,7 +157,9 @@ class WindowChrome(private val window: Window, private val scope: CoroutineScope
     }
 
     private fun animateNative(from: Rectangle, target: Rectangle) {
-        swap { WindowsCorners.setRect(handle, target) }
+        val hwnd = if (AppPaths.isWindows) handle else 0L
+        if (hwnd == 0L) return
+        swap { WindowsCorners.setRect(hwnd, target) }
     }
 
     private fun animateTo(target: Rectangle) {
@@ -169,26 +194,33 @@ class WindowChrome(private val window: Window, private val scope: CoroutineScope
     }
 
     fun captionArea(rect: Rectangle?, composeWidth: Int = 0, topEdgePx: Int = 0) {
-        com.pixelgram.desktop.core.WindowsFrame.setCaptionArea(handle, rect, composeWidth, topEdgePx)
+        if (disposed || !AppPaths.isWindows) return
+        val hwnd = handle
+        if (hwnd != 0L) com.pixelgram.desktop.core.WindowsFrame.setCaptionArea(hwnd, rect, composeWidth, topEdgePx)
     }
 
     fun maximizeArea(rect: Rectangle?, composeWidth: Int = 0, topEdgePx: Int = 0) {
-        com.pixelgram.desktop.core.WindowsFrame.setMaximizeArea(handle, rect, composeWidth, topEdgePx)
+        if (disposed || !AppPaths.isWindows) return
+        val hwnd = handle
+        if (hwnd != 0L) com.pixelgram.desktop.core.WindowsFrame.setMaximizeArea(hwnd, rect, composeWidth, topEdgePx)
     }
 
     fun clearTitleAreas() {
         maxHovered = false
-        com.pixelgram.desktop.core.WindowsFrame.setCaptionArea(handle, null)
-        com.pixelgram.desktop.core.WindowsFrame.setMaximizeArea(handle, null)
+        val hwnd = cachedHandle
+        if (hwnd == 0L) return
+        com.pixelgram.desktop.core.WindowsFrame.setCaptionArea(hwnd, null)
+        com.pixelgram.desktop.core.WindowsFrame.setMaximizeArea(hwnd, null)
     }
 
     fun prepare() {
-        if (!AppPaths.isWindows || hooked) return
+        if (disposed || !AppPaths.isWindows || hooked) return
         val compose = window as? ComposeWindow ?: return
-        if (!compose.isUndecorated || handle == 0L) return
+        val hwnd = handle
+        if (!compose.isUndecorated || hwnd == 0L) return
         if (
             com.pixelgram.desktop.core.WindowsFrame.nativeAnimations(
-                handle,
+                hwnd,
                 onMaximize = ::toggleMaximized,
                 onMaximized = ::nativeMaximized,
                 onMaxHover = { maxHovered = it },
@@ -197,6 +229,14 @@ class WindowChrome(private val window: Window, private val scope: CoroutineScope
             hooked = true
             usesNativeFrame = true
         }
+    }
+
+    fun dispose() {
+        if (disposed) return
+        disposed = true
+        job?.cancel()
+        clearTitleAreas()
+        if (cachedHandle != 0L) com.pixelgram.desktop.core.WindowsFrame.release(cachedHandle)
     }
 
     fun minimize() {
@@ -269,6 +309,7 @@ fun FrameWindowScope.rememberWindowChrome(): WindowChrome {
                 chrome.updateCorners()
             }
             override fun windowActivated(e: WindowEvent) = chrome.updateCorners()
+            override fun windowClosed(e: WindowEvent) = chrome.dispose()
         }
         val resize = object : java.awt.event.ComponentAdapter() {
             override fun componentResized(e: java.awt.event.ComponentEvent) = chrome.updateCorners()
@@ -278,6 +319,7 @@ fun FrameWindowScope.rememberWindowChrome(): WindowChrome {
         onDispose {
             window.removeWindowListener(listener)
             window.removeComponentListener(resize)
+            chrome.dispose()
         }
     }
     return chrome

@@ -60,9 +60,9 @@ object WindowsFrame {
     private class State(
         val user32: User32,
         val frame: Pointer,
-        val onMaximize: (() -> Unit)?,
-        val onMaximized: ((Boolean) -> Unit)?,
-        val onMaxHover: ((Boolean) -> Unit)?,
+        @Volatile var onMaximize: (() -> Unit)?,
+        @Volatile var onMaximized: ((Boolean) -> Unit)?,
+        @Volatile var onMaxHover: ((Boolean) -> Unit)?,
     ) {
         val previous = HashMap<Long, Long>()
         lateinit var proc: WndProc
@@ -88,6 +88,7 @@ object WindowsFrame {
     private const val WsMaximizeBox = 0x00010000L
     private const val WsThickFrame = 0x00040000L
     private const val WmSize = 0x0005
+    private const val WmNcDestroy = 0x0082
     private const val WmNcCalcSize = 0x0083
     private const val WmNcHitTest = 0x0084
     private const val WmNcActivate = 0x0086
@@ -145,6 +146,16 @@ object WindowsFrame {
             state.user32.ShowWindow(state.frame, if (zoomed) SwRestore else SwMaximize)
             true
         }.getOrDefault(false)
+    }
+
+    fun release(windowHandle: Long) {
+        if (windowHandle == 0L) return
+        val state = states.remove(windowHandle) ?: return
+        state.caption = null
+        state.maximize = null
+        state.onMaximize = null
+        state.onMaximized = null
+        state.onMaxHover = null
     }
 
     fun nativeAnimations(
@@ -239,6 +250,12 @@ object WindowsFrame {
                     SwingUtilities.invokeLater { state.onMaximized?.invoke(false) }
                 }
                 state.pass(hwnd, message, wParam, lParam)
+            }
+            frame && message == WmNcDestroy -> {
+                val result = state.pass(hwnd, message, wParam, lParam)
+                states.remove(Pointer.nativeValue(hwnd))
+                state.previous.clear()
+                result
             }
             else -> state.pass(hwnd, message, wParam, lParam)
         }

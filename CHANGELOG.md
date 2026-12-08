@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.56.15 Pixel Circle
+
+- Fixed `IllegalStateException: Can't lock DrawingSurface` crash during window close/disposal by caching `ComposeWindow.windowHandle` while displayable in `WindowChrome`, guarding handle resolution with `runCatching`, releasing `WindowsFrame` hook state cleanly on window disposal (`WmNcDestroy` / `WindowChrome.dispose`), and guarding `ScreenProtection` handle lookups per window.
+
 ## 0.56.14 Pixel Circle
 
 - Fixed forum topic messages not being marked as read: pass `MessageSourceForumTopicHistory` in `ViewMessages` when viewing forum topics, track topic unread counts across `UpdateNewMessage` / `UpdateForumTopic` / `GetForumTopics`, reset scroll & restart visibility seen tracking across topic switches (`collectLatest`), and mark all unread topics read in `markChatRead` / `readAllReactions`.

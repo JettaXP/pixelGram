@@ -61,7 +61,10 @@ object ScreenProtection {
 
     private fun windows(on: Boolean) {
         val user32 = user32 ?: return
-        val handles = Window.getWindows().filter { it.isDisplayable }.mapNotNull { (it as? ComposeWindow)?.windowHandle?.takeIf { handle -> handle != 0L } }
+        val handles = Window.getWindows().filter { it.isDisplayable }.mapNotNull { window ->
+            val compose = window as? ComposeWindow ?: return@mapNotNull null
+            runCatching { compose.windowHandle }.getOrNull()?.takeIf { handle -> handle != 0L }
+        }
         if (on) {
             handles.filter { it !in protectedHandles }.forEach { handle ->
                 val pointer = Pointer(handle)
