@@ -80,6 +80,19 @@ fun AuthScreen(telegram: Telegram, onCancel: (() -> Unit)? = null) {
                     Text("pixelGram", style = MaterialTheme.typography.headlineMedium)
                     var editingNumber by remember { mutableStateOf(false) }
                     val state = telegram.authState
+                    com.pixelgram.desktop.ui.OnEscape {
+                        when {
+                            editingNumber -> {
+                                editingNumber = false
+                                true
+                            }
+                            onCancel != null && state != AuthState.Starting && state != AuthState.Closing -> {
+                                onCancel()
+                                true
+                            }
+                            else -> false
+                        }
+                    }
                     LaunchedEffect(state) {
                         if (state !is AuthState.WaitCode && state !is AuthState.WaitQr) editingNumber = false
                     }

@@ -70,7 +70,7 @@ fun AuthSettingsDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().padding(start = 24.dp, top = 16.dp, end = 8.dp),
                 ) {
-                    Text("SETTINGS", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    Text("Settings", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Filled.Close, contentDescription = "Close")
                     }
