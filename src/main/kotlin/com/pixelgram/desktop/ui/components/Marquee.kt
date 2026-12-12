@@ -156,6 +156,6 @@ private val MarqueeFast = 50.dp
 private val MarqueeSlow = 30.dp
 private const val MarqueeDelayMs = 500L
 private const val OverflowSlack = 2
-private const val FrameDeltaNanos = 16L * NanosPerMilli
 private const val NanosPerMilli = 1_000_000L
+private const val FrameDeltaNanos = 16L * NanosPerMilli
 private const val NanosPerSecond = 1_000_000_000f

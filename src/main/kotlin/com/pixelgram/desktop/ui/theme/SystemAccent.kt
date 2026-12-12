@@ -10,8 +10,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
+private const val PollIntervalMs = 3000L
+
 object SystemAccent {
-    private const val PollIntervalMs = 3000L
     private const val RegistryKey = "HKCU\\Software\\Microsoft\\Windows\\DWM"
 
     fun supported(): Boolean = AppPaths.isWindows
@@ -67,7 +68,7 @@ fun rememberSystemAccentColor(): Color? {
                 last = read
                 value = read
             }
-            delay(SystemAccent.PollIntervalMs)
+            delay(PollIntervalMs)
         }
     }
     return color
