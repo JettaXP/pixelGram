@@ -1174,6 +1174,18 @@ private fun ColorsSection(settings: AppSettings) {
         }
     }
 
+    if (AppPaths.isWindows) {
+        Header("Windows")
+        SwitchRow(
+            index = 0,
+            count = 1,
+            title = "System accent color",
+            subtitle = "Follow the accent color from Windows personalization.",
+            checked = settings.systemAccent.value,
+            onChange = { settings.systemAccent.value = it },
+        )
+    }
+
     if (AppPaths.isLinux) {
         Header("Material You (matugen)")
         SwitchRow(
@@ -1710,7 +1722,13 @@ private fun ChatsSection(settings: AppSettings, onOpen: (Section) -> Unit) {
         ) { settings.inlineMath.value = it }
     }
     Header("Interface scale")
-    SwitchRow(0, 1, "Default interface scale", "Follow the system scale.", settings.defaultScale.value) { settings.defaultScale.value = it }
+    InterfaceScaleRows(settings)
+    SubsectionLinks(Section.Chats, onOpen)
+}
+
+@Composable
+internal fun InterfaceScaleRows(settings: AppSettings) {
+    SwitchRow(0, 1, "Default interface scale", "Fit the interface to your screen resolution automatically.", settings.defaultScale.value) { settings.defaultScale.value = it }
     Reveal(!settings.defaultScale.value) {
         var draft by remember { mutableStateOf(settings.interfaceScale.value.toFloat()) }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1725,7 +1743,6 @@ private fun ChatsSection(settings: AppSettings, onOpen: (Section) -> Unit) {
             Text("${kotlin.math.round(draft).toInt()}%", modifier = Modifier.width(64.dp).padding(start = 12.dp))
         }
     }
-    SubsectionLinks(Section.Chats, onOpen)
 }
 
 @Composable

@@ -1,9 +1,7 @@
 package com.pixelgram.desktop.ui.auth
 
-import com.pixelgram.desktop.ui.icons.outlined.VpnKey
+import com.pixelgram.desktop.ui.icons.outlined.Settings
 import com.pixelgram.desktop.ui.icons.outlined.Refresh
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.unit.IntOffset
@@ -180,31 +178,20 @@ fun AuthScreen(telegram: Telegram, onCancel: (() -> Unit)? = null) {
             }
             val settings = com.pixelgram.desktop.ui.theme.LocalAppSettings.current
             if (settings != null) {
-                var proxies by remember { mutableStateOf(false) }
+                var settingsOpen by remember { mutableStateOf(false) }
                 com.pixelgram.desktop.ui.components.expressive.TextButton(
-                    onClick = { proxies = true },
+                    onClick = { settingsOpen = true },
                     modifier = Modifier.align(Alignment.TopEnd).padding(16.dp),
                 ) {
                     androidx.compose.material3.Icon(
-                        com.pixelgram.desktop.ui.icons.Icons.Outlined.VpnKey,
+                        com.pixelgram.desktop.ui.icons.Icons.Outlined.Settings,
                         contentDescription = null,
                         modifier = Modifier.padding(end = 8.dp).size(18.dp),
                     )
-                    Text(if (settings.proxyOn.value) "Proxy on" else "Proxy")
+                    Text("Settings")
                 }
-                if (proxies) {
-                    com.pixelgram.desktop.ui.components.expressive.AlertDialog(
-                        onDismissRequest = { proxies = false },
-                        title = { Text("Proxy") },
-                        text = {
-                            Column(Modifier.verticalScroll(rememberScrollState())) {
-                                com.pixelgram.desktop.ui.settings.ProxySection(telegram, settings)
-                            }
-                        },
-                        confirmButton = {
-                            com.pixelgram.desktop.ui.components.expressive.TextButton(onClick = { proxies = false }) { Text("Done") }
-                        },
-                    )
+                if (settingsOpen) {
+                    com.pixelgram.desktop.ui.settings.AuthSettingsDialog(telegram, settings) { settingsOpen = false }
                 }
             }
         }

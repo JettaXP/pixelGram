@@ -64,7 +64,15 @@ fun appColorScheme(settings: AppSettings): ColorScheme {
     } else {
         null
     }
-    return matugenScheme ?: seedScheme
+    val systemAccentSeed = if (AppPaths.isWindows && settings.systemAccent.value) {
+        rememberSystemAccentSeed()
+    } else {
+        null
+    }
+    val systemAccentScheme = systemAccentSeed?.let { accent ->
+        remember(accent, dark, style) { schemeFromSeed(accent, dark, style) }
+    }
+    return systemAccentScheme ?: matugenScheme ?: seedScheme
 }
 
 val LocalAppSettings = androidx.compose.runtime.staticCompositionLocalOf<AppSettings?> { null }
@@ -87,7 +95,7 @@ fun PixelTheme(settings: AppSettings, content: @Composable () -> Unit) {
         shapes = com.pixelgram.desktop.ui.components.cornerShapes(corners),
     ) {
         val base = androidx.compose.ui.platform.LocalDensity.current
-        val scale = if (settings.defaultScale.value) 1f else settings.interfaceScale.value.coerceIn(MinScale, MaxScale) / 100f
+        val scale = if (settings.defaultScale.value) recommendedScale(base) else settings.interfaceScale.value.coerceIn(MinScale, MaxScale) / 100f
         val density = remember(base, scale) { androidx.compose.ui.unit.Density(base.density * scale, base.fontScale) }
         CompositionLocalProvider(
             androidx.compose.ui.platform.LocalDensity provides density,
@@ -106,6 +114,20 @@ fun PixelTheme(settings: AppSettings, content: @Composable () -> Unit) {
 private val IsraelBlue = Color(0xFF0038B8)
 const val MinScale = 75
 const val MaxScale = 200
+
+private const val ReferenceWidth = 1920
+
+fun recommendedScale(base: androidx.compose.ui.unit.Density): Float {
+    if (base.density > 1.01f) return 1f
+    val width = runCatching {
+        java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment()
+            .defaultScreenDevice.defaultConfiguration.bounds.width
+    }.getOrDefault(0)
+    if (width <= ReferenceWidth) return 1f
+    val raw = width / ReferenceWidth.toFloat()
+    val stepped = kotlin.math.ceil(raw * 4f) / 4f
+    return stepped.coerceIn(1f, MaxScale / 100f)
+}
 private val IsraelPaper = Color(0xFFF7F9FF)
 
 fun israelScheme(): ColorScheme = schemeFromSeed(IsraelBlue.toArgb(), false).copy(

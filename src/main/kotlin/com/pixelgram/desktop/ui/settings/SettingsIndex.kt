@@ -39,6 +39,7 @@ internal val SettingsIndex = listOf(
     "Privacy" to "Add users or groups",
     "Privacy" to "Premium",
     "ChatSettings" to "Theme",
+    "ChatSettings" to "System accent color",
     "Chats" to "Reactions",
     "Chats" to "Always big reactions",
     "Chats" to "Empty chat area",

@@ -95,6 +95,8 @@ class AppSettings private constructor(private val props: Properties, private val
     val seedColor = int("seedColor", 0xFF6750A4.toInt())
     val colorStyle = enum("colorStyle", com.pixelgram.desktop.ui.theme.ColorStyle.TonalSpot)
     val matugen = bool("matugen", false)
+
+    val systemAccent = bool("systemAccent", false)
     val emojiStyle = enum("emojiStyle", EmojiStyle.Noto)
     val notificationSound = bool("notificationSound", true)
     val notificationsMuted = bool("notificationsMuted", false)
@@ -269,7 +271,7 @@ class AppSettings private constructor(private val props: Properties, private val
     val activeAccount = int("activeAccount", 0)
 
     private val all: List<Setting<*>> = listOf(
-        themeMode, seedColor, colorStyle, matugen, emojiStyle, notificationSound, notificationsMuted,
+        themeMode, seedColor, colorStyle, matugen, systemAccent, emojiStyle, notificationSound, notificationsMuted,
         notificationPopups, notificationSide, notificationStyle, notificationScreen, notificationCount, notificationVolume,
         notifyAllAccounts, flashTaskbar, notifyShowName, notifyShowText, badgeIncludeMuted, folderIncludeMuted, badgeCountMessages, respectFocus,
         materialFolders, hideAllChats, folderOrder, folderIcons,

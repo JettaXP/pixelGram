@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.56.17 Pixel Circle
+
+- Replaced the "Proxy" button in the top right corner of the login screen with a "Settings" button that opens a dedicated settings dialog with "General" and "Proxy" tabs (instead of the full pixelGram settings screen).
+- The login-screen settings dialog includes: language selection, proxy settings (moved from the old proxy dialog), system accent color (Windows only), tray icon and monochrome tray icon toggles, system window frame, and the interface scale slider — all as switches, not checkboxes. No update-related options or "Send to" menu items.
+- Added "System accent color": on Windows the client follows the accent color from Windows personalization (read from the registry, refreshed live). On Linux the existing matugen dynamic colors remain the platform's own option, and the Windows switch is not shown on Linux or macOS.
+- Fixed the default interface scale: with "Default interface scale" enabled the client now adapts to the screen resolution (e.g. 150% on 2560px, 200% on 4K) instead of showing a tiny 100% interface on high-resolution monitors, while systems that already report a HiDPI scale stay unchanged.
+
 ## 0.56.16 Pixel Circle
 
 - Replaced the pixelated logo in badges (official, supporter) and their dialogs with the regular blocky pixelGram icon from the Android client (`pixelgram-badge.svg`), and fixed supporter badge colors to `primary`/`onPrimary`.
