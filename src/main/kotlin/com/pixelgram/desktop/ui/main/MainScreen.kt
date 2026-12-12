@@ -653,7 +653,7 @@ private fun MainMenu(
     onOpenSaved: () -> Unit,
     onNewChat: (channel: Boolean) -> Unit,
 ) {
-    var accountsOpen by remember { mutableStateOf(false) }
+    var accountsOpen by remember(accounts.list.size) { mutableStateOf(accounts.list.size > 1) }
     Column(Modifier.fillMaxHeight()) {
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = 72.dp)) {
         AccountHeader(telegram, settings, accountsOpen) { accountsOpen = !accountsOpen }

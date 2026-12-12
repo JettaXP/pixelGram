@@ -72,6 +72,8 @@ import androidx.compose.ui.unit.dp
 private const val OfficialNotice = "This is an official pixelGram resource"
 private const val LogoScale = 0.66f
 private const val LogoResource = "/pixelgram-logo.svg"
+private const val BadgeLogoScale = 0.54f
+private const val BadgeLogoResource = "/pixelgram-badge.svg"
 
 @Composable
 fun rememberPixelgramLogo(): Painter? {
@@ -81,12 +83,20 @@ fun rememberPixelgramLogo(): Painter? {
     }
 }
 
+@Composable
+fun rememberPixelgramBadgeLogo(): Painter? {
+    val density = LocalDensity.current
+    return remember(density) {
+        OfficialBadgeHolder::class.java.getResourceAsStream(BadgeLogoResource)?.use { loadSvgPainter(it, density) }
+    }
+}
+
 private object OfficialBadgeHolder
 
 
 @Composable
 fun OfficialBadge(size: Dp = 18.dp, modifier: Modifier = Modifier) {
-    val logo = rememberPixelgramLogo() ?: return
+    val logo = rememberPixelgramBadgeLogo() ?: return
     val scheme = MaterialTheme.colorScheme
     var tip by remember { mutableStateOf<String?>(null) }
     Box(
@@ -103,7 +113,7 @@ fun OfficialBadge(size: Dp = 18.dp, modifier: Modifier = Modifier) {
             logo,
             contentDescription = "Official pixelGram resource",
             tint = if (EasterEgg.israel) IsraelBlue else scheme.onPrimary,
-            modifier = Modifier.size(size * LogoScale),
+            modifier = Modifier.size(size * BadgeLogoScale),
         )
     }
 }
@@ -210,7 +220,7 @@ fun SupporterBadge(userId: Long, name: String, telegram: com.pixelgram.desktop.t
     val number = com.pixelgram.desktop.core.Supporters.number(userId)
     val custom = com.pixelgram.desktop.core.CustomBadges.of(userId)
     if (number == null && custom == null) return
-    val logo = rememberPixelgramLogo()
+    val logo = rememberPixelgramBadgeLogo()
     if (custom == null && logo == null) return
     val scheme = MaterialTheme.colorScheme
     val editable = custom != null || com.pixelgram.desktop.core.CustomBadges.allowed(userId)
@@ -224,7 +234,7 @@ fun SupporterBadge(userId: Long, name: String, telegram: com.pixelgram.desktop.t
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(size)
-            .then(if (custom == null) Modifier.clip(MaterialShapes.Cookie12Sided.toShape()).background(scheme.tertiary) else Modifier)
+            .then(if (custom == null) Modifier.clip(MaterialShapes.Cookie12Sided.toShape()).background(scheme.primary) else Modifier)
             .then(if (editable && telegram?.me?.id == userId) Modifier.onSecondaryPress { editing = true } else Modifier)
             .pointerHoverIcon(PointerIcon.Hand)
             .clickable(interactionSource = null, indication = null) {
@@ -234,7 +244,7 @@ fun SupporterBadge(userId: Long, name: String, telegram: com.pixelgram.desktop.t
         if (shownLabel && number != null) BadgeLabel(com.pixelgram.desktop.core.tr("Supporter Badge #{n}").replace("{n}", number.toString())) { shownLabel = false }
         when {
             custom != null -> com.pixelgram.desktop.ui.main.BadgeEmoji(custom, size)
-            logo != null -> Icon(logo, contentDescription = "Supporter badge", tint = scheme.onTertiary, modifier = Modifier.size(size * LogoScale))
+            logo != null -> Icon(logo, contentDescription = "Supporter badge", tint = scheme.onPrimary, modifier = Modifier.size(size * BadgeLogoScale))
         }
         if (editing && telegram != null) {
             com.pixelgram.desktop.ui.main.BadgeEditor(telegram, userId, custom) { editing = false }
@@ -255,7 +265,7 @@ fun SupporterBadge(userId: Long, name: String, telegram: com.pixelgram.desktop.t
 
 @Composable
 private fun SupporterPerksDialog(number: Int, onDismiss: () -> Unit) {
-    val logo = rememberPixelgramLogo()
+    val logo = rememberPixelgramBadgeLogo()
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { logo?.let { Icon(it, contentDescription = null, tint = supporterLogoTint(), modifier = Modifier.size(SheetLogoSize)) } },
@@ -282,7 +292,7 @@ private fun SupporterPerksDialog(number: Int, onDismiss: () -> Unit) {
 
 @Composable
 private fun SupporterOtherDialog(number: Int, name: String, onDismiss: () -> Unit) {
-    val logo = rememberPixelgramLogo()
+    val logo = rememberPixelgramBadgeLogo()
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = {
