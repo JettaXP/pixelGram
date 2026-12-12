@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.56.18 Pixel Circle
+
+- Fixed a compilation error introduced in the 0.56.17 build (top-level `const` declaration order in `Marquee.kt`); the 0.56.17 binaries were never published, so all 0.56.17 changes are first available in this build.
+
 ## 0.56.17 Pixel Circle
 
 - Replaced the "Proxy" button in the top right corner of the login screen with a "Settings" button that opens a dedicated settings dialog with "General" and "Proxy" tabs (instead of the full pixelGram settings screen).
