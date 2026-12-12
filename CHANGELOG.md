@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.56.20 Pixel Circle
+
+- The login-screen settings dialog title now reads "Settings" instead of "SETTINGS".
+- Pressing Escape on the login screen cancels adding an account (same as the Cancel button); while editing the phone number it first goes back to the code step.
+
 ## 0.56.19 Pixel Circle
 
 - "System accent color" (Windows) and "Colors from wallpaper" are now mutually exclusive: enabling one automatically turns the other off in both directions, in the main settings and in the login-screen settings dialog.
