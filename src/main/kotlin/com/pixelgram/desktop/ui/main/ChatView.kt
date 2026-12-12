@@ -3784,7 +3784,7 @@ private fun CommunityCard(message: UiMessage, communityId: Long, chat: ChatState
                 if (community != null) {
                     com.pixelgram.desktop.ui.components.AvatarImage(community.name, community.photo?.small, telegram, CircleShape, CommunityCardAvatar)
                 } else {
-                    Icon(com.pixelgram.desktop.ui.icons.Icons.Outlined.Groups, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(CommunityCardAvatar))
+                    Icon(com.pixelgram.desktop.ui.icons.Icons.Filled.Groups, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(CommunityCardAvatar))
                 }
                 Text(text, style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 FilledTonalButton(onClick = { if (community != null) open = true }) { Text("View") }
