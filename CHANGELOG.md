@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.56.23 Pixel Circle
+
+- Rebuilt 0.56.22 with a compile fix (the outlined groups icon does not exist in the icon pack, the filled one is used in the community card); the 0.56.22 binaries were never published.
+
 ## 0.56.22 Pixel Circle
 
 - "Chat added to community" is now a proper centered service card: a rounded card with the community avatar (or a groups icon while it loads), the text "This channel/group was added to the {community} community.", the time pill, and a "View" button that opens the existing community dialog. Before, it fell through to a plain class-name message bubble.
