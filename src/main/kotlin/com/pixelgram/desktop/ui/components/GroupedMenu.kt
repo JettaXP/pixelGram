@@ -54,6 +54,14 @@ fun GroupedMenu(
     offset: DpOffset = DpOffset.Zero,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    com.pixelgram.desktop.ui.OnEscape(overlay = true) {
+        if (expanded) {
+            onDismiss()
+            true
+        } else {
+            false
+        }
+    }
     DropdownMenuPopup(expanded = expanded, onDismissRequest = onDismiss, offset = offset, content = content)
 }
 
@@ -185,6 +193,14 @@ fun AboveMenu(
     val visible = androidx.compose.runtime.remember { androidx.compose.animation.core.MutableTransitionState(false) }
     visible.targetState = expanded
     if (!visible.currentState && !visible.targetState) return
+    com.pixelgram.desktop.ui.OnEscape(overlay = true) {
+        if (visible.targetState) {
+            onDismiss()
+            true
+        } else {
+            false
+        }
+    }
     val gap = with(androidx.compose.ui.platform.LocalDensity.current) { AboveGap.roundToPx() }
     val provider = androidx.compose.runtime.remember(gap) {
         object : androidx.compose.ui.window.PopupPositionProvider {

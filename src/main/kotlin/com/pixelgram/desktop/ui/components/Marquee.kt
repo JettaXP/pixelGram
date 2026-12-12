@@ -108,14 +108,16 @@ fun MarqueeText(
                 maxLines = 1,
                 modifier = text.onSizeChanged { content = it.width },
             )
-            Spacer(Modifier.width(MarqueeGap))
-            EmojiText(
-                raw,
-                color = color,
-                style = style,
-                maxLines = 1,
-                modifier = text,
-            )
+            if (overflow) {
+                Spacer(Modifier.width(MarqueeGap))
+                EmojiText(
+                    raw,
+                    color = color,
+                    style = style,
+                    maxLines = 1,
+                    modifier = text,
+                )
+            }
         }
     }
 }
