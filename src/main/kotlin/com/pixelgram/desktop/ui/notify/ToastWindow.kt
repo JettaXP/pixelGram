@@ -25,7 +25,7 @@ import java.awt.Toolkit
 
 fun toastFor(telegram: Telegram, message: TdApi.Message): ToastData? {
     val chat = telegram.chats[message.chatId] ?: return null
-    val sender = if (chat.isGroup && !chat.isChannel) telegram.senderName(message.toUi()) else null
+    val sender = if (chat.isGroup && !chat.isChannel || message.guestBotCallerId != null) telegram.senderName(message.toUi()) else null
     return ToastData(
         id = System.nanoTime(),
         telegram = telegram,

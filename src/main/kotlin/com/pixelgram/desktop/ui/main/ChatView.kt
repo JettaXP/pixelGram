@@ -1073,8 +1073,11 @@ private fun ChatViewContent(
                         if (newDay) DateDivider(message.date) { calendarAt = message.date }
                         if (index == unreadPillAt) UnreadDivider()
                         if (message.service) {
+                            val addedToCommunity = message.content as? TdApi.MessageChatAddedToCommunity
                             val pin = message.content as? TdApi.MessagePinMessage
-                            if (pin != null) {
+                            if (addedToCommunity != null) {
+                                CommunityCard(message, addedToCommunity.communityId, chat, telegram, settings, itemModifier)
+                            } else if (pin != null) {
                                 val target = telegram.replyPreview(chat.id, pin.messageId)
                                 val who = if (message.isOutgoing) com.pixelgram.desktop.core.tr("You") else telegram.senderName(message)
                                 val what = target?.let { "\"${pinPreview(it)}\"" } ?: "a message"
@@ -1125,7 +1128,7 @@ private fun ChatViewContent(
                             }
                             Box(Modifier.weight(1f)) {
                             val replyOrigin = message.forwardOrigin?.takeIf { isReplies && !message.isOutgoing }
-                            val groupChat = (chat.isGroup && !chat.isChannel || isReplies) && !message.isOutgoing
+                            val groupChat = (chat.isGroup && !chat.isChannel || isReplies) && !message.isOutgoing || message.guestBot
                             val sentAsChat = chat.isGroup && !chat.isChannel && message.isOutgoing &&
                                 message.senderChatId != 0L && message.senderChatId != chat.id ||
                                 chat.isChannel && message.senderUserId != 0L
@@ -3756,6 +3759,48 @@ private fun SuggestedPhotoCard(message: UiMessage, photo: TdApi.ChatPhoto, teleg
 
 private val SuggestPhotoSize = 120.dp
 private val SuggestCardWidth = 280.dp
+
+@Composable
+private fun CommunityCard(message: UiMessage, communityId: Long, chat: ChatState, telegram: Telegram, settings: AppSettings, modifier: Modifier) {
+    val community = telegram.communities[communityId]
+    LaunchedEffect(communityId) {
+        if (telegram.communities[communityId] == null) telegram.communityChats(communityId) {}
+    }
+    var open by remember { mutableStateOf(false) }
+    val seconds = settings.messageSeconds.value
+    val name = community?.name?.takeIf { it.isNotBlank() }
+    val text = if (name == null) {
+        com.pixelgram.desktop.core.tr("This chat was added to the community")
+    } else {
+        val kind = if (chat.isChannel) "channel" else "group"
+        "This $kind was added to the $name community."
+    }
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.padding(vertical = 4.dp).widthIn(max = CommunityCardWidth)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(20.dp)) {
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                    Text(formatMessageTime(message.date, seconds), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+                }
+                if (community != null) {
+                    com.pixelgram.desktop.ui.components.AvatarImage(community.name, community.photo?.small, telegram, CircleShape, CommunityCardAvatar)
+                } else {
+                    Icon(com.pixelgram.desktop.ui.icons.Icons.Outlined.Groups, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(CommunityCardAvatar))
+                }
+                Text(text, style = MaterialTheme.typography.bodyMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                FilledTonalButton(onClick = { if (community != null) open = true }) { Text("View") }
+            }
+        }
+    }
+    if (open && community != null) {
+        CommunityDialog(community, telegram, settings, onOpen = { id ->
+            open = false
+            com.pixelgram.desktop.ui.main.Links.navigate?.invoke(telegram, id)
+        }) { open = false }
+    }
+}
+
+private val CommunityCardAvatar = 72.dp
+private val CommunityCardWidth = 280.dp
 
 private const val HoverOpenMs = 120L
 private const val HoverCloseMs = 350L

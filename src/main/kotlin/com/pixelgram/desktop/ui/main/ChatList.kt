@@ -583,7 +583,7 @@ private fun ChatRow(
                         EmojiText(draft.replace('\n', ' '), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 } else {
-                    val sender = last?.takeIf { chat.isGroup && !chat.isChannel && !isService(it.content) }?.let { message ->
+                    val sender = last?.takeIf { (chat.isGroup && !chat.isChannel || it.guestBotCallerId != null) && !isService(it.content) }?.let { message ->
                         val id = (message.senderId as? TdApi.MessageSenderUser)?.userId
                         if (message.isOutgoing) com.pixelgram.desktop.core.tr("You") else id?.let { telegram.users[it]?.firstName?.ifBlank { null } } ?: telegram.senderTitle(message.senderId)
                     }

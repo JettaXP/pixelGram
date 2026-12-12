@@ -186,6 +186,7 @@ data class UiMessage(
     val commenters: List<TdApi.MessageSender> = emptyList(),
     val scheduledAt: Int = 0,
     val senderTag: String = "",
+    val guestBot: Boolean = false,
     val crossReplyChatId: Long = 0,
     val crossReplyId: Long = 0,
     val crossReplyPreview: UiMessage? = null,
@@ -3963,6 +3964,7 @@ fun TdApi.Message.toUi(): UiMessage {
         albumId = mediaAlbumId,
         signature = authorSignature.orEmpty(),
         senderTag = senderTag.orEmpty(),
+        guestBot = guestBotCallerId != null && !isOutgoing,
         captionAbove = when (val media = content) {
             is TdApi.MessagePhoto -> media.showCaptionAboveMedia
             is TdApi.MessageVideo -> media.showCaptionAboveMedia
@@ -4029,7 +4031,8 @@ fun isService(content: TdApi.MessageContent?): Boolean = when (content) {
     is TdApi.MessagePinMessage, is TdApi.MessageScreenshotTaken, is TdApi.MessageContactRegistered,
     is TdApi.MessageChatUpgradeTo, is TdApi.MessageChatUpgradeFrom, is TdApi.MessageCustomServiceAction,
     is TdApi.MessageChatSetMessageAutoDeleteTime, is TdApi.MessageForumTopicCreated,
-    is TdApi.MessageVideoChatStarted, is TdApi.MessageVideoChatEnded, is TdApi.MessageChatSetTheme -> true
+    is TdApi.MessageVideoChatStarted, is TdApi.MessageVideoChatEnded, is TdApi.MessageChatSetTheme,
+    is TdApi.MessageChatAddedToCommunity -> true
     else -> false
 }
 
@@ -4078,6 +4081,7 @@ fun contentText(content: TdApi.MessageContent?, outgoing: Boolean = false): Stri
     is TdApi.MessageScreenshotTaken -> com.pixelgram.desktop.core.tr("Took a screenshot")
     is TdApi.MessageContactRegistered -> com.pixelgram.desktop.core.tr("Joined Telegram")
     is TdApi.MessageChatUpgradeTo, is TdApi.MessageChatUpgradeFrom -> com.pixelgram.desktop.core.tr("The group was upgraded to a supergroup")
+    is TdApi.MessageChatAddedToCommunity -> com.pixelgram.desktop.core.tr("Added to the community")
     is TdApi.MessageCustomServiceAction -> content.text
     is TdApi.MessageChatSetMessageAutoDeleteTime ->
         if (content.messageAutoDeleteTime == 0) com.pixelgram.desktop.core.tr("Disabled auto-delete") else com.pixelgram.desktop.core.tr("Enabled auto-delete")
