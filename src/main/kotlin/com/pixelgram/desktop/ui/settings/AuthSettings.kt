@@ -136,7 +136,10 @@ private fun GeneralAuthSettings(settings: AppSettings, onOpenLanguage: () -> Uni
     }
     val rows = buildList {
         if (AppPaths.isWindows) {
-            add(SwitchData("System accent color", "Follow the accent color from Windows personalization.", settings.systemAccent.value) { value: Boolean -> settings.systemAccent.value = value })
+            add(SwitchData("System accent color", "Follow the accent color from Windows personalization.", settings.systemAccent.value) { value: Boolean ->
+                settings.systemAccent.value = value
+                if (value) settings.wallpaperColors.value = false
+            })
         }
         add(SwitchData("Show tray icon", "Keep pixelGram in the system tray when the window is closed.", settings.trayIcon.value) { value: Boolean -> settings.trayIcon.value = value })
         if (settings.trayIcon.value) {

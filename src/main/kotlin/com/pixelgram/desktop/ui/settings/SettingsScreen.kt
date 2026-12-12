@@ -1182,7 +1182,10 @@ private fun ColorsSection(settings: AppSettings) {
             title = "System accent color",
             subtitle = "Follow the accent color from Windows personalization.",
             checked = settings.systemAccent.value,
-            onChange = { settings.systemAccent.value = it },
+            onChange = {
+                settings.systemAccent.value = it
+                if (it) settings.wallpaperColors.value = false
+            },
         )
     }
 
@@ -1922,7 +1925,10 @@ private fun WallpaperSettings(settings: AppSettings) {
         checked = settings.wallpaperColors.value,
         onChange = {
             settings.wallpaperColors.value = it
-            if (it) scope.launch { com.pixelgram.desktop.ui.main.Wallpapers.applyColors(settings) }
+            if (it) {
+                settings.systemAccent.value = false
+                scope.launch { com.pixelgram.desktop.ui.main.Wallpapers.applyColors(settings) }
+            }
         },
     )
 }
