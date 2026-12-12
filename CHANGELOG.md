@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.56.22 Pixel Circle
+
+- "Chat added to community" is now a proper centered service card: a rounded card with the community avatar (or a groups icon while it loads), the text "This channel/group was added to the {community} community.", the time pill, and a "View" button that opens the existing community dialog. Before, it fell through to a plain class-name message bubble.
+- Added support for guest bots in private chats and groups: messages sent through a guest bot show the bot's own avatar and name above the bubble (separate from the chat partner), the chat list preview is prefixed with the bot's name like group senders, and notifications show the bot's name and message the same way notifications from group members do.
+
 ## 0.56.21 Pixel Circle
 
 - Fixed `MarqueeText` showing a duplicate of the text when it fits the available width: the looping second copy is now only composed when the text actually overflows.
