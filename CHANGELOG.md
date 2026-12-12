@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.56.21 Pixel Circle
+
+- Fixed `MarqueeText` showing a duplicate of the text when it fits the available width: the looping second copy is now only composed when the text actually overflows.
+- Pressing Escape now closes an open context or dropdown menu (`GroupedMenu` / `AboveMenu`, including right-click menus) before it affects the current screen or window.
+
 ## 0.56.20 Pixel Circle
 
 - The login-screen settings dialog title now reads "Settings" instead of "SETTINGS".

@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "com.pixelgram.desktop"
-version = "0.56.20"
+version = "0.56.21"
 description = "Material 3 Expressive Telegram desktop client"
 val codename = "Pixel Circle"
 
