@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.56.16 Pixel Circle
+
+- Replaced the pixelated logo in badges (official, supporter) and their dialogs with the regular blocky pixelGram icon from the Android client (`pixelgram-badge.svg`), and fixed supporter badge colors to `primary`/`onPrimary`.
+- The side menu account section is now collapsed with a single account and expanded when more than one account exists.
+- Rewrote long-name marquee scrolling (`MarqueeText`) following the official Telegram Desktop marquee (`Ui::MarqueeLabel`): seamless loop with a gap, speed ramps at both ends, a short pause, and soft edge fades, so long names now travel their full width instead of stopping short.
+
 ## 0.56.15 Pixel Circle
 
 - Fixed `IllegalStateException: Can't lock DrawingSurface` crash during window close/disposal by caching `ComposeWindow.windowHandle` while displayable in `WindowChrome`, guarding handle resolution with `runCatching`, releasing `WindowsFrame` hook state cleanly on window disposal (`WmNcDestroy` / `WindowChrome.dispose`), and guarding `ScreenProtection` handle lookups per window.
