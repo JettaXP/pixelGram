@@ -381,6 +381,9 @@ private fun ApplicationScope.PixelApp() {
                 val windowKey = "chat-${owner.account}-$chatId"
                 val chatFocused = LocalWindowInfo.current.isWindowFocused
                 LaunchedEffect(chatFocused) { FocusedWindows.set(windowKey, chatFocused) }
+                if (com.pixelgram.desktop.core.TsfInput.supported() && settings.tsfInput.value) {
+                    LaunchedEffect(window) { com.pixelgram.desktop.core.TsfInput.attach(window) }
+                }
                 DisposableEffect(windowKey) { onDispose { FocusedWindows.set(windowKey, false) } }
                 PixelTheme(settings) {
                     Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxSize()) {
@@ -420,6 +423,9 @@ private fun ApplicationScope.PixelApp() {
         window.minimumSize = java.awt.Dimension(800, 520)
         if (com.pixelgram.desktop.core.WindowsMedia.supported) {
             LaunchedEffect(window) { com.pixelgram.desktop.core.WindowsMedia.start(com.sun.jna.Native.getComponentID(window)) }
+        }
+        if (com.pixelgram.desktop.core.TsfInput.supported() && settings.tsfInput.value) {
+            LaunchedEffect(window) { com.pixelgram.desktop.core.TsfInput.attach(window) }
         }
         DisposableEffect(window) {
             Notifications.window = window

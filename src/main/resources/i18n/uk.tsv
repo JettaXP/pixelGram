@@ -1946,3 +1946,5 @@ GRAM transfer	Переказ GRAM
 Gram wallet	Гаманець GRAM
 Added to the community	Додано до спільноти
 This chat was added to the community	Цей чат додано до спільноти
+Touch keyboard text input	Введення з сенсорної клавіатури
+Windows Text Services Framework: enables swipe typing and suggestions from the touch keyboard in input fields. Takes effect after a restart.	Підтримка Windows Text Services Framework: вмикає свайп-набір і підказки сенсорної клавіатури в полях введення. Набуває чинності після перезапуску.

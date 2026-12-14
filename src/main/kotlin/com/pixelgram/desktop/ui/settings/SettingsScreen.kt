@@ -1178,7 +1178,7 @@ private fun ColorsSection(settings: AppSettings) {
         Header("Windows")
         SwitchRow(
             index = 0,
-            count = 1,
+            count = 2,
             title = "System accent color",
             subtitle = "Follow the accent color from Windows personalization.",
             checked = settings.systemAccent.value,
@@ -1186,6 +1186,14 @@ private fun ColorsSection(settings: AppSettings) {
                 settings.systemAccent.value = it
                 if (it) settings.wallpaperColors.value = false
             },
+        )
+        SwitchRow(
+            index = 1,
+            count = 2,
+            title = "Touch keyboard text input",
+            subtitle = "Windows Text Services Framework: enables swipe typing and suggestions from the touch keyboard in input fields. Takes effect after a restart.",
+            checked = settings.tsfInput.value,
+            onChange = { settings.tsfInput.value = it },
         )
     }
 
