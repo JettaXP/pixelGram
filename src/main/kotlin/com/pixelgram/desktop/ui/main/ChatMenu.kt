@@ -824,6 +824,7 @@ fun ChatInfoContent(
                             onOpenChat?.invoke(id)
                         },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        container = MaterialTheme.colorScheme.surfaceContainerHighest,
                     )
                 }
                 if (!telegram.isSavedMessages(chat.id)) {

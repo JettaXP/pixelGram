@@ -602,7 +602,7 @@ private fun FileRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = LocalContentColorAlpha())
+            com.pixelgram.desktop.ui.icons.StarText(subtitle, style = MaterialTheme.typography.bodySmall, color = LocalContentColorAlpha(), starSize = 14.dp)
         }
     }
 }

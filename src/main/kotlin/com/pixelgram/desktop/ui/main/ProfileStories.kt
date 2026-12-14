@@ -620,13 +620,12 @@ private fun ViewerReaction(reaction: TdApi.ReactionType) {
                 EmojiText(reaction.emoji, style = MaterialTheme.typography.titleLarge)
             }
         is TdApi.ReactionTypeCustomEmoji -> Box(size) { CustomEmojiView(reaction.customEmojiId, com.pixelgram.desktop.telegram.StoryLike) }
-        is TdApi.ReactionTypePaid -> EmojiText(PaidReaction, style = MaterialTheme.typography.titleLarge)
+        is TdApi.ReactionTypePaid -> Image(com.pixelgram.desktop.ui.icons.TelegramStar, contentDescription = "Reaction", modifier = size)
         else -> Icon(Icons.Filled.Favorite, contentDescription = "Reaction", tint = LikeColor, modifier = size)
     }
 }
 
 private const val EmojiVariation = "️"
-private const val PaidReaction = "⭐"
 private val ReactionSize = 24.dp
 private val ViewersOvershoot = 24.dp
 private const val ViewersScrimAlpha = 0.4f
