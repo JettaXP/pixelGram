@@ -439,7 +439,7 @@ fun PaymentOverlay() {
                         if (loaded.sellerBotUserId != 0L) Text(com.pixelgram.desktop.core.tr("Sold by {name}").replace("{name}", telegram.userName(loaded.sellerBotUserId)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         when (type) {
                             is TdApi.PaymentFormTypeStars -> {
-                                Text(com.pixelgram.desktop.core.tr("Your balance: ⭐ {n}").replace("{n}", stars(balance)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                com.pixelgram.desktop.ui.icons.StarText(com.pixelgram.desktop.core.tr("Your balance: ⭐ {n}").replace("{n}", stars(balance)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, starSize = 14.dp)
                                 val enough = (balance?.starCount ?: 0) >= type.starCount
                                 Button(
                                     onClick = {
@@ -458,7 +458,7 @@ fun PaymentOverlay() {
                                     modifier = Modifier.fillMaxWidth().height(52.dp),
                                 ) {
                                     if (busy) LoadingIndicator(Modifier.size(22.dp), color = MaterialTheme.colorScheme.onPrimary)
-                                    else Text(com.pixelgram.desktop.core.tr("Pay ⭐ {n}").replace("{n}", type.starCount.toString()), style = MaterialTheme.typography.titleMedium)
+                                    else com.pixelgram.desktop.ui.icons.StarText(com.pixelgram.desktop.core.tr("Pay ⭐ {n}").replace("{n}", type.starCount.toString()), style = MaterialTheme.typography.titleMedium, starSize = 18.dp)
                                 }
                                 if (!enough) Text("Not enough Stars. Top up your balance in Settings → Telegram Stars.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
                             }

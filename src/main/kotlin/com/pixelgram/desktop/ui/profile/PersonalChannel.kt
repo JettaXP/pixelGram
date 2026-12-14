@@ -35,11 +35,12 @@ fun PersonalChannelCard(
     settings: AppSettings,
     onOpen: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    container: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color.Unspecified,
 ) {
     LaunchedEffect(chatId) { telegram.loadChat(chatId) }
     val channel = telegram.chats[chatId] ?: return
     SegmentedListItem(
-        colors = com.pixelgram.desktop.ui.components.rowColors(),
+        colors = if (container == androidx.compose.ui.graphics.Color.Unspecified) com.pixelgram.desktop.ui.components.rowColors() else ListItemDefaults.segmentedColors(containerColor = container),
         onClick = { onOpen(chatId) },
         shapes = groupShapes(0, 1),
         modifier = modifier,

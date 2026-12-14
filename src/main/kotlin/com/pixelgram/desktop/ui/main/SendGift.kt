@@ -119,7 +119,7 @@ fun SendGiftDialog(chat: ChatState, telegram: Telegram, settings: AppSettings, o
                         sending = false
                         if (result is TdApi.Error) error = result.message else onDismiss()
                     }
-                }) { Text("${com.pixelgram.desktop.core.tr("Send for")} ${gift.starCount} ⭐") }
+                }) { com.pixelgram.desktop.ui.icons.StarText("${com.pixelgram.desktop.core.tr("Send for")} ${gift.starCount} ⭐") }
             }
         },
         dismissButton = {

@@ -2,10 +2,7 @@ package com.pixelgram.desktop.ui.main
 
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.hoverable
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.border
 import com.pixelgram.desktop.ui.icons.outlined.CardGiftcard
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
@@ -119,7 +116,9 @@ fun GiftDetailsDialog(message: UiMessage, telegram: Telegram, onDismiss: () -> U
                 content.receiverId?.let { add(person(it, telegram.senderTitle(it), "To")) }
                 add(InfoRow(Icons.Outlined.CalendarMonth, "Date", date))
                 add(InfoRow(Icons.Outlined.Star, "Price", stars(content.gift.starCount)))
-                if (content.sellStarCount > 0) add(InfoRow(Icons.Outlined.Payments, "Can be converted to", stars(content.sellStarCount)))
+                if (!content.wasConverted && !content.wasUpgraded && !content.wasRefunded && telegram.canSellGift(content.sellStarCount, message.date)) {
+                    add(InfoRow(Icons.Outlined.Payments, "Can be converted to", stars(content.sellStarCount)))
+                }
                 if (content.gift.upgradeStarCount > 0) add(InfoRow(Icons.Outlined.Upgrade, "Upgrade", stars(content.gift.upgradeStarCount)))
                 val status = when {
                     content.wasRefunded -> "Refunded"
@@ -184,7 +183,7 @@ fun GiftDetailsDialog(message: UiMessage, telegram: Telegram, onDismiss: () -> U
                 (content as? TdApi.MessageGift)?.text?.text?.takeIf { it.isNotBlank() }?.let {
                     EmojiText(it, style = MaterialTheme.typography.bodyMedium.copy(textAlign = TextAlign.Center))
                 }
-                Column(Modifier.fillMaxWidth().padding(top = 8.dp)) { InfoGroup(rows) }
+                Column(Modifier.fillMaxWidth().padding(top = 8.dp)) { InfoGroup(rows, MaterialTheme.colorScheme.surfaceContainerHighest) }
                 com.pixelgram.desktop.ui.components.expressive.OutlinedButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { Text("Close") }
             }
         }
@@ -316,12 +315,6 @@ private fun GiftCell(gift: TdApi.ReceivedGift, own: Boolean, telegram: Telegram,
     val keepPlaying = remember { { hoveredNow } }
     val motion = com.pixelgram.desktop.ui.components.Motion
     val scale by animateFloatAsState(if (hovered) GiftHoverScale else 1f, motion.spatial(), label = "gift-scale")
-    val border by animateColorAsState(
-        if (hovered) MaterialTheme.colorScheme.primary else Color.Transparent,
-        motion.effects(),
-        label = "gift-border",
-    )
-    val borderWidth by animateDpAsState(if (hovered) GiftHoverBorder else 0.dp, motion.effects(), label = "gift-border-width")
     Box(
         modifier
             .aspectRatio(1f)
@@ -331,7 +324,6 @@ private fun GiftCell(gift: TdApi.ReceivedGift, own: Boolean, telegram: Telegram,
             }
             .clip(shape)
             .then(if (upgraded == null) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest) else Modifier)
-            .border(borderWidth, border, shape)
             .hoverable(hover)
             .pointerHoverIcon(PointerIcon.Hand)
             .clickable(interactionSource = hover, indication = null) { open = true },
@@ -433,7 +425,7 @@ private fun ReceivedGiftDialog(gift: TdApi.ReceivedGift, own: Boolean, telegram:
                     gift.text?.text?.takeIf { it.isNotBlank() }?.let {
                         EmojiText(it, style = MaterialTheme.typography.bodyMedium.copy(textAlign = TextAlign.Center))
                     }
-                    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) { InfoGroup(rows) }
+                    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) { InfoGroup(rows, MaterialTheme.colorScheme.surfaceContainerHighest) }
                     if (own) {
                         androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
@@ -523,7 +515,6 @@ private const val GiftPreviews = 3
 private const val GiftColumns = 3
 private const val GiftCellType = "gift"
 private const val GiftHoverScale = 1.05f
-private val GiftHoverBorder = 2.dp
 
 @Composable
 private fun UpgradeGiftDialog(gift: TdApi.ReceivedGift, regular: TdApi.Gift, telegram: Telegram, onDismiss: () -> Unit, onUpgraded: (TdApi.UpgradedGift) -> Unit) {

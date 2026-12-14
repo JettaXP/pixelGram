@@ -241,7 +241,7 @@ private fun ReactionMark(reaction: TdApi.ReactionType) {
     when (reaction) {
         is TdApi.ReactionTypeEmoji -> EmojiText(reaction.emoji, style = MaterialTheme.typography.titleMedium)
         is TdApi.ReactionTypeCustomEmoji -> CustomEmojiView(reaction.customEmojiId, "❤", Modifier.size(20.dp))
-        is TdApi.ReactionTypePaid -> EmojiText("⭐", style = MaterialTheme.typography.titleMedium)
+        is TdApi.ReactionTypePaid -> androidx.compose.foundation.Image(com.pixelgram.desktop.ui.icons.TelegramStar, contentDescription = null, modifier = Modifier.size(18.dp))
         else -> Icon(Icons.Outlined.FavoriteBorder, contentDescription = null, modifier = Modifier.size(18.dp))
     }
 }

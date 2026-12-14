@@ -243,7 +243,7 @@ private fun NftContent(gift: TdApi.UpgradedGift, telegram: Telegram) {
             add(InfoRow(Icons.Outlined.Payments, "Value", formatPrice(gift.valueAmount, gift.valueCurrency)))
         }
     }
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) { InfoGroup(rows) }
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) { InfoGroup(rows, MaterialTheme.colorScheme.surfaceContainerHighest) }
 }
 
 @Composable

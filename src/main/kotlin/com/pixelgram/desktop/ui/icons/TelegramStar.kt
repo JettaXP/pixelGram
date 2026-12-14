@@ -1,10 +1,63 @@
 package com.pixelgram.desktop.ui.icons
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.pixelgram.desktop.ui.components.Text
+
+@Composable
+fun StarText(
+    text: String,
+    style: TextStyle = LocalTextStyle.current,
+    color: Color = Color.Unspecified,
+    starSize: Dp = 16.dp,
+    modifier: Modifier = Modifier,
+) {
+    if (!text.contains("⭐")) {
+        Text(text, style = style, color = color, modifier = modifier)
+        return
+    }
+    val sizeSp = with(LocalDensity.current) { starSize.toSp() }
+    val annotated = buildAnnotatedString {
+        var cursor = 0
+        while (cursor < text.length) {
+            val next = text.indexOf('⭐', cursor)
+            if (next < 0) {
+                append(text.substring(cursor))
+                break
+            }
+            if (next > cursor) append(text.substring(cursor, next))
+            appendInlineContent("tg_star", "⭐")
+            cursor = next + 1
+        }
+    }
+    androidx.compose.material3.Text(
+        text = annotated,
+        style = style,
+        color = color,
+        inlineContent = mapOf(
+            "tg_star" to InlineTextContent(Placeholder(sizeSp, sizeSp, PlaceholderVerticalAlign.TextCenter)) {
+                Image(TelegramStar, contentDescription = null, modifier = Modifier.fillMaxSize())
+            },
+        ),
+        modifier = modifier,
+    )
+}
 
 val TelegramStar: ImageVector by lazy {
     ImageVector.Builder("TelegramStar", 24.dp, 24.dp, StarBox, StarBox)
