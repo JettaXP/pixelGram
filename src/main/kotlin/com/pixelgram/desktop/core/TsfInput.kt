@@ -37,16 +37,18 @@ object TsfInput {
 
     fun attach(window: Window) {
         if (!supported()) return
-        SwingUtilities.invokeLater {
-            val bridge = bridge ?: Bridge().takeIf { it.ok }?.also { bridge = it } ?: return@invokeLater
-            bridge.associate(window)
-        }
+        SwingUtilities.invokeLater { WindowsTsf.attach(window) }
+    }
+}
+
+private object WindowsTsf {
+    fun attach(window: Window) {
+        val bridge = bridge ?: Bridge().takeIf { it.ok }?.also { bridge = it } ?: return
+        bridge.associate(window)
     }
 
     @Volatile
     private var bridge: Bridge? = null
-
-    private val ole32: Ole32 = Native.load("ole32", Ole32::class.java)
 
     private interface Ole32 : Library {
         fun CoInitializeEx(reserved: Pointer?, flags: Int): Int
@@ -85,6 +87,7 @@ object TsfInput {
         }
 
         private fun init(): Boolean {
+            val ole32 = Native.load("ole32", Ole32::class.java)
             ole32.CoInitializeEx(null, COINIT_APARTMENTTHREADED)
             val mgr = PointerByReference()
             if (ole32.CoCreateInstance(CLSID_TF_ThreadMgr, null, CLSCTX_INPROC_SERVER, IID_ITfThreadMgr, mgr) != S_OK) return false

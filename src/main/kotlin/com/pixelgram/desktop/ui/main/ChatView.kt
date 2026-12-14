@@ -540,6 +540,14 @@ private fun ChatViewContent(
             },
             onForward = { forwarding = it },
             onSaveGif = { message -> telegram.saveGif(message) },
+            onSaveVoice = { message ->
+                val voice = (message.content as TdApi.MessageVoiceNote).voiceNote
+                scope.launch {
+                    val path = telegram.localPath(voice.voice) ?: telegram.downloaded(voice.voice)
+                    if (path == null) pillNotice = com.pixelgram.desktop.core.tr("Download failed")
+                    else Attachments.saveFile(path, message.voiceFileName(voice))
+                }
+            },
             canEdit = { message, done -> telegram.canEdit(message, done) },
             properties = { message, done -> telegram.messageProperties(message, done) },
             protectedContent = chat.protectedContent,
@@ -1573,6 +1581,15 @@ internal fun TypingDots(color: Color, modifier: Modifier) {
             )
         }
     }
+}
+
+private fun UiMessage.voiceFileName(voice: TdApi.VoiceNote): String {
+    val extension = when (voice.mimeType.orEmpty().substringBefore(';').lowercase()) {
+        "audio/mpeg", "audio/mp3" -> "mp3"
+        "audio/mp4", "audio/x-m4a", "audio/m4a" -> "m4a"
+        else -> "ogg"
+    }
+    return "voice-$chatId-$id.$extension"
 }
 
 private const val TypingCycleMs = 1100

@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.geometry.Offset
 import com.pixelgram.desktop.ui.icons.automirrored.outlined.Forward
 import com.pixelgram.desktop.ui.icons.outlined.Image
+import com.pixelgram.desktop.ui.icons.outlined.Download
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.CircularWavyProgressIndicator
@@ -126,6 +127,7 @@ class MessageActions(
     val onSelect: ((UiMessage) -> Unit)? = null,
     val filePath: (UiMessage) -> String? = { null },
     val onSaveGif: ((UiMessage) -> Unit)? = null,
+    val onSaveVoice: ((UiMessage) -> Unit)? = null,
     val canEdit: (UiMessage, (Boolean) -> Unit) -> Unit = { message, done -> done(message.editable) },
     val properties: ((UiMessage, (TdApi.MessageProperties?) -> Unit) -> Unit)? = null,
     val protectedContent: Boolean = false,
@@ -411,6 +413,10 @@ private fun MessageMenu(
         }
         (message.content as? TdApi.MessageAnimatedEmoji)?.emoji?.takeIf { message.text.isEmpty() }?.let { emoji ->
             add(MenuEntry(Icons.Outlined.ContentCopy, "Copy emoji", onClick = act { copy(emoji) }))
+        }
+        val saveVoice = actions.onSaveVoice
+        if (saveVoice != null && !pending && message.content is TdApi.MessageVoiceNote) {
+            add(MenuEntry(Icons.Outlined.Download, "Save as…", enabled = known?.canBeSaved == true, onClick = act { saveVoice(message) }))
         }
         actions.filePath(message)?.let { path ->
             add(MenuEntry(Icons.Outlined.FolderOpen, "Show in folder", enabled = canSave, onClick = act { showInFolder(path) }))
