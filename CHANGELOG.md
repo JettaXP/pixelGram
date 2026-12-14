@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.56.27 Pixel Circle
+
+- Fixed segmented `InfoGroup` and personal channel rows blending into `surfaceContainerHigh` backgrounds in gift, collectible, and chat info dialogs by using `surfaceContainerHighest` row containers.
+- Removed the hover border around gift grid cells in `GiftCell` while preserving the hover scale motion.
+- Guarded the `MessageGift` "Can be converted to" row with `!wasConverted`, `!wasUpgraded`, `!wasRefunded`, and the server `giftSellPeriod` window (`>7d` expiry check).
+- Replaced raw `"⭐"` emoji with the `TelegramStar` inline vector icon (`StarText`) in Star payment overlays, send-gift confirmation buttons, Star invoices, and paid reactions.
+
 ## 0.56.26 Pixel Circle
 
 - More TSF bridge compile fixes (duplicate callback interface name, nullable document manager, reflective committed-text lookup).
