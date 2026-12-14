@@ -1126,8 +1126,11 @@ class Telegram(
 
     var giftSellPeriod = DefaultGiftSellPeriod
 
+    fun canSellGift(sellStarCount: Long, date: Int): Boolean =
+        sellStarCount > 0 && (date == 0 || date.toLong() + giftSellPeriod > System.currentTimeMillis() / 1000)
+
     fun canSellGift(gift: TdApi.ReceivedGift): Boolean =
-        gift.sellStarCount > 0 && (gift.date == 0 || gift.date.toLong() + giftSellPeriod > System.currentTimeMillis() / 1000)
+        !gift.wasRefunded && canSellGift(gift.sellStarCount, gift.date)
 
     val isPremium: Boolean get() = me?.isPremium == true
 
