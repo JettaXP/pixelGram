@@ -33,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -156,7 +155,7 @@ internal fun ColorPickerDialog(initial: Color, onDismiss: () -> Unit, onPick: (C
                         },
                         shape = RoundedCornerShape(12.dp),
                         color = if (photo != null) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest,
-                        modifier = Modifier.size(FieldHeight).focusProperties { canFocus = false },
+                        modifier = Modifier.size(FieldHeight),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             androidx.compose.material3.Icon(Icons.Outlined.Image, contentDescription = "Pick from photo", tint = MaterialTheme.colorScheme.primary)
@@ -182,8 +181,8 @@ internal fun ColorPickerDialog(initial: Color, onDismiss: () -> Unit, onPick: (C
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
-                    com.pixelgram.desktop.ui.components.expressive.OutlinedButton(onClick = onDismiss, modifier = Modifier.focusProperties { canFocus = false }) { Text("Cancel") }
-                    Button(onClick = { onPick(color) }, modifier = Modifier.focusProperties { canFocus = false }) { Text("Done") }
+                    com.pixelgram.desktop.ui.components.expressive.OutlinedButton(onClick = onDismiss) { Text("Cancel") }
+                    Button(onClick = { onPick(color) }) { Text("Done") }
                 }
             }
         }
@@ -254,7 +253,7 @@ private fun PhotoSampler(photo: androidx.compose.ui.graphics.ImageBitmap, color:
             onClick = onClose,
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
-            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(32.dp).focusProperties { canFocus = false },
+            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(32.dp),
         ) {
             Box(contentAlignment = Alignment.Center) {
                 androidx.compose.material3.Icon(Icons.Filled.Close, contentDescription = "Close", modifier = Modifier.size(18.dp))

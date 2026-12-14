@@ -155,11 +155,12 @@ fun StickerPicker(telegram: Telegram, chatId: Long, onPick: (TdApi.Sticker) -> U
         shadowElevation = 6.dp,
         modifier = Modifier.size(width = PanelWidth, height = PanelHeight),
     ) {
-        val query = search
-        if (query != null) {
-            StickerSearch(telegram, chatId, query, { search = it }, pick, Modifier.fillMaxSize().padding(top = 8.dp))
-        } else {
-            StickersTab(telegram, chatId, false, pick, { search = "" }, Modifier.fillMaxSize().padding(top = 4.dp), menu = false)
+        androidx.compose.animation.Crossfade(search != null, label = "sticker search") { searching ->
+            if (searching) {
+                StickerSearch(telegram, chatId, search.orEmpty(), { search = it }, pick, Modifier.fillMaxSize().padding(top = 8.dp))
+            } else {
+                StickersTab(telegram, chatId, false, pick, { search = "" }, Modifier.fillMaxSize().padding(top = 4.dp), menu = false)
+            }
         }
     }
 }

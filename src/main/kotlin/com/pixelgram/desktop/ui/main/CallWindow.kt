@@ -1,19 +1,13 @@
 package com.pixelgram.desktop.ui.main
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.material3.ripple
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.graphics.shapes.Morph
@@ -72,7 +66,8 @@ import com.pixelgram.desktop.calls.Calls
 import com.pixelgram.desktop.core.AppSettings
 import com.pixelgram.desktop.ui.components.AvatarImage
 import com.pixelgram.desktop.ui.components.Text
-import com.pixelgram.desktop.ui.components.expressive.FilledIconButton
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.IconButtonDefaults
 import com.pixelgram.desktop.ui.icons.Icons
 import com.pixelgram.desktop.ui.icons.filled.Call
 import com.pixelgram.desktop.ui.icons.filled.CallEnd
@@ -277,8 +272,11 @@ internal fun RoundAction(icon: ImageVector, label: String, size: Dp, container: 
     val press by animateFloatAsState(if (pressed) 1f else 0f, spatial)
     val morph = remember { Morph(MaterialShapes.Circle, MaterialShapes.Cookie9Sided) }
     val outline = remember(shape) { MorphShape(morph, shape) }
-    Box(
-        contentAlignment = Alignment.Center,
+    FilledIconButton(
+        onClick = onClick,
+        interactionSource = source,
+        shape = outline,
+        colors = IconButtonDefaults.filledIconButtonColors(containerColor = container, contentColor = content),
         modifier = Modifier
             .size(size)
             .graphicsLayer {
@@ -286,17 +284,11 @@ internal fun RoundAction(icon: ImageVector, label: String, size: Dp, container: 
                 scaleX = scale
                 scaleY = scale
                 rotationZ = press * PressTurn
-            }
-            .clip(outline)
-            .background(container)
-            .focusProperties { canFocus = false }
-            .clickable(interactionSource = source, indication = ripple(color = content), role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = label },
+            },
     ) {
         Icon(
             icon,
-            contentDescription = null,
-            tint = content,
+            contentDescription = label,
             modifier = Modifier.size(size * 0.42f).graphicsLayer { rotationZ = -press * PressTurn },
         )
     }

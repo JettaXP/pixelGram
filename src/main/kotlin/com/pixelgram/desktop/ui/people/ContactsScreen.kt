@@ -30,9 +30,31 @@ import androidx.compose.ui.unit.dp
 import com.pixelgram.desktop.core.AppSettings
 import com.pixelgram.desktop.telegram.Telegram
 import com.pixelgram.desktop.telegram.fullName
+import com.pixelgram.desktop.telegram.PeerSearch
+import it.tdlight.jni.TdApi
 import com.pixelgram.desktop.ui.components.Avatar
 import com.pixelgram.desktop.ui.components.PageScaffold
 import com.pixelgram.desktop.ui.theme.EmojiText
+
+@Composable
+internal fun matchingContacts(telegram: Telegram, query: String, ids: List<Long>): List<TdApi.User> {
+    val sorted by remember(ids, telegram) {
+        androidx.compose.runtime.derivedStateOf {
+            ids.mapNotNull { telegram.users[it] }.sortedBy { it.fullName().lowercase() }
+        }
+    }
+    if (query.isBlank()) return sorted
+    val indexed = remember(sorted) {
+        sorted.associateWith { user ->
+            PeerSearch.variants(user.fullName()) +
+                PeerSearch.variants(user.usernames?.activeUsernames.orEmpty().joinToString(" ") + " " + user.phoneNumber.orEmpty())
+        }
+    }
+    return remember(indexed, query) {
+        val match = PeerSearch.filter(query.trim())
+        sorted.filter { match(indexed.getValue(it)) }
+    }
+}
 
 @Composable
 fun ContactsScreen(
@@ -41,12 +63,11 @@ fun ContactsScreen(
     onOpenChat: (Long) -> Unit,
     onBack: () -> Unit,
 ) {
-    var ids by remember { mutableStateOf(telegram.contactIds) }
     var query by remember { mutableStateOf("") }
-    LaunchedEffect(Unit) { telegram.contacts { ids = it } }
+    LaunchedEffect(telegram) { telegram.loadContacts() }
 
     PageScaffold("Contacts", onBack, scroll = false) {
-        val loaded = ids
+        val loaded = telegram.contactIds
         if (loaded == null) {
             LoadingIndicator()
             return@PageScaffold
@@ -59,13 +80,7 @@ fun ContactsScreen(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        val sorted = remember(loaded, telegram.users.size) {
-            loaded.mapNotNull { telegram.users[it] }.sortedBy { it.fullName().lowercase() }
-        }
-        val contacts = remember(sorted, query) {
-            val needle = query.trim()
-            if (needle.isEmpty()) sorted else sorted.filter { it.fullName().contains(needle, ignoreCase = true) }
-        }
+        val contacts = matchingContacts(telegram, query, loaded)
         if (contacts.isEmpty()) {
             Text(
                 if (loaded.isEmpty()) "You have no contacts yet." else "Nothing found.",

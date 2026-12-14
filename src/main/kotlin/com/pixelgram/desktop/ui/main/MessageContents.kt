@@ -8,7 +8,6 @@ import com.pixelgram.desktop.telegram.stopLiveLocation
 import com.pixelgram.desktop.telegram.recognizeSpeech
 import com.pixelgram.desktop.ui.icons.outlined.ExpandLess
 import com.pixelgram.desktop.ui.icons.outlined.Subtitles
-import androidx.compose.ui.focus.focusProperties
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import com.pixelgram.desktop.core.Downloads
@@ -927,7 +926,7 @@ private fun TranscribeButton(
                 }
             }
         },
-        modifier = modifier.size(buttonSize).focusProperties { canFocus = false },
+        modifier = modifier.size(buttonSize),
     ) {
         Icon(if (shown && result != null) Icons.Outlined.ExpandLess else Icons.Outlined.Subtitles, contentDescription = "Transcribe", modifier = Modifier.size(iconSize))
     }

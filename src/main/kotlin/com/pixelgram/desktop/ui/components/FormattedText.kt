@@ -225,8 +225,15 @@ fun FormattedText(
     val ownBubble = androidx.compose.material3.LocalContentColor.current == scheme.onPrimaryContainer
     val accent = if (ownBubble) scheme.onPrimaryContainer else scheme.primary
     val colors = FormatColors(accent, (if (ownBubble) scheme.onPrimaryContainer else scheme.onSurface).copy(alpha = 0.1f), accent)
-    val (annotated, inline) = remember(text, entities, colors) { withEmoji(formattedString(text, entities, colors), openPack = true) }
-    if (entities.isEmpty()) {
+    val base = remember(text, entities, colors) { formattedString(text, entities, colors) }
+    val excluded = remember(entities, text) {
+        ranges(entities, text.length) {
+            it is TdApi.TextEntityTypeCode || it is TdApi.TextEntityTypePre || it is TdApi.TextEntityTypePreCode || it is TdApi.TextEntityTypeSpoiler
+        }
+    }
+    val priced = pricedText(base, accent, excluded)
+    val (annotated, inline) = remember(priced) { withEmoji(priced, openPack = true) }
+    if (entities.isEmpty() && priced === base) {
         var plain by remember { mutableStateOf<TextLayoutResult?>(null) }
         Text(
             annotated,

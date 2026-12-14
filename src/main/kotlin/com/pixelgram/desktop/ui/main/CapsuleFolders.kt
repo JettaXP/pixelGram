@@ -1,5 +1,6 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.ui.PixelgramLogo
 import com.pixelgram.desktop.ui.noBackSwipe
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -191,7 +192,7 @@ internal val FolderIcons: Map<String, Pair<ImageVector, ImageVector>> = linkedMa
     "Trade" to (Icons.AutoMirrored.Filled.TrendingUp to Icons.AutoMirrored.Outlined.TrendingUp),
     "Money" to (Icons.Filled.Payments to Icons.Outlined.Payments),
     "Travel" to (Icons.Filled.Luggage to Icons.Outlined.Luggage),
-    "Airplane" to (Icons.Filled.Flight to Icons.Outlined.Flight),
+    "Airplane" to (PixelgramLogo to PixelgramLogo),
     "Game" to (Icons.Filled.SportsEsports to Icons.Outlined.SportsEsports),
     "Sport" to (Icons.Filled.SportsSoccer to Icons.Outlined.SportsSoccer),
     "Party" to (Icons.Filled.Celebration to Icons.Outlined.Celebration),

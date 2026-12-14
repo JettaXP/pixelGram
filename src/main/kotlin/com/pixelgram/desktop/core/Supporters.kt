@@ -1,6 +1,9 @@
 package com.pixelgram.desktop.core
 
-import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import java.awt.EventQueue
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URI
@@ -15,36 +18,25 @@ object Supporters {
 
     private val dir: File by lazy { File(AppPaths.dataDir, "banners").apply { mkdirs() } }
     private val cacheFile get() = File(dir, "supporters.json")
-    private val numbers = mutableStateMapOf<Long, Int>()
-    private val custom = mutableStateMapOf<Long, Boolean>()
+    private data class Index(val numbers: Map<Long, Int>, val custom: Set<Long>)
+    private var index by mutableStateOf(Index(emptyMap(), emptySet()))
     private var lastRefresh = 0L
-    private var started = false
 
-    fun number(userId: Long): Int? {
-        if (!started) start()
-        return numbers[userId]
-    }
+    fun number(userId: Long): Int? = index.numbers[userId]
 
-    fun canCustomize(userId: Long): Boolean {
-        if (!started) start()
-        return custom[userId] == true
-    }
+    fun canCustomize(userId: Long): Boolean = userId in index.custom
 
-    private fun start() {
-        started = true
-        runCatching { if (cacheFile.isFile) apply(cacheFile.readText()) }
+    fun start() {
+        runCatching { if (cacheFile.isFile) index = parse(cacheFile.readText()) }
         refresh()
     }
 
-    private fun apply(text: String) {
+    private fun parse(text: String): Index {
         val supporters = Regex("\"supporters\"\\s*:\\s*\\{([^}]*)}").find(text)?.groupValues?.get(1).orEmpty()
         val parsed = Regex("\"(\\d+)\"\\s*:\\s*(\\d+)").findAll(supporters).associate { it.groupValues[1].toLong() to it.groupValues[2].toInt() }
         val list = Regex("\"custom\"\\s*:\\s*\\[([^]]*)]").find(text)?.groupValues?.get(1).orEmpty()
         val customIds = Regex("\"?(\\d+)\"?").findAll(list).map { it.groupValues[1].toLong() }.toSet()
-        numbers.keys.retainAll(parsed.keys)
-        numbers.putAll(parsed)
-        custom.keys.retainAll(customIds)
-        customIds.forEach { custom[it] = true }
+        return Index(parsed, customIds)
     }
 
     fun refresh() {
@@ -62,7 +54,8 @@ object Supporters {
                     val text = connection.inputStream.bufferedReader().use { it.readText() }
                     if (!text.contains("\"supporters\"")) return@runCatching false
                     cacheFile.writeText(text)
-                    apply(text)
+                    val next = parse(text)
+                    EventQueue.invokeLater { index = next }
                     true
                 }.onFailure { AppLog.write("Supporters failed: $url", it) }.getOrDefault(false)
                 if (ok) break

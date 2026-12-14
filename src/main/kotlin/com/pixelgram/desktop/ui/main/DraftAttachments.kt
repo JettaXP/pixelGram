@@ -12,6 +12,7 @@ import java.util.Base64
  */
 object DraftAttachments {
     private val chats = mutableMapOf<Long, SnapshotStateList<File>>()
+    private var savedIds = emptySet<Long>()
     private val store: File by lazy { File(AppPaths.dataDir, "draft-attachments.tsv") }
     private var loaded = false
 
@@ -31,6 +32,7 @@ object DraftAttachments {
                 }
                 if (files.isNotEmpty()) chats[chatId] = mutableStateListOf<File>().apply { addAll(files) }
             }
+            savedIds = chats.keys.toSet()
         }
     }
 
@@ -43,11 +45,8 @@ object DraftAttachments {
         ensureLoaded()
         val current = chats[chatId]
         if (files.isEmpty()) {
-            if (current != null && current.isNotEmpty()) {
-                current.clear()
-                chats.remove(chatId)
-                persist()
-            }
+            current?.clear()
+            if (chatId in savedIds) persist()
         } else {
             val target = current ?: mutableStateListOf<File>().also { chats[chatId] = it }
             if (target != files) {
@@ -65,8 +64,8 @@ object DraftAttachments {
 
     private fun persist() {
         runCatching {
-            val text = chats.entries
-                .filter { it.value.isNotEmpty() }
+            val drafts = chats.filterValues { it.isNotEmpty() }
+            val text = drafts.entries
                 .joinToString("\n") { (id, files) ->
                     id.toString() + "\t" + files.joinToString(",") {
                         Base64.getEncoder().encodeToString(it.absolutePath.toByteArray())
@@ -74,6 +73,7 @@ object DraftAttachments {
                 }
             store.parentFile?.mkdirs()
             store.writeText(text)
+            savedIds = drafts.keys.toSet()
         }
     }
 }

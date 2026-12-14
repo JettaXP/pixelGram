@@ -223,6 +223,9 @@ private fun ApplicationScope.PixelApp() {
         if (settings.checkUpdates.value) Updater.check()
         if (settings.wallpaperColors.value) com.pixelgram.desktop.ui.main.Wallpapers.applyColors(settings)
         if (settings.notificationStyle.value == NotificationStyle.System) SystemNotifications.prepare()
+        com.pixelgram.desktop.core.Supporters.start()
+        com.pixelgram.desktop.core.CustomBadges.start()
+        com.pixelgram.desktop.core.Banners.start()
         accounts.start()
         if (System.getProperty("pixelgram.demo") == "true") accounts.active.loadDemo()
     }
@@ -387,7 +390,9 @@ private fun ApplicationScope.PixelApp() {
                 DisposableEffect(windowKey) { onDispose { FocusedWindows.set(windowKey, false) } }
                 PixelTheme(settings) {
                     Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxSize()) {
-                        if (chat != null) com.pixelgram.desktop.ui.main.ModalBlurHost { key(shownId) { ChatView(chat, owner, settings, onOpenChat = { shownId = it }) } }
+                        if (chat != null) com.pixelgram.desktop.ui.components.ChatRatesHost(owner, settings) {
+                            com.pixelgram.desktop.ui.main.ModalBlurHost { key(shownId) { ChatView(chat, owner, settings, onOpenChat = { shownId = it }) } }
+                        }
                     }
                 }
             }
@@ -570,7 +575,9 @@ private fun ApplicationScope.PixelApp() {
                         ownTitleBar && !chrome.fullscreen -> TitleBar(chrome, onClose = close)
                     }
                     key(accounts.active) {
-                        com.pixelgram.desktop.ui.main.ModalBlurHost { App(accounts, accounts.active, settings) }
+                        com.pixelgram.desktop.ui.components.ChatRatesHost(accounts.active, settings) {
+                            com.pixelgram.desktop.ui.main.ModalBlurHost { App(accounts, accounts.active, settings) }
+                        }
                     }
                 }
                 if (ownTitleBar && !macNativeWindow) ResizeHandles(chrome)

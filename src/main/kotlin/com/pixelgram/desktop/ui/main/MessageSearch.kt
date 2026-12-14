@@ -9,7 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -53,6 +54,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.pixelgram.desktop.core.AppSettings
 import com.pixelgram.desktop.telegram.Telegram
+import com.pixelgram.desktop.telegram.fullName
+import com.pixelgram.desktop.ui.components.Avatar
+import com.pixelgram.desktop.ui.people.matchingContacts
 import com.pixelgram.desktop.telegram.contentText
 import com.pixelgram.desktop.ui.components.ChatAvatar
 import com.pixelgram.desktop.ui.theme.EmojiText
@@ -77,10 +81,24 @@ object MessageSearch {
 fun MessageSearchPanel(telegram: Telegram, settings: AppSettings, onOpen: (Long) -> Unit) {
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<List<TdApi.Message>>(emptyList()) }
-    var foundChats by remember { mutableStateOf<List<Long>>(emptyList()) }
     var total by remember { mutableStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     val scope = MessageSearch.scopeChatId
+    val needle = if (scope == null) query.trim() else ""
+    var localChats by remember(telegram, needle) { mutableStateOf<List<Long>>(emptyList()) }
+    var remoteChats by remember(telegram, needle) { mutableStateOf<List<Long>>(emptyList()) }
+    LaunchedEffect(telegram, scope) { if (scope == null) telegram.loadContacts() }
+    if (needle.isNotEmpty()) {
+        LaunchedEffect(telegram, needle, telegram.searchVersion, settings.localNames.value, com.pixelgram.desktop.core.I18n.code, telegram.me?.id) {
+            localChats = telegram.localChatSearch(needle)
+        }
+    }
+    val foundChats = remember(localChats, remoteChats) { (localChats + remoteChats).distinct() }
+    val contacts = if (needle.isEmpty()) emptyList() else {
+        val matches = matchingContacts(telegram, needle, telegram.contactIds.orEmpty())
+        val shown = foundChats.mapNotNull { telegram.chats[it]?.takeIf { chat -> chat.secretChatId == 0 }?.privateUserId }.toSet()
+        matches.filter { it.id !in shown && it.id != telegram.me?.id }
+    }
     val savedChat = scope != null && telegram.isSavedMessages(scope)
     var tags by remember(scope) { mutableStateOf<List<TdApi.SavedMessagesTag>>(emptyList()) }
     var tag by remember(scope) { mutableStateOf<TdApi.ReactionType?>(null) }
@@ -89,18 +107,18 @@ fun MessageSearchPanel(telegram: Telegram, settings: AppSettings, onOpen: (Long)
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     val generation = remember { intArrayOf(0) }
-    LaunchedEffect(query, scope, tag) {
+    LaunchedEffect(telegram, query, scope, tag) {
         val token = ++generation[0]
         if (query.isBlank() && tag == null) {
             results = emptyList()
-            foundChats = emptyList()
             total = 0
             busy = false
             return@LaunchedEffect
         }
         busy = true
+        results = emptyList()
         delay(ChatSearchDelayMs)
-        if (scope == null) telegram.searchChats(query.trim()) { if (token == generation[0]) foundChats = it } else foundChats = emptyList()
+        if (needle.isNotEmpty()) telegram.searchChats(needle) { if (token == generation[0]) remoteChats = it }
         delay(SearchDelayMs)
         telegram.searchMessages(query.trim(), scope, tag) { count, found ->
             if (token != generation[0]) return@searchMessages
@@ -207,7 +225,7 @@ fun MessageSearchPanel(telegram: Telegram, settings: AppSettings, onOpen: (Long)
             ) {
                 if (foundChats.isNotEmpty()) {
                     item(key = "chats-header") { SearchSection("Chats") }
-                    itemsIndexed(foundChats.distinct(), key = { _, id -> "chat:$id" }) { index, id ->
+                    itemsIndexed(foundChats, key = { _, id -> "chat:$id" }) { index, id ->
                         val chat = telegram.chats[id] ?: return@itemsIndexed
                         val app = if (chat.privateUserId != 0L && telegram.isBot(chat) && telegram.hasMainWebApp(chat.privateUserId)) {
                             BotApp(null) { telegram.openMainWebApp(chat.id, chat.privateUserId) }
@@ -226,7 +244,21 @@ fun MessageSearchPanel(telegram: Telegram, settings: AppSettings, onOpen: (Long)
                             EmojiText(telegram.chatTitle(chat), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.streamerBlur(clickable = false))
                         }
                     }
-                    if (results.isNotEmpty()) item(key = "messages-header") { SearchSection("Messages") }
+                }
+                if (contacts.isNotEmpty()) {
+                    item(key = "contacts-header") { SearchSection("Contacts") }
+                    itemsIndexed(contacts, key = { _, user -> "contact:${user.id}" }) { index, user ->
+                        SegmentedListItem(
+                            onClick = { telegram.openPrivateChat(user.id) { id -> telegram.addRecentChat(id); onOpen(id) } },
+                            shapes = groupShapes(index, contacts.size),
+                            leadingContent = { Avatar(user.fullName(), user.profilePhoto?.small, telegram, settings, size = 44.dp) },
+                        ) {
+                            EmojiText(user.fullName(), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.streamerBlur(clickable = false))
+                        }
+                    }
+                }
+                if ((foundChats.isNotEmpty() || contacts.isNotEmpty()) && results.isNotEmpty()) {
+                    item(key = "messages-header") { SearchSection("Messages") }
                 }
                 if (busy && results.isEmpty()) {
                     item(key = "loading") {
@@ -270,7 +302,7 @@ private fun SearchHome(telegram: Telegram, settings: AppSettings, modifier: Modi
     var top by remember { mutableStateOf<List<Long>>(emptyList()) }
     var recent by remember { mutableStateOf<List<Long>>(emptyList()) }
     var more by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(telegram) {
         telegram.topChats { top = it }
         telegram.recentChats { recent = it }
     }
@@ -282,49 +314,45 @@ private fun SearchHome(telegram: Telegram, settings: AppSettings, modifier: Modi
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
     ) {
         if (frequent.isNotEmpty()) {
-            item(key = "frequent-header") {
-                SearchHeader("Frequent contacts", if (frequent.size > FrequentRow) (if (more) "Show less" else "Show more") else null) { more = !more }
-            }
             item(key = "frequent") {
-                val shown = if (more) frequent else frequent.take(FrequentRow)
-                val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-                val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<androidx.compose.ui.unit.IntSize>()
-                androidx.compose.animation.AnimatedContent(
-                    more,
-                    transitionSpec = { androidx.compose.animation.fadeIn(effects) togetherWith androidx.compose.animation.fadeOut(effects) using androidx.compose.animation.SizeTransform(clip = false) { _, _ -> spatial } },
-                    label = "frequent",
-                ) { expanded ->
-                    val list = if (expanded) frequent else shown
-                    androidx.compose.foundation.layout.FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        maxItemsInEachRow = FrequentRow,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(MaterialTheme.shapes.extraLarge).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .padding(vertical = 10.dp),
-                    ) {
-                        list.forEach { id ->
-                            val chat = telegram.chats[id] ?: return@forEach
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(MaterialTheme.shapes.large)
-                                    .clickable { onOpen(id) }
-                                    .padding(vertical = 6.dp),
-                            ) {
-                                ChatAvatar(chat, telegram, settings, size = 52.dp)
-                                EmojiText(
-                                    telegram.chatTitle(chat),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.padding(top = 4.dp, start = 4.dp, end = 4.dp).streamerBlur(clickable = false),
-                                )
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val columns = ((maxWidth - 12.dp) / 64.dp).toInt().coerceIn(1, FrequentRow)
+                    val rows = (if (more) frequent else frequent.take(columns)).chunked(columns)
+                    Column {
+                        SearchHeader("Frequent contacts", if (frequent.size > columns) (if (more) "Show less" else "Show more") else null) { more = !more }
+                        Column(
+                            Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
+                                .padding(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            rows.forEach { row ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    repeat(columns) { column ->
+                                        val chat = row.getOrNull(column)?.let { telegram.chats[it] }
+                                        if (chat == null) {
+                                            Box(Modifier.weight(1f))
+                                        } else {
+                                            Column(
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                                modifier = Modifier.weight(1f).clip(MaterialTheme.shapes.large)
+                                                    .clickable { onOpen(chat.id) }.padding(vertical = 6.dp),
+                                            ) {
+                                                ChatAvatar(chat, telegram, settings, size = 52.dp)
+                                                EmojiText(
+                                                    telegram.chatTitle(chat),
+                                                    style = MaterialTheme.typography.labelMedium.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center),
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp).streamerBlur(clickable = false),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
-                        repeat((FrequentRow - list.size % FrequentRow) % FrequentRow) { Box(Modifier.weight(1f)) }
                     }
                 }
             }

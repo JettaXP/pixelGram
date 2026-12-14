@@ -819,12 +819,12 @@ class Telegram(
     var contactIds by mutableStateOf<List<Long>?>(null)
         private set
 
-    fun contacts(onResult: (List<Long>) -> Unit) {
-        contactIds?.let(onResult)
+    fun loadContacts() {
         send(TdApi.GetContacts()) { result ->
-            val ids = (result as? TdApi.Users)?.userIds?.toList().orEmpty()
-            contactIds = ids
-            onResult(ids)
+            if (result is TdApi.Users) {
+                contactIds = result.userIds.toList()
+                contactIds?.forEach(::ensureUser)
+            } else if (contactIds == null) contactIds = emptyList()
         }
     }
 
@@ -1029,7 +1029,7 @@ class Telegram(
     fun ensureUser(userId: Long) {
         if (userId == 0L || users[userId] != null || !userRequests.add(userId)) return
         send(TdApi.GetUser(userId)) { result ->
-            if (result is TdApi.User) users[userId] = result else retryLater { userRequests.remove(userId) }
+            if (result is TdApi.User) updateUser(result) else retryLater { userRequests.remove(userId) }
         }
     }
 
@@ -1249,7 +1249,11 @@ class Telegram(
         when (update) {
             is TdApi.UpdateAuthorizationState -> handleAuthState(update.authorizationState)
             is TdApi.UpdateNewChat -> addChat(update.chat)
-            is TdApi.UpdateChatTitle -> chats[update.chatId]?.title = update.title
+            is TdApi.UpdateChatTitle -> {
+                chats[update.chatId]?.title = update.title
+                searchChanges.add(update.chatId)
+                searchVersion++
+            }
             is TdApi.UpdateOption -> if (update.name == "gift_sell_period") {
                 (update.value as? TdApi.OptionValueInteger)?.value?.toInt()?.let { giftSellPeriod = it }
             }
@@ -1362,7 +1366,7 @@ class Telegram(
             is TdApi.UpdateTonWalletState -> tonWallet = update.state
             is TdApi.UpdateAccentColors -> AccentColors.update(update.colors)
             is TdApi.UpdateUser -> {
-                users[update.user.id] = update.user
+                updateUser(update.user)
                 update.user.status?.let { statuses[update.user.id] = it }
                 if (update.user.id == myUserId) me = update.user
             }
@@ -1467,6 +1471,7 @@ class Telegram(
             is TdApi.UpdateSupergroup -> {
                 forums[update.supergroup.id] = update.supergroup.isForum
                 supergroupInfo[update.supergroup.id] = update.supergroup
+                searchByGroup[update.supergroup.id]?.let { searchChanges.add(it); searchVersion++ }
                 officialSupergroups[update.supergroup.id] = update.supergroup.usernames?.activeUsernames
                     ?.any { it.equals(OfficialChannel, ignoreCase = true) } == true
                 if (update.supergroup.memberCount > 0) supergroupMembers[update.supergroup.id] = update.supergroup.memberCount
@@ -1554,6 +1559,11 @@ class Telegram(
             is TdApi.AuthorizationStateClosing -> AuthState.Closing
             is TdApi.AuthorizationStateClosed -> {
                 chats.clear()
+                searchByUser.clear()
+                searchByGroup.clear()
+                searchChanges.clear()
+                peerSearch = null
+                searchVersion++
                 chatListsChanged()
                 messages.clear()
                 users.clear()
@@ -1647,11 +1657,16 @@ class Telegram(
         if (state.privateUserId != 0L) blockedUsers[state.privateUserId] = chat.blockList != null
         chat.positions?.forEach { applyPosition(state, it) }
         chats[chat.id] = state
+        if (state.privateUserId != 0L) searchByUser.getOrPut(state.privateUserId) { mutableSetOf() }.add(state.id)
+        if (state.supergroupId != 0L) searchByGroup[state.supergroupId] = state.id
+        searchChanges.add(state.id)
+        searchVersion++
         chatListsChanged()
     }
 
     private fun applyPosition(chat: ChatState, position: TdApi.ChatPosition) {
         val key = ChatListKey.of(position.list) ?: return
+        if ((key in chat.positions) != (position.order != 0L)) searchVersion++
         if (position.order == 0L) {
             chat.positions.remove(key)
             chat.pinned.remove(key)
@@ -3222,22 +3237,75 @@ class Telegram(
 
     fun photoPath(message: UiMessage): String? = localPath(message.fullPhoto) ?: localPath(message.photo)
 
+    private var peerSearch: PeerSearch? = null
+    internal var searchVersion by mutableIntStateOf(0)
+        private set
+    private val searchChanges = mutableSetOf<Long>()
+    private val searchByUser = hashMapOf<Long, MutableSet<Long>>()
+    private val searchByGroup = hashMapOf<Long, Long>()
+    private var searchContext: Triple<String, String?, Long?>? = null
+
+    private fun updateUser(user: TdApi.User) {
+        val old = users[user.id]
+        users[user.id] = user
+        if (old?.isContact != user.isContact) contactIds?.let { ids ->
+            if (user.isContact && user.id !in ids) contactIds = ids + user.id
+            if (!user.isContact && user.id in ids) contactIds = ids - user.id
+        }
+        if (old != null && old.firstName == user.firstName && old.lastName == user.lastName &&
+            old.phoneNumber == user.phoneNumber && old.isContact == user.isContact &&
+            old.usernames?.activeUsernames.contentEquals(user.usernames?.activeUsernames)) return
+        searchByUser[user.id]?.let { searchChanges.addAll(it); searchVersion++ }
+    }
+
+    internal fun localChatSearch(query: String): List<Long> {
+        val context = Triple(com.pixelgram.desktop.core.I18n.code, com.pixelgram.desktop.core.LocalNames.settings?.localNames?.value, me?.id)
+        if (context != searchContext || peerSearch == null) {
+            searchContext = context
+            peerSearch = PeerSearch()
+            searchChanges.addAll(chats.keys)
+        }
+        val index = requireNotNull(peerSearch)
+        for (id in searchChanges) {
+            val chat = chats[id] ?: continue
+            val user = if (chat.privateUserId != 0L) users[chat.privateUserId] else null
+            val names = buildList {
+                add(chatTitle(chat))
+                add(chat.title)
+                addAll(usernames(chat))
+                if (user != null) {
+                    add("${user.firstName} ${user.lastName}")
+                    add(user.phoneNumber.orEmpty())
+                }
+                if (isSavedMessages(id)) add(SavedMessagesTitle)
+                if (isRepliesChat(id)) add("Replies")
+                if (id == 489000L) add("Verification Codes")
+            }
+            index.update(id, names.distinct().filter(String::isNotBlank))
+        }
+        searchChanges.clear()
+        return index.find(query).mapNotNull { chats[it] }.filter {
+            it.id != serviceBotChat && !isServiceBot(it) && (it.positions.isNotEmpty() || isContact(it) || isSavedMessages(it.id))
+        }.sortedWith(compareBy<ChatState> {
+            when {
+                ChatListKey.Main in it.positions -> 0
+                ChatListKey.Archive in it.positions -> 1
+                else -> 2
+            }
+        }.thenByDescending { it.positions[ChatListKey.Main] ?: it.positions[ChatListKey.Archive] ?: 0L }.thenBy { it.title.lowercase() }).map { it.id }
+    }
+
     fun searchChats(query: String, onResult: (List<Long>) -> Unit) {
-        val local = chats.values
-            .filter { chatTitle(it).contains(query, ignoreCase = true) }
-            .sortedByDescending { it.lastMessage?.date ?: 0 }
-            .map { it.id }
-            .take(ChatSearchLimit)
-        onResult(local)
         send(TdApi.SearchChats(query, null, ChatSearchLimit)) { result ->
             val found = (result as? TdApi.Chats)?.chatIds?.toList().orEmpty()
-            val mine = (local + found).distinct().filter { chats[it] != null }.take(ChatSearchLimit)
+            val local = localChatSearch(query).toSet()
+            val mine = found.filter { it !in local && chats[it] != null }
             onResult(mine)
             val username = query.removePrefix("@").trim()
             if (username.length < MinPublicSearch) return@send
             send(TdApi.SearchPublicChats().apply { this.query = username }) { public ->
                 val global = (public as? TdApi.Chats)?.chatIds?.toList().orEmpty()
-                onResult((mine + global).distinct().filter { chats[it] != null })
+                onResult((mine + global).distinct().filter { it !in local && chats[it] != null })
             }
         }
     }
@@ -3332,7 +3400,7 @@ class Telegram(
         var left = missing.size
         missing.forEach { id ->
             send(TdApi.GetUser(id)) { result ->
-                if (result is TdApi.User) users[id] = result
+                if (result is TdApi.User) updateUser(result)
                 left--
                 if (left == 0) done(ids)
             }

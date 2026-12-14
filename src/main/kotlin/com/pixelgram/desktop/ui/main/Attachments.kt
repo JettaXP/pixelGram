@@ -283,6 +283,7 @@ fun AttachmentsPanel(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     onEdit: ((File) -> Unit)? = null,
+    onEditVideo: ((File) -> Unit)? = null,
     spoiler: Boolean = false,
     onSpoiler: (Boolean) -> Unit = {},
     onSendWith: ((AttachmentSend) -> Unit)? = null,
@@ -363,13 +364,18 @@ fun AttachmentsPanel(
             }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(files, key = { it.absolutePath }) { file ->
-                    val editable = asMedia && onEdit != null && Attachments.isPhoto(file)
+                    val edit = when {
+                        !asMedia -> null
+                        Attachments.isPhoto(file) -> onEdit
+                        Attachments.isVideo(file) -> onEditVideo
+                        else -> null
+                    }
                     AttachmentTile(
                         file,
                         showAsPhoto = asMedia,
                         spoiler = asMedia && spoiler,
                         onRemove = { onRemove(file) },
-                        onEdit = if (editable) ({ onEdit?.invoke(file) }) else null,
+                        onEdit = edit?.let { action -> { action(file) } },
                     )
                 }
                 item(key = "add") {
@@ -385,9 +391,15 @@ fun AttachmentsPanel(
                     }
                 }
             }
-            if (asMedia && onEdit != null && files.any(Attachments::isPhoto)) {
+            val editHint = when {
+                !asMedia -> null
+                onEditVideo != null && files.any(Attachments::isVideo) -> "Click a thumbnail to edit."
+                onEdit != null && files.any(Attachments::isPhoto) -> "Left-click on the photo to edit."
+                else -> null
+            }
+            if (editHint != null) {
                 Text(
-                    "Left-click on the photo to edit.",
+                    editHint,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 8.dp),
@@ -428,7 +440,9 @@ private fun AttachmentTile(file: File, showAsPhoto: Boolean, spoiler: Boolean, o
         }
         else -> 200.dp
     }
-    Box(Modifier.size(width = width, height = TileHeight).clip(TileShape)) {
+    val edit = if (onEdit == null) Modifier else Modifier.pointerHoverIcon(PointerIcon.Hand)
+        .clickable(onClickLabel = com.pixelgram.desktop.core.tr("Edit"), onClick = onEdit)
+    Box(Modifier.size(width = width, height = TileHeight).clip(TileShape).then(edit)) {
         val bitmap = image
         if (bitmap != null) {
             Image(
@@ -437,8 +451,7 @@ private fun AttachmentTile(file: File, showAsPhoto: Boolean, spoiler: Boolean, o
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
-                    .then(if (spoiler) Modifier.blur(SpoilerBlur) else Modifier)
-                    .then(if (onEdit != null) Modifier.pointerHoverIcon(PointerIcon.Hand).clickable(onClick = onEdit) else Modifier),
+                    .then(if (spoiler) Modifier.blur(SpoilerBlur) else Modifier),
             )
             if (Attachments.isAnimation(file)) {
                 Surface(shape = CircleShape, color = Color.Black.copy(alpha = VideoBadgeAlpha), contentColor = Color.White, modifier = Modifier.align(Alignment.BottomStart).padding(8.dp)) {
@@ -457,7 +470,8 @@ private fun AttachmentTile(file: File, showAsPhoto: Boolean, spoiler: Boolean, o
             }
         } else if (video) {
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
-                androidx.compose.material3.LoadingIndicator(Modifier.size(40.dp))
+                if (info == null) androidx.compose.material3.LoadingIndicator(Modifier.size(40.dp))
+                else Icon(Icons.Filled.PlayArrow, contentDescription = file.name, modifier = Modifier.size(30.dp))
             }
         } else {
             Column(

@@ -1,6 +1,7 @@
 package com.pixelgram.desktop.core
 
 import androidx.compose.runtime.mutableStateMapOf
+import java.awt.EventQueue
 import java.awt.RenderingHints
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
@@ -31,33 +32,27 @@ object Banners {
     private val own = mutableStateMapOf<Long, File?>()
     private val loading = HashSet<Long>()
     private var lastRefresh = 0L
-    private var started = false
 
     fun banner(userId: Long): File? {
-        if (!started) start()
         if (own.containsKey(userId)) return own[userId]
         val hash = index[userId] ?: return null
         val file = File(dir, "$userId-$hash.jpg")
         ready[userId]?.takeIf { it == file }?.let { return it }
-        if (file.isFile) {
-            ready[userId] = file
-            return file
-        }
+        if (file.isFile) return file
         if (loading.add(userId)) Thread {
             runCatching { download("$Base/$userId.jpg?h=$hash", file) }
                 .onSuccess {
                     dir.listFiles { f -> f.name.startsWith("$userId-") && f != file }?.forEach { it.delete() }
-                    ready[userId] = file
+                    EventQueue.invokeLater { ready[userId] = file }
                 }
                 .onFailure { AppLog.write("Banner $userId failed", it) }
-            loading.remove(userId)
+            EventQueue.invokeLater { loading.remove(userId) }
         }.apply { isDaemon = true }.start()
         return null
     }
 
-    private fun start() {
-        started = true
-        if (indexFile.isFile) parse(indexFile.readText())
+    fun start() {
+        runCatching { if (indexFile.isFile) parse(indexFile.readText()) }
         refresh()
     }
 
@@ -76,7 +71,7 @@ object Banners {
                         val text = connection.inputStream.bufferedReader().use { it.readText() }
                         indexFile.writeText(text)
                         connection.getHeaderField("ETag")?.let(etagFile::writeText)
-                        parse(text)
+                        EventQueue.invokeLater { parse(text) }
                     }
                     HttpURLConnection.HTTP_NOT_MODIFIED -> Unit
                     else -> AppLog.write("Banner index: HTTP ${connection.responseCode}")

@@ -417,7 +417,7 @@ private fun IconPicker(selected: String, onPick: (String) -> Unit) {
             ) {
                 Icon(
                     folderIcon(name, chosen),
-                    contentDescription = name,
+                    contentDescription = if (name == "Airplane") "pixelGram" else name,
                     tint = if (chosen) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(22.dp),
                 )

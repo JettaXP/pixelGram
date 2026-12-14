@@ -1732,6 +1732,11 @@ private fun ChatsSection(settings: AppSettings, onOpen: (Section) -> Unit) {
             settings.inlineMath.value,
         ) { settings.inlineMath.value = it }
     }
+    Header("Exchange rates in chats")
+    SegmentedGroup {
+        SwitchRow(0, 2, "Highlight foreign amounts", "Click a price or crypto amount to see its local value.", settings.chatRates.value) { settings.chatRates.value = it }
+        SwitchRow(1, 2, "Currency suggestions", "Type 8 UAH= and press Space or → to insert the conversion.", settings.inlineRates.value) { settings.inlineRates.value = it }
+    }
     Header("Interface scale")
     InterfaceScaleRows(settings)
     SubsectionLinks(Section.Chats, onOpen)

@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ToggleButtonDefaults
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -87,10 +86,10 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupProperties
 import com.pixelgram.desktop.core.AppLog
 import com.pixelgram.desktop.telegram.Telegram
 import com.pixelgram.desktop.ui.OnEscape
@@ -311,6 +310,9 @@ private fun PhotoEditor(request: EditRequest, onClose: () -> Unit) {
     var ratioMenu by remember { mutableStateOf(false) }
     var shapesMenu by remember { mutableStateOf(false) }
     var stickers by remember { mutableStateOf(false) }
+    var stickerBounds by remember { mutableStateOf(Rect.Zero) }
+    var editorCoordinates by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
+    var stickerButton by remember { mutableStateOf(Rect.Zero) }
     var picking by remember { mutableStateOf(false) }
     var textTarget by remember { mutableStateOf<TextTarget?>(null) }
     var exporting by remember { mutableStateOf(false) }
@@ -394,15 +396,24 @@ private fun PhotoEditor(request: EditRequest, onClose: () -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.scrim.copy(alpha = EditorScrim))
-            .pointerInput(Unit) {
+            .onGloballyPositioned { editorCoordinates = it }
+            .pointerInput(stickers) {
                 awaitPointerEventScope {
-                    while (true) awaitPointerEvent()
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        if (!stickers || event.type != androidx.compose.ui.input.pointer.PointerEventType.Press) continue
+                        val point = editorCoordinates?.takeIf { it.isAttached }?.localToRoot(event.changes.first().position) ?: continue
+                        if (!stickerBounds.contains(point) && !stickerButton.contains(point)) {
+                            stickers = false
+                            event.changes.forEach { it.consume() }
+                        }
+                    }
                 }
             }
             .focusRequester(focus)
             .focusable()
             .onPreviewKeyEvent { event ->
-                if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                if (stickers || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 val command = event.isCtrlPressed || event.isMetaPressed
                 when {
                     command && event.key == Key.Z && event.isShiftPressed -> history.stepForward()
@@ -431,7 +442,9 @@ private fun PhotoEditor(request: EditRequest, onClose: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxWidth().height(BarHeight).padding(horizontal = 16.dp),
                 ) {
-                    if (mode == EditorMode.Crop) {
+                    androidx.compose.animation.AnimatedContent(mode, label = "editor tools") { panel ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (panel == EditorMode.Crop) {
                         IconButton(onClick = { history.state?.let { history.commit(it.rotated()) } }, enabled = state != null) {
                             Icon(Icons.Outlined.Rotate90DegreesCcw, contentDescription = "Rotate")
                         }
@@ -439,10 +452,10 @@ private fun PhotoEditor(request: EditRequest, onClose: () -> Unit) {
                             Icon(Icons.Outlined.Flip, contentDescription = "Mirror")
                         }
                         Box {
-                            FilledTonalButton(onClick = { ratioMenu = true }, enabled = state != null, modifier = Modifier.focusProperties { canFocus = false }) {
+                            FilledTonalButton(onClick = { ratioMenu = true }, enabled = state != null) {
                                 Icon(Icons.Outlined.AspectRatio, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text(state?.ratio?.label ?: CropRatio.Free.label)
+                                androidx.compose.animation.AnimatedContent(state?.ratio ?: CropRatio.Free, label = "aspect ratio") { Text(it.label) }
                             }
                             GroupedMenu(expanded = ratioMenu, onDismiss = { ratioMenu = false }) {
                                 MenuGroups(
@@ -473,7 +486,7 @@ private fun PhotoEditor(request: EditRequest, onClose: () -> Unit) {
                             Modifier
                                 .size(SwatchSize)
                                 .clip(CircleShape)
-                                .background(color)
+                                .background(androidx.compose.animation.animateColorAsState(color, label = "brush color").value)
                                 .border(2.dp, MaterialTheme.colorScheme.outline, CircleShape)
                                 .pointerInput(Unit) {
                                     awaitEachGesture {
@@ -488,8 +501,10 @@ private fun PhotoEditor(request: EditRequest, onClose: () -> Unit) {
                             value = brush,
                             onValueChange = { brush = it },
                             valueRange = MinBrush..MaxBrush,
-                            modifier = Modifier.width(SliderWidth).focusProperties { canFocus = false },
+                            modifier = Modifier.width(SliderWidth),
                         )
+                    }
+                    }
                     }
                     Spacer(Modifier.weight(1f))
                     IconButton(onClick = { history.stepBack() }, enabled = history.undo.isNotEmpty()) {
@@ -526,12 +541,25 @@ private fun PhotoEditor(request: EditRequest, onClose: () -> Unit) {
                             onEditText = { item -> textTarget = TextTarget(item.id, item.text) },
                         )
                     }
+                    val pivot = TransformOrigin(0.42f, 1f)
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = stickers,
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(8.dp),
+                        enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                            scaleIn(MaterialTheme.motionScheme.defaultSpatialSpec(), initialScale = 0.84f, transformOrigin = pivot),
+                        exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                            scaleOut(MaterialTheme.motionScheme.fastSpatialSpec(), targetScale = 0.88f, transformOrigin = pivot),
+                    ) {
+                        Box(Modifier.onGloballyPositioned { stickerBounds = it.boundsInRoot() }) {
+                            StickerPicker(request.telegram, request.chatId) { if (stickers) addSticker(it) }
+                        }
+                    }
                 }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().height(BottomHeight).padding(horizontal = 16.dp),
                 ) {
-                    TextButton(onClick = onClose, modifier = Modifier.focusProperties { canFocus = false }) { Text("Cancel") }
+                    TextButton(onClick = onClose) { Text("Cancel") }
                     Spacer(Modifier.weight(1f))
                     Box {
                         ConnectedToggles(
@@ -540,22 +568,12 @@ private fun PhotoEditor(request: EditRequest, onClose: () -> Unit) {
                                     mode = if (mode == EditorMode.Draw) EditorMode.Crop else EditorMode.Draw
                                     selected = null
                                 },
-                                Toggle(Icons.Outlined.Sticker, "Sticker", stickers) { stickers = !stickers },
+                                Toggle(Icons.Outlined.Sticker, "Sticker", stickers, Modifier.onGloballyPositioned { stickerButton = it.boundsInRoot() }) { stickers = !stickers },
                                 Toggle(Icons.Outlined.TextFields, "Text", textTarget != null) { textTarget = TextTarget(null, "") },
                                 Toggle(Icons.Outlined.Shapes, "Shapes", shapesMenu) { shapesMenu = true },
                             ),
                             large = true,
                         )
-                        if (stickers) {
-                            Popup(
-                                alignment = Alignment.BottomCenter,
-                                offset = with(LocalDensity.current) { IntOffset(0, -(BottomHeight - 8.dp).roundToPx()) },
-                                onDismissRequest = { stickers = false },
-                                properties = PopupProperties(focusable = true),
-                            ) {
-                                StickerPicker(request.telegram, request.chatId, onPick = addSticker)
-                            }
-                        }
                         Box(Modifier.align(Alignment.TopEnd)) {
                             GroupedMenu(expanded = shapesMenu, onDismiss = { shapesMenu = false }) {
                                 MenuGroups(
@@ -583,18 +601,20 @@ private fun PhotoEditor(request: EditRequest, onClose: () -> Unit) {
                         }
                     }
                     Spacer(Modifier.weight(1f))
-                    Button(onClick = finish, enabled = state != null && !exporting, modifier = Modifier.focusProperties { canFocus = false }) {
-                        if (exporting) {
+                    Button(onClick = finish, enabled = state != null && !exporting) {
+                        androidx.compose.animation.AnimatedContent(exporting, label = "export") { saving ->
+                        if (saving) {
                             LoadingIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary)
                         } else {
                             Text("Done")
+                        }
                         }
                     }
                 }
             }
         }
     }
-    val overlayOpen = picking || textTarget != null
+    val overlayOpen = picking || textTarget != null || stickers
     LaunchedEffect(overlayOpen) {
         if (!overlayOpen) runCatching { focus.requestFocus() }
     }
@@ -644,15 +664,15 @@ private fun PhotoEditor(request: EditRequest, onClose: () -> Unit) {
                         },
                 )
             },
-            confirmButton = { Button(onClick = confirm, modifier = Modifier.focusProperties { canFocus = false }) { Text("Done") } },
+            confirmButton = { Button(onClick = confirm) { Text("Done") } },
             dismissButton = {
-                TextButton(onClick = { textTarget = null }, modifier = Modifier.focusProperties { canFocus = false }) { Text("Cancel") }
+                TextButton(onClick = { textTarget = null }) { Text("Cancel") }
             },
         )
     }
 }
 
-private class Toggle(val icon: ImageVector, val label: String, val checked: Boolean, val onClick: () -> Unit)
+private class Toggle(val icon: ImageVector, val label: String, val checked: Boolean, val modifier: Modifier = Modifier, val onClick: () -> Unit)
 
 @Composable
 private fun ConnectedToggles(toggles: List<Toggle>, large: Boolean = false) {
@@ -679,10 +699,9 @@ private fun ConnectedToggles(toggles: List<Toggle>, large: Boolean = false) {
                         ),
                         interactionSource = interaction,
                         contentPadding = PaddingValues(horizontal = 4.dp),
-                        modifier = Modifier
+                        modifier = toggle.modifier
                             .animateWidth(interaction)
-                            .size(if (large) LargeToggleWidth else SmallToggleWidth, if (large) LargeToggle else SmallToggle)
-                            .focusProperties { canFocus = false },
+                            .size(if (large) LargeToggleWidth else SmallToggleWidth, if (large) LargeToggle else SmallToggle),
                     ) {
                         Icon(toggle.icon, contentDescription = toggle.label, modifier = Modifier.size(if (large) 24.dp else 20.dp))
                     }
@@ -717,8 +736,10 @@ private fun EditorCanvas(
     }
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val pad = with(density) { (if (mode == EditorMode.Crop) CropPadding else DrawPadding).toPx() }
-        val region = if (mode == EditorMode.Crop) state.bounds else state.crop
+        val zoom by androidx.compose.animation.core.animateFloatAsState(if (mode == EditorMode.Crop) 0f else 1f, label = "crop zoom")
+        val fraction = zoom.coerceIn(0f, 1f)
+        val pad = with(density) { androidx.compose.ui.unit.lerp(CropPadding, DrawPadding, fraction).toPx() }
+        val region = androidx.compose.ui.geometry.lerp(state.bounds, state.crop, fraction)
         val viewW = constraints.maxWidth.toFloat()
         val viewH = constraints.maxHeight.toFloat()
         val k = minOf((viewW - pad * 2) / region.width, (viewH - pad * 2) / region.height).coerceAtLeast(MinZoom)

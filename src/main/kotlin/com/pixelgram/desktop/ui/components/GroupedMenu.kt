@@ -8,15 +8,8 @@ import com.pixelgram.desktop.ui.icons.outlined.ContentCopy
 import com.pixelgram.desktop.ui.icons.outlined.ContentPaste
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.material3.Surface
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,10 +20,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import com.pixelgram.desktop.ui.components.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -76,8 +66,7 @@ fun MenuGroups(
     leadingWidth: androidx.compose.ui.unit.Dp = width,
 ) {
     val shown = groups.filter { it.isNotEmpty() }
-    val scope = rememberCoroutineScope()
-    Column(Modifier.padding(MenuShadow), verticalArrangement = Arrangement.spacedBy(GroupGap)) {
+    Column(Modifier.padding(MenuShadow), verticalArrangement = Arrangement.spacedBy(MenuDefaults.GroupSpacing)) {
         if (leading != null) {
             Surface(
                 shape = groupShapes(0, 1).shape,
@@ -88,36 +77,26 @@ fun MenuGroups(
                 Column(content = leading)
             }
         }
-        shown.forEach { entries ->
-            Column(Modifier.width(width - MenuShadow * 2), verticalArrangement = Arrangement.spacedBy(ItemGap)) {
+        shown.forEachIndexed { group, entries ->
+            DropdownMenuGroup(
+                shapes = MenuDefaults.groupShape(group, shown.size),
+                modifier = Modifier.width(width - MenuShadow * 2),
+            ) {
                 entries.forEachIndexed { index, entry ->
-                    val base = if (entry.color == Color.Unspecified) MaterialTheme.colorScheme.onSurfaceVariant else entry.color
-                    val tint = if (entry.enabled) base else base.copy(alpha = DisabledAlpha)
-                    val shape = groupShapes(index, entries.size).shape
-                    Surface(
-                        onClick = { scope.launch { entry.onClick() } },
+                    DropdownMenuItem(
+                        onClick = entry.onClick,
                         enabled = entry.enabled,
-                        shape = shape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        shadowElevation = MenuShadow,
-                        modifier = Modifier.fillMaxWidth().height(ItemHeight).focusProperties { canFocus = false },
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(ItemPadding),
-                            modifier = Modifier.padding(horizontal = ItemPadding),
-                        ) {
-                            entry.icon?.let { icon -> Icon(icon, contentDescription = null, tint = tint) }
-                            Text(
-                                entry.label,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = if (entry.enabled) entry.color.takeOrElse { MaterialTheme.colorScheme.onSurface } else MaterialTheme.colorScheme.onSurface.copy(alpha = DisabledAlpha),
-                                maxLines = 1,
-                                modifier = Modifier.weight(1f),
-                            )
-                            entry.trailing?.let { icon -> Icon(icon, contentDescription = null, tint = tint) }
-                        }
-                    }
+                        shape = MenuDefaults.itemShape(index, entries.size).shape,
+                        modifier = Modifier.fillMaxWidth(),
+                        text = { Text(entry.label) },
+                        leadingIcon = entry.icon?.let { icon -> { Icon(icon, contentDescription = null) } },
+                        trailingIcon = entry.trailing?.let { icon -> { Icon(icon, contentDescription = null) } },
+                        colors = MenuDefaults.itemColors(
+                            textColor = entry.color,
+                            leadingIconColor = entry.color,
+                            trailingIconColor = entry.color,
+                        ),
+                    )
                 }
             }
         }
@@ -135,14 +114,8 @@ fun MenuGroups(
     }
 }
 
-private val GroupGap = 6.dp
-private val ItemGap = 2.dp
-private val ItemHeight = 40.dp
-private val ItemPadding = 12.dp
 private val MenuShadow = 2.dp
 private val MenuWidth = 240.dp
-
-private const val DisabledAlpha = 0.38f
 
 object PixelContextMenu : androidx.compose.foundation.ContextMenuRepresentation {
     @Composable

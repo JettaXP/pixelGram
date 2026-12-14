@@ -124,7 +124,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
@@ -484,13 +483,21 @@ fun MainScreen(
                             androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
                             MiniPlayer(telegram)
                             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().weight(1f)) {
+                                var promptHeight by remember { mutableStateOf(36.dp) }
                                 androidx.compose.animation.AnimatedVisibility(
                                     settings.emptyShapes.value,
                                     enter = fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()),
                                     exit = fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()),
                                     modifier = Modifier.matchParentSize(),
-                                ) { EmptyShapes(spin = settings.emptyShapesMotion.value && settings.interfaceAnimations.value && !BatterySaver.saving, scale = 1.35f) }
+                                ) {
+                                    EmptyShapes(
+                                        spin = settings.emptyShapesMotion.value && settings.interfaceAnimations.value && !BatterySaver.saving,
+                                        scale = 1.35f,
+                                        centerHeight = promptHeight,
+                                    )
+                                }
                                 Surface(
+                                    modifier = Modifier.onSizeChanged { promptHeight = with(density) { it.height.toDp() } },
                                     shape = CircleShape,
                                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -758,7 +765,6 @@ private fun NewChatFab(onNewChat: (Boolean) -> Unit, onContacts: () -> Unit, mod
             androidx.compose.material3.ToggleFloatingActionButton(
                 checked = expanded,
                 onCheckedChange = { expanded = it },
-                modifier = Modifier.focusProperties { canFocus = false },
             ) {
                 val progress = checkedProgress
                 Icon(
@@ -1075,34 +1081,36 @@ private val MacPaneCornerRadius = 28.dp
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun EmptyShapes(spin: Boolean = false, scale: Float = 1f) {
+internal fun EmptyShapes(spin: Boolean = false, scale: Float = 1f, centerHeight: androidx.compose.ui.unit.Dp = 0.dp) {
     val scheme = MaterialTheme.colorScheme
-    val turn = if (spin) {
-        androidx.compose.animation.core.rememberInfiniteTransition().animateFloat(
-            0f,
-            360f,
-            androidx.compose.animation.core.infiniteRepeatable(tween(EmptySpinMs, easing = androidx.compose.animation.core.LinearEasing)),
+    val transition = if (spin) androidx.compose.animation.core.rememberInfiniteTransition() else null
+    val shapes = remember(scheme.primaryContainer, scheme.secondaryContainer, scheme.tertiaryContainer) {
+        listOf(
+            EmptyShape(androidx.compose.material3.MaterialShapes.Cookie12Sided, scheme.primaryContainer, -0.28f, -0.24f, 120.dp, 12f, 0.34f),
+            EmptyShape(androidx.compose.material3.MaterialShapes.Flower, scheme.tertiaryContainer, 0.3f, -0.26f, 96.dp, -18f, -0.62f),
+            EmptyShape(androidx.compose.material3.MaterialShapes.Pill, scheme.secondaryContainer, 0.28f, 0.24f, 110.dp, 35f, 0.88f),
+            EmptyShape(androidx.compose.material3.MaterialShapes.Sunny, scheme.primaryContainer, -0.3f, 0.26f, 84.dp, 0f, -0.46f),
+            EmptyShape(androidx.compose.material3.MaterialShapes.Cookie4Sided, scheme.tertiaryContainer, 0.02f, -0.36f, 56.dp, 20f, 1.12f),
+            EmptyShape(androidx.compose.material3.MaterialShapes.SoftBurst, scheme.secondaryContainer, -0.02f, 0.36f, 64.dp, -10f, -0.74f),
         )
-    } else {
-        null
     }
-    val shapes = listOf(
-        EmptyShape(androidx.compose.material3.MaterialShapes.Cookie12Sided, scheme.primaryContainer, -0.28f, -0.22f, 120.dp, 12f, 0.34f, true),
-        EmptyShape(androidx.compose.material3.MaterialShapes.Flower, scheme.tertiaryContainer, 0.3f, -0.26f, 96.dp, -18f, 0.62f, false),
-        EmptyShape(androidx.compose.material3.MaterialShapes.Pill, scheme.secondaryContainer, 0.26f, 0.24f, 110.dp, 35f, 0.88f, true),
-        EmptyShape(androidx.compose.material3.MaterialShapes.Sunny, scheme.primaryContainer, -0.3f, 0.26f, 84.dp, 0f, 0.46f, false),
-        EmptyShape(androidx.compose.material3.MaterialShapes.Cookie4Sided, scheme.tertiaryContainer, -0.05f, -0.36f, 56.dp, 20f, 1.12f, true),
-        EmptyShape(androidx.compose.material3.MaterialShapes.SoftBurst, scheme.secondaryContainer, 0.04f, 0.36f, 64.dp, -10f, 0.74f, false),
-    )
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-        shapes.forEachIndexed { index, item ->
+        val fit = shapes.fittedScale(maxWidth.value, maxHeight.value, centerHeight.value, scale)
+        shapes.forEach { item ->
+            val turn = transition?.animateFloat(
+                initialValue = item.rotation,
+                targetValue = item.rotation + if (item.speed > 0f) 360f else -360f,
+                animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                    tween((EmptySpinMs / kotlin.math.abs(item.speed)).roundToInt(), easing = androidx.compose.animation.core.LinearEasing),
+                ),
+            )
             Box(
                 Modifier
                     .align(Alignment.Center)
                     .offset(maxWidth * item.x, maxHeight * item.y)
-                    .size(item.size * scale)
+                    .size(item.size * fit)
                     .graphicsLayer {
-                        rotationZ = item.rotation + (turn?.value ?: 0f) * item.speed * if (item.clockwise) 1 else -1
+                        rotationZ = turn?.value ?: item.rotation
                         alpha = EmptyShapeAlpha
                     }
                     .background(item.color, item.shape.toShape()),
@@ -1119,9 +1127,27 @@ private class EmptyShape(
     val size: androidx.compose.ui.unit.Dp,
     val rotation: Float,
     val speed: Float,
-    val clockwise: Boolean,
-)
+) {
+    val radius = size.value * 0.55f
+}
 
+private fun List<EmptyShape>.fittedScale(width: Float, height: Float, centerHeight: Float, requested: Float): Float {
+    var scale = requested
+    forEachIndexed { i, shape ->
+        val x = kotlin.math.abs(shape.x) * width
+        val y = kotlin.math.abs(shape.y) * height
+        val clearance = minOf(width / 2 - x, height / 2 - y, y - centerHeight / 2)
+        scale = minOf(scale, (clearance - EmptyShapeGap) / shape.radius)
+        for (j in 0 until i) {
+            val other = this[j]
+            val distance = kotlin.math.hypot((shape.x - other.x) * width, (shape.y - other.y) * height)
+            scale = minOf(scale, (distance - EmptyShapeGap) / (shape.radius + other.radius))
+        }
+    }
+    return scale.coerceAtLeast(0f)
+}
+
+private const val EmptyShapeGap = 12f
 private const val EmptyShapeAlpha = 0.55f
 private const val EmptySpinMs = 24_000
 

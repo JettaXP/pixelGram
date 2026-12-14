@@ -175,11 +175,11 @@ object WindowsMedia {
         return out.value
     }
 
-    private inline fun withString(combase: NativeLibrary, value: String, use: (Pointer) -> Unit) {
+    private inline fun withString(combase: NativeLibrary, value: String, use: (Pointer?) -> Unit) {
         val out = PointerByReference()
         combase.getFunction("WindowsCreateString").invokeInt(arrayOf(WString(value), value.length, out))
         try {
-            use(out.value ?: Pointer.NULL)
+            use(out.value)
         } finally {
             out.value?.let { combase.getFunction("WindowsDeleteString").invokeInt(arrayOf(it)) }
         }

@@ -9,9 +9,9 @@ plugins {
 }
 
 group = "com.pixelgram.desktop"
-version = "0.56.27"
+version = "0.57.0"
 description = "Material 3 Expressive Telegram desktop client"
-val codename = "Pixel Circle"
+val codename = "Pixel Triangle"
 
 kotlin {
     jvmToolchain(21)
@@ -66,6 +66,7 @@ dependencies {
     implementation(libs.dbus.java.unixsocket)
     implementation(libs.filekit.dialogs)
     implementation(libs.markdown)
+    implementation(libs.libphonenumber)
     implementation(libs.concentus)
     implementation(libs.jlayer)
     implementation(libs.javacv) { isTransitive = false }

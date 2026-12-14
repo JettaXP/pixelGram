@@ -78,6 +78,7 @@ private object WindowsTsf {
         val ok: Boolean
         private var threadMgr: Pointer? = null
         private var documentMgr: Pointer? = null
+        private val store = Store()
 
         init {
             ok = runCatching { init() }.getOrElse {
@@ -93,11 +94,10 @@ private object WindowsTsf {
             if (ole32.CoCreateInstance(CLSID_TF_ThreadMgr, null, CLSCTX_INPROC_SERVER, IID_ITfThreadMgr, mgr) != S_OK) return false
             threadMgr = mgr.value
             val client = IntByReference()
-            call(mgr.value, ThreadMgrActivate, client)
+            if (call(mgr.value, ThreadMgrActivate, client) != S_OK) return false
             val doc = PointerByReference()
             if (call(mgr.value, ThreadMgrCreateDocumentMgr, doc) != S_OK) return false
             documentMgr = doc.value
-            val store = Store()
             val context = PointerByReference()
             val cookie = IntByReference()
             if (call(doc.value, DocumentMgrCreateContext, client.value, 0, store.self, context, cookie) != S_OK) return false
@@ -127,6 +127,7 @@ private object WindowsTsf {
 
         init {
             val vtable = Memory(29L * Native.POINTER_SIZE.toLong())
+            anchors.add(vtable)
             fun slot(index: Int, callback: Callback) {
                 vtable.setPointer((index * Native.POINTER_SIZE).toLong(), CallbackReference.getFunctionPointer(callback))
                 anchors.add(callback)
@@ -153,12 +154,11 @@ private object WindowsTsf {
             slot(5, HrIP { _, flags, session ->
                 val current = sink ?: return@HrIP E_FAIL
                 if (flags and TS_LF_SYNC != 0) {
-                    session.setInt(0, 0)
+                    session.setInt(0, call(current, SinkOnLockGranted, flags))
                     S_OK
                 } else {
                     session.setInt(0, TS_S_ASYNC)
-                    val granted = current
-                    SwingUtilities.invokeLater { call(granted, SinkOnLockGranted, flags) }
+                    SwingUtilities.invokeLater { if (sink == current) call(current, SinkOnLockGranted, flags) }
                     S_OK
                 }
             })
@@ -411,7 +411,7 @@ private object WindowsTsf {
     private fun call(target: Pointer, index: Int, vararg arguments: Any): Int {
         val vtable = target.getPointer(0)
         val function = Function.getFunction(vtable.getPointer(index.toLong() * Native.POINTER_SIZE))
-        return function.invokeInt(arguments)
+        return function.invokeInt(arrayOf(target, *arguments))
     }
 
     private fun sameGuid(a: Pointer, b: Pointer): Boolean =

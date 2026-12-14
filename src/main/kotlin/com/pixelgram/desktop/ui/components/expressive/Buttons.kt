@@ -22,7 +22,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Shape
 
 val LocalDangerSink = staticCompositionLocalOf<MutableState<Boolean>?> { null }
@@ -44,7 +43,7 @@ fun Button(
 ) = androidx.compose.material3.Button(
     onClick = onClick,
     shapes = shapes ?: shape?.let { ButtonDefaults.shapes(it, ButtonDefaults.pressedShape) } ?: ButtonDefaults.shapes(),
-    modifier = modifier.focusProperties { canFocus = false },
+    modifier = modifier,
     enabled = enabled,
     colors = colors,
     elevation = elevation,
@@ -71,7 +70,7 @@ fun FilledTonalButton(
 ) = androidx.compose.material3.FilledTonalButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { ButtonDefaults.shapes(it, ButtonDefaults.pressedShape) } ?: ButtonDefaults.shapes(),
-    modifier = modifier.focusProperties { canFocus = false },
+    modifier = modifier,
     enabled = enabled,
     colors = colors,
     elevation = elevation,
@@ -98,7 +97,7 @@ fun OutlinedButton(
 ) = androidx.compose.material3.OutlinedButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { ButtonDefaults.shapes(it, ButtonDefaults.pressedShape) } ?: ButtonDefaults.shapes(),
-    modifier = modifier.focusProperties { canFocus = false },
+    modifier = modifier,
     enabled = enabled,
     colors = colors,
     elevation = elevation,
@@ -161,7 +160,7 @@ fun TextButton(
     androidx.compose.material3.TextButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { ButtonDefaults.shapes(it, ButtonDefaults.pressedShape) } ?: ButtonDefaults.shapes(),
-    modifier = modifier.focusProperties { canFocus = false },
+    modifier = modifier,
     enabled = enabled,
     colors = colors,
     elevation = elevation,
@@ -186,7 +185,7 @@ fun IconButton(
 ) = androidx.compose.material3.IconButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { IconButtonDefaults.shapes(it, IconButtonDefaults.mediumPressedShape) } ?: IconButtonDefaults.shapes(),
-    modifier = modifier.focusProperties { canFocus = false },
+    modifier = modifier,
     enabled = enabled,
     colors = colors,
     interactionSource = interactionSource,
@@ -207,7 +206,7 @@ fun FilledIconButton(
 ) = androidx.compose.material3.FilledIconButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { IconButtonDefaults.shapes(it, IconButtonDefaults.mediumPressedShape) } ?: IconButtonDefaults.shapes(),
-    modifier = modifier.focusProperties { canFocus = false },
+    modifier = modifier,
     enabled = enabled,
     colors = colors,
     interactionSource = interactionSource,
@@ -228,7 +227,7 @@ fun FilledTonalIconButton(
 ) = androidx.compose.material3.FilledTonalIconButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { IconButtonDefaults.shapes(it, IconButtonDefaults.mediumPressedShape) } ?: IconButtonDefaults.shapes(),
-    modifier = modifier.focusProperties { canFocus = false },
+    modifier = modifier,
     enabled = enabled,
     colors = colors,
     interactionSource = interactionSource,
@@ -245,7 +244,7 @@ fun IconToggleButton(
 ) = androidx.compose.material3.IconToggleButton(
     checked = checked,
     onCheckedChange = onCheckedChange,
-    modifier = modifier.focusProperties { canFocus = false },
+    modifier = modifier,
     enabled = enabled,
     content = content,
 )

@@ -14,9 +14,11 @@ jlayer = "1.0.1.4"
 javacv = "1.5.11"
 ffmpeg = "7.1-1.5.11"
 markdown = "0.7.18"
+libphonenumber = "9.0.45"
 javafx = "23.0.2"
 
 [libraries]
+libphonenumber = { module = "com.googlecode.libphonenumber:libphonenumber", version.ref = "libphonenumber" }
 material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "material3" }
 coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-swing", version.ref = "coroutines" }
 material-color-utilities = { module = "com.materialkolor:material-color-utilities", version.ref = "materialColorUtilities" }

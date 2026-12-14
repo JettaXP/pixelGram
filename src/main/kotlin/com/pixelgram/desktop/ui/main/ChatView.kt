@@ -170,7 +170,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shape
@@ -381,8 +380,16 @@ private fun ChatViewContent(
     var sendRequested by remember(chat.id) { mutableStateOf(false) }
     var scheduledView by remember(chat.id) { mutableStateOf(false) }
     var schedulePick by remember(chat.id) { mutableStateOf<((TdApi.MessageSchedulingState) -> Unit)?>(null) }
+    var pendingRound by remember(telegram, chat.id) { mutableStateOf<File?>(null) }
+    DisposableEffect(telegram, chat.id) {
+        onDispose { pendingRound?.delete() }
+    }
     schedulePick?.let { pick ->
-        ScheduleDialog(onDismiss = { schedulePick = null }) { date ->
+        ScheduleDialog(onDismiss = {
+            pendingRound?.delete()
+            pendingRound = null
+            schedulePick = null
+        }) { date ->
             schedulePick = null
             pick(TdApi.MessageSchedulingStateSendAtDate(date, 0))
         }
@@ -423,6 +430,37 @@ private fun ChatViewContent(
             }
     }
     var replyTo by remember(chat.id) { mutableStateOf<UiMessage?>(null) }
+    var videoSource by remember(telegram, chat.id) { mutableStateOf<File?>(null) }
+    val canSendRound = editing == null && !editingPhoto && telegram.canPost(chat) &&
+        telegram.writeRestriction(chat) == null && chat.permissions?.canSendVideoNotes != false
+    videoSource?.takeIf { it in attachments }?.let { source ->
+        VideoEditorDialog(
+            source = source,
+            allowRound = canSendRound && !spoiler && attachments.singleOrNull() == source,
+            onClose = { videoSource = null },
+            onApply = { result ->
+                videoSource = null
+                val index = attachments.indexOf(source)
+                if (index >= 0) attachments[index] = result else if (result != source) result.delete()
+            },
+        ) { note ->
+            videoSource = null
+            val reply = replyTo?.id ?: 0L
+            fun sendRound(schedule: TdApi.MessageSchedulingState?) {
+                pendingRound = null
+                if (attachments.singleOrNull() != source || !attachments.remove(source)) {
+                    note.file.delete()
+                    return
+                }
+                replyTo = null
+                telegram.sendVideoNote(chat.id, note, reply, schedule)
+            }
+            if (scheduledView) {
+                pendingRound = note.file
+                schedulePick = { sendRound(it) }
+            } else sendRound(null)
+        }
+    }
     var deleting by remember(chat.id) { mutableStateOf<UiMessage?>(null) }
     var forwarding by remember(chat.id) { mutableStateOf<UiMessage?>(null) }
     var profileChat by remember(chat.id) { mutableStateOf<ChatState?>(null) }
@@ -1326,6 +1364,7 @@ private fun ChatViewContent(
                 onClose = { attachments.clear() },
                 modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp),
                 onEdit = if (modal != null) editAttachment else null,
+                onEditVideo = { videoSource = it },
                 spoiler = spoiler,
                 onSpoiler = { spoiler = it },
                 onSendWith = if (editingPhoto) null else { how ->
@@ -3315,12 +3354,18 @@ private fun Composer(
                     onClear = { spans = clearFormat(spans, text.selection) },
                 )
             }
-            val mathAnswer = remember(text.text, settings.inlineMath.value) {
+            val arithmetic = remember(text.text, settings.inlineMath.value) {
                 if (settings.inlineMath.value) com.pixelgram.desktop.core.InlineMath.answer(text.text) else null
-            }?.takeIf { text.selection.collapsed && text.selection.end == text.text.length }
-            val ghostFade = remember { Animatable(0f) }
-            LaunchedEffect(mathAnswer) {
-                if (mathAnswer == null) ghostFade.snapTo(0f) else ghostFade.animateTo(1f, tween(GhostFadeMs))
+            }
+            val mathAnswer = (arithmetic ?: com.pixelgram.desktop.ui.components.rateSuggestion(text.text))
+                ?.takeIf { text.selection.collapsed && text.selection.end == text.text.length }
+            val ghostFade = remember(chatId) { Animatable(0f) }
+            var previousAnswer by remember(chatId) { mutableStateOf<Pair<String, String>?>(null) }
+            val ghost = mathAnswer ?: previousAnswer?.takeIf { it.first == text.text }?.second
+            LaunchedEffect(mathAnswer, text.text) {
+                if (mathAnswer != null) previousAnswer = text.text.dropLast(1) to mathAnswer
+                ghostFade.animateTo(if (mathAnswer == null) 0f else 1f, tween(GhostFadeMs))
+                if (mathAnswer == null) previousAnswer = null
             }
             var settled by remember { mutableStateOf<IntRange?>(null) }
             val settle = remember { Animatable(1f) }
@@ -3340,7 +3385,7 @@ private fun Composer(
                     spans,
                     MaterialTheme.colorScheme.primary,
                     com.pixelgram.desktop.ui.components.codeColors(),
-                    mathAnswer,
+                    ghost,
                     ghostColor.copy(alpha = GhostAlpha * ghostFade.value),
                     settled,
                     androidx.compose.ui.graphics.lerp(ghostColor, MaterialTheme.colorScheme.onSurface, settle.value),
@@ -3393,9 +3438,10 @@ private fun Composer(
                                 true
                             }
                             event.type != KeyEventType.KeyDown -> false
-                            mathAnswer != null && event.key == Key.DirectionRight && !event.isShiftPressed -> {
-                                val filled = text.text + mathAnswer
-                                settled = text.text.length until filled.length
+                            mathAnswer != null && (event.key == Key.DirectionRight || event.key == Key.Spacebar) &&
+                                !event.isShiftPressed && !event.isCtrlPressed && !event.isMetaPressed -> {
+                                val filled = text.text + mathAnswer + if (event.key == Key.Spacebar) " " else ""
+                                settled = text.text.length until text.text.length + mathAnswer.length
                                 trailJump++
                                 setText(TextFieldValue(filled, TextRange(filled.length)))
                                 true
@@ -3431,7 +3477,7 @@ private fun Composer(
         }
         val composerChat = telegram.chats[chatId]
         if (composerChat?.hasScheduled == true && editing == null && askSchedule == null) {
-            IconButton(onClick = onOpenScheduled, modifier = Modifier.focusProperties { canFocus = false }) {
+            IconButton(onClick = onOpenScheduled) {
                 Box {
                     Icon(Icons.Outlined.Schedule, contentDescription = "Scheduled messages")
                     Box(Modifier.align(Alignment.TopEnd).size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.error))
@@ -3531,7 +3577,6 @@ private fun Composer(
                     focus.requestFocus()
                 },
                 modifier = Modifier
-                    .focusProperties { canFocus = false }
                     .onPointerEvent(androidx.compose.ui.input.pointer.PointerEventType.Enter) { overButton = true }
                     .onPointerEvent(androidx.compose.ui.input.pointer.PointerEventType.Exit) { overButton = false },
             ) {

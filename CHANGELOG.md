@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.57.0 Pixel Triangle
+
+- Click a video thumbnail to trim the clip or mute the sound. Choose **Video message** in the editor to move and resize the round crop and select up to 60 seconds.
+- Fixed a crash during video playback and a bug that could bring back a cleared attachment after a restart.
+- Click a foreign price or crypto amount to see its value in your local currency. Type an amount followed by `=` and press Space or → to insert the conversion. Highlighting and suggestions have separate switches in chat settings.
+- Find chats and contacts by name, username, transliteration, or a different keyboard layout. Frequent contacts now line up evenly as the window changes size.
+- Improved photo editor transitions and sticker selection, keyboard navigation, and the animation in the empty chat pane.
+- Updated Windows touch keyboard and media controls, fixed a Linux startup issue, and changed how badges and banners load at startup.
+- Added Save as for voice messages and new topic icons.
+
 ## 0.56.27 Pixel Circle
 
 - Fixed segmented `InfoGroup` and personal channel rows blending into `surfaceContainerHigh` backgrounds in gift, collectible, and chat info dialogs by using `surfaceContainerHighest` row containers.

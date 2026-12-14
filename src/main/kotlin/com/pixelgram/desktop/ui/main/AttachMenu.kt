@@ -2,7 +2,6 @@ package com.pixelgram.desktop.ui.main
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.IntOffset
@@ -115,19 +113,17 @@ fun AttachButton(
     val colors = MaterialTheme.colorScheme
     Box {
         val progress by androidx.compose.animation.core.animateFloatAsState(if (expanded) 1f else 0f, MaterialTheme.motionScheme.fastSpatialSpec())
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .focusProperties { canFocus = false }
-                .size(MenuButtonSize)
-                .clip(RoundedCornerShape(androidx.compose.ui.unit.lerp(MenuButtonSize / 2, MenuButtonCorner, progress)))
-                .background(androidx.compose.ui.graphics.lerp(Color.Transparent, colors.primaryContainer, progress))
-                .toggleable(value = expanded, role = androidx.compose.ui.semantics.Role.Button) { checked ->
-                    when {
-                        !checked -> close()
-                        System.currentTimeMillis() - dismissedAt > ReopenGuardMs -> shown = true
-                    }
-                },
+        androidx.compose.material3.IconToggleButton(
+            checked = expanded,
+            onCheckedChange = { checked ->
+                when {
+                    !checked -> close()
+                    System.currentTimeMillis() - dismissedAt > ReopenGuardMs -> shown = true
+                }
+            },
+            modifier = Modifier.size(MenuButtonSize),
+            shape = RoundedCornerShape(androidx.compose.ui.unit.lerp(MenuButtonSize / 2, MenuButtonCorner, progress)),
+            colors = androidx.compose.material3.IconButtonDefaults.iconToggleButtonColors(checkedContainerColor = colors.primaryContainer),
         ) {
             Icon(
                 if (progress > 0.5f) Icons.Filled.Close else Icons.Outlined.AttachFile,

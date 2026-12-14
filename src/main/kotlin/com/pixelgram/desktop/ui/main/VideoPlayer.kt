@@ -7,7 +7,6 @@ import kotlin.math.roundToInt
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import com.pixelgram.desktop.ui.components.expressive.Slider
 import androidx.compose.runtime.mutableFloatStateOf
@@ -50,7 +49,6 @@ import androidx.compose.material3.Surface
 import com.pixelgram.desktop.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -153,7 +151,12 @@ private const val RetiredFrames = 8
 private val VolumeSliderWidth = 110.dp
 
 internal class VideoEngine(private val path: String, private val loop: Boolean, private val sound: Boolean = true, private val maxWidth: Int = MaxDecodeWidth) {
-    var frame by mutableStateOf<org.jetbrains.skia.Image?>(null)
+    var displayAngle by mutableStateOf(0f)
+        private set
+    var frameAspect by mutableStateOf<Float?>(null)
+        private set
+    private var frameVersion by mutableLongStateOf(0L)
+    private val frameLock = Any()
     var position by mutableLongStateOf(0L)
     var duration by mutableLongStateOf(0L)
     var playing by mutableStateOf(true)
@@ -236,6 +239,7 @@ internal class VideoEngine(private val path: String, private val loop: Boolean, 
                 grabber.imageHeight = height
                 grabber.start()
             }
+            displayAngle = -(grabber.displayRotation.toFloat().takeIf { it.isFinite() } ?: 0f)
             duration = grabber.lengthInTime / 1000
             var startAudio = grabber.audioChannels > 0 && !loop && sound
             if (startAudio) {
@@ -271,7 +275,7 @@ internal class VideoEngine(private val path: String, private val loop: Boolean, 
                         continue
                     }
                 }
-                if (startAudio && frame != null) {
+                if (startAudio && shown != null) {
                     startAudio = false
                     val started = awaitAudio()
                     base = System.nanoTime()
@@ -308,7 +312,7 @@ internal class VideoEngine(private val path: String, private val loop: Boolean, 
                 val wait = next.timestamp - (baseUs + (System.nanoTime() - base) / 1000)
                 if (wait > 0) Thread.sleep(wait / 1000, ((wait % 1000) * 1000).toInt())
                 val now = System.nanoTime()
-                if (wait > -LateFrameUs || frame == null || now - lastShown > MaxFrameGapNs) {
+                if (wait > -LateFrameUs || shown == null || now - lastShown > MaxFrameGapNs) {
                     show(next)
                     lastShown = now
                 }
@@ -417,10 +421,19 @@ internal class VideoEngine(private val path: String, private val loop: Boolean, 
         source.limit(minOf(source.capacity(), size))
         BufferUtil.getByteBufferFromPointer(pixels.writableData(), size).put(source)
         val image = org.jetbrains.skia.Image.makeRaster(info, pixels, stride)
-        val stale = shown
-        shown = PooledFrame(image, pixels)
-        this.frame = image
+        val stale = synchronized(frameLock) {
+            val previous = shown
+            shown = PooledFrame(image, pixels)
+            previous
+        }
+        frameAspect = frame.imageWidth.toFloat() / frame.imageHeight
+        frameVersion++
         if (stale != null) java.awt.EventQueue.invokeLater { retire(stale) }
+    }
+
+    fun withFrame(draw: (org.jetbrains.skia.Image) -> Unit) {
+        frameVersion
+        synchronized(frameLock) { shown?.image?.let(draw) }
     }
 
     private fun retire(stale: PooledFrame) {
@@ -428,7 +441,7 @@ internal class VideoEngine(private val path: String, private val loop: Boolean, 
         val iterator = retired.iterator()
         while (iterator.hasNext()) {
             val entry = iterator.next()
-            val unused = entry.image.refCount == 1 && entry.image !== frame
+            val unused = entry.image.refCount == 1
             if (!unused && retired.size <= RetiredFrames) continue
             iterator.remove()
             entry.image.close()
@@ -438,6 +451,11 @@ internal class VideoEngine(private val path: String, private val loop: Boolean, 
 
     private fun releaseFrames() {
         released = true
+        synchronized(frameLock) {
+            shown?.let { retired.add(it) }
+            shown = null
+        }
+        frameAspect = null
         retired.forEach { entry ->
             entry.image.close()
             entry.data.close()
@@ -513,8 +531,7 @@ private fun VideoSurface(request: VideoRequest, engine: VideoEngine?, close: () 
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = close),
         contentAlignment = Alignment.Center,
     ) {
-        val ratio by remember(engine) { derivedStateOf { engine?.frame?.let { it.width.toFloat() / it.height.coerceAtLeast(1) } } }
-        val aspect = ratio
+        val aspect = engine?.frameAspect
         val media = Modifier
             .fillMaxSize()
             .padding(horizontal = MediaInsetX, vertical = MediaInsetY)
@@ -734,11 +751,11 @@ private const val MaxInlineVideos = 6
 internal fun VideoFrame(engine: VideoEngine, modifier: Modifier) {
     androidx.compose.foundation.layout.Spacer(
         modifier.drawBehind {
-            val image = engine.frame ?: return@drawBehind
-            val scale = maxOf(size.width / image.width, size.height / image.height)
-            val sourceWidth = (size.width / scale).coerceIn(1f, image.width.toFloat())
-            val sourceHeight = (size.height / scale).coerceIn(1f, image.height.toFloat())
-            drawIntoCanvas { canvas ->
+            engine.withFrame { image ->
+                val scale = maxOf(size.width / image.width, size.height / image.height)
+                val sourceWidth = (size.width / scale).coerceIn(1f, image.width.toFloat())
+                val sourceHeight = (size.height / scale).coerceIn(1f, image.height.toFloat())
+                val canvas = drawContext.canvas
                 canvas.nativeCanvas.drawImageRect(
                     image,
                     org.jetbrains.skia.Rect.makeXYWH((image.width - sourceWidth) / 2f, (image.height - sourceHeight) / 2f, sourceWidth, sourceHeight),

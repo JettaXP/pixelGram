@@ -34,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.pixelgram.desktop.calls.VideoChats
@@ -83,7 +82,7 @@ fun VideoChatBar(chat: ChatState, telegram: Telegram, modifier: Modifier = Modif
             onClick = { join() },
             shape = RoundedCornerShape(20.dp),
             color = colors.primaryContainer,
-            modifier = Modifier.fillMaxWidth().focusProperties { canFocus = false },
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

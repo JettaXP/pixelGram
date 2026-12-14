@@ -1,6 +1,7 @@
 package com.pixelgram.desktop.core
 
 import androidx.compose.runtime.mutableStateMapOf
+import java.awt.EventQueue
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URI
@@ -24,13 +25,11 @@ object CustomBadges {
     private val remote = mutableStateMapOf<Long, CustomBadge>()
     private val own = mutableStateMapOf<Long, CustomBadge?>()
     private var lastRefresh = 0L
-    private var started = false
 
     fun allowed(userId: Long): Boolean = userId in Owners || Supporters.canCustomize(userId)
 
     fun of(userId: Long): CustomBadge? {
         if (!allowed(userId)) return null
-        if (!started) start()
         if (own.containsKey(userId)) return own[userId]
         return remote[userId]
     }
@@ -56,8 +55,7 @@ object CustomBadges {
         userId to CustomBadge(emoji, customId, clean(parts.getOrNull(3).orEmpty()))
     }.toMap()
 
-    private fun start() {
-        started = true
+    fun start() {
         runCatching {
             if (cacheFile.isFile) apply(cacheFile.readText())
             if (ownFile.isFile) own.putAll(parse(ownFile.readText()))
@@ -84,9 +82,9 @@ object CustomBadges {
                     HttpURLConnection.HTTP_OK -> {
                         val text = connection.inputStream.bufferedReader().use { it.readText() }
                         cacheFile.writeText(text)
-                        apply(text)
+                        EventQueue.invokeLater { apply(text) }
                     }
-                    HttpURLConnection.HTTP_NOT_FOUND -> remote.clear()
+                    HttpURLConnection.HTTP_NOT_FOUND -> EventQueue.invokeLater { remote.clear() }
                     else -> AppLog.write("Badges: HTTP ${connection.responseCode}")
                 }
             }.onFailure { AppLog.write("Badges failed", it) }
