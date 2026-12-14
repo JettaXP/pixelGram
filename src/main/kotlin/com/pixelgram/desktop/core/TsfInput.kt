@@ -7,7 +7,7 @@ import com.sun.jna.Library
 import com.sun.jna.Memory
 import com.sun.jna.Native
 import com.sun.jna.Pointer
-import com.sun.jna.PointerByReference
+import com.sun.jna.ptr.PointerByReference
 import com.sun.jna.ptr.IntByReference
 import java.awt.Component
 import java.awt.KeyboardFocusManager
@@ -63,8 +63,10 @@ object TsfInput {
     private fun interface HrIIP : Callback { fun callback(self: Pointer, a: Int, b: Int, c: Pointer): Int }
     private fun interface HrIIPI : Callback { fun callback(self: Pointer, a: Int, b: Int, c: Pointer, d: Int): Int }
     private fun interface HrIIIPP : Callback { fun callback(self: Pointer, a: Int, b: Int, c: Int, d: Pointer, e: Pointer): Int }
+    private fun interface HrIIPP : Callback { fun callback(self: Pointer, a: Int, b: Int, c: Pointer, d: Pointer): Int }
+    private fun interface HrIPIPP : Callback { fun callback(self: Pointer, a: Int, b: Pointer, c: Int, d: Pointer): Int }
     private fun interface HrIPPPP : Callback { fun callback(self: Pointer, a: Int, b: Pointer, c: Pointer, d: Pointer): Int }
-    private fun interface HrIIPIPPP : Callback { fun callback(self: Pointer, a: Int, b: Int, c: Int, d: Pointer, e: Int, f: Pointer, g: Pointer, h: Pointer): Int }
+    private fun interface HrIIIPIPPP : Callback { fun callback(self: Pointer, a: Int, b: Int, c: Int, d: Pointer, e: Int, f: Pointer, g: Pointer, h: Pointer): Int }
     private fun interface HrIIPIPP : Callback { fun callback(self: Pointer, a: Int, b: Int, c: Int, d: Pointer, e: Int, f: Pointer, g: Pointer): Int }
     private fun interface HrIPIIIIIP : Callback { fun callback(self: Pointer, a: Int, b: Int, c: Pointer?, d: Int, e: Pointer, f: Pointer?, g: Int, h: Pointer, i: Pointer): Int }
     private fun interface HrIIPIPP : Callback { fun callback(self: Pointer, a: Int, b: Int, c: Int, d: Pointer, e: Int, f: Pointer): Int }
@@ -123,10 +125,10 @@ object TsfInput {
         init {
             val vtable = Memory(29L * Native.POINTER_SIZE.toLong())
             fun slot(index: Int, callback: Callback) {
-                vtable.setPointer(index * Native.POINTER_SIZE, CallbackReference.getFunctionPointer(callback))
+                vtable.setPointer((index * Native.POINTER_SIZE).toLong(), CallbackReference.getFunctionPointer(callback))
                 anchors.add(callback)
             }
-            slot(0, HrPPP { _, riid, out -> queryInterface(riid, out) })
+            slot(0, HrPP { _, riid, out -> queryInterface(riid, out) })
             slot(1, Hr { 1 })
             slot(2, Hr { 1 })
             slot(3, HrPPPI { _, riid, sinkObject, mask ->
@@ -170,9 +172,9 @@ object TsfInput {
                 resultEnd.setInt(0, s + count)
                 S_OK
             })
-            slot(8, HrIPP { _, _, capacity, out, fetched ->
+            slot(8, HrIIPP { _, _, capacity, out, fetched ->
                 refresh()
-                if (capacity < 1) return@HrIPP E_INVALIDARG
+                if (capacity < 1) return@HrIIPP E_INVALIDARG
                 out.setInt(0, caret)
                 out.setInt(4, caret)
                 out.setInt(8, TS_AE_END)
@@ -198,7 +200,7 @@ object TsfInput {
                 }
                 val copy = minOf(plainRequest, e - s)
                 if (plain != null && copy > 0) {
-                    for (i in 0 until copy) plain.setChar(i * 2, text[s + i])
+                    for (i in 0 until copy) plain.setChar((i * 2).toLong(), text[s + i])
                 }
                 plainReturned.setInt(0, copy)
                 if (runRequest > 0 && runs != null) {
@@ -255,10 +257,10 @@ object TsfInput {
                 S_OK
             })
             slot(17, HrIPPPPP { _, _, _, _, _, _ -> E_NOTIMPL })
-            slot(18, HrIIP { _, _, _ -> S_OK })
+            slot(18, HrIIP { _, _, _, _ -> S_OK })
             slot(19, HrIIPI { _, _, _, _, _ -> S_OK })
             slot(20, HrIIPI { _, _, _, _, _ -> S_OK })
-            slot(21, HrIIPIPPP { _, _, _, _, _, _, _, _ -> E_NOTIMPL })
+            slot(21, HrIIIPIPPP { _, _, _, _, _, _, _, _, _ -> E_NOTIMPL })
             slot(22, HrIPP { _, _, _, fetched ->
                 fetched.setInt(0, 0)
                 S_OK
@@ -272,8 +274,8 @@ object TsfInput {
                 view.setInt(0, 1)
                 S_OK
             })
-            slot(25, HrIIPI { _, _, _, _, _ -> E_NOTIMPL })
-            slot(26, HrIIIPP { _, _, _, rect, clipped ->
+            slot(25, HrIPIPP { _, _, _, _, _ -> E_NOTIMPL })
+            slot(26, HrIIIPP { _, _, _, _, rect, clipped ->
                 val requests = fieldRequests() ?: return@HrIIIPP E_NOTIMPL
                 val location = runCatching {
                     requests.getTextLocation(TextHitInfo.trailing(0))
@@ -324,8 +326,8 @@ object TsfInput {
                 val position = requests.insertPositionOffset
                 if (length >= 0) {
                     val builder = StringBuilder(length)
-                    if (length > 0) {
-                        val iterator = requests.getCommittedText(0, length)
+                    val iterator = if (length > 0) requests.getCommittedText(0, length) else null
+                    if (iterator != null) {
                         for (character in iterator) builder.append(character)
                     }
                     text = builder
@@ -348,13 +350,14 @@ object TsfInput {
                 if (inserted.isNotEmpty()) {
                     SwingUtilities.invokeLater {
                         val target = KeyboardFocusManager.getCurrentKeyboardFocusManager().focusOwner ?: return@invokeLater
+                        val hit = TextHitInfo.leading(inserted.length)
                         val event = InputMethodEvent(
                             target,
                             InputMethodEvent.INPUT_METHOD_TEXT_CHANGED,
-                            AttributedString(inserted).iterator,
+                            AttributedString(inserted).getIterator(),
                             inserted.length,
-                            inserted.length,
-                            inserted.length,
+                            hit,
+                            hit,
                         )
                         target.dispatchEvent(event)
                     }
@@ -365,7 +368,7 @@ object TsfInput {
         private fun readChars(chars: Pointer?, count: Int): String {
             if (chars == null || count <= 0) return ""
             val builder = StringBuilder(count)
-            for (i in 0 until count) builder.append(chars.getChar(i * 2))
+            for (i in 0 until count) builder.append(chars.getChar((i * 2).toLong()))
             return builder.toString()
         }
     }
@@ -398,9 +401,9 @@ object TsfInput {
     private fun sameGuid(a: Pointer, b: Pointer): Boolean =
         a.getLong(0) == b.getLong(0) && a.getLong(8) == b.getLong(8)
 
-    private fun guid(data1: Int, data2: Short, data3: Short, data4: ByteArray): Memory {
+    private fun guid(data1: Long, data2: Short, data3: Short, data4: ByteArray): Memory {
         val memory = Memory(16)
-        memory.setInt(0, data1)
+        memory.setInt(0, data1.toInt())
         memory.setShort(4, data2)
         memory.setShort(6, data3)
         for (i in data4.indices) memory.setByte(8L + i, data4[i])
