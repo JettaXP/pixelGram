@@ -67,7 +67,6 @@ object TsfInput {
     private fun interface HrIPIPP : Callback { fun callback(self: Pointer, a: Int, b: Pointer, c: Int, d: Pointer): Int }
     private fun interface HrIPPPP : Callback { fun callback(self: Pointer, a: Int, b: Pointer, c: Pointer, d: Pointer): Int }
     private fun interface HrIIIPIPPP : Callback { fun callback(self: Pointer, a: Int, b: Int, c: Int, d: Pointer, e: Int, f: Pointer, g: Pointer, h: Pointer): Int }
-    private fun interface HrIIPIPP : Callback { fun callback(self: Pointer, a: Int, b: Int, c: Int, d: Pointer, e: Int, f: Pointer, g: Pointer): Int }
     private fun interface HrIPIIIIIP : Callback { fun callback(self: Pointer, a: Int, b: Int, c: Pointer?, d: Int, e: Pointer, f: Pointer?, g: Int, h: Pointer, i: Pointer): Int }
     private fun interface HrIIPIPP : Callback { fun callback(self: Pointer, a: Int, b: Int, c: Int, d: Pointer, e: Int, f: Pointer): Int }
     private fun interface HrIPIPPP : Callback { fun callback(self: Pointer, a: Int, b: Pointer?, c: Int, d: Pointer?, e: Pointer?, f: Pointer?): Int }
@@ -104,8 +103,9 @@ object TsfInput {
 
         fun associate(window: Window) {
             val mgr = threadMgr ?: return
+            val doc = documentMgr ?: return
             val hwnd = Pointer(Native.getComponentID(window))
-            call(mgr, ThreadMgrAssociateFocus, hwnd, documentMgr, PointerByReference())
+            call(mgr, ThreadMgrAssociateFocus, hwnd, doc, PointerByReference())
         }
     }
 
@@ -326,9 +326,16 @@ object TsfInput {
                 val position = requests.insertPositionOffset
                 if (length >= 0) {
                     val builder = StringBuilder(length)
-                    val iterator = if (length > 0) requests.getCommittedText(0, length) else null
-                    if (iterator != null) {
-                        for (character in iterator) builder.append(character)
+                    val method = committedTextMethod ?: return@runCatching
+                    if (length > 0) {
+                        val iterator = method.invoke(requests, 0, length) as? java.text.AttributedCharacterIterator
+                        if (iterator != null) {
+                            var character = iterator.first()
+                            while (character != java.text.CharacterIterator.DONE) {
+                                builder.append(character)
+                                character = iterator.next()
+                            }
+                        }
                     }
                     text = builder
                     caret = position.coerceIn(0, builder.length)
@@ -385,6 +392,12 @@ object TsfInput {
 
     private val requestsMethod by lazy {
         Component::class.java.getDeclaredMethod("getInputMethodRequests").apply { isAccessible = true }
+    }
+
+    private val committedTextMethod by lazy {
+        InputMethodRequests::class.java.methods.firstOrNull {
+            it.name == "getCommittedText" && it.parameterCount == 2
+        }?.apply { isAccessible = true }
     }
 
     private fun fieldRequests(): InputMethodRequests? = runCatching {
