@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.56.24 Pixel Circle
+
+- Added Windows Text Services Framework (TSF) support, enabling touch keyboard shape writing (swipe typing) and word suggestions in input fields (message composer, nick and other text fields) instead of raw keystroke emulation. Words and autocorrect from the touch keyboard arrive as committed text into the focused field; the text store mirrors the focused field through AWT input methods.
+- New setting under Windows: "Touch keyboard text input" (on by default, takes effect after a restart).
+
 ## 0.56.23 Pixel Circle
 
 - Rebuilt 0.56.22 with a compile fix (the outlined groups icon does not exist in the icon pack, the filled one is used in the community card); the 0.56.22 binaries were never published.
