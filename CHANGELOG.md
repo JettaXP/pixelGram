@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.56.26 Pixel Circle
+
+- More TSF bridge compile fixes (duplicate callback interface name, nullable document manager, reflective committed-text lookup).
+
 ## 0.56.25 Pixel Circle
 
 - Rebuilt 0.56.24 with TSF bridge compile fixes (JNA imports, callback interface signatures, AWT event constructor); 0.56.24 binaries were never published.
