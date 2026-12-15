@@ -69,7 +69,7 @@ fun CustomEmojiView(id: Long, fallback: String, modifier: Modifier = Modifier.fi
                 Modifier
             },
         ) {
-            StickerView(sticker, telegram, side, animate = com.pixelgram.desktop.core.PowerSaving.emojiInMessages)
+            StickerView(sticker, telegram, side, animate = com.pixelgram.desktop.core.PowerSaving.emojiInMessages, fallbackEmoji = fallback)
         }
     }
 }

@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.ui.icons.filled.Close
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -97,7 +99,7 @@ fun SelectionBar(count: Int, onForward: () -> Unit, onDelete: () -> Unit, onShot
 }
 
 @Composable
-fun PinnedBar(pins: List<UiMessage>, index: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun PinnedBar(pins: List<UiMessage>, index: Int, onClick: () -> Unit, onHide: () -> Unit, modifier: Modifier = Modifier) {
     val current = pins.getOrNull(index) ?: return
     val colors = MaterialTheme.colorScheme
     Surface(
@@ -145,6 +147,9 @@ fun PinnedBar(pins: List<UiMessage>, index: Int, onClick: () -> Unit, modifier: 
                         )
                     }
                 }
+            }
+            androidx.compose.material3.IconButton(onClick = onHide) {
+                Icon(Icons.Filled.Close, contentDescription = com.pixelgram.desktop.core.tr("Hide pinned messages?"))
             }
         }
     }

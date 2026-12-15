@@ -6,14 +6,15 @@ import androidx.compose.material3.MotionScheme
 
 object PowerSaving {
     var settings: AppSettings? = null
+    val background = androidx.compose.runtime.mutableStateOf(false)
 
-    val stickersInPanel: Boolean get() = (settings?.stickersInPanel?.value ?: true) && !BatterySaver.saving
-    val stickersInChat: Boolean get() = (settings?.stickersInChat?.value ?: true) && !BatterySaver.saving
-    val emojiInMessages: Boolean get() = (settings?.emojiInMessages?.value ?: true) && !BatterySaver.saving
-    val spoilerEffect: Boolean get() = (settings?.spoilerEffect?.value ?: true) && !BatterySaver.saving
-    val messageAnimations: Boolean get() = (settings?.messageAnimations?.value ?: true) && !BatterySaver.saving
-    val autoplayGifs: Boolean get() = (settings?.autoplayGifs?.value ?: true) && !BatterySaver.saving
-    val autoplayVideos: Boolean get() = (settings?.autoplayVideos?.value ?: true) && !BatterySaver.saving
+    val stickersInPanel: Boolean get() = (settings?.stickersInPanel?.value ?: true) && !background.value && !BatterySaver.saving
+    val stickersInChat: Boolean get() = (settings?.stickersInChat?.value ?: true) && !background.value && !BatterySaver.saving
+    val emojiInMessages: Boolean get() = (settings?.emojiInMessages?.value ?: true) && !background.value && !BatterySaver.saving
+    val spoilerEffect: Boolean get() = (settings?.spoilerEffect?.value ?: true) && !background.value && !BatterySaver.saving
+    val messageAnimations: Boolean get() = (settings?.messageAnimations?.value ?: true) && !background.value && !BatterySaver.saving
+    val autoplayGifs: Boolean get() = (settings?.autoplayGifs?.value ?: true) && !background.value && !BatterySaver.saving
+    val autoplayVideos: Boolean get() = (settings?.autoplayVideos?.value ?: true) && !background.value && !BatterySaver.saving
 }
 
 object InstantMotion : MotionScheme {

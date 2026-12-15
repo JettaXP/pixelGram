@@ -607,9 +607,10 @@ private fun ChatRow(
                                     }
                                 }
                             }
-                            val caption = group.firstNotNullOfOrNull { part -> captionOf(part.content)?.takeIf { it.isNotBlank() } }
-                            EmojiText(
-                                (caption ?: albumLabel(group)).replace('\n', ' '),
+                            val caption = group.firstNotNullOfOrNull { part -> previewFormatted(part.content) }
+                            com.pixelgram.desktop.ui.theme.CustomEmojiLine(
+                                (caption?.text ?: albumLabel(group)).replace('\n', ' '),
+                                caption?.entities?.toList().orEmpty(),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.padding(start = 1.dp),
@@ -636,7 +637,7 @@ private fun ChatRow(
                                 }
                             }
                         }
-                        val formatted = (last?.content as? TdApi.MessageText)?.text
+                        val formatted = previewFormatted(last?.content)
                         if (formatted != null) {
                             com.pixelgram.desktop.ui.theme.CustomEmojiLine(
                                 formatted.text.replace('\n', ' '),
@@ -649,7 +650,7 @@ private fun ChatRow(
                                 Icon(icon, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.padding(end = 4.dp).size(16.dp))
                             }
                             EmojiText(
-                                last?.let { message -> contentText(message.content, message.isOutgoing).replace('\n', ' ') } ?: "",
+                                last?.let { message -> telegram.membershipText(message) ?: contentText(message.content, message.isOutgoing).replace('\n', ' ') } ?: "",
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
@@ -783,3 +784,14 @@ private fun previewIcon(content: TdApi.MessageContent?): androidx.compose.ui.gra
     is TdApi.MessagePaidMedia, is TdApi.MessageGiftedStars, is TdApi.MessageGiftedPremium -> Icons.Outlined.Star
     else -> null
 }
+
+private fun previewFormatted(content: TdApi.MessageContent?): TdApi.FormattedText? = when (content) {
+    is TdApi.MessageText -> content.text
+    is TdApi.MessagePhoto -> content.caption
+    is TdApi.MessageVideo -> content.caption
+    is TdApi.MessageDocument -> content.caption
+    is TdApi.MessageAudio -> content.caption
+    is TdApi.MessageAnimation -> content.caption
+    is TdApi.MessagePaidMedia -> content.caption
+    else -> null
+}?.takeIf { it.text.isNotBlank() }

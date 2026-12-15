@@ -14,8 +14,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import com.pixelgram.desktop.ui.components.GroupedMenu
+import com.pixelgram.desktop.ui.components.MenuGroups
+import com.pixelgram.desktop.ui.components.MenuEntry
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -60,8 +61,8 @@ import java.util.Locale
 private sealed interface ScheduledRow {
     val key: String
 
-    class Day(val label: String) : ScheduledRow {
-        override val key = "day:$label"
+    class Day(val label: String, val time: Long = -1) : ScheduledRow {
+        override val key = "day:$time"
     }
 
     class Item(val message: UiMessage) : ScheduledRow {
@@ -74,12 +75,13 @@ private fun scheduledRows(list: List<UiMessage>): List<ScheduledRow> {
     val dated = list.filter { it.scheduledAt >= 0 }.sortedBy { it.scheduledAt }
     val online = list.filter { it.scheduledAt < 0 }
     val rows = ArrayList<ScheduledRow>()
-    dated.groupBy { Instant.ofEpochSecond(it.scheduledAt.toLong()).atZone(zone).toLocalDate() }.forEach { (day, items) ->
-        rows += ScheduledRow.Day(dayLabel(day))
+    dated.groupBy { it.scheduledAt.toLong() / 60 }.forEach { (minute, items) ->
+        val at = Instant.ofEpochSecond(minute * 60).atZone(zone)
+        rows += ScheduledRow.Day(dayLabel(at.toLocalDate()) + " · " + at.format(DateTimeFormatter.ofPattern("HH:mm")), minute)
         items.forEach { rows += ScheduledRow.Item(it) }
     }
     if (online.isNotEmpty()) {
-        rows += ScheduledRow.Day(com.pixelgram.desktop.core.tr("Scheduled until online"))
+        rows += ScheduledRow.Day(com.pixelgram.desktop.core.tr("When online"))
         online.forEach { rows += ScheduledRow.Item(it) }
     }
     return rows
@@ -138,10 +140,10 @@ fun ScheduledPane(chat: ChatState, telegram: Telegram, settings: com.pixelgram.d
             com.pixelgram.desktop.ui.components.expressive.IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
-            Text(
-                if (telegram.isSavedMessages(chat.id)) "Reminders" else "Scheduled Messages",
+            com.pixelgram.desktop.ui.components.MarqueeText(
+                com.pixelgram.desktop.core.tr(if (telegram.isSavedMessages(chat.id)) "Reminders" else "Scheduled messages"),
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(start = 8.dp),
+                modifier = Modifier.weight(1f).padding(start = 8.dp),
             )
         }
         val items = list
@@ -213,26 +215,24 @@ private fun ScheduledBubble(
                 settings = settings,
                 telegram = telegram,
             )
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(16.dp)) {
-                val item = @Composable { label: String, icon: ImageVector, action: () -> Unit ->
-                    DropdownMenuItem(
-                        text = { Text(label) },
-                        leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp)) },
-                        onClick = {
-                            menu = false
-                            action()
-                        },
-                    )
+            GroupedMenu(expanded = menu, onDismiss = { menu = false }) {
+                fun item(label: String, icon: ImageVector, action: () -> Unit) = MenuEntry(icon, label) {
+                    menu = false
+                    action()
                 }
-                item("Send Now", Icons.Outlined.Send, onSendNow)
-                if (message.scheduledAt >= 0) item("Reschedule", Icons.Outlined.CalendarMonth, onReschedule)
-                if (message.content is TdApi.MessageText) item("Edit", Icons.Outlined.Edit, onEdit)
-                if (message.text.isNotBlank()) {
-                    item("Copy Text", Icons.Outlined.ContentCopy) {
+                val actions = buildList {
+                    add(item("Send Now", Icons.Outlined.Send, onSendNow))
+                    if (message.scheduledAt >= 0) add(item("Reschedule", Icons.Outlined.CalendarMonth, onReschedule))
+                    if (message.content is TdApi.MessageText) add(item("Edit", Icons.Outlined.Edit, onEdit))
+                    if (message.text.isNotBlank()) add(item("Copy text", Icons.Outlined.ContentCopy) {
                         Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(message.text), null)
-                    }
+                    })
                 }
-                item("Delete", Icons.Outlined.Delete, onDelete)
+                val delete = MenuEntry(Icons.Outlined.Delete, "Delete", MaterialTheme.colorScheme.error) {
+                    menu = false
+                    onDelete()
+                }
+                MenuGroups(listOf(actions, listOf(delete)))
             }
         }
     }

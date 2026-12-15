@@ -1,5 +1,6 @@
 package com.pixelgram.desktop.core
 
+import it.tdlight.jni.TdApi
 import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
@@ -25,6 +26,30 @@ internal data class ChatAmount(val amount: BigDecimal, val code: String, val ran
 internal object ChatRates {
     private val symbols = mapOf("USD" to "$", "EUR" to "€", "UAH" to "₴", "GBP" to "£", "RUB" to "₽", "JPY" to "¥", "BTC" to "₿", "INR" to "₹", "TRY" to "₺", "KZT" to "₸", "ILS" to "₪")
     private val aliases = symbols.entries.associate { it.value to it.key } + mapOf("ГРН" to "UAH", "РУБ" to "RUB", "ZŁ" to "PLN", "Ξ" to "ETH")
+    private val names = buildMap {
+        fun add(code: String, words: String) = words.split('|').forEach { put(it.uppercase(Locale.ROOT), code) }
+        add("USD", "доллар|доллара|долларов|долар|долари|доларів|бакс|бакса|баксов|бакси|баксів|dollar|dollars|buck|bucks")
+        add("UAH", "гривна|гривны|гривен|гривну|гривня|гривні|гривень|hryvnia|hryvnias|hryvna|hryvnas")
+        add("RUB", "рубль|рубля|рублей|рубли|рублів|рублі|ruble|rubles|rouble|roubles|российский рубль|российских рубля|российских рублей")
+        add("BYN", "белорусский рубль|белорусских рубля|белорусских рублей|белорусские рубли|бел. руб.|белорусских руб.|беларускі рубель|беларускія рублі|беларускіх рублёў|белруб|белрубля|белрублей|belarusian ruble|belarusian rubles")
+        add("KZT", "тенге|теңге|tenge|tenges|тг")
+        add("EUR", "евро|євро|euro|euros")
+        add("GBP", "фунт|фунта|фунтов|pound|pounds|quid")
+        add("PLN", "злотый|злотых|злотих|zloty|zlotys|złoty|złote|złotych")
+        add("TRY", "лира|лиры|лир|lira|liras")
+        add("JPY", "иена|иены|иен|йена|йены|йен|yen")
+        add("CNY", "юань|юаня|юаней|yuan")
+        add("INR", "рупия|рупии|рупий|rupee|rupees")
+        add("UZS", "сум|сума|сумов|soʻm")
+        add("KGS", "сом|сома|сомов")
+        add("AMD", "драм|драма|драмов|dram|drams")
+        add("GEL", "лари|lari")
+        add("AED", "дирхам|дирхама|дирхамов|dirham|dirhams")
+        add("ILS", "шекель|шекеля|шекелей|shekel|shekels")
+        add("CAD", "canadian dollar|canadian dollars|канадских долларов")
+        add("AUD", "australian dollar|australian dollars|австралийских долларов")
+        add("XTR", "звезда|звезды|звёзды|звезд|звёзд|звезду|зірка|зірки|зірок|star|stars")
+    }
     private val crypto = mapOf(
         "BTC" to "bitcoin", "ETH" to "ethereum", "TON" to "the-open-network", "USDT" to "tether",
         "USDC" to "usd-coin", "BNB" to "binancecoin", "SOL" to "solana", "XRP" to "ripple",
@@ -32,10 +57,10 @@ internal object ChatRates {
         "XMR" to "monero", "DOT" to "polkadot", "AVAX" to "avalanche-2", "DAI" to "dai",
         "SHIB" to "shiba-inu", "BCH" to "bitcoin-cash", "NOT" to "notcoin", "LINK" to "chainlink",
     )
-    private val codes = regionCurrencies.values.toSet() + crypto.keys
+    private val codes = regionCurrencies.values.toSet() + crypto.keys + names.values
     private const val number = """[+-]?(?:[0-9]{1,3}(?:[ \u00a0\u202f][0-9]{3}){1,5}|[0-9]{1,18})(?:[.,][0-9]{1,18})?"""
-    private const val unit = """(?:[a-zA-Z]{3,5}|[гГ][рР][нН]|[рР][уУ][бБ]|[zZ][łŁ]|[$€₴£₽¥₿₹₺₸₪Ξ])"""
-    private val pattern = Regex("""(?<![\p{L}\p{N}_@/])(?<![0-9][.,])(?:($number)[\p{Zs}\t]?($unit)|($unit)[\p{Zs}\t]?($number))(?![\p{L}\p{N}_]|[.,][0-9])""")
+    private val unit = """(?:${names.keys.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }}|[a-zA-Z]{3,5}|[гГ][рР][нН]|[рР][уУ][бБ]|[zZ][łŁ]|[$€₴£₽¥₿₹₺₸₪Ξ])"""
+    private val pattern = Regex("""(?iu)(?<![\p{L}\p{N}_@/])(?<![0-9][.,])(?:($number)[\p{Zs}\t]?($unit)|($unit)[\p{Zs}\t]?($number))(?![\p{L}\p{N}_]|[.,][0-9])""")
     private val ambiguous = setOf("ALL", "TRY", "MAD", "TOP", "PEN", "GEL", "BAM", "SOS", "NOT", "LINK", "COP", "BOB", "CUP", "RUB")
 
     fun home(phone: String): String {
@@ -56,7 +81,7 @@ internal object ChatRates {
             val match = pattern.find(text, start) ?: break
             val token = match.groups[2]?.value ?: match.groupValues[3]
             val upper = token.uppercase(Locale.ROOT)
-            val code = aliases[upper] ?: upper
+            val code = aliases[upper] ?: names[upper] ?: upper
             if (code !in codes || (upper in ambiguous && token != upper && match.groups[3] != null)) {
                 start = match.range.first + 1
                 continue
@@ -109,6 +134,14 @@ internal object ChatRates {
         }
     }
 
+    internal fun starQuote(price: ChatAmount, target: String, options: List<TdApi.StarPaymentOption>): BigDecimal? {
+        if (price.code != "XTR") return null
+        val pack = options.filter { it.currency == target && it.starCount > 0L && it.amount > 0L }
+            .minByOrNull { (price.amount.abs() - it.starCount.toBigDecimal()).abs() } ?: return null
+        val digits = runCatching { java.util.Currency.getInstance(target).defaultFractionDigits }.getOrNull()?.takeIf { it >= 0 } ?: return null
+        return BigDecimal.valueOf(pack.amount, digits).multiply(price.amount).divide(pack.starCount.toBigDecimal(), MathContext.DECIMAL128)
+    }
+
     private val daily = Table(6 * 3600_000L)
     private val live = Table(300_000L)
 
@@ -127,7 +160,8 @@ internal object ChatRates {
                 positive((table[id] as? Map<*, *>)?.get("usd"))?.let { symbol to it }
             }.toMap()
         } else emptyMap()
-        val usd = coins[price.code]?.multiply(price.amount) ?: price.amount.divide(
+        val usd = if (price.code == "XTR") price.amount.multiply(BigDecimal("0.013"))
+        else coins[price.code]?.multiply(price.amount) ?: price.amount.divide(
             rates[price.code] ?: return@withContext null, MathContext.DECIMAL128,
         )
         usd.multiply(if (target == "USD") BigDecimal.ONE else rates[target] ?: return@withContext null)

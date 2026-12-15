@@ -28,6 +28,11 @@ import com.pixelgram.desktop.ui.icons.filled.Close
 import com.pixelgram.desktop.ui.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.width
+import com.pixelgram.desktop.ui.noBackSwipe
+import com.pixelgram.desktop.ui.components.smoothWheel
 import androidx.compose.material3.Icon
 import com.pixelgram.desktop.ui.components.expressive.IconButton
 import androidx.compose.material3.ListItemDefaults
@@ -162,9 +167,10 @@ fun MessageSearchPanel(telegram: Telegram, settings: AppSettings, onOpen: (Long)
             telegram.chats[scope]?.let { chat -> ChatCalendar(chat, telegram, (System.currentTimeMillis() / 1000).toInt()) { calendar = false } }
         }
         if (savedChat && (tags.isNotEmpty() || !telegram.isPremium)) {
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalMinimumInteractiveComponentSize provides 32.dp) {
             androidx.compose.foundation.layout.FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
                 if (!telegram.isPremium) {
@@ -192,6 +198,7 @@ fun MessageSearchPanel(telegram: Telegram, settings: AppSettings, onOpen: (Long)
                         },
                     )
                 }
+            }
             }
         }
         if (query.isBlank() && tag == null && scope == null) {
@@ -317,7 +324,8 @@ private fun SearchHome(telegram: Telegram, settings: AppSettings, modifier: Modi
             item(key = "frequent") {
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val columns = ((maxWidth - 12.dp) / 64.dp).toInt().coerceIn(1, FrequentRow)
-                    val rows = (if (more) frequent else frequent.take(columns)).chunked(columns)
+                    val strip = rememberLazyListState()
+                    val cellWidth = ((maxWidth - 16.dp - 4.dp * (columns - 1)) / columns).coerceAtLeast(1.dp)
                     Column {
                         SearchHeader("Frequent contacts", if (frequent.size > columns) (if (more) "Show less" else "Show more") else null) { more = !more }
                         Column(
@@ -327,29 +335,31 @@ private fun SearchHome(telegram: Telegram, settings: AppSettings, modifier: Modi
                                 .padding(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            rows.forEach { row ->
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    repeat(columns) { column ->
-                                        val chat = row.getOrNull(column)?.let { telegram.chats[it] }
-                                        if (chat == null) {
-                                            Box(Modifier.weight(1f))
-                                        } else {
-                                            Column(
-                                                horizontalAlignment = Alignment.CenterHorizontally,
-                                                modifier = Modifier.weight(1f).clip(MaterialTheme.shapes.large)
-                                                    .clickable { onOpen(chat.id) }.padding(vertical = 6.dp),
-                                            ) {
-                                                ChatAvatar(chat, telegram, settings, size = 52.dp)
-                                                EmojiText(
-                                                    telegram.chatTitle(chat),
-                                                    style = MaterialTheme.typography.labelMedium.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center),
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp).streamerBlur(clickable = false),
-                                                )
-                                            }
-                                        }
+                            val contact: @Composable (Long) -> Unit = { id ->
+                                telegram.chats[id]?.let { chat ->
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        modifier = Modifier.width(cellWidth).clip(MaterialTheme.shapes.large)
+                                            .clickable { onOpen(id) }.padding(vertical = 6.dp),
+                                    ) {
+                                        ChatAvatar(chat, telegram, settings, size = 52.dp)
+                                        EmojiText(telegram.chatTitle(chat),
+                                            style = MaterialTheme.typography.labelMedium.copy(textAlign = androidx.compose.ui.text.style.TextAlign.Center),
+                                            maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).streamerBlur(clickable = false))
                                     }
+                                }
+                            }
+                            if (more) {
+                                frequent.chunked(columns).forEach { row ->
+                                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        row.forEach { contact(it) }
+                                    }
+                                }
+                            } else {
+                                LazyRow(state = strip, horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    modifier = Modifier.fillMaxWidth().noBackSwipe().smoothWheel(strip, horizontal = true)) {
+                                    itemsIndexed(frequent, key = { _, id -> id }) { _, id -> contact(id) }
                                 }
                             }
                         }

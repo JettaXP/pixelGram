@@ -251,8 +251,8 @@ private enum class Section(val title: String, val icon: ImageVector, val filled:
     SpeakersCamera("Speakers and Camera", Icons.Outlined.Headphones, Icons.Filled.Headphones),
     Battery("Battery and Animations", Icons.Outlined.BatterySaver, Icons.Filled.BatterySaver),
     Language("Language", Icons.Outlined.Translate, Icons.Filled.Translate),
-    Premium("Telegram Premium", Icons.Outlined.WorkspacePremium, Icons.Filled.WorkspacePremium),
-    Stars("Telegram Stars", Icons.Outlined.Star, Icons.Filled.Star),
+    Premium("Telegram Premium", com.pixelgram.desktop.ui.icons.TelegramPremium, null),
+    Stars("Telegram Stars", com.pixelgram.desktop.ui.icons.TelegramStar, null),
     General("General", Icons.Outlined.Settings, Icons.Filled.Settings, pixel = true),
     Appearance("Appearance", Icons.Outlined.Palette, Icons.Filled.Palette, pixel = true),
     Chats("Chats", Icons.AutoMirrored.Outlined.Chat, Icons.AutoMirrored.Filled.Chat, pixel = true),
@@ -1731,6 +1731,11 @@ private fun ChatsSection(settings: AppSettings, onOpen: (Section) -> Unit) {
             "Type an example ending with =, like 5+5=, to see the answer in gray. Press → to insert it.",
             settings.inlineMath.value,
         ) { settings.inlineMath.value = it }
+    }
+    SegmentedGroup {
+        CornerSlider("Channel post width", "Maximum width of posts in channels.", settings.channelPostWidth, 320..960)
+        SwitchRow(0, 2, "Use app colors for chat backgrounds", "Tint Telegram patterns and gradients with the active theme.", settings.themeWallpapers.value) { settings.themeWallpapers.value = it }
+        SwitchRow(1, 2, "Theme colors for replies", "Use the current theme for replies to Premium users.", settings.themeReplies.value) { settings.themeReplies.value = it }
     }
     Header("Exchange rates in chats")
     SegmentedGroup {

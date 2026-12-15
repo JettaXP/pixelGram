@@ -26,7 +26,13 @@ import java.awt.Toolkit
 fun toastFor(telegram: Telegram, message: TdApi.Message): ToastData? {
     val chat = telegram.chats[message.chatId] ?: return null
     val sender = if (chat.isGroup && !chat.isChannel || message.guestBotCallerId != null) telegram.senderName(message.toUi()) else null
+    val thumb = if (message.selfDestructType != null || telegram.isSecret(chat)) null else when (val media = message.content) {
+        is TdApi.MessagePhoto -> if (media.hasSpoiler || media.isSecret) null else media.photo.sizes.minByOrNull { it.width }?.photo
+        is TdApi.MessageVideo -> if (media.hasSpoiler || media.isSecret) null else media.video.thumbnail?.file
+        else -> null
+    }
     return ToastData(
+        thumb = thumb,
         id = System.nanoTime(),
         telegram = telegram,
         chat = chat,

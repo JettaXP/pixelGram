@@ -24,11 +24,11 @@ private class WheelGlide {
     var job: Job? = null
 }
 
-fun Modifier.smoothWheel(state: ScrollableState, reverse: Boolean = false): Modifier = composed {
+fun Modifier.smoothWheel(state: ScrollableState, reverse: Boolean = false, horizontal: Boolean = false): Modifier = composed {
     val scope = rememberCoroutineScope()
     val step = with(LocalDensity.current) { WheelStep.toPx() }
     val glide = remember(state) { WheelGlide() }
-    pointerInput(state, reverse) {
+    pointerInput(state, reverse, horizontal, step) {
         awaitPointerEventScope {
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
@@ -37,6 +37,7 @@ fun Modifier.smoothWheel(state: ScrollableState, reverse: Boolean = false): Modi
                 if (change.isConsumed) continue
                 val delta = change.scrollDelta
                 if (delta.y == 0f || abs(delta.x) > abs(delta.y)) continue
+                if (horizontal && !(if (delta.y > 0) state.canScrollForward else state.canScrollBackward)) continue
                 change.consume()
                 val sign = if (reverse) -1f else 1f
                 val notch = abs(delta.y - kotlin.math.round(delta.y)) < NotchTolerance && abs(delta.y) >= 1f

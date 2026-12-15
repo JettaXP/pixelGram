@@ -36,6 +36,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.animateBounds
+import androidx.compose.ui.layout.LookaheadScope
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -57,7 +61,7 @@ import com.pixelgram.desktop.ui.icons.Icons
 import com.pixelgram.desktop.ui.icons.outlined.Close
 import com.pixelgram.desktop.ui.theme.EmojiText
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, androidx.compose.animation.ExperimentalSharedTransitionApi::class)
 @Composable
 internal fun ExceptionPicker(
     title: String,
@@ -68,6 +72,7 @@ internal fun ExceptionPicker(
     onDone: (List<Long>) -> Unit,
 ) {
     var picked by remember { mutableStateOf(initial) }
+    val chips = remember { androidx.compose.runtime.mutableStateListOf<Long>().apply { addAll(initial.distinct()) } }
     var query by remember { mutableStateOf("") }
     var armed by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
@@ -85,18 +90,24 @@ internal fun ExceptionPicker(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                    LookaheadScope {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                         itemVerticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth().padding(8.dp).animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 156.dp).verticalScroll(rememberScrollState()).padding(8.dp).animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
                     ) {
-                        picked.forEachIndexed { index, id ->
-                            val chat = telegram.chats[id] ?: return@forEachIndexed
+                        chips.forEach { id ->
+                            val chat = telegram.chats[id] ?: return@forEach
                             androidx.compose.runtime.key(id) {
-                            val appear = remember { androidx.compose.animation.core.MutableTransitionState(id in initial).apply { targetState = true } }
+                            val appear = remember { androidx.compose.animation.core.MutableTransitionState(id in initial) }
+                            appear.targetState = id in picked
+                            LaunchedEffect(appear.isIdle, appear.currentState, appear.targetState) {
+                                if (appear.isIdle && !appear.currentState && id !in picked) chips.remove(id)
+                            }
                             androidx.compose.animation.AnimatedVisibility(
                                 visibleState = appear,
+                                modifier = Modifier.animateBounds(this@LookaheadScope),
                                 enter = androidx.compose.animation.scaleIn(MaterialTheme.motionScheme.fastSpatialSpec(), initialScale = 0.6f) +
                                     androidx.compose.animation.fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()),
                                 exit = androidx.compose.animation.scaleOut(MaterialTheme.motionScheme.fastSpatialSpec(), targetScale = 0.6f) +
@@ -104,7 +115,7 @@ internal fun ExceptionPicker(
                             ) {
                             Pill(
                                 name = telegram.chatTitle(chat),
-                                selected = armed && index == picked.lastIndex,
+                                selected = armed && id == picked.lastOrNull(),
                                 avatar = { ChatAvatar(chat, telegram, settings, size = PillAvatar) },
                                 onRemove = {
                                     picked = picked - id
@@ -124,6 +135,7 @@ internal fun ExceptionPicker(
                             textStyle = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                             modifier = Modifier
+                                .animateBounds(this@LookaheadScope)
                                 .widthIn(min = 120.dp)
                                 .padding(horizontal = 6.dp, vertical = 6.dp)
                                 .focusRequester(focus)
@@ -145,6 +157,7 @@ internal fun ExceptionPicker(
                             },
                         )
                     }
+                    }
                 }
                 LazyColumn(Modifier.heightIn(max = ListHeight)) {
                     items(candidates, key = { it.id }) { chat ->
@@ -157,6 +170,7 @@ internal fun ExceptionPicker(
                                 .clip(RoundedCornerShape(16.dp))
                                 .clickable {
                                     picked = if (checked) picked - chat.id else picked + chat.id
+                                    if (!checked && chat.id !in chips) chips.add(chat.id)
                                     armed = false
                                 }
                                 .padding(horizontal = 8.dp, vertical = 6.dp),

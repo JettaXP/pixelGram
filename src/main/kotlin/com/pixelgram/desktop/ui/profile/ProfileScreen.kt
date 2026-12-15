@@ -155,6 +155,10 @@ fun ProfileContent(
         }
         com.pixelgram.desktop.ui.main.ProfileBalance(me.id, telegram)
         val activeUsernames = me.usernames?.activeUsernames?.toList().orEmpty()
+        var selectedUsername by remember(me.id) { mutableStateOf<String?>(null) }
+        selectedUsername?.let { name ->
+            com.pixelgram.desktop.ui.main.CollectibleUsername(telegram, name, activeUsernames, { selectedUsername = it }) { selectedUsername = null }
+        }
         val rows = buildList {
             add(InfoRow(Icons.Outlined.Person, "Name", name, onEdit = { editing = ProfileField.Name }))
             me.phoneNumber?.takeIf { it.isNotEmpty() }?.let {
@@ -165,6 +169,7 @@ fun ProfileContent(
                     Icons.Outlined.AlternateEmail,
                     "Username",
                     activeUsernames.joinToString(", ") { "@$it" }.ifEmpty { "Not set" },
+                    onClick = { if (activeUsernames.isEmpty()) usernamesOpen = true else selectedUsername = activeUsernames.first() },
                     onEdit = { usernamesOpen = true },
                     trailing = activeUsernames.firstOrNull()?.let { username ->
                         { UsernameQrButton(username, name, me.profilePhoto, telegram) }
@@ -192,6 +197,8 @@ fun ProfileContent(
             add(InfoRow(Icons.Outlined.Numbers, "ID", me.id.toString()))
         }
         ProfileMusic(telegram, settings, me.id, own = true)
+        val channelId = fullInfo?.personalChatId ?: 0L
+        if (channelId != 0L) PersonalChannelCard(channelId, telegram, settings, onOpenChat, Modifier.fillMaxWidth())
         InfoGroup(rows)
         androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(androidx.compose.material3.ListItemDefaults.SegmentedGap)) {
             val owner = remember(me.id) { TdApi.MessageSenderUser(me.id) }
@@ -200,10 +207,6 @@ fun ProfileContent(
         }
         com.pixelgram.desktop.ui.main.ProfileStories(me.id, telegram, own = true, modifier = Modifier.fillMaxWidth())
 
-        val channelId = fullInfo?.personalChatId ?: 0L
-        if (channelId != 0L) {
-            PersonalChannelCard(channelId, telegram, settings, onOpenChat, Modifier.fillMaxWidth())
-        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { picking = true }) {
                 Text(if (channelId != 0L) "Change personal channel" else "Add personal channel")

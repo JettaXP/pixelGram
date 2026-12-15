@@ -314,14 +314,9 @@ private fun GiftCell(gift: TdApi.ReceivedGift, own: Boolean, telegram: Telegram,
     LaunchedEffect(hovered) { if (hovered) active = true }
     val keepPlaying = remember { { hoveredNow } }
     val motion = com.pixelgram.desktop.ui.components.Motion
-    val scale by animateFloatAsState(if (hovered) GiftHoverScale else 1f, motion.spatial(), label = "gift-scale")
     Box(
         modifier
             .aspectRatio(1f)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
             .clip(shape)
             .then(if (upgraded == null) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest) else Modifier)
             .hoverable(hover)
@@ -514,7 +509,6 @@ private fun ReceivedGiftDialog(gift: TdApi.ReceivedGift, own: Boolean, telegram:
 private const val GiftPreviews = 3
 private const val GiftColumns = 3
 private const val GiftCellType = "gift"
-private const val GiftHoverScale = 1.05f
 
 @Composable
 private fun UpgradeGiftDialog(gift: TdApi.ReceivedGift, regular: TdApi.Gift, telegram: Telegram, onDismiss: () -> Unit, onUpgraded: (TdApi.UpgradedGift) -> Unit) {

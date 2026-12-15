@@ -104,7 +104,7 @@ fun ComposerField(
                 .verticalScroll(scroll)
                 .padding(horizontal = 16.dp, vertical = 16.dp),
         ) {
-            if (value.text.isEmpty()) Text(placeholder, style = style.copy(color = colors.onSurfaceVariant))
+            if (value.text.isEmpty()) Text(placeholder, style = style.copy(color = colors.onSurfaceVariant), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,

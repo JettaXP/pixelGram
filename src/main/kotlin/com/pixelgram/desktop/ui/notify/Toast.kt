@@ -217,6 +217,7 @@ data class ToastData(
     val sender: String?,
     val text: String,
     val appIcon: Boolean = false,
+    val thumb: it.tdlight.jni.TdApi.File? = null,
 )
 
 @Composable
@@ -276,14 +277,19 @@ private fun ToastCard(toast: ToastData, settings: AppSettings, onClick: () -> Un
                             modifier = Modifier.streamerBlur(clickable = false),
                         )
                     }
-                    if (toast.text.isNotEmpty()) {
-                        EmojiText(
+                    if (toast.text.isNotEmpty() || toast.thumb != null) {
+                        androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+                        toast.thumb?.let { file ->
+                            com.pixelgram.desktop.ui.components.AvatarImage("", file, toast.telegram, androidx.compose.foundation.shape.RoundedCornerShape(5.dp), 30.dp)
+                        }
+                        if (toast.thumb == null || toast.text !in listOf(com.pixelgram.desktop.core.tr("Photo"), com.pixelgram.desktop.core.tr("Video"))) EmojiText(
                             toast.text,
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.fg.copy(alpha = 0.88f),
                             maxLines = if (toast.sender == null) 2 else 1,
                             overflow = TextOverflow.Ellipsis,
                         )
+                        }
                     }
                 }
             }

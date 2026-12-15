@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.telegram.reactionKey
+
 import androidx.compose.runtime.key
 import com.pixelgram.desktop.ui.components.Avatar
 import com.pixelgram.desktop.core.AppSettings
@@ -111,11 +113,14 @@ fun ReactionPicker(
 
 @Composable
 private fun ReactionCell(emoji: String, onPick: (String) -> Unit) {
+    if (emoji == PaidStar) return StarChip(null, onPick)
     Box(
         Modifier.size(CellSize).clip(CircleShape).clickable { onPick(emoji) },
         contentAlignment = Alignment.Center,
     ) {
-        EmojiText(emoji, fontSize = 22.sp)
+        val custom = emoji.takeIf { it.startsWith("ce:") }?.drop(3)?.toLongOrNull()
+        if (custom != null) CustomEmojiView(custom, "❤", Modifier.size(24.dp))
+        else EmojiText(emoji, fontSize = 22.sp)
     }
 }
 
@@ -138,8 +143,12 @@ fun ReactionChips(
         verticalArrangement = Arrangement.spacedBy(4.dp),
         modifier = Modifier.padding(top = 2.dp),
     ) {
-        reactions.forEach { reaction ->
-            val emoji = (reaction.type as? TdApi.ReactionTypeEmoji)?.emoji ?: return@forEach
+        reactions.sortedByDescending { it.type is TdApi.ReactionTypePaid }.forEach { reaction ->
+            val emoji = reaction.type.reactionKey() ?: return@forEach
+            if (emoji == PaidStar) {
+                StarChip(reaction.totalCount, onToggle)
+                return@forEach
+            }
             key(emoji) {
             val chosen = reaction.isChosen
             val clean = emoji.replace("\uFE0F", "")
@@ -182,7 +191,9 @@ fun ReactionChips(
                     val shot = if (telegram != null) ReactionEffects.pending[owner]?.takeIf { it.emoji == clean } else null
                     var covered by remember { mutableStateOf(false) }
                     Box(contentAlignment = Alignment.Center) {
-                        EmojiText(emoji, fontSize = 15.sp, modifier = Modifier.graphicsLayer { alpha = if (covered) 0f else 1f })
+                        val custom = reaction.type as? TdApi.ReactionTypeCustomEmoji
+                        if (custom != null) CustomEmojiView(custom.customEmojiId, "❤", Modifier.size(ChipEmojiSize))
+                        else EmojiText(emoji, fontSize = 15.sp, modifier = Modifier.graphicsLayer { alpha = if (covered) 0f else 1f })
                         if (shot != null && telegram != null) key(shot) { ReactionBurst(owner, shot, telegram) { covered = it } }
                     }
                     val senders = reaction.recentSenderIds.orEmpty()
@@ -448,7 +459,7 @@ object ReactionMemory {
     }
 
     private fun emojis(reactions: List<TdApi.MessageReaction>) =
-        reactions.mapNotNullTo(HashSet()) { (it.type as? TdApi.ReactionTypeEmoji)?.emoji?.replace("\uFE0F", "") }
+        reactions.mapNotNullTo(HashSet()) { it.type.reactionKey()?.replace("\uFE0F", "") }
 
     private const val MaxMessages = 4000
 }

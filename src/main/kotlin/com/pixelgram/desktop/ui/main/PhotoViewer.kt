@@ -38,8 +38,9 @@ import com.pixelgram.desktop.ui.icons.outlined.Download
 import com.pixelgram.desktop.ui.icons.outlined.ContentCopy
 import com.pixelgram.desktop.ui.components.Text
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.DropdownMenu
+import com.pixelgram.desktop.ui.components.GroupedMenu
+import com.pixelgram.desktop.ui.components.MenuGroups
+import com.pixelgram.desktop.ui.components.MenuEntry
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
@@ -415,30 +416,17 @@ private fun ZoomablePhoto(photo: ViewedPhoto, modifier: Modifier) {
         menuAt?.let { at ->
             val path = (fullPath ?: previewPath)?.takeIf { photo.telegram.chats[photo.chatId]?.protectedContent != true }
             Box(Modifier.align(Alignment.TopStart).offset(at.x, at.y)) {
-                DropdownMenu(
-                    expanded = true,
-                    onDismissRequest = { menuAt = null },
-                    shape = RoundedCornerShape(16.dp),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                ) {
-                    DropdownMenuItem(
-                        text = { Text("Copy photo") },
-                        leadingIcon = { Icon(Icons.Outlined.ContentCopy, contentDescription = null) },
-                        enabled = path != null,
-                        onClick = {
+                GroupedMenu(expanded = true, onDismiss = { menuAt = null }) {
+                    MenuGroups(listOf(listOf(
+                        MenuEntry(Icons.Outlined.ContentCopy, "Copy photo", enabled = path != null) {
                             menuAt = null
                             path?.let(Attachments::copyImage)
                         },
-                    )
-                    DropdownMenuItem(
-                        text = { Text("Save as…") },
-                        leadingIcon = { Icon(Icons.Outlined.Download, contentDescription = null) },
-                        enabled = path != null,
-                        onClick = {
+                        MenuEntry(Icons.Outlined.Download, "Save as…", enabled = path != null) {
                             menuAt = null
                             path?.let { scope.launch { Attachments.saveImage(it) } }
                         },
-                    )
+                    )))
                 }
             }
         }

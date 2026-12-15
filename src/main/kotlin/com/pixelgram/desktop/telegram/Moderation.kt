@@ -125,13 +125,13 @@ fun Telegram.forumTopics(chatId: Long, done: (List<TdApi.ForumTopic>) -> Unit) {
     }
 }
 
-fun Telegram.createForumTopic(chatId: Long, name: String, done: (String?) -> Unit) {
+fun Telegram.createForumTopic(chatId: Long, name: String, emojiId: Long = 0L, done: (String?) -> Unit) {
     val title = name.trim()
     if (isDemo) demoCreateTopic(chatId, title)
     call(TdApi.CreateForumTopic().apply {
         this.chatId = chatId
         this.name = title
-        icon = TdApi.ForumTopicIcon(TopicColors[Math.floorMod(title.hashCode(), TopicColors.size)], 0)
+        icon = TdApi.ForumTopicIcon(TopicColors[Math.floorMod(title.hashCode(), TopicColors.size)], emojiId)
     }, done)
 }
 

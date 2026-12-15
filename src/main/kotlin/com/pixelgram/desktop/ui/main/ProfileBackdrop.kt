@@ -124,11 +124,6 @@ fun PinnedGiftsOrbit(gifts: List<TdApi.UpgradedGift>, telegram: Telegram, avatar
             val hover = remember(gift.name) { androidx.compose.foundation.interaction.MutableInteractionSource() }
             val hovered by hover.collectIsHoveredAsState()
             val motion = com.pixelgram.desktop.ui.components.Motion
-            val hoverScale by androidx.compose.animation.core.animateFloatAsState(
-                if (hovered) OrbitHoverScale else 1f,
-                motion.spatial(),
-                label = "orbit-scale",
-            )
             val ring by androidx.compose.animation.animateColorAsState(
                 if (hovered) glow else Color.Transparent,
                 motion.effects(),
@@ -141,7 +136,7 @@ fun PinnedGiftsOrbit(gifts: List<TdApi.UpgradedGift>, telegram: Telegram, avatar
                     .graphicsLayer {
                         val v = enter.value
                         alpha = v.coerceIn(0f, 1f)
-                        val scale = (0.5f + 0.5f * v) * hoverScale
+                        val scale = 0.5f + 0.5f * v
                         scaleX = scale
                         scaleY = scale
                     }
@@ -176,6 +171,5 @@ private const val RadiusShare = 1.1f
 private const val FadeStart = 0.6f
 private const val StaggerMs = 60L
 private val OrbitSize = 44.dp
-private const val OrbitHoverScale = 1.15f
 private val OrbitRingWidth = 2.dp
 private val OrbitPad = 24.dp

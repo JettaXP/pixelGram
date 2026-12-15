@@ -190,15 +190,16 @@ fun SharedMediaPane(
     modifier: Modifier = Modifier,
     savedTopicId: Long = 0L,
     actions: MediaActions? = null,
+    forumTopicId: Int = 0,
 ) {
-    val items = remember(chatId, tab, savedTopicId) { mutableStateListOf<UiMessage>() }
-    var next by remember(chatId, tab, savedTopicId) { mutableLongStateOf(0L) }
-    var done by remember(chatId, tab, savedTopicId) { mutableStateOf(false) }
-    var loading by remember(chatId, tab, savedTopicId) { mutableStateOf(false) }
+    val items = remember(chatId, tab, savedTopicId, forumTopicId) { mutableStateListOf<UiMessage>() }
+    var next by remember(chatId, tab, savedTopicId, forumTopicId) { mutableLongStateOf(0L) }
+    var done by remember(chatId, tab, savedTopicId, forumTopicId) { mutableStateOf(false) }
+    var loading by remember(chatId, tab, savedTopicId, forumTopicId) { mutableStateOf(false) }
     val loadMore = {
         if (!loading && !done) {
             loading = true
-            telegram.searchMedia(chatId, tab.filter(), next, savedTopicId) { found, from ->
+            telegram.searchMedia(chatId, tab.filter(), next, savedTopicId, forumTopicId) { found, from ->
                 val known = items.mapTo(HashSet()) { it.id }
                 items.addAll(found.filter { it.id !in known })
                 next = from
@@ -207,7 +208,7 @@ fun SharedMediaPane(
             }
         }
     }
-    LaunchedEffect(chatId, tab, savedTopicId) { loadMore() }
+    LaunchedEffect(chatId, tab, savedTopicId, forumTopicId) { loadMore() }
     val delete = { message: UiMessage ->
         telegram.deleteMessages(message.chatId, longArrayOf(message.id), false)
         items.removeAll { it.id == message.id }

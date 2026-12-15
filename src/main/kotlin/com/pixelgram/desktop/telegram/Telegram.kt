@@ -296,8 +296,8 @@ class Telegram(
     val statuses = KeyedState<Long, TdApi.UserStatus>()
     val secretChats = KeyedState<Int, TdApi.SecretChat>()
     var emojiThemes by mutableStateOf<List<TdApi.EmojiChatTheme>>(emptyList())
-    private val chatActions = mutableStateMapOf<Long, List<Pair<TdApi.MessageSender, TdApi.ChatAction>>>()
-    val emojiClicks = KeyedState<Pair<Long, Long>, TdApi.Sticker>()
+    private val chatActions = mutableStateMapOf<Long, List<TdApi.UpdateChatAction>>()
+    val emojiClicks = kotlinx.coroutines.flow.MutableSharedFlow<TdApi.UpdateAnimatedEmojiMessageClicked>(extraBufferCapacity = 32)
     var clockMinute by mutableStateOf(System.currentTimeMillis() / 60_000)
         private set
 
@@ -947,19 +947,23 @@ class Telegram(
     }
 
     internal fun demoAction(chatId: Long, sender: TdApi.MessageSender, action: TdApi.ChatAction) {
-        chatActions[chatId] = listOf(sender to action)
+        chatActions[chatId] = listOf(TdApi.UpdateChatAction(chatId, topicOf(chatId), sender, action))
     }
 
     internal fun demoUpdate(update: TdApi.Update) = handleUpdate(update)
 
-    fun typing(chatId: Long): List<TdApi.MessageSender> =
-        chatActions[chatId].orEmpty().filter { (sender, action) ->
-            action is TdApi.ChatActionTyping && !(sender is TdApi.MessageSenderUser && sender.userId == myUserId)
-        }.map { it.first }
+    private fun actionsFor(chatId: Long, topic: Int?) = chatActions[chatId].orEmpty().filter {
+        (topic == null || (it.topicId as? TdApi.MessageTopicForum)?.forumTopicId == topic) &&
+            (it.senderId as? TdApi.MessageSenderUser)?.userId != myUserId
+    }
 
-    fun activity(chat: ChatState): Presence? {
-        val (sender, action) = chatActions[chat.id]?.lastOrNull() ?: return null
-        val label = actionLabel(action) ?: return null
+    fun typing(chatId: Long): List<TdApi.MessageSender> = actionsFor(chatId, selectedTopic(chatId))
+        .filter { it.action is TdApi.ChatActionTyping }.map { it.senderId }
+
+    fun activity(chat: ChatState, topic: Int? = null): Presence? {
+        val event = actionsFor(chat.id, topic).lastOrNull() ?: return null
+        val sender = event.senderId
+        val label = actionLabel(event.action) ?: return null
         if (chat.privateUserId != 0L) return Presence(label, true)
         return Presence(senderTitle(sender).substringBefore(' ') + ": " + label, true)
     }
@@ -976,7 +980,7 @@ class Telegram(
             is TdApi.ChatActionUploadingVideo -> tr("sending a video")
             is TdApi.ChatActionUploadingPhoto -> tr("sending a photo")
             is TdApi.ChatActionUploadingDocument -> tr("sending a file")
-            is TdApi.ChatActionChoosingSticker -> tr("choosing a sticker")
+            is TdApi.ChatActionChoosingSticker -> tr("choosing emoji, a sticker or a GIF")
             is TdApi.ChatActionChoosingLocation -> tr("choosing a location")
             is TdApi.ChatActionChoosingContact -> tr("choosing a contact")
             is TdApi.ChatActionStartPlayingGame -> tr("playing a game")
@@ -1359,10 +1363,13 @@ class Telegram(
             }
             is TdApi.UpdateUserStatus -> statuses[update.userId] = update.status
             is TdApi.UpdateChatAction -> {
-                val others = chatActions[update.chatId].orEmpty().filterNot { sameSender(it.first, update.senderId) }
-                chatActions[update.chatId] = if (update.action is TdApi.ChatActionCancel) others else others + (update.senderId to update.action)
+                val topic = (update.topicId as? TdApi.MessageTopicForum)?.forumTopicId
+                val others = chatActions[update.chatId].orEmpty().filterNot {
+                    sameSender(it.senderId, update.senderId) && (it.topicId as? TdApi.MessageTopicForum)?.forumTopicId == topic
+                }
+                chatActions[update.chatId] = if (update.action is TdApi.ChatActionCancel) others else others + update
             }
-            is TdApi.UpdateAnimatedEmojiMessageClicked -> emojiClicks[update.chatId to update.messageId] = update.sticker
+            is TdApi.UpdateAnimatedEmojiMessageClicked -> emojiClicks.tryEmit(update)
             is TdApi.UpdateTonWalletState -> tonWallet = update.state
             is TdApi.UpdateAccentColors -> AccentColors.update(update.colors)
             is TdApi.UpdateUser -> {
@@ -2037,9 +2044,9 @@ class Telegram(
         send(TdApi.ReadAllForumTopicMentions(chatId, topicId))
     }
 
-    fun sendAction(chatId: Long, action: TdApi.ChatAction) {
+    fun sendAction(chatId: Long, action: TdApi.ChatAction, topic: Int? = selectedTopic(chatId)) {
         if (System.getProperty("pixelgram.demo") == "true" || isSavedMessages(chatId)) return
-        send(TdApi.SendChatAction(chatId, topicOf(chatId), null, action)) {}
+        send(TdApi.SendChatAction(chatId, topic?.let { TdApi.MessageTopicForum(it) }, null, action)) {}
     }
 
     private fun topicOf(chatId: Long): TdApi.MessageTopic? = chatTopics[chatId]?.let { TdApi.MessageTopicForum(it) }
@@ -2554,11 +2561,16 @@ class Telegram(
         filter: TdApi.SearchMessagesFilter,
         fromMessageId: Long,
         savedTopicId: Long = 0L,
+        forumTopicId: Int = 0,
         done: (List<UiMessage>, Long) -> Unit,
     ) {
         send(TdApi.SearchChatMessages().apply {
             this.chatId = chatId
-            topicId = if (savedTopicId != 0L) TdApi.MessageTopicSavedMessages(savedTopicId) else null
+            topicId = when {
+                forumTopicId != 0 -> TdApi.MessageTopicForum(forumTopicId)
+                savedTopicId != 0L -> TdApi.MessageTopicSavedMessages(savedTopicId)
+                else -> null
+            }
             query = ""
             this.fromMessageId = fromMessageId
             offset = 0
@@ -3227,6 +3239,29 @@ class Telegram(
         send(TdApi.AddStickerToSet(myUserId, name, sticker)) { result -> onResult((result as? TdApi.Error)?.message) }
     }
 
+    fun membershipText(message: TdApi.Message): String? = membershipText(message.content,
+        (message.senderId as? TdApi.MessageSenderUser)?.userId ?: 0L,
+        (message.senderId as? TdApi.MessageSenderChat)?.chatId ?: 0L)
+
+    fun membershipText(content: TdApi.MessageContent?, sender: Long, chatId: Long): String? {
+        fun name(id: Long) = userName(id).ifBlank { "…" }
+        val event = when (content) {
+            is TdApi.MessageChatJoinFromCommunity -> "joined via the community"
+            is TdApi.MessageChatJoinByLink -> "joined via invite link"
+            is TdApi.MessageChatJoinByRequest -> "was accepted into the group"
+            is TdApi.MessageChatAddMembers -> if (content.memberUserIds.singleOrNull() == sender) "joined the group" else "added {users}"
+            is TdApi.MessageChatDeleteMember -> if (content.userId == sender) "left the group" else "removed {users}"
+            else -> return null
+        }
+        val actor = if (sender != 0L) name(sender) else chats[chatId]?.title ?: com.pixelgram.desktop.core.tr("Anonymous")
+        val targets = when (content) {
+            is TdApi.MessageChatAddMembers -> content.memberUserIds.joinToString(", ") { name(it) }
+            is TdApi.MessageChatDeleteMember -> name(content.userId)
+            else -> ""
+        }
+        return actor + " " + com.pixelgram.desktop.core.tr(event).replace("{users}", targets)
+    }
+
     fun userTitle(userId: Long): String = if (userId == 0L) "Anonymous" else senderTitle(TdApi.MessageSenderUser(userId))
 
     fun senderTitle(sender: TdApi.MessageSender?): String = when (sender) {
@@ -3614,9 +3649,21 @@ class Telegram(
         }
     }
 
+    fun sendStars(chatId: Long, messageId: Long, count: Long, type: TdApi.PaidReactionType?, done: (String?) -> Unit) {
+        if (count !in 1L..10000L || chats[chatId]?.isChannel != true) return
+        send(TdApi.AddPendingPaidMessageReaction(chatId, messageId, count, type)) { pending ->
+            if (pending is TdApi.Error) done(friendlyError(pending.message))
+            else send(TdApi.CommitPendingPaidMessageReactions(chatId, messageId)) { result ->
+                done((result as? TdApi.Error)?.message?.let(::friendlyError))
+            }
+        }
+    }
+
     fun toggleReaction(message: UiMessage, emoji: String) {
+        if (emoji.startsWith("paid:")) return
         val clean = emoji.replace("\uFE0F", "")
-        val type = TdApi.ReactionTypeEmoji(clean)
+        val custom = clean.takeIf { it.startsWith("ce:") }?.drop(3)?.toLongOrNull()
+        val type = if (custom != null) TdApi.ReactionTypeCustomEmoji(custom) else TdApi.ReactionTypeEmoji(clean)
         val list = messages(message.chatId)
         val current = list.firstOrNull { it.id == message.id } ?: message
         val before = current.reactions
@@ -3624,7 +3671,7 @@ class Telegram(
         val after = before.mapNotNull { reaction ->
             when {
                 reaction.emoji() == clean && chosen -> reaction.withCount(-1, false)
-                reaction.isChosen && !chosen -> reaction.withCount(-1, false)
+                reaction.isChosen && !chosen && reaction.type !is TdApi.ReactionTypePaid -> reaction.withCount(-1, false)
                 reaction.emoji() == clean -> reaction.withCount(1, true)
                 else -> reaction
             }
@@ -3643,7 +3690,7 @@ class Telegram(
         }
         replace(after)
         val big = com.pixelgram.desktop.core.PowerSaving.settings?.bigReactions?.value == true
-        if (!chosen && com.pixelgram.desktop.core.PowerSaving.stickersInChat) ReactionEffects.play(message.chatId to message.id, clean, big)
+        if (!chosen && custom == null && com.pixelgram.desktop.core.PowerSaving.stickersInChat) ReactionEffects.play(message.chatId to message.id, clean, big)
         send(
             if (chosen) TdApi.RemoveMessageReaction(message.chatId, message.id, type)
             else TdApi.AddMessageReaction(message.chatId, message.id, type, big, true)
@@ -3655,7 +3702,7 @@ class Telegram(
         }
     }
 
-    private fun TdApi.MessageReaction.emoji() = (type as? TdApi.ReactionTypeEmoji)?.emoji?.replace("\uFE0F", "")
+    private fun TdApi.MessageReaction.emoji() = type.reactionKey()?.replace("\uFE0F", "")
 
     private fun TdApi.MessageReaction.withCount(delta: Int, chosen: Boolean): TdApi.MessageReaction? {
         val count = totalCount + delta
@@ -3675,8 +3722,9 @@ class Telegram(
             if (result is TdApi.AvailableReactions) {
                 onResult(
                     (result.topReactions + result.recentReactions + result.popularReactions)
-                        .mapNotNull { (it.type as? TdApi.ReactionTypeEmoji)?.emoji }
-                        .distinct()
+                        .filter { !it.needsPremium || me?.isPremium == true }
+                        .mapNotNull { it.type.reactionKey() }
+                        .distinct().sortedByDescending { it == "paid:star" }
                 )
             }
         }
@@ -4095,10 +4143,17 @@ fun messageText(content: TdApi.MessageContent?, outgoing: Boolean = false): Stri
     else -> if (isRich(content)) "" else contentText(content, outgoing)
 }
 
+internal fun TdApi.ReactionType.reactionKey(): String? = when (this) {
+    is TdApi.ReactionTypeEmoji -> emoji
+    is TdApi.ReactionTypeCustomEmoji -> "ce:$customEmojiId"
+    is TdApi.ReactionTypePaid -> "paid:star"
+    else -> null
+}
+
 fun isService(content: TdApi.MessageContent?): Boolean = when (content) {
     is TdApi.MessageSupergroupChatCreate, is TdApi.MessageBasicGroupChatCreate, is TdApi.MessageChatChangeTitle,
     is TdApi.MessageChatChangePhoto, is TdApi.MessageChatDeletePhoto, is TdApi.MessageChatAddMembers, is TdApi.MessageSuggestProfilePhoto,
-    is TdApi.MessageChatJoinByLink, is TdApi.MessageChatJoinByRequest, is TdApi.MessageChatDeleteMember,
+    is TdApi.MessageChatJoinFromCommunity, is TdApi.MessageChatJoinByLink, is TdApi.MessageChatJoinByRequest, is TdApi.MessageChatDeleteMember,
     is TdApi.MessagePinMessage, is TdApi.MessageScreenshotTaken, is TdApi.MessageContactRegistered,
     is TdApi.MessageChatUpgradeTo, is TdApi.MessageChatUpgradeFrom, is TdApi.MessageCustomServiceAction,
     is TdApi.MessageChatSetMessageAutoDeleteTime, is TdApi.MessageForumTopicCreated,
@@ -4145,6 +4200,7 @@ fun contentText(content: TdApi.MessageContent?, outgoing: Boolean = false): Stri
     }
     is TdApi.MessageChatDeletePhoto -> com.pixelgram.desktop.core.tr("Removed the photo")
     is TdApi.MessageChatAddMembers -> com.pixelgram.desktop.core.tr("Added new members")
+    is TdApi.MessageChatJoinFromCommunity -> com.pixelgram.desktop.core.tr("joined via the community")
     is TdApi.MessageChatJoinByLink -> com.pixelgram.desktop.core.tr("Joined via invite link")
     is TdApi.MessageChatJoinByRequest -> com.pixelgram.desktop.core.tr("Joined the chat")
     is TdApi.MessageChatDeleteMember -> com.pixelgram.desktop.core.tr("Left the chat")

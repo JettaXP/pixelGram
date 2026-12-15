@@ -214,18 +214,16 @@ fun StickerPackDialog(request: StickerPackRequest, settings: AppSettings, onDism
                                 StickerView(sticker, telegram, PackCell, animate = com.pixelgram.desktop.core.PowerSaving.stickersInPanel)
                                 if (menuFor === sticker) {
                                     val favorite = favorites.any { it.sticker.id == sticker.sticker.id }
-                                    val item = @Composable { label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, danger: Boolean, action: () -> Unit ->
-                                        val tint = if (danger) MaterialTheme.colorScheme.error else androidx.compose.ui.graphics.Color.Unspecified
-                                        DropdownMenuItem(
-                                            text = { Text(label, color = tint) },
-                                            leadingIcon = { Icon(icon, contentDescription = null, tint = if (danger) tint else androidx.compose.material3.LocalContentColor.current) },
-                                            onClick = {
+                                    com.pixelgram.desktop.ui.components.GroupedMenu(expanded = true, onDismiss = { menuFor = null }) {
+                                        val entries = mutableListOf<com.pixelgram.desktop.ui.components.MenuEntry>()
+                                        val error = MaterialTheme.colorScheme.error
+                                        fun item(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, danger: Boolean, action: () -> Unit) {
+                                            val tint = if (danger) error else androidx.compose.ui.graphics.Color.Unspecified
+                                            entries.add(com.pixelgram.desktop.ui.components.MenuEntry(icon, label, tint) {
                                                 menuFor = null
                                                 action()
-                                            },
-                                        )
-                                    }
-                                    DropdownMenu(expanded = true, onDismissRequest = { menuFor = null }, shape = RoundedCornerShape(16.dp)) {
+                                            })
+                                        }
                                         val customId = (sticker.fullType as? TdApi.StickerFullTypeCustomEmoji)?.customEmojiId
                                         if (customId != null) {
                                             val copy = { value: String -> java.awt.Toolkit.getDefaultToolkit().systemClipboard.setContents(java.awt.datatransfer.StringSelection(value), null) }
@@ -258,6 +256,7 @@ fun StickerPackDialog(request: StickerPackRequest, settings: AppSettings, onDism
                                                 telegram.removeStickerFromSet(sticker) { telegram.stickerSet(loaded.id) { set = it } }
                                             }
                                         }
+                                        com.pixelgram.desktop.ui.components.MenuGroups(listOf(entries))
                                     }
                                 }
                             }

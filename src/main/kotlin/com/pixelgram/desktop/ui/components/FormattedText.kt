@@ -87,7 +87,9 @@ private fun TextLayoutResult.onGlyphs(position: androidx.compose.ui.geometry.Off
 
 data class FormatColors(val accent: Color, val code: Color, val quote: Color)
 
-fun formattedString(text: String, entities: List<TdApi.TextEntity>, colors: FormatColors): AnnotatedString {
+internal val LocalBotCommand = androidx.compose.runtime.compositionLocalOf<((String) -> Unit)?> { null }
+
+fun formattedString(text: String, entities: List<TdApi.TextEntity>, colors: FormatColors, command: ((String) -> Unit)? = null): AnnotatedString {
     val length = text.length
     val chars = text.toCharArray()
     entities.filter { it.type is TdApi.TextEntityTypeBlockQuote || it.type is TdApi.TextEntityTypeExpandableBlockQuote }.forEach {
@@ -124,8 +126,14 @@ fun formattedString(text: String, entities: List<TdApi.TextEntity>, colors: Form
                 builder.addLink(link("tg://user?id=${type.userId}&profile=1", colors), start, end)
             is TdApi.TextEntityTypeCustomEmoji ->
                 builder.addStringAnnotation(CustomEmojiTag, type.customEmojiId.toString(), start, end)
+            is TdApi.TextEntityTypeBotCommand -> {
+                val value = text.substring(start, end)
+                if (command != null && value.matches(Regex("/[a-zA-Z0-9_]{1,64}(@[a-zA-Z0-9_]{1,32})?"))) {
+                    builder.addLink(LinkAnnotation.Clickable("command-$start", androidx.compose.ui.text.TextLinkStyles(SpanStyle(color = colors.accent))) { command(value) }, start, end)
+                } else builder.addStyle(SpanStyle(color = colors.accent), start, end)
+            }
             is TdApi.TextEntityTypeHashtag,
-            is TdApi.TextEntityTypeCashtag, is TdApi.TextEntityTypeBotCommand, is TdApi.TextEntityTypeDateTime ->
+            is TdApi.TextEntityTypeCashtag, is TdApi.TextEntityTypeDateTime ->
                 builder.addStyle(SpanStyle(color = colors.accent), start, end)
             else -> Unit
         }
@@ -225,14 +233,20 @@ fun FormattedText(
     val ownBubble = androidx.compose.material3.LocalContentColor.current == scheme.onPrimaryContainer
     val accent = if (ownBubble) scheme.onPrimaryContainer else scheme.primary
     val colors = FormatColors(accent, (if (ownBubble) scheme.onPrimaryContainer else scheme.onSurface).copy(alpha = 0.1f), accent)
-    val base = remember(text, entities, colors) { formattedString(text, entities, colors) }
+    val command = LocalBotCommand.current
+    val base = remember(text, entities, colors, command) { formattedString(text, entities, colors, command) }
     val excluded = remember(entities, text) {
         ranges(entities, text.length) {
             it is TdApi.TextEntityTypeCode || it is TdApi.TextEntityTypePre || it is TdApi.TextEntityTypePreCode || it is TdApi.TextEntityTypeSpoiler
         }
     }
-    val priced = pricedText(base, accent, excluded)
+    val selectedPrice = remember(base) { mutableStateOf<com.pixelgram.desktop.core.ChatAmount?>(null) }
+    val pricePoint = remember { arrayOf<androidx.compose.ui.geometry.Offset?>(null) }
+    val priced = pricedText(base, accent, excluded, selectedPrice)
     val (annotated, inline) = remember(priced) { withEmoji(priced, openPack = true) }
+    val prices = remember(annotated) {
+        annotated.getLinkAnnotations(0, annotated.length).filter { (it.item as? LinkAnnotation.Clickable)?.tag?.startsWith("amount-") == true }
+    }
     if (entities.isEmpty() && priced === base) {
         var plain by remember { mutableStateOf<TextLayoutResult?>(null) }
         Text(
@@ -290,6 +304,7 @@ fun FormattedText(
                         val event = awaitPointerEvent(PointerEventPass.Initial)
                         val current = layout ?: continue
                         val change = event.changes.first()
+                        if (event.type == PointerEventType.Press) pricePoint[0] = change.position
                         val index = current.getOffsetForPosition(change.position)
                         val hit = hidden.firstOrNull { index in it }
                         val laidOut = current.layoutInput.text.length
@@ -318,6 +333,7 @@ fun FormattedText(
             }
             .pointerHoverIcon(if (overSpoiler) PointerIcon.Hand else PointerIcon.Text, overrideDescendants = overSpoiler),
     ) {
+        selectedPrice.value?.let { price -> RatePopup(price, layout, pricePoint[0]) { selectedPrice.value = null } }
         Text(
             annotated,
             style = style,
@@ -333,6 +349,9 @@ fun FormattedText(
                     val current = layout
                     if (current != null) {
                         if (quoteBackground) quotes.forEach { range -> drawQuote(current, range, colors.quote, size.width) }
+                        for (price in prices) for (box in current.amountBounds(price.start until price.end)) {
+                            drawRoundRect(accent.copy(alpha = 0.10f), box.topLeft, box.size, androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()))
+                        }
                         hidden.forEach { range -> drawPath(pillPath(current, range.first, range.last + 1, this), colors.accent.copy(alpha = 0.3f)) }
                         fading?.let { range ->
                             drawPath(pillPath(current, range.first, range.last + 1, this), colors.accent.copy(alpha = 0.3f * (1f - fade.value)))

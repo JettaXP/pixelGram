@@ -146,6 +146,8 @@ fun StickerView(
     onEnd: () -> Unit = {},
     loopWhile: (() -> Boolean)? = null,
     raster: Boolean = false,
+    fallbackEmoji: String? = null,
+    onStart: (() -> Unit)? = null,
 ) {
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         if (sticker == null) {
@@ -155,11 +157,20 @@ fun StickerView(
         LaunchedEffect(sticker.sticker?.id) { telegram.download(sticker.sticker) }
         val path = telegram.localPath(sticker.sticker)
         when {
-            path != null && sticker.format is TdApi.StickerFormatTgs -> LottieView(path, Modifier.fillMaxSize(), animate, runs, onEnd, loopWhile, raster)
+            path != null && sticker.format is TdApi.StickerFormatTgs -> LottieView(path, Modifier.fillMaxSize(), animate, runs, onEnd, loopWhile, raster, fallbackEmoji, onStart)
             path != null && sticker.format is TdApi.StickerFormatWebp -> FileImage(path, Modifier.fillMaxSize(), ContentScale.Fit)
             path != null && sticker.format is TdApi.StickerFormatWebm -> VideoStickerView(path, Modifier.fillMaxSize(), animate)
+            !fallbackEmoji.isNullOrBlank() -> EmojiPlaceholder(fallbackEmoji, Modifier.fillMaxSize())
             else -> ThumbImage(sticker.thumbnail?.file, null, telegram, Modifier.fillMaxSize(), ContentScale.Fit)
         }
+    }
+}
+
+@Composable
+private fun EmojiPlaceholder(emoji: String, modifier: Modifier) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val font = with(LocalDensity.current) { (minOf(maxHeight, maxWidth) * 0.72f).toSp() }
+        Text(emoji, fontSize = font, lineHeight = font, maxLines = 1, translate = false)
     }
 }
 
@@ -172,6 +183,8 @@ fun LottieView(
     onEnd: () -> Unit = {},
     loopWhile: (() -> Boolean)? = null,
     raster: Boolean = false,
+    fallbackEmoji: String? = null,
+    onStart: (() -> Unit)? = null,
 ) {
     val lease = remember(path) { LottieLease(path) }
     LaunchedEffect(lease) {
@@ -185,6 +198,11 @@ fun LottieView(
         if (loaded != null) lease.adopt(loaded)
     }
     val animation = lease.animation
+    if (animation == null && !fallbackEmoji.isNullOrBlank()) {
+        EmojiPlaceholder(fallbackEmoji, modifier)
+        return
+    }
+    LaunchedEffect(animation, runs) { if (animation != null && play && runs > 0) onStart?.invoke() }
     val ended by rememberUpdatedState(onEnd)
     val looping by rememberUpdatedState(loopWhile)
     val held = loopWhile != null
@@ -322,25 +340,24 @@ private fun AnimatedEmojiView(message: UiMessage, content: TdApi.MessageAnimated
     val sticker = content.animatedEmoji?.sticker
     val size = StickerSize / 1.4f
     if (sticker == null) {
-        Text(content.emoji, fontSize = 64.sp)
+        EmojiPlaceholder(content.emoji, Modifier.size(size))
         return
     }
     val animate = PowerSaving.stickersInChat
-    val key = message.chatId to message.id
+    val key = message.chatId to message.key
     var runs by remember(key) { mutableStateOf(if (animate && AnimatedEmojiPlays.first(key)) 1 else 0) }
     var playing by remember(key) { mutableStateOf(runs > 0) }
     var effect by remember(key) { mutableStateOf<TdApi.Sticker?>(null) }
     var effectRuns by remember(key) { mutableStateOf(0) }
-    val remote = telegram.emojiClicks[key]
-    LaunchedEffect(remote) {
-        if (remote == null || !animate) return@LaunchedEffect
-        telegram.emojiClicks.remove(key)
-        if (!playing) {
-            playing = true
-            runs++
-        }
-        if (effect == null) {
-            effect = remote
+    var watching by remember(key) { mutableStateOf(false) }
+    val focused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(telegram, message.chatId, message.id, animate, focused) {
+        if (!animate || !focused) return@LaunchedEffect
+        telegram.emojiClicks.collect { event ->
+            if (event.chatId != message.chatId || event.messageId != message.id) return@collect
+            if (!playing) { playing = true; runs++ }
+            watching = true
+            effect = event.sticker
             effectRuns++
         }
     }
@@ -358,6 +375,7 @@ private fun AnimatedEmojiView(message: UiMessage, content: TdApi.MessageAnimated
                 if (effect == null) {
                     telegram.clickAnimatedEmoji(message.chatId, message.id) { result ->
                         if (result != null && effect == null) {
+                            watching = false
                             effect = result
                             effectRuns++
                         }
@@ -367,8 +385,10 @@ private fun AnimatedEmojiView(message: UiMessage, content: TdApi.MessageAnimated
             animate = animate,
             runs = runs,
             onEnd = { playing = false },
+            fallbackEmoji = content.emoji,
         )
         effect?.let { shown ->
+            LaunchedEffect(effectRuns) { kotlinx.coroutines.delay(8000); effect = null }
             val shift = with(LocalDensity.current) { (size * EffectShift).roundToPx() }
             androidx.compose.ui.window.Popup(
                 alignment = Alignment.Center,
@@ -380,6 +400,9 @@ private fun AnimatedEmojiView(message: UiMessage, content: TdApi.MessageAnimated
                     size * EffectScale,
                     Modifier.graphicsLayer { if (!message.isOutgoing) scaleX = -1f },
                     runs = effectRuns,
+                    onStart = {
+                        if (watching && focused) telegram.sendAction(message.chatId, TdApi.ChatActionWatchingAnimations(content.emoji))
+                    },
                     onEnd = { effect = null },
                 )
             }

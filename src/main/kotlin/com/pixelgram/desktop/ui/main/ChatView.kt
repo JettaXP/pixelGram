@@ -1,5 +1,8 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.telegram.can
+import com.pixelgram.desktop.ui.icons.outlined.Lock
+
 import com.pixelgram.desktop.ui.components.streamerBlur
 import com.pixelgram.desktop.ui.components.ConfirmOnEnter
 import com.pixelgram.desktop.ui.icons.outlined.AlternateEmail
@@ -103,6 +106,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import com.pixelgram.desktop.ui.icons.outlined.Lock
+import com.pixelgram.desktop.ui.icons.outlined.Translate
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -150,6 +154,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -248,7 +253,9 @@ fun ChatView(
     onBack: (() -> Unit)? = null,
     forumSidebar: Boolean = true,
 ) {
-    ChatThemeScope(chat, telegram, settings) { ChatViewContent(chat, telegram, settings, onOpenChat, onBack, forumSidebar) }
+    ChatThemeScope(chat, telegram, settings) {
+        ChatViewContent(chat, telegram, settings, onOpenChat, onBack, forumSidebar)
+    }
 }
 
 @Composable
@@ -294,6 +301,15 @@ private fun ChatViewContent(
     }
     val openTopic = if (telegram.isForum(chat)) telegram.selectedTopic(chat.id) else null
     val openRevision = telegram.topicOpened(chat.id)
+    val topic = openTopic?.let { rememberTopic(telegram, chat, it, messages.firstOrNull()?.id, messages.size) }
+    val translations = remember(telegram, chat.id, openTopic) { ChatTranslation() }
+    var setupTranslation by remember(chat.id, openTopic) { mutableStateOf(false) }
+    if (setupTranslation) TranslationSetup({ setupTranslation = false }) {
+        setupTranslation = false
+        translations.mode = TranslationMode.AI
+    }
+    val topicClosed = topic?.info?.isClosed == true && !telegram.can(chat) { it.canManageTopics }
+    var topicProfile by remember(chat.id, openTopic) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val openUnread = remember(chat.id, openTopic, openRevision) {
         if (telegram.isForum(chat) && openTopic == null) 0 else telegram.unreadNow(chat.id)
@@ -341,34 +357,19 @@ private fun ChatViewContent(
         if (unreadAt >= 0) scrollToUnreadAnchor(listState, unreadAt)
     }
     val newest = messages.firstOrNull()?.key
-    val newestId = messages.firstOrNull()?.id ?: 0L
     val newestAlbumCount = shown.firstOrNull()?.album?.size ?: 0
-    val seenNewest = remember(chat.id) { arrayOf(newest) }
-    val seenNewestId = remember(chat.id) { longArrayOf(newestId) }
-    val seenAlbumCount = remember(chat.id) { intArrayOf(newestAlbumCount) }
-    val wasAtBottom = remember(chat.id) { booleanArrayOf(true) }
+    val seenNewest = remember(chat.id, openTopic) { arrayOf(newest) }
+    val seenAlbumCount = remember(chat.id, openTopic) { intArrayOf(newestAlbumCount) }
     androidx.compose.runtime.SideEffect {
-        wasAtBottom[0] = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset < StickToBottomPx
-    }
-    LaunchedEffect(chat.id, newest, newestAlbumCount) {
-        val prevNewest = seenNewest[0]
-        val prevId = seenNewestId[0]
-        val prevAlbum = seenAlbumCount[0]
-        if (newest == prevNewest && newestAlbumCount == prevAlbum) return@LaunchedEffect
-        val albumChangedOnly = newest == prevNewest
+        val added = newest != seenNewest[0] || newestAlbumCount > seenAlbumCount[0]
         seenNewest[0] = newest
-        seenNewestId[0] = newestId
         seenAlbumCount[0] = newestAlbumCount
-        if (jumping || (prevNewest == null && unreadDivider && !unreadHandled)) return@LaunchedEffect
-        val newer = newestId >= prevId || albumChangedOnly
-        val own = newer && messages.firstOrNull()?.let { it.isOutgoing && !it.service } == true
-        if (!own && (!newer || !wasAtBottom[0] || (unreadDivider && !unreadHandled))) return@LaunchedEffect
-        withFrameNanos { }
-        if (own && listState.firstVisibleItemIndex > JumpCloserItems) listState.scrollToItem(JumpLandingItem)
-        if (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0) {
-            listState.animateScrollToItem(0)
-        } else {
-            listState.scrollToItem(0)
+        val head = messages.firstOrNull()
+        if (added && head?.fresh == true && !jumping && !detached) {
+            val pinned = listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset < StickToBottomPx
+            if ((head.isOutgoing && !head.service) || (pinned && (!unreadDivider || unreadHandled))) {
+                listState.requestScrollToItem(0)
+            }
         }
     }
     val attachments = remember(chat.id) { DraftAttachments.list(chat.id) }
@@ -464,6 +465,9 @@ private fun ChatViewContent(
     var deleting by remember(chat.id) { mutableStateOf<UiMessage?>(null) }
     var forwarding by remember(chat.id) { mutableStateOf<UiMessage?>(null) }
     var profileChat by remember(chat.id) { mutableStateOf<ChatState?>(null) }
+    if (topicProfile && topic != null) {
+        TopicProfile(chat, telegram, settings, topic, onOpenChat, { profileChat = chat }) { topicProfile = false }
+    }
     val openSender = { message: UiMessage ->
         if (message.senderUserId != 0L) {
             telegram.openPrivateChat(message.senderUserId) { id -> profileChat = telegram.chats[id] }
@@ -554,9 +558,40 @@ private fun ChatViewContent(
     }
     var translating by remember(chat.id) { mutableStateOf<UiMessage?>(null) }
     var reporting by remember(chat.id) { mutableStateOf<LongArray?>(null) }
-    translating?.let { message -> TranslateDialog(telegram, message, settings.language.value) { translating = null } }
+    translating?.let { message ->
+        TranslateDialog(telegram, message, settings.language.value, chatActions = {
+            if (!telegram.isSecret(chat)) {
+                val active = translations.mode != TranslationMode.Original
+                androidx.compose.material3.TextButton(onClick = {
+                    translating = null
+                    translations.mode = if (active) TranslationMode.Original else TranslationMode.Telegram
+                }) { Text(if (active) "Show original" else "Translate chat") }
+                if (!active) androidx.compose.material3.TextButton(onClick = {
+                    translating = null
+                    setupTranslation = true
+                }) { Text("Translate chat with AI") }
+            }
+        }) { translating = null }
+    }
     reporting?.let { ids -> ReportDialog(telegram, chat.id, ids) { reporting = null } }
     val canReact = !telegram.isSavedMessages(chat.id) || telegram.me?.isPremium == true
+    var starPost by remember(chat.id) { mutableStateOf<UiMessage?>(null) }
+    var wave by remember(chat.id) { mutableStateOf(0) }
+    fun sendStars(post: UiMessage, count: Long, type: TdApi.PaidReactionType?) {
+        telegram.sendStars(chat.id, post.id, count, type) { error ->
+            if (error == null) wave++ else botAnswer = error to true
+        }
+    }
+    fun react(post: UiMessage, key: String) {
+        when (key) {
+            ChooseStars -> starPost = post
+            PaidStar -> sendStars(post, 1L, null)
+            else -> telegram.toggleReaction(post, key)
+        }
+    }
+    starPost?.let { post ->
+        StarDialog(telegram, chat.id, post.id, { starPost = null }) { count, type -> sendStars(post, count, type) }
+    }
     val actions = remember(chat.id, canReact, chat.protectedContent) {
         MessageActions(
             onReply = { editing = null; replyTo = AlbumHover.target(it) },
@@ -593,7 +628,7 @@ private fun ChatViewContent(
             onResend = { message -> telegram.resend(message) },
             onCancelSending = { message -> telegram.cancelSending(message) },
             onReport = { message -> reporting = message.album.takeIf { it.isNotEmpty() }?.map { it.id }?.toLongArray() ?: longArrayOf(message.id) },
-            onReact = { message, emoji -> telegram.toggleReaction(message, emoji) },
+            onReact = ::react,
             loadReactions = { message, done -> telegram.availableReactions(message, done) },
             canReact = canReact,
             onPin = { message -> if (message.pinned) telegram.togglePin(message) else pinning = message },
@@ -749,25 +784,27 @@ private fun ChatViewContent(
     Box(Modifier.fillMaxSize()) {
     Row(Modifier.fillMaxSize()) {
     if (forumSidebar && telegram.isForum(chat)) ForumSidebar(chat, telegram, Modifier.fillMaxHeight())
-    Column(Modifier.weight(1f).fillMaxHeight()) {
+    var paneWidth by remember { mutableIntStateOf(0) }
+    val compactComposer = paneWidth in 1 until with(LocalDensity.current) { (if (chat.isGroup || telegram.isBot(chat)) 360.dp else 320.dp).roundToPx() }
+    val scheduleInMenu = chat.hasScheduled && compactComposer
+    Column(Modifier.weight(1f).fillMaxHeight().onSizeChanged { paneWidth = it.width }) {
         MiniPlayer(telegram)
         if (scheduledView) {
             ScheduledPane(chat, telegram, settings, Modifier.weight(1f).fillMaxWidth()) { scheduledView = false }
         } else {
         var headerWidth by remember { mutableStateOf(Int.MAX_VALUE) }
         val canCall = chat.privateUserId != 0L && com.pixelgram.desktop.calls.Calls.canCall(telegram, chat.privateUserId)
-        val headerButtons = if (canCall) 4 else 2
-        val headerNeeded = with(LocalDensity.current) {
-            (HeaderTitleMin + HeaderButton * (headerButtons + 1) + HeaderAvatar + 12.dp * (headerButtons + 2) + 32.dp + if (onBack != null) HeaderButton + 12.dp else 0.dp).roundToPx()
-        }
-        val collapsed = headerWidth < headerNeeded
+        val headerSpace = with(LocalDensity.current) { headerWidth.toDp() } - if (onBack != null) HeaderButton + 8.dp else 0.dp
+        val baseWidth = HeaderTitleMin + HeaderAvatar + HeaderButton + 48.dp
+        val searchInMenu = headerSpace < baseWidth + (HeaderButton + 4.dp) * 2
+        val callsInMenu = canCall && headerSpace < baseWidth + (HeaderButton + 4.dp) * 4
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .onSizeChanged { headerWidth = it.width }
-                .padding(start = 8.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
+                .padding(start = 8.dp, end = if (searchInMenu) 4.dp else 16.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (searchInMenu) 0.dp else 8.dp),
         ) {
             AnimatedVisibility(
                 visible = onBack != null,
@@ -785,26 +822,24 @@ private fun ChatViewContent(
                     .weight(1f)
                     .clip(RoundedCornerShape(16.dp))
                     .pointerHoverIcon(PointerIcon.Hand)
-                    .clickable { if (telegram.isSavedMessages(chat.id)) savedHub = true else profileChat = chat }
+                    .clickable { if (topic != null) topicProfile = true else if (telegram.isSavedMessages(chat.id)) savedHub = true else profileChat = chat }
                     .padding(horizontal = 8.dp, vertical = 8.dp),
             ) {
-            ChatAvatar(chat, telegram, settings, size = 40.dp)
+            if (topic != null) TopicIcon(topic.info, 40.dp) else ChatAvatar(chat, telegram, settings, size = 40.dp)
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     SecretLock(chat, telegram, 18.dp)
                     EmojiText(
-                        telegram.chatTitle(chat),
+                        topic?.info?.name ?: telegram.chatTitle(chat),
                         style = MaterialTheme.typography.titleMedium,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false).streamerBlur(),
                     )
-                    if (!telegram.isSavedMessages(chat.id)) com.pixelgram.desktop.ui.components.ChatBadges(chat, telegram, 22.dp)
+                    if (topic == null && !telegram.isSavedMessages(chat.id)) com.pixelgram.desktop.ui.components.ChatBadges(chat, telegram, 22.dp)
                 }
-                val topicName = if (telegram.isForum(chat)) telegram.selectedTopicName(chat.id) else null
-                val status = telegram.activity(chat) ?: telegram.presence(chat)?.let { presence ->
-                    if (topicName != null) presence.copy(label = topicName + " · " + presence.label) else presence
-                }
+                val status = telegram.activity(chat, openTopic) ?: if (topic == null) telegram.presence(chat)
+                    else com.pixelgram.desktop.telegram.Presence(topic.label, false)
                 AnimatedContent(status, transitionSpec = { fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()) togetherWith fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()) }) { text ->
                     if (text != null) {
                         EmojiText(
@@ -819,12 +854,12 @@ private fun ChatViewContent(
             }
             }
             AnimatedVisibility(
-                visible = !collapsed,
+                visible = !searchInMenu,
                 enter = expandHorizontally(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()),
                 exit = shrinkHorizontally(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()),
             ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (canCall) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (canCall && !callsInMenu) {
                 IconButton(onClick = { com.pixelgram.desktop.calls.Calls.start(telegram, chat.privateUserId, video = false) }) {
                     Icon(Icons.Filled.Call, contentDescription = "Call")
                 }
@@ -835,13 +870,13 @@ private fun ChatViewContent(
             IconButton(onClick = { MessageSearch.start(chat.id) }) {
                 Icon(Icons.Filled.Search, contentDescription = "Search in chat")
             }
+            }
+            }
             IconToggleButton(
                 checked = SidePanel.showing(SideContent.Profile),
                 onCheckedChange = { SidePanel.toggle(SideContent.Profile) },
             ) {
                 Icon(Icons.Outlined.SideSheet, contentDescription = "Profile panel")
-            }
-            }
             }
             Box {
                 var headerMenu by remember(chat.id) { mutableStateOf<DpOffset?>(null) }
@@ -856,13 +891,13 @@ private fun ChatViewContent(
                     onDismiss = { headerMenu = null },
                     onOpenChat = onOpenChat,
                     onSearch = { MessageSearch.start(chat.id) },
-                    overflow = if (!collapsed) emptyList() else buildList {
-                        if (canCall) {
+                    overflow = buildList {
+                        if (scheduleInMenu) add(com.pixelgram.desktop.ui.components.MenuEntry(Icons.Outlined.Schedule, if (telegram.isSavedMessages(chat.id)) "Reminders" else "Scheduled messages") { scheduledView = true })
+                        if (callsInMenu) {
                             add(com.pixelgram.desktop.ui.components.MenuEntry(Icons.Filled.Call, "Call") { com.pixelgram.desktop.calls.Calls.start(telegram, chat.privateUserId, video = false) })
                             add(com.pixelgram.desktop.ui.components.MenuEntry(Icons.Filled.Videocam, "Video call") { com.pixelgram.desktop.calls.Calls.start(telegram, chat.privateUserId, video = true) })
                         }
-                        add(com.pixelgram.desktop.ui.components.MenuEntry(Icons.Filled.Search, "Search in chat") { MessageSearch.start(chat.id) })
-                        add(com.pixelgram.desktop.ui.components.MenuEntry(Icons.Outlined.SideSheet, if (SidePanel.showing(SideContent.Profile)) "Hide profile panel" else "Profile panel") { SidePanel.toggle(SideContent.Profile) })
+                        if (searchInMenu) add(com.pixelgram.desktop.ui.components.MenuEntry(Icons.Filled.Search, "Search in chat") { MessageSearch.start(chat.id) })
                     },
                     onToBeginning = {
                         jumping = true
@@ -884,8 +919,25 @@ private fun ChatViewContent(
         VideoChatBar(chat, telegram, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
         JoinRequestsBar(chat, telegram, settings, Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
         val pins = telegram.pinnedMessages[chat.id].orEmpty()
+        val pinKey = "${telegram.me?.id ?: 0L}:${chat.id}:${openTopic ?: 0}="
+        val newestPin = pins.maxOfOrNull { it.id } ?: 0L
+        val hiddenPin = remember(pinKey, settings.hiddenPins.value) {
+            settings.hiddenPins.value.split(',').firstOrNull { it.startsWith(pinKey) }?.substringAfter('=')?.toLongOrNull() ?: 0L
+        }
+        var confirmHide by remember(pinKey) { mutableStateOf(false) }
+        if (confirmHide) AlertDialog(
+            onDismissRequest = { confirmHide = false },
+            title = { Text("Hide pinned messages?") },
+            text = { Text("Only on this device. A new pin will bring the bar back.") },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = {
+                val others = settings.hiddenPins.value.split(',').filter { it.isNotEmpty() && !it.startsWith(pinKey) }
+                settings.hiddenPins.value = (others + "$pinKey$newestPin").joinToString(",")
+                confirmHide = false
+            }) { Text("Hide") } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmHide = false }) { Text("Cancel") } },
+        )
         AnimatedVisibility(
-            visible = pins.isNotEmpty(),
+            visible = newestPin > hiddenPin,
             enter = expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()),
             exit = shrinkVertically(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()),
         ) {
@@ -893,6 +945,7 @@ private fun ChatViewContent(
             PinnedBar(
                 pins,
                 index,
+                onHide = { confirmHide = true },
                 onClick = {
                     pins.getOrNull(index)?.let { actions.onQuoteClick(it.id) }
                     pinIndex = if (pins.isEmpty()) 0 else (index + 1) % pins.size
@@ -1038,7 +1091,7 @@ private fun ChatViewContent(
                     val firstInRun = groupStarts.getOrElse(index) { true }
                     val typingJoins = index == 0 && (chat.isGroup || wide) && typingSameSender(chat, telegram, message, settings)
                     val lastInRun = !typingJoins && (index == 0 || groupStarts.getOrElse(index - 1) { true })
-                    val rise = remember { Animatable(if (PowerSaving.messageAnimations && message.fresh && slidIn.add(message.key)) 1f else 0f) }
+                    val rise = remember { Animatable(if (PowerSaving.messageAnimations && !message.isOutgoing && message.fresh && slidIn.add(message.key)) 1f else 0f) }
                     if (rise.value != 0f || rise.isRunning) LaunchedEffect(Unit) { rise.animateTo(0f, slide) }
                     val flash = remember { Animatable(0f) }
                     val flashed = highlight?.takeIf { it.first == message.id }
@@ -1052,7 +1105,7 @@ private fun ChatViewContent(
                     }
                     val itemModifier = Modifier
                         .padding(top = if (firstInRun && !newDay) GroupOuterGap else 0.dp)
-                        .graphicsLayer { translationY = rise.value * size.height }
+                        .graphicsLayer { translationY = rise.value * minOf(size.height, MessageEntranceShift.toPx()) }
                     val source = message.replySource?.takeIf { isReplies && it.chatId != 0L && it.messageId != 0L }
                     val sourceGone = if (source == null) false else {
                         telegram.replyPreview(source.chatId, source.messageId)
@@ -1185,9 +1238,14 @@ private fun ChatViewContent(
                             } else {
                                 null
                             }
+                            val allowCommand = (telegram.isBot(chat) || chat.isGroup && !chat.isChannel) && !topicClosed && telegram.writeRestriction(chat) == null && !telegram.isLeft(chat)
+                            val command = remember(chat.id, openTopic, allowCommand) {
+                                if (allowCommand) { value: String -> telegram.sendText(chat.id, value) } else null
+                            }
+                            androidx.compose.runtime.CompositionLocalProvider(com.pixelgram.desktop.ui.components.LocalBotCommand provides command) {
                             MessageGestures(message, actions, itemModifier) {
                               Row(verticalAlignment = Alignment.Bottom) {
-                                if (groupChat || !chat.isChannel) {
+                                if ((groupChat || !chat.isChannel) && !isGiftContent(message.content)) {
                                     Box(if (groupChat) Modifier.width(SenderAvatarSlot) else Modifier.wideSlot(wideProgress)) {
                                         if (lastInRun) {
                                             if (replyOrigin != null) {
@@ -1203,7 +1261,7 @@ private fun ChatViewContent(
                                 MessageBubble(
                                     telegram = telegram,
                                     quote = quote,
-                                    message = bubbleMessage,
+                                    message = translations.display(bubbleMessage, telegram, com.pixelgram.desktop.core.I18n.code.ifBlank { "en" }),
                                     footer = replyFooter,
                                     modifier = Modifier.weight(1f),
                                     senderName = when {
@@ -1221,7 +1279,7 @@ private fun ChatViewContent(
                                     onTag = if (message.isOutgoing) null else ({ tag -> TagDialogs.info = TagInfo(chat, telegram.senderName(message), tag.text, tag.rank) }),
                                     settings = settings,
                                     status = if (message.isOutgoing && !chat.isChannel) telegram.status(chat, message) else null,
-                                    onReact = { emoji -> telegram.toggleReaction(message, emoji) },
+                                    onReact = { emoji -> react(message, emoji) },
                                     onButton = { button ->
                                         telegram.pressButton(message, button) { text, alert -> botAnswer = text to alert }
                                         ComposerFocus.request = chat.id to System.nanoTime()
@@ -1235,6 +1293,7 @@ private fun ChatViewContent(
                                     },
                                 )
                               }
+                            }
                             }
                             }
                             }
@@ -1255,6 +1314,7 @@ private fun ChatViewContent(
             StickerCreate.current?.takeIf { it.chatId == chat.id && it.telegram == telegram }?.let { request ->
                 StickerCreateDialog(request) { StickerCreate.current = null }
             }
+            StarWave(wave)
             BotAnswer(botAnswer, onDismiss = { botAnswer = null }, modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp))
             FloatingDate(
                 listState = listState,
@@ -1315,6 +1375,9 @@ private fun ChatViewContent(
                         else -> null
                     },
                 )
+            }
+            if (topic?.count == 0 && shown.all { it.content is TdApi.MessageForumTopicCreated }) {
+                TopicGreeting(topic.info, Modifier.align(Alignment.Center).padding(16.dp))
             }
             if (chat.privateUserId != 0L && !telegram.isBot(chat) && !telegram.isSavedMessages(chat.id)) {
                 var greet by remember(chat.id) { mutableStateOf(false) }
@@ -1381,6 +1444,7 @@ private fun ChatViewContent(
             telegram.isBlocked(chat) -> BarMode.Blocked
             telegram.needsStart(chat) -> BarMode.Start
             telegram.isLeft(chat) -> BarMode.Join
+            topicClosed -> BarMode.TopicClosed
             !telegram.canPost(chat) -> BarMode.Mute
             telegram.writeRestriction(chat) != null -> BarMode.Restricted
             else -> BarMode.Compose
@@ -1405,6 +1469,12 @@ private fun ChatViewContent(
                 onShot = { shot = true },
                 onCancel = { selected.clear() },
             )
+        } else if (mode == BarMode.TopicClosed) {
+            Row(Modifier.fillMaxWidth().padding(18.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Lock, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("The topic is closed.")
+            }
         } else if (mode == BarMode.SecretPending) {
             ComposerBar("Waiting for the contact to get online…", enabled = false) {}
         } else if (mode == BarMode.SecretClosed) {
@@ -1467,7 +1537,7 @@ private fun ChatViewContent(
                 sendWith = how
                 sendRequested = true
             },
-            onOpenScheduled = { scheduledView = true },
+            onOpenScheduled = if (scheduleInMenu) null else ({ scheduledView = true }),
             askSchedule = if (scheduledView) ({ pick -> schedulePick = pick }) else null,
             onSend = { text, entities ->
                 val edited = editing
@@ -1515,15 +1585,8 @@ private fun ChatViewContent(
                         telegram.sendText(chat.id, text, replyId, entities, how.silent, how.schedule)
                     }
                 }
-                val scheduled = sendWith?.schedule != null
                 sendWith = null
                 if (edited == null) PendingForward.send(telegram, chat.id)
-                if (edited == null && !scheduled && (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)) {
-                    scope.launch {
-                        if (listState.firstVisibleItemIndex > JumpCloserItems) listState.scrollToItem(JumpLandingItem)
-                        listState.animateScrollToItem(0)
-                    }
-                }
             },
         )
         }
@@ -1548,7 +1611,7 @@ private fun ChatViewContent(
     }
 }
 
-private enum class BarMode { Select, SecretPending, SecretClosed, Blocked, Start, Join, Mute, Restricted, Compose }
+private enum class BarMode { Select, SecretPending, SecretClosed, Blocked, Start, Join, Mute, Restricted, TopicClosed, Compose }
 
 private fun typingSameSender(chat: ChatState, telegram: Telegram, message: UiMessage, settings: AppSettings): Boolean {
     if (settings.typingBubble.value == false || chat.isChannel || message.isOutgoing) return false
@@ -1717,10 +1780,11 @@ fun MessageBubble(
     senderColorId: Long? = null,
 ) {
     val seconds = settings.messageSeconds.value
+    val postWidth = if (telegram?.chats?.get(message.chatId)?.isChannel == true) settings.channelPostWidth.value.coerceIn(320, 960).dp else null
     remember(message.chatId, message.id) { ReactionMemory.note(message) }
     if (message.reactions.isEmpty()) ReactionMemory.forget(message.chatId to message.id)
     if (message.service) {
-        val serviceText = message.text
+        val serviceText = telegram?.membershipText(message.content, message.senderUserId, message.senderChatId) ?: message.text
         val newPhoto = (message.content as? TdApi.MessageChatChangePhoto)?.photo
         val suggested = (message.content as? TdApi.MessageSuggestProfilePhoto)?.photo
         if (suggested != null && telegram != null) {
@@ -1777,7 +1841,7 @@ fun MessageBubble(
             ),
             color = if (outgoing) colors.primaryContainer else colors.surfaceContainerHigh,
             contentColor = if (outgoing) colors.onPrimaryContainer else colors.onSurface,
-            modifier = Modifier.sideShift { if (outgoing) 1f - wideProgress() else 0f }.widthIn(max = 520.dp).graphicsLayer {
+            modifier = Modifier.sideShift { if (outgoing) 1f - wideProgress() else 0f }.widthIn(max = postWidth ?: 520.dp).graphicsLayer {
                 val pop = pulseNow()
                 scaleX = 1f + pop * HighlightPop
                 scaleY = 1f + pop * HighlightPop
@@ -1790,7 +1854,7 @@ fun MessageBubble(
             Column(
                 Modifier
                     .padding(if (inset) PhotoInset else 0.dp)
-                    .then(if (inset) Modifier.widthIn(max = if (album != null) PhotoMaxWidth else (mediaFrameOf(message)?.width?.coerceAtLeast(MediaBubbleMin) ?: PhotoMaxWidth)) else Modifier)
+                    .then(if (inset) Modifier.widthIn(max = postWidth ?: if (album != null) PhotoMaxWidth else (mediaFrameOf(message)?.width?.coerceAtLeast(MediaBubbleMin) ?: PhotoMaxWidth)) else Modifier)
                     .width(IntrinsicSize.Max),
             ) {
                 val via = if (message.viaBot != 0L && telegram != null) telegram.botName(message.viaBot) else ""
@@ -1893,7 +1957,7 @@ fun MessageBubble(
                         AlbumGrid(
                             album,
                             telegram,
-                            PhotoMaxWidth,
+                            postWidth ?: PhotoMaxWidth,
                             (settings.bubbleRadius.value.dp - PhotoInset).coerceAtLeast(4.dp),
                             overlay = if (hasText) {
                                 null
@@ -2266,6 +2330,13 @@ private val CodeMinWidth = 220.dp
 
 @Composable
 private fun TextWithMeta(text: String, entities: List<TdApi.TextEntity>, meta: @Composable () -> Unit) {
+    androidx.compose.animation.Crossfade(text, label = "translation") { shown ->
+        MessageBodyWithMeta(shown, if (shown == text) entities else emptyList(), meta)
+    }
+}
+
+@Composable
+private fun MessageBodyWithMeta(text: String, entities: List<TdApi.TextEntity>, meta: @Composable () -> Unit) {
     val long = text.length > LongTextChars || text.count { it == '\n' } > LongTextLines
     if (!long) {
         FullTextWithMeta(text, entities, meta)
@@ -2715,7 +2786,6 @@ private val ForwardAvatarSize = 16.dp
 private const val InlineDelayMs = 400L
 private const val GifTab = 2
 private const val CommandLimit = 30
-private const val JumpCloserItems = 20
 
 val LocalWideChat = androidx.compose.runtime.staticCompositionLocalOf { false }
 val LocalWideProgress = androidx.compose.runtime.staticCompositionLocalOf<() -> Float> { { 0f } }
@@ -2831,7 +2901,6 @@ private suspend fun revealMessage(
 
 private const val RevealEdgePaddingPx = 140
 private const val RevealMs = 260
-private const val JumpLandingItem = 6
 private const val WelcomeDelayMs = 700L
 
 private fun emDash(before: String, typed: TextFieldValue): TextFieldValue {
@@ -2869,7 +2938,7 @@ private fun Composer(
     onOpenChat: (Long) -> Unit = {},
     onScrollBottom: () -> Unit = {},
     onSendWith: ((AttachmentSend) -> Unit)? = null,
-    onOpenScheduled: () -> Unit = {},
+    onOpenScheduled: (() -> Unit)? = null,
     askSchedule: (((TdApi.MessageSchedulingState) -> Unit) -> Unit)? = null,
 ) {
     var text by remember(chatId) {
@@ -3235,22 +3304,22 @@ private fun Composer(
     val ownAction: TdApi.ChatAction? = when {
         voice.video != null -> TdApi.ChatActionRecordingVideoNote()
         voice.recorder != null -> TdApi.ChatActionRecordingVoiceNote()
-        emojiOpen && mediaTab >= 1 -> TdApi.ChatActionChoosingSticker()
+        emojiOpen -> TdApi.ChatActionChoosingSticker()
         typingNow -> TdApi.ChatActionTyping()
         else -> null
     }
-    val sentAction = remember(chatId) { arrayOf(false) }
-    LaunchedEffect(chatId, ownAction?.javaClass) {
-        val action = ownAction
-        if (action == null) {
-            if (sentAction[0]) telegram.sendAction(chatId, TdApi.ChatActionCancel())
-            sentAction[0] = false
-            return@LaunchedEffect
-        }
-        while (true) {
-            telegram.sendAction(chatId, action)
-            sentAction[0] = true
-            delay(ActionRepeatMs)
+    val actionTopic = telegram.selectedTopic(chatId)
+    val focused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(telegram, chatId, actionTopic, ownAction?.javaClass, focused, askSchedule != null) {
+        val action = ownAction ?: return@LaunchedEffect
+        if (!focused || askSchedule != null) return@LaunchedEffect
+        try {
+            while (true) {
+                telegram.sendAction(chatId, action, actionTopic)
+                delay(ActionRepeatMs)
+            }
+        } finally {
+            telegram.sendAction(chatId, TdApi.ChatActionCancel(), actionTopic)
         }
     }
     val voiceScope = rememberCoroutineScope()
@@ -3476,7 +3545,7 @@ private fun Composer(
             }
         }
         val composerChat = telegram.chats[chatId]
-        if (composerChat?.hasScheduled == true && editing == null && askSchedule == null) {
+        if (composerChat?.hasScheduled == true && editing == null && askSchedule == null && onOpenScheduled != null) {
             IconButton(onClick = onOpenScheduled) {
                 Box {
                     Icon(Icons.Outlined.Schedule, contentDescription = "Scheduled messages")
@@ -3867,7 +3936,7 @@ private val CommunityCardWidth = 280.dp
 private const val HoverOpenMs = 120L
 private const val HoverCloseMs = 350L
 
-private val HeaderTitleMin = 160.dp
+private val HeaderTitleMin = 88.dp
 private val HeaderButton = 48.dp
 private val HeaderAvatar = 40.dp
 

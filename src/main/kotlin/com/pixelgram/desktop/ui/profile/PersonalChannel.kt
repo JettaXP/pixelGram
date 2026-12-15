@@ -45,14 +45,14 @@ fun PersonalChannelCard(
         shapes = groupShapes(0, 1),
         modifier = modifier,
         leadingContent = { ChatAvatar(channel, telegram, settings, size = 40.dp) },
-        overlineContent = { Text("Personal channel") },
+        overlineContent = { Text("Channel") },
         supportingContent = channel.lastMessage?.let { last ->
             {
-                EmojiText(
-                    contentText(last.content).replace('\n', ' '),
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+                    val image = (last.content as? it.tdlight.jni.TdApi.MessagePhoto)?.photo?.sizes?.minByOrNull { it.width }?.photo
+                    if (image != null) com.pixelgram.desktop.ui.components.AvatarImage("", image, telegram, androidx.compose.foundation.shape.RoundedCornerShape(4.dp), 24.dp)
+                    EmojiText(if (image != null) com.pixelgram.desktop.core.tr("Photo") else contentText(last.content).replace('\n', ' '), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         },
     ) {

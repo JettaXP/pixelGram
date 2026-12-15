@@ -493,7 +493,7 @@ private fun MessageMenu(
         val seenChat = client?.chats?.get(message.chatId)
         MenuGroups(
             listOf(retry, reply, copies, manage).filter { it.isNotEmpty() },
-            leadingWidth = menuWidth,
+            width = menuWidth,
             leading = reactions.takeIf { !pending },
             trailing = packs,
             footer = if (client != null && !pending) {
@@ -553,9 +553,10 @@ fun ReplyQuote(
     val inOutgoing = androidx.compose.material3.LocalContentColor.current == colors.onPrimaryContainer
     val dark = colors.surface.luminance() < 0.5f
     val sender = replied?.senderUserId?.takeIf { it != 0L }?.let { telegram?.users?.get(it) }
-    val palette = sender?.let { com.pixelgram.desktop.telegram.AccentColors.colors(it.accentColorId, dark) }
+    val themed = com.pixelgram.desktop.ui.theme.LocalAppSettings.current?.themeReplies?.value == true && sender?.isPremium == true
+    val palette = sender?.takeUnless { themed }?.let { com.pixelgram.desktop.telegram.AccentColors.colors(it.accentColorId, dark) }
     val pattern = sender?.backgroundCustomEmojiId ?: 0L
-    val tint = accent?.takeUnless { inOutgoing && colors.outgoingAccent != colors.primary } ?: palette?.first() ?: if (inOutgoing) colors.outgoingAccent else colors.primary
+    val tint = accent?.takeUnless { themed || inOutgoing && colors.outgoingAccent != colors.primary } ?: palette?.first() ?: if (inOutgoing) colors.outgoingAccent else colors.primary
     val stripes = palette?.takeIf { it.size > 1 }
     Surface(
         onClick = onClick,

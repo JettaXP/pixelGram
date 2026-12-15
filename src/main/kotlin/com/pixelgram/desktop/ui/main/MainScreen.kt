@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
+import androidx.compose.ui.input.key.*
+
 import com.pixelgram.desktop.ui.icons.outlined.Videocam
 import com.pixelgram.desktop.core.BatterySaver
 import com.pixelgram.desktop.ui.PixelgramLogo
@@ -258,7 +260,27 @@ fun MainScreen(
     var railWidthPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
 
     Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-        BoxWithConstraints(Modifier.fillMaxSize()) {
+        BoxWithConstraints(Modifier.fillMaxSize().onPreviewKeyEvent { event ->
+            if (!event.isCtrlPressed || event.isAltPressed || event.isShiftPressed || event.isMetaPressed) return@onPreviewKeyEvent false
+            val index = when (event.key) {
+                Key.One, Key.NumPad1 -> 0
+                Key.Two, Key.NumPad2 -> 1
+                Key.Three, Key.NumPad3 -> 2
+                Key.Four, Key.NumPad4 -> 3
+                Key.Five, Key.NumPad5 -> 4
+                Key.Six, Key.NumPad6 -> 5
+                Key.Seven, Key.NumPad7 -> 6
+                Key.Eight, Key.NumPad8 -> 7
+                Key.Nine, Key.NumPad9 -> 8
+                else -> return@onPreviewKeyEvent false
+            }
+            val tab = tabs.getOrNull(index) ?: return@onPreviewKeyEvent false
+            if (event.type == KeyEventType.KeyDown) {
+                MessageSearch.open = false
+                selectedKey = tab.key
+            }
+            true
+        }) {
             val sideChat = openChatId?.let { telegram.chats[it] }
             val sideKind = when {
                 SidePanel.playerUp -> SideKind.Player

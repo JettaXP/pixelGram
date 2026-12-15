@@ -95,7 +95,7 @@ private object OfficialBadgeHolder
 
 
 @Composable
-fun OfficialBadge(size: Dp = 18.dp, modifier: Modifier = Modifier) {
+fun OfficialBadge(size: Dp = 18.dp, modifier: Modifier = Modifier, profile: Boolean = false) {
     val logo = rememberPixelgramBadgeLogo() ?: return
     val scheme = MaterialTheme.colorScheme
     var tip by remember { mutableStateOf<String?>(null) }
@@ -105,8 +105,8 @@ fun OfficialBadge(size: Dp = 18.dp, modifier: Modifier = Modifier) {
             .size(size)
             .clip(MaterialShapes.Cookie12Sided.toShape())
             .background(if (EasterEgg.israel) IsraelWhite else scheme.primary)
-            .pointerHoverIcon(PointerIcon.Hand)
-            .clickable(interactionSource = null, indication = null) { tip = OfficialNotice },
+            .then(if (profile) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
+            .clickable(enabled = profile, interactionSource = null, indication = null) { tip = OfficialNotice },
     ) {
         BadgeTip(tip) { tip = null }
         Icon(
@@ -144,7 +144,7 @@ enum class UserBadge(val userId: Long, val notice: String) {
 }
 
 @Composable
-fun UserBadgeView(badge: UserBadge, telegram: com.pixelgram.desktop.telegram.Telegram?, size: Dp = 18.dp, modifier: Modifier = Modifier) {
+fun UserBadgeView(badge: UserBadge, telegram: com.pixelgram.desktop.telegram.Telegram?, size: Dp = 18.dp, modifier: Modifier = Modifier, profile: Boolean = false) {
     val scheme = MaterialTheme.colorScheme
     val custom = com.pixelgram.desktop.core.CustomBadges.of(badge.userId)
     val editable = com.pixelgram.desktop.core.CustomBadges.allowed(badge.userId) && telegram?.me?.id == badge.userId
@@ -155,9 +155,9 @@ fun UserBadgeView(badge: UserBadge, telegram: com.pixelgram.desktop.telegram.Tel
         modifier = modifier
             .size(size)
             .then(if (custom == null) Modifier.clip(MaterialShapes.Cookie12Sided.toShape()).background(scheme.primary) else Modifier)
-            .then(if (editable) Modifier.onSecondaryPress { editing = true } else Modifier)
-            .pointerHoverIcon(PointerIcon.Hand)
-            .clickable(interactionSource = null, indication = null) { tip = custom?.text?.takeIf { it.isNotBlank() } ?: badge.notice },
+            .then(if (profile && editable) Modifier.onSecondaryPress { editing = true } else Modifier)
+            .then(if (profile) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
+            .clickable(enabled = profile, interactionSource = null, indication = null) { tip = custom?.text?.takeIf { it.isNotBlank() } ?: badge.notice },
     ) {
         BadgeTip(tip) { tip = null }
         if (custom != null) {
@@ -208,11 +208,11 @@ fun ChatBadges(chat: com.pixelgram.desktop.telegram.ChatState, telegram: com.pix
 
 @Composable
 fun ProfileBadges(chat: com.pixelgram.desktop.telegram.ChatState, telegram: com.pixelgram.desktop.telegram.Telegram, size: Dp) {
-    if (chat.privateUserId != 0L) com.pixelgram.desktop.ui.premium.EmojiStatusBadge(chat.privateUserId, telegram, size)
-    if (telegram.isOfficial(chat)) OfficialBadge(size)
+    if (chat.privateUserId != 0L) com.pixelgram.desktop.ui.premium.EmojiStatusBadge(chat.privateUserId, telegram, size, profile = true)
+    if (telegram.isOfficial(chat)) OfficialBadge(size, profile = true)
     if (telegram.isVerified(chat)) VerifiedBadge(size)
     val official = UserBadge.of(chat.privateUserId)
-    if (official != null) UserBadgeView(official, telegram, size) else if (chat.privateUserId != 0L) SupporterBadge(chat.privateUserId, chat.title, telegram, size, label = true)
+    if (official != null) UserBadgeView(official, telegram, size, profile = true) else if (chat.privateUserId != 0L) SupporterBadge(chat.privateUserId, chat.title, telegram, size, label = true)
 }
 
 @Composable
@@ -227,7 +227,7 @@ fun SupporterBadge(userId: Long, name: String, telegram: com.pixelgram.desktop.t
     var editing by remember { mutableStateOf(false) }
     var dialog by remember(userId) { mutableStateOf(false) }
     var notice by remember(userId) { mutableStateOf<String?>(null) }
-    var shownLabel by remember(userId) { mutableStateOf(label && number != null) }
+    var shownLabel by remember(userId) { mutableStateOf(false) }
     val noticeText = custom?.text?.takeIf { it.isNotBlank() }
         ?: com.pixelgram.desktop.core.tr("{name} supported pixelGram and earned unique supporter badge #{n}!").replace("{name}", name.ifBlank { "User" }).replace("{n}", number?.toString().orEmpty())
     Box(
@@ -235,10 +235,10 @@ fun SupporterBadge(userId: Long, name: String, telegram: com.pixelgram.desktop.t
         modifier = modifier
             .size(size)
             .then(if (custom == null) Modifier.clip(MaterialShapes.Cookie12Sided.toShape()).background(scheme.primary) else Modifier)
-            .then(if (editable && telegram?.me?.id == userId) Modifier.onSecondaryPress { editing = true } else Modifier)
-            .pointerHoverIcon(PointerIcon.Hand)
-            .clickable(interactionSource = null, indication = null) {
-                if (custom != null) notice = noticeText else if (number != null) dialog = true
+            .then(if (label && editable && telegram?.me?.id == userId) Modifier.onSecondaryPress { editing = true } else Modifier)
+            .then(if (label) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
+            .clickable(enabled = label, interactionSource = null, indication = null) {
+                if (custom != null) notice = noticeText else if (shownLabel) dialog = true else shownLabel = true
             },
     ) {
         if (shownLabel && number != null) BadgeLabel(com.pixelgram.desktop.core.tr("Supporter Badge #{n}").replace("{n}", number.toString())) { shownLabel = false }

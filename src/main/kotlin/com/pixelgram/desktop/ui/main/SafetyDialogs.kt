@@ -37,7 +37,7 @@ import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 
 @Composable
-fun TranslateDialog(telegram: Telegram, message: UiMessage, appLanguage: String, onDismiss: () -> Unit) {
+fun TranslateDialog(telegram: Telegram, message: UiMessage, appLanguage: String, chatActions: @Composable () -> Unit, onDismiss: () -> Unit) {
     var text by remember(message.key) { mutableStateOf<String?>(null) }
     var error by remember(message.key) { mutableStateOf<String?>(null) }
     LaunchedEffect(message.key) {
@@ -57,6 +57,7 @@ fun TranslateDialog(telegram: Telegram, message: UiMessage, appLanguage: String,
                     text == null -> LoadingIndicator(Modifier.padding(16.dp))
                     else -> SelectionContainer { EmojiText(text!!, style = MaterialTheme.typography.bodyLarge) }
                 }
+                chatActions()
             }
         },
         confirmButton = {

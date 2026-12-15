@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DropdownMenuGroup
@@ -60,10 +62,10 @@ fun GroupedMenu(
 fun MenuGroups(
     groups: List<List<MenuEntry>>,
     width: androidx.compose.ui.unit.Dp = MenuWidth,
+    compact: Boolean = false,
     leading: (@Composable ColumnScope.() -> Unit)? = null,
     trailing: (@Composable ColumnScope.() -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
-    leadingWidth: androidx.compose.ui.unit.Dp = width,
 ) {
     val shown = groups.filter { it.isNotEmpty() }
     Column(Modifier.padding(MenuShadow), verticalArrangement = Arrangement.spacedBy(MenuDefaults.GroupSpacing)) {
@@ -72,7 +74,7 @@ fun MenuGroups(
                 shape = groupShapes(0, 1).shape,
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                 shadowElevation = MenuShadow,
-                modifier = Modifier.width(leadingWidth - MenuShadow * 2),
+                modifier = Modifier.width(width - MenuShadow * 2),
             ) {
                 Column(content = leading)
             }
@@ -81,15 +83,15 @@ fun MenuGroups(
             DropdownMenuGroup(
                 shapes = MenuDefaults.groupShape(group, shown.size),
                 modifier = Modifier.width(width - MenuShadow * 2),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
             ) {
-                entries.forEachIndexed { index, entry ->
+                entries.forEach { entry ->
                     DropdownMenuItem(
                         onClick = entry.onClick,
                         enabled = entry.enabled,
-                        shape = MenuDefaults.itemShape(index, entries.size).shape,
-                        modifier = Modifier.fillMaxWidth(),
-                        text = { Text(entry.label) },
-                        leadingIcon = entry.icon?.let { icon -> { Icon(icon, contentDescription = null) } },
+                        modifier = if (compact) Modifier.fillMaxWidth().height(40.dp) else Modifier.fillMaxWidth(),
+                        text = { Text(entry.label, maxLines = if (compact) 1 else Int.MAX_VALUE, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+                        leadingIcon = entry.icon?.let { icon -> { Icon(icon, contentDescription = null, modifier = if (compact) Modifier.size(20.dp) else Modifier) } },
                         trailingIcon = entry.trailing?.let { icon -> { Icon(icon, contentDescription = null) } },
                         colors = MenuDefaults.itemColors(
                             textColor = entry.color,

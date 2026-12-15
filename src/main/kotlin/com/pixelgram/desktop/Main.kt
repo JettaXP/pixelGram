@@ -344,7 +344,7 @@ private fun ApplicationScope.PixelApp() {
             if (allowed && settings.notificationSound.value) com.pixelgram.desktop.core.Sounds.newMessage(settings.notificationVolume.value)
             if (allowed && settings.flashTaskbar.value) Notifications.flash()
             val card = (if (allowed && settings.notificationPopups.value) toastFor(telegram, message) else null)
-                ?.let { if (AppLock.locked || !settings.notifyShowText.value) it.copy(text = "") else it }
+                ?.let { if (AppLock.locked || !settings.notifyShowText.value) it.copy(text = "", thumb = null) else it }
                 ?.let { if (settings.notifyShowName.value) it else it.copy(title = "pixelGram", sender = null, appIcon = true) }
             when {
                 card == null -> Unit
@@ -476,6 +476,9 @@ private fun ApplicationScope.PixelApp() {
         }
         val focused = LocalWindowInfo.current.isWindowFocused
         LaunchedEffect(focused) { FocusedWindows.set("main", focused) }
+        LaunchedEffect(visible, windowState.isMinimized, FocusedWindows.any, focused) {
+            com.pixelgram.desktop.core.PowerSaving.background.value = !visible || windowState.isMinimized || (!focused && !FocusedWindows.any)
+        }
         LaunchedEffect(FocusedWindows.any) { accounts.list.forEach { it.windowFocused = FocusedWindows.any } }
         val chrome = rememberWindowChrome()
         LaunchedEffect(settings.emojiStyle.value) {

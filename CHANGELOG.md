@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.57.1 Pixel Triangle
+
+- Switch visible folders with Ctrl+1 through Ctrl+9. Hide the pinned message bar locally until a new message is pinned.
+- Translate messages while scrolling with Telegram or an AI provider. AI translation asks before using your quota.
+- Send a Star Reaction with one click, or hold the star to choose an amount, sender and ranking visibility.
+- Adjust channel post width, view collectible username purchase details and see custom emoji in album previews and reactions.
+- Use app colors for Telegram wallpaper patterns. Opening a side panel keeps the pattern at the same scale.
+- Photo and video previews appear in pixelGram notifications. Background windows pause decorative animations.
+
+- Open a forum topic profile to copy its link and browse its photos, files and other media. Choose a topic icon from Telegram, or search custom emoji with Premium.
+- See who joined through a community, left or was removed. Activity in a forum now appears in the correct topic.
+- Scroll frequent contacts sideways with a trackpad or mouse wheel. Search filters take up less space, and context menus highlight the whole row.
+- In narrow chats, find scheduled messages in the top menu. Scheduled groups show their local send time.
+- Reduced movement when sending messages and added an instant emoji preview while animations load.
+- Click a highlighted amount for a compact currency conversion. Chat settings now include theme colors for replies to Premium users.
+
 ## 0.57.0 Pixel Triangle
 
 - Click a video thumbnail to trim the clip or mute the sound. Choose **Video message** in the editor to move and resize the round crop and select up to 60 seconds.

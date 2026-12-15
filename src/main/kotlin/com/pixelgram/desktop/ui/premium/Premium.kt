@@ -571,11 +571,11 @@ fun PremiumOverlay() {
 }
 
 @Composable
-fun EmojiStatusBadge(userId: Long, telegram: Telegram, size: Dp) {
+fun EmojiStatusBadge(userId: Long, telegram: Telegram, size: Dp, profile: Boolean = false) {
     val status = telegram.users[userId]?.emojiStatus?.type as? TdApi.EmojiStatusTypeCustomEmoji ?: return
     Box(
         Modifier
             .size(size)
-            .clickable(interactionSource = null, indication = null) { EmojiStatusInfo.request = Triple(telegram, userId, status.customEmojiId) },
+            .clickable(enabled = profile, interactionSource = null, indication = null) { EmojiStatusInfo.request = Triple(telegram, userId, status.customEmojiId) },
     ) { com.pixelgram.desktop.ui.main.CustomEmojiView(status.customEmojiId, "⭐", Modifier.size(size)) }
 }

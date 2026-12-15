@@ -60,7 +60,7 @@ private val BubbleShape = RoundedCornerShape(8.dp)
 fun ChatThemeScope(chat: ChatState, telegram: Telegram, settings: AppSettings, content: @Composable () -> Unit) {
     val dark = isDarkTheme(settings)
     val accent = telegram.themeSettings(chat, dark)?.accentColor
-    if (accent == null) return content()
+    if (accent == null || settings.themeWallpapers.value) return content()
     val style = settings.colorStyle.value
     val scheme = remember(accent, dark, style) { schemeFromSeed(rgb(accent).toArgb(), dark, style) }
     MaterialExpressiveTheme(

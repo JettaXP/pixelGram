@@ -168,8 +168,8 @@ fun ForumSidebar(chat: ChatState, telegram: Telegram, modifier: Modifier = Modif
         }
     }
     if (creating) {
-        NewTopicDialog(onDismiss = { creating = false }) { name ->
-            telegram.createForumTopic(chat.id, name) { error ->
+        NewTopicDialog(telegram, onDismiss = { creating = false }) { name, icon ->
+            telegram.createForumTopic(chat.id, name, icon) { error ->
                 if (error != null) TopNotice.text = error else reload++
             }
             creating = false
@@ -182,9 +182,10 @@ private fun TopicRow(topic: TdApi.ForumTopic, selected: Boolean, telegram: Teleg
     val colors = MaterialTheme.colorScheme
     val background by animateColorAsState(if (selected) colors.secondaryContainer else Color.Transparent, animationSpec = com.pixelgram.desktop.ui.components.Motion.effects())
     val preview = topic.lastMessage?.let { last ->
+        val membership = telegram.membershipText(last)
         val text = contentText(last.content)
         val sender = last.senderId?.let { telegram.senderTitle(it).substringBefore(' ') }.orEmpty()
-        if (sender.isNotBlank() && !last.isOutgoing) "$sender: $text" else text
+        membership ?: if (sender.isNotBlank() && !last.isOutgoing) "$sender: $text" else text
     }.orEmpty()
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -224,7 +225,8 @@ private fun TopicRow(topic: TdApi.ForumTopic, selected: Boolean, telegram: Teleg
 }
 
 @Composable
-private fun NewTopicDialog(onDismiss: () -> Unit, onCreate: (String) -> Unit) {
+private fun NewTopicDialog(telegram: Telegram, onDismiss: () -> Unit, onCreate: (String, Long) -> Unit) {
+    var icon by remember(telegram, telegram.me?.isPremium) { mutableStateOf(0L) }
     var name by remember { mutableStateOf("") }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
@@ -232,22 +234,26 @@ private fun NewTopicDialog(onDismiss: () -> Unit, onCreate: (String) -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text("New topic") },
         text = {
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it.take(TopicNameLimit) },
-                label = { Text("Topic name") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().focusRequester(focus).onPreviewKeyEvent { event ->
-                    if (event.type == KeyEventType.KeyDown && event.key == Key.Enter && name.isNotBlank()) {
-                        onCreate(name)
-                        true
-                    } else {
-                        false
-                    }
-                },
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it.take(TopicNameLimit) },
+                    label = { Text("Topic name") },
+                    trailingIcon = if (icon == 0L) null else {{ CustomEmojiView(icon, "", Modifier.size(28.dp)) }},
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().focusRequester(focus).onPreviewKeyEvent { event ->
+                        if (event.type == KeyEventType.KeyDown && event.key == Key.Enter && name.isNotBlank()) {
+                            onCreate(name, icon)
+                            true
+                        } else {
+                            false
+                        }
+                    },
+                )
+                TopicIconPicker(telegram, icon) { icon = it }
+            }
         },
-        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { onCreate(name) }) { Text("Create") } },
+        confirmButton = { TextButton(enabled = name.isNotBlank(), onClick = { onCreate(name, icon) }) { Text("Create") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }

@@ -198,13 +198,13 @@ private fun PrivacyMain(telegram: Telegram, settings: AppSettings, sessionCount:
     val count = all.size + 1
     SegmentedGroup {
         PrivacyItems.forEachIndexed { index, item ->
-            ValueRow(index, count, null, item.title, rules[item.title]?.let(::summary), star = item.premium) { editing = item }
+            ValueRow(index, count, null, item.title, rules[item.title]?.let { summary(telegram, it) }, star = item.premium) { editing = item }
         }
         ValueRow(PrivacyItems.size, count, null, "Messages", newChats?.let { if (it.allowNewChatsFromUnknownUsers) "Everybody" else "Contacts and Premium" }) {
             editingMessages = true
         }
         PrivacyItemsAfterMessages.forEachIndexed { index, item ->
-            ValueRow(PrivacyItems.size + 1 + index, count, null, item.title, rules[item.title]?.let(::summary)) { editing = item }
+            ValueRow(PrivacyItems.size + 1 + index, count, null, item.title, rules[item.title]?.let { summary(telegram, it) }) { editing = item }
         }
     }
     editing?.let { item ->
@@ -264,7 +264,13 @@ private fun parse(rules: TdApi.UserPrivacySettingRules?): ParsedRules {
     )
 }
 
-private fun summary(rules: TdApi.UserPrivacySettingRules): String {
+private fun Telegram.exceptionCount(users: List<Long>, groups: List<Long>): Int? {
+    var total = users.size
+    for (id in groups) total += chats[id]?.let(::membersCount) ?: return null
+    return total
+}
+
+private fun summary(telegram: Telegram, rules: TdApi.UserPrivacySettingRules): String {
     val parsed = parse(rules)
     val premium = parsed.kept.any { it is TdApi.UserPrivacySettingRuleAllowPremiumUsers }
     val base = when {
@@ -272,8 +278,8 @@ private fun summary(rules: TdApi.UserPrivacySettingRules): String {
         parsed.audience == Audience.Contacts && premium -> "Contacts and Premium"
         else -> parsed.audience.label
     }
-    val minus = parsed.restrictUsers.size + parsed.restrictChats.size
-    val plus = parsed.allowUsers.size + parsed.allowChats.size
+    val minus = telegram.exceptionCount(parsed.restrictUsers, parsed.restrictChats) ?: 0
+    val plus = telegram.exceptionCount(parsed.allowUsers, parsed.allowChats) ?: 0
     val parts = listOfNotNull(
         if (minus > 0 && parsed.audience != Audience.Nobody) "-$minus" else null,
         if (plus > 0 && parsed.audience != Audience.Everybody) "+$plus" else null,
@@ -344,8 +350,9 @@ private fun RulesDialog(
                     }
                 }
                 val count = { users: List<Long>, chats: List<Long> ->
-                    val total = users.size + chats.size
+                    val total = telegram.exceptionCount(users, chats)
                     when (total) {
+                        null -> "…"
                         0 -> com.pixelgram.desktop.core.tr("Add")
                         1 -> com.pixelgram.desktop.core.tr("1 user")
                         else -> "$total ${com.pixelgram.desktop.core.tr("users")}"

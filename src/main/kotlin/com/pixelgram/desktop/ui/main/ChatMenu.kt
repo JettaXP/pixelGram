@@ -286,11 +286,9 @@ fun ChatActions(
                                     if (chat.unreadMentions > 0) add(MenuEntry(Icons.Outlined.AlternateEmail, "Read all mentions", onClick = act { telegram.readAllMentions(chat) }))
                                     if (chat.unreadReactions > 0) add(MenuEntry(Icons.Outlined.FavoriteBorder, "Read all reactions", onClick = act { telegram.readAllReactions(chat) }))
                                     onToBeginning?.let { add(MenuEntry(Icons.Outlined.KeyboardDoubleArrowUp, "Go to beginning", onClick = act(it))) }
-                                    add(export)
                                     if (!saved && !telegram.isOfficial(chat) && chat.privateUserId == 0L) add(MenuEntry(Icons.Outlined.Flag, "Report", onClick = act { reportingChat = true }))
-                                    add(clearEntry)
-                                    add(deleteEntry)
                                 },
+                                listOf(export, clearEntry, deleteEntry),
                             )
                             else -> listOf(
                                 buildList { if (telegram.canSetAutoDelete(chat)) add(MenuEntry(Icons.Outlined.Timer, "Auto-Delete", onClick = act { autoDeleting = true })) },
@@ -341,7 +339,7 @@ fun ChatActions(
                             )
                         }
                         val hidden = overflow.map { entry -> MenuEntry(entry.icon, entry.label, entry.color, entry.trailing, entry.enabled, act(entry.onClick)) }
-                        MenuGroups(if (hidden.isEmpty()) groups else listOf(hidden) + groups)
+                        MenuGroups(if (hidden.isEmpty()) groups else listOf(hidden) + groups, compact = inChat)
                     }
                 }
             }
@@ -580,6 +578,11 @@ fun ChatInfoContent(
     var bioEntities by remember(chat.id) { mutableStateOf(emptyList<TdApi.TextEntity>()) }
     var mentioned by remember(chat.id) { mutableStateOf<ChatState?>(null) }
     var personalChannel by remember(chat.id) { mutableStateOf(0L) }
+    var selectedUsername by remember(chat.id) { mutableStateOf<String?>(null) }
+    selectedUsername?.let { selected ->
+        val names = if (chat.privateUserId == 0L) telegram.usernames(chat) else telegram.users[chat.privateUserId]?.usernames?.activeUsernames?.toList().orEmpty()
+        CollectibleUsername(telegram, selected, names.toList(), { selectedUsername = it }) { selectedUsername = null }
+    }
     var about by remember(chat.id) { mutableStateOf("") }
     LaunchedEffect(chat.id) {
         if (chat.privateUserId == 0L) telegram.chatDescription(chat) { about = it }
@@ -768,6 +771,7 @@ fun ChatInfoContent(
                                     Icons.Outlined.Link,
                                     if (also.isEmpty()) "Link" else "Link · also " + also.joinToString(", ") { "@$it" },
                                     "t.me/$main",
+                                    onClick = { selectedUsername = main },
                                 ),
                             )
                         }
@@ -791,6 +795,7 @@ fun ChatInfoContent(
                                 Icons.Outlined.AlternateEmail,
                                 if (extra.isEmpty()) "Username" else "Username · also " + extra.joinToString(", ") { "@$it" },
                                 "@$username",
+                                onClick = { selectedUsername = username },
                                 trailing = { UsernameQrButton(username, telegram.chatTitle(chat), user.profilePhoto, telegram) },
                             )
                         )
@@ -812,8 +817,6 @@ fun ChatInfoContent(
                     add(InfoRow(Icons.Outlined.Numbers, "ID", (if (chat.privateUserId != 0L) chat.privateUserId else chat.id).toString()))
                 }
                 if (chat.privateUserId != 0L) ProfileMusic(telegram, settings, chat.privateUserId, own = false, modifier = Modifier.padding(top = 8.dp))
-                Box(Modifier.fillMaxWidth().padding(top = 8.dp)) { InfoGroup(rows, MaterialTheme.colorScheme.surfaceContainerHighest) }
-                ChatMemberRows(chat, telegram, settings, onOpenChat, Modifier.fillMaxWidth().padding(top = 8.dp))
                 if (personalChannel != 0L) {
                     PersonalChannelCard(
                         personalChannel,
@@ -827,6 +830,8 @@ fun ChatInfoContent(
                         container = MaterialTheme.colorScheme.surfaceContainerHighest,
                     )
                 }
+                Box(Modifier.fillMaxWidth().padding(top = 8.dp)) { InfoGroup(rows, MaterialTheme.colorScheme.surfaceContainerHighest) }
+                ChatMemberRows(chat, telegram, settings, onOpenChat, Modifier.fillMaxWidth().padding(top = 8.dp))
                 if (!telegram.isSavedMessages(chat.id)) {
                     SharedMediaSection(
                         chat,

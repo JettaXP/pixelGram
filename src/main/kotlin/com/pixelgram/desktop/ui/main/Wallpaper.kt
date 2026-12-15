@@ -1,5 +1,9 @@
 package com.pixelgram.desktop.ui.main
 
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clipToBounds
+
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -163,7 +167,7 @@ fun ChatWallpaper(chat: ChatState, telegram: Telegram, settings: AppSettings, da
     val dim = (settings.wallpaperDim.value / 100f).coerceIn(0f, 0.9f)
     Box(modifier.fillMaxSize().graphicsLayer()) {
         when {
-            own != null -> TelegramBackground(own, telegram, dark, chatBackground.darkThemeDimming)
+            own != null -> TelegramBackground(own, telegram, dark, chatBackground.darkThemeDimming, settings.themeWallpapers.value)
             settings.wallpaper.value.isNotBlank() -> {
                 val path = settings.wallpaper.value
                 val source by produceState<ImageBitmap?>(null, path) {
@@ -191,16 +195,28 @@ fun ChatWallpaper(chat: ChatState, telegram: Telegram, settings: AppSettings, da
 }
 
 @Composable
-private fun TelegramBackground(background: TdApi.Background, telegram: Telegram, dark: Boolean, darkDimming: Int) {
-    when (val type = background.type) {
+private fun TelegramBackground(background: TdApi.Background, telegram: Telegram, dark: Boolean, darkDimming: Int, themed: Boolean) {
+    val colors = androidx.compose.material3.MaterialTheme.colorScheme
+    val type = androidx.compose.runtime.remember(background.type, themed, colors) {
+        val original = background.type
+        val tint = TdApi.BackgroundFillFreeformGradient(intArrayOf(colors.primaryContainer.toArgb(), colors.surfaceContainer.toArgb(), colors.tertiaryContainer.toArgb(), colors.secondaryContainer.toArgb()))
+        when {
+            !themed -> original
+            original is TdApi.BackgroundTypeFill -> TdApi.BackgroundTypeFill(tint)
+            original is TdApi.BackgroundTypePattern -> TdApi.BackgroundTypePattern(tint, original.intensity, original.isInverted, original.isMoving)
+            else -> original
+        }
+    }
+    when (type) {
         is TdApi.BackgroundTypeFill, is TdApi.BackgroundTypePattern -> {
             val file = (type as? TdApi.BackgroundTypePattern)?.let { background.document?.document }
             LaunchedEffect(file?.id) { telegram.download(file) }
             val pattern = telegram.localPath(file)
             val fill = (type as? TdApi.BackgroundTypeFill)?.fill ?: (type as TdApi.BackgroundTypePattern).fill
             Box(Modifier.fillMaxSize().background(fillBrush(fill)))
-            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-                val width = constraints.maxWidth
+            val windowWidth = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
+                val width = windowWidth.coerceAtLeast(constraints.maxWidth)
                 val height = constraints.maxHeight
                 val rendered by produceState<ImageBitmap?>(null, background.id, type, pattern, width, height) {
                     if (width <= 0 || height <= 0) return@produceState
@@ -210,7 +226,7 @@ private fun TelegramBackground(background: TdApi.Background, telegram: Telegram,
                             .onFailure { AppLog.write("Background render failed", it) }.getOrNull()
                     }
                 }
-                rendered?.let { Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+                rendered?.let { Image(it, contentDescription = null, alignment = Alignment.TopStart, contentScale = ContentScale.None, modifier = Modifier.fillMaxSize()) }
             }
         }
         is TdApi.BackgroundTypeWallpaper -> {
