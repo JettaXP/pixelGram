@@ -31,6 +31,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -3666,13 +3667,19 @@ class Telegram(
                     done(com.pixelgram.desktop.core.tr("Reaction unavailable"))
                     return@withLock
                 }
-                val pending = starRequest(TdApi.AddPendingPaidMessageReaction(chatId, messageId, count, type))
-                if (pending is TdApi.Error) done(friendlyError(pending.message))
-                else {
-                    val result = starRequest(TdApi.CommitPendingPaidMessageReactions(chatId, messageId))
-                    if (result is TdApi.Error) starRequest(TdApi.RemovePendingPaidMessageReactions(chatId, messageId))
-                    done((result as? TdApi.Error)?.message?.let(::friendlyError))
+                var committed = false
+                val result = try {
+                    val pending = starRequest(TdApi.AddPendingPaidMessageReaction(chatId, messageId, count, type))
+                    if (pending is TdApi.Error) pending
+                    else starRequest(TdApi.CommitPendingPaidMessageReactions(chatId, messageId)).also {
+                        committed = it !is TdApi.Error
+                    }
+                } finally {
+                    if (!committed) withContext(NonCancellable) {
+                        starRequest(TdApi.RemovePendingPaidMessageReactions(chatId, messageId))
+                    }
                 }
+                done((result as? TdApi.Error)?.message?.let(::friendlyError))
             }
         }
     }
