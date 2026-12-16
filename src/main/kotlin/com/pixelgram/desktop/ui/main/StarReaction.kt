@@ -6,8 +6,10 @@ import com.pixelgram.desktop.ui.icons.Icons
 import com.pixelgram.desktop.ui.icons.filled.KeyboardArrowDown
 import com.pixelgram.desktop.core.tr
 import it.tdlight.jni.TdApi
+import com.pixelgram.desktop.telegram.reactionKey
 import androidx.compose.ui.graphics.toComposeImageBitmap
-import androidx.compose.animation.animateBounds
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -85,9 +87,28 @@ internal fun StarDialog(telegram: Telegram, chatId: Long, messageId: Long, close
     var expanded by remember { mutableStateOf(false) }
     var amount by remember { mutableIntStateOf(1) }
     var show by remember { mutableStateOf(true) }
+    var allowed by remember { mutableStateOf(false) }
+    var limit by remember { mutableIntStateOf(10000) }
+    var senderLoaded by remember { mutableStateOf(false) }
+    var limitLoaded by remember { mutableStateOf(false) }
     LaunchedEffect(chatId, messageId) {
+        telegram.send(TdApi.GetMessageAvailableReactions(chatId, messageId, 5)) { result ->
+            val available = result as? TdApi.AvailableReactions
+            allowed = available?.unavailabilityReason == null && available != null &&
+                (available.topReactions + available.recentReactions + available.popularReactions).any { it.type.reactionKey() == PaidStar }
+        }
+        telegram.send(TdApi.GetOption("paid_reaction_star_count_max")) {
+            limit = (it as? TdApi.OptionValueInteger)?.value?.coerceIn(1L, 10000L)?.toInt() ?: 10000
+            amount = amount.coerceAtMost(limit)
+            limitLoaded = true
+        }
         telegram.send(TdApi.GetMessage(chatId, messageId)) {
             reactors = (it as? TdApi.Message)?.interactionInfo?.reactions?.paidReactors?.toList().orEmpty()
+            reactors.firstOrNull { it.isMe }?.let { own ->
+                show = !own.isAnonymous
+                sender = own.senderId ?: self
+            }
+            senderLoaded = true
         }
         telegram.send(TdApi.GetChatAvailablePaidMessageReactionSenders(chatId)) {
             channels = (it as? TdApi.MessageSenders)?.senders?.filterIsInstance<TdApi.MessageSenderChat>().orEmpty()
@@ -134,12 +155,17 @@ internal fun StarDialog(telegram: Telegram, chatId: Long, messageId: Long, close
                 StarMark(Modifier.size(28.dp))
                 Text(amount.toString(), style = MaterialTheme.typography.headlineMedium)
             }
-            Slider(value = amount.toFloat(), onValueChange = { amount = it.roundToInt() }, valueRange = 1f..10000f)
-            LookaheadScope {
-                Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    starLeaders(reactors, sender, amount.toLong(), show).forEachIndexed { index, leader ->
-                        key(if (leader.mine) "mine" else leader.sender ?: index) {
-                            Column(Modifier.weight(1f).animateBounds(this@LookaheadScope), horizontalAlignment = Alignment.CenterHorizontally) {
+            Slider(value = amount.toFloat(), onValueChange = { amount = it.roundToInt().coerceIn(1, limit) }, valueRange = 1f..maxOf(2, limit).toFloat(), enabled = allowed && senderLoaded && limitLoaded && limit > 1)
+            BoxWithConstraints(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+                val leaders = starLeaders(reactors, sender, amount.toLong(), show)
+                val leaderWidth = maxWidth / maxOf(1, leaders.size)
+                LazyRow(userScrollEnabled = false) {
+                    itemsIndexed(leaders, key = { index, leader -> if (leader.mine) "mine" else when (val id = leader.sender) {
+                        is TdApi.MessageSenderUser -> "user:${id.userId}"
+                        is TdApi.MessageSenderChat -> "chat:${id.chatId}"
+                        else -> "anonymous:$index"
+                    } }) { _, leader ->
+                            Column(Modifier.width(leaderWidth).animateItem(), horizontalAlignment = Alignment.CenterHorizontally) {
                                 face(leader.sender, leader.anonymous, true)
                                 Text(if (leader.anonymous) anonymous else label(leader.sender), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -147,7 +173,6 @@ internal fun StarDialog(telegram: Telegram, chatId: Long, messageId: Long, close
                                     Text(leader.stars.toString(), style = MaterialTheme.typography.labelMedium)
                                 }
                             }
-                        }
                     }
                 }
             }
@@ -157,7 +182,7 @@ internal fun StarDialog(telegram: Telegram, chatId: Long, messageId: Long, close
             }
         }
     }, confirmButton = {
-        Button(modifier = Modifier.fillMaxWidth(), onClick = {
+        Button(modifier = Modifier.fillMaxWidth(), enabled = allowed && senderLoaded && limitLoaded, onClick = {
             val channel = sender as? TdApi.MessageSenderChat
             val type = when {
                 !show -> TdApi.PaidReactionTypeAnonymous()

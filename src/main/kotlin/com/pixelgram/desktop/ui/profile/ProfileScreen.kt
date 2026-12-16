@@ -157,7 +157,7 @@ fun ProfileContent(
         val activeUsernames = me.usernames?.activeUsernames?.toList().orEmpty()
         var selectedUsername by remember(me.id) { mutableStateOf<String?>(null) }
         selectedUsername?.let { name ->
-            com.pixelgram.desktop.ui.main.CollectibleUsername(telegram, name, activeUsernames, { selectedUsername = it }) { selectedUsername = null }
+            com.pixelgram.desktop.ui.main.CollectibleUsername(telegram, name, activeUsernames, { selectedUsername = it }, { selectedUsername = null }, owner = TdApi.MessageSenderUser(me.id))
         }
         val rows = buildList {
             add(InfoRow(Icons.Outlined.Person, "Name", name, onEdit = { editing = ProfileField.Name }))

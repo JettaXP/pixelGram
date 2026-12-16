@@ -581,7 +581,8 @@ fun ChatInfoContent(
     var selectedUsername by remember(chat.id) { mutableStateOf<String?>(null) }
     selectedUsername?.let { selected ->
         val names = if (chat.privateUserId == 0L) telegram.usernames(chat) else telegram.users[chat.privateUserId]?.usernames?.activeUsernames?.toList().orEmpty()
-        CollectibleUsername(telegram, selected, names.toList(), { selectedUsername = it }) { selectedUsername = null }
+        val owner = if (chat.privateUserId != 0L) TdApi.MessageSenderUser(chat.privateUserId) else TdApi.MessageSenderChat(chat.id)
+        CollectibleUsername(telegram, selected, names.toList(), { selectedUsername = it }, { selectedUsername = null }, owner = owner)
     }
     var about by remember(chat.id) { mutableStateOf("") }
     LaunchedEffect(chat.id) {

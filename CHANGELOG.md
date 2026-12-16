@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.57.2 Pixel Triangle
+
+- Open any username in a colored card with a patterned background and Copy link. Collectible usernames also show their purchase date and price.
+- Translate visible messages while the app is active. Changing the AI provider or model refreshes translations.
+- Check Star Reaction availability and the server limit before sending. Restore the chosen sender and ranking privacy, and keep rapid reactions from overlapping.
+- Show remote emoji effects only while the message is visible, with activity in the correct forum topic.
+
 ## 0.57.1 Pixel Triangle
 
 - Switch visible folders with Ctrl+1 through Ctrl+9. Hide the pinned message bar locally until a new message is pinned.

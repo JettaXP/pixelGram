@@ -25,16 +25,19 @@ internal class ChatTranslation {
     }
 
     @Composable
-    fun display(message: UiMessage, telegram: Telegram, language: String): UiMessage {
+    fun display(message: UiMessage, telegram: Telegram, language: String, visible: Boolean): UiMessage {
         val engine = mode
         if (engine == TranslationMode.Original || message.service || message.id <= 0L || message.text.none { it.isLetter() }) return message
-        val key = listOf(engine, language, message.id, message.text)
-        val translated by key(key) { produceState(cache[key], key) {
+        val provider = if (engine == TranslationMode.AI) listOf(AiTranslator.endpoint, AiTranslator.model, AiTranslator.token) else emptyList()
+        val key = listOf(engine, language, message.chatId, message.id, message.text, provider)
+        val active = visible && !com.pixelgram.desktop.core.PowerSaving.background.value
+        val translated by key(key) { produceState(cache[key], key, active) {
             if (value != null) return@produceState
+            if (!active) return@produceState
             delay(220)
             permits.withPermit {
                 val result = withTimeoutOrNull(20000) {
-                    if (engine == TranslationMode.AI) AiTranslator.translate(message.text, language)
+                    if (engine == TranslationMode.AI) AiTranslator.translate(message.text, language, provider[0], provider[1], provider[2])
                     else suspendCancellableCoroutine<String?> { continuation ->
                         telegram.translateMessage(message, language) { text, _ -> if (continuation.isActive) continuation.resume(text) }
                     }
@@ -56,14 +59,14 @@ internal object AiTranslator {
     var model by mutableStateOf("gpt-4o-mini")
     var token by mutableStateOf("")
 
-    suspend fun translate(text: String, language: String): String? = withContext(Dispatchers.IO) {
+    suspend fun translate(text: String, language: String, apiEndpoint: String, apiModel: String, apiToken: String): String? = withContext(Dispatchers.IO) {
         val target = java.util.Locale.forLanguageTag(language).getDisplayLanguage(java.util.Locale.ENGLISH)
-        val body = MiniJson.write(mapOf("model" to model, "messages" to listOf(
+        val body = MiniJson.write(mapOf("model" to apiModel, "messages" to listOf(
             mapOf("role" to "system", "content" to "Translate into $target. Preserve formatting and return only the translation."),
             mapOf("role" to "user", "content" to text),
         )))
         runCatching {
-            val connection = java.net.URI(endpoint.trimEnd('/') + "/chat/completions").toURL().openConnection() as javax.net.ssl.HttpsURLConnection
+            val connection = java.net.URI("${apiEndpoint.trimEnd('/')}/chat/completions").toURL().openConnection() as javax.net.ssl.HttpsURLConnection
             try {
                 connection.instanceFollowRedirects = false
                 connection.connectTimeout = 5000
@@ -71,7 +74,7 @@ internal object AiTranslator {
                 connection.requestMethod = "POST"
                 connection.doOutput = true
                 connection.setRequestProperty("Content-Type", "application/json")
-                connection.setRequestProperty("Authorization", "Bearer $token")
+                connection.setRequestProperty("Authorization", "Bearer $apiToken")
                 connection.outputStream.use { it.write(body.toByteArray()) }
                 val response = MiniJson.parse(connection.inputStream.bufferedReader().use { it.readText() }) as Map<*, *>
                 val choice = (response["choices"] as List<*>).first() as Map<*, *>

@@ -1,6 +1,7 @@
 package com.pixelgram.desktop.telegram
 
 import kotlin.coroutines.resume
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.suspendCancellableCoroutine
 import com.pixelgram.desktop.core.AvatarKind
 import androidx.compose.runtime.getValue
@@ -3649,18 +3650,39 @@ class Telegram(
         }
     }
 
+    private val starSending = kotlinx.coroutines.sync.Mutex()
+
+    private suspend fun starRequest(request: TdApi.Function<*>): TdApi.Object = suspendCancellableCoroutine { continuation ->
+        send(request) { if (continuation.isActive) continuation.resume(it) }
+    }
+
     fun sendStars(chatId: Long, messageId: Long, count: Long, type: TdApi.PaidReactionType?, done: (String?) -> Unit) {
         if (count !in 1L..10000L || chats[chatId]?.isChannel != true) return
-        send(TdApi.AddPendingPaidMessageReaction(chatId, messageId, count, type)) { pending ->
-            if (pending is TdApi.Error) done(friendlyError(pending.message))
-            else send(TdApi.CommitPendingPaidMessageReactions(chatId, messageId)) { result ->
-                done((result as? TdApi.Error)?.message?.let(::friendlyError))
+        scope.launch(Dispatchers.Main) {
+            starSending.withLock {
+                val available = starRequest(TdApi.GetMessageAvailableReactions(chatId, messageId, 5)) as? TdApi.AvailableReactions
+                if (available == null || available.unavailabilityReason != null ||
+                    (available.topReactions + available.recentReactions + available.popularReactions).none { it.type is TdApi.ReactionTypePaid }) {
+                    done(com.pixelgram.desktop.core.tr("Reaction unavailable"))
+                    return@withLock
+                }
+                val pending = starRequest(TdApi.AddPendingPaidMessageReaction(chatId, messageId, count, type))
+                if (pending is TdApi.Error) done(friendlyError(pending.message))
+                else {
+                    val result = starRequest(TdApi.CommitPendingPaidMessageReactions(chatId, messageId))
+                    if (result is TdApi.Error) starRequest(TdApi.RemovePendingPaidMessageReactions(chatId, messageId))
+                    done((result as? TdApi.Error)?.message?.let(::friendlyError))
+                }
             }
         }
     }
 
+    private val reacting = mutableSetOf<Pair<Long, Long>>()
+
     fun toggleReaction(message: UiMessage, emoji: String) {
-        if (emoji.startsWith("paid:")) return
+        if (emoji.isBlank() || emoji.startsWith("paid:")) return
+        val key = message.chatId to message.id
+        if (!reacting.add(key)) return
         val clean = emoji.replace("\uFE0F", "")
         val custom = clean.takeIf { it.startsWith("ce:") }?.drop(3)?.toLongOrNull()
         val type = if (custom != null) TdApi.ReactionTypeCustomEmoji(custom) else TdApi.ReactionTypeEmoji(clean)
@@ -3695,9 +3717,12 @@ class Telegram(
             if (chosen) TdApi.RemoveMessageReaction(message.chatId, message.id, type)
             else TdApi.AddMessageReaction(message.chatId, message.id, type, big, true)
         ) { result ->
-            if (result is TdApi.Error) {
-                AppLog.write("Reaction $clean failed ${result.code}: ${result.message}")
-                scope.launch(Dispatchers.Main) { replace(before) }
+            scope.launch(Dispatchers.Main) {
+                if (result is TdApi.Error) {
+                    AppLog.write("Reaction $clean failed ${result.code}: ${result.message}")
+                    replace(before)
+                }
+                reacting.remove(key)
             }
         }
     }

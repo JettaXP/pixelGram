@@ -101,6 +101,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -351,8 +353,13 @@ private fun AnimatedEmojiView(message: UiMessage, content: TdApi.MessageAnimated
     var effectRuns by remember(key) { mutableStateOf(0) }
     var watching by remember(key) { mutableStateOf(false) }
     val focused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
-    LaunchedEffect(telegram, message.chatId, message.id, animate, focused) {
-        if (!animate || !focused) return@LaunchedEffect
+    var visible by remember(key) { mutableStateOf(false) }
+    val topic = telegram.selectedTopic(message.chatId)
+    LaunchedEffect(telegram, message.chatId, message.id, animate, focused, visible) {
+        if (!animate || !focused || !visible) {
+            effect = null
+            return@LaunchedEffect
+        }
         telegram.emojiClicks.collect { event ->
             if (event.chatId != message.chatId || event.messageId != message.id) return@collect
             if (!playing) { playing = true; runs++ }
@@ -361,7 +368,7 @@ private fun AnimatedEmojiView(message: UiMessage, content: TdApi.MessageAnimated
             effectRuns++
         }
     }
-    Box {
+    Box(Modifier.onGloballyPositioned { visible = !it.boundsInWindow().isEmpty }) {
         StickerView(
             sticker,
             telegram,
@@ -401,7 +408,7 @@ private fun AnimatedEmojiView(message: UiMessage, content: TdApi.MessageAnimated
                     Modifier.graphicsLayer { if (!message.isOutgoing) scaleX = -1f },
                     runs = effectRuns,
                     onStart = {
-                        if (watching && focused) telegram.sendAction(message.chatId, TdApi.ChatActionWatchingAnimations(content.emoji))
+                        if (watching && focused && visible) telegram.sendAction(message.chatId, TdApi.ChatActionWatchingAnimations(content.emoji), topic)
                     },
                     onEnd = { effect = null },
                 )

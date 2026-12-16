@@ -1087,6 +1087,9 @@ private fun ChatViewContent(
             ) {
                 if (shown.isEmpty()) item(key = TypingKey) { TypingBubble(chat, telegram) }
                 itemsIndexed(shown, key = { _, message -> message.key }, contentType = { _, message -> messageContentType(message) }) { index, message ->
+                    val visible by remember(listState, message.key) { derivedStateOf {
+                        listState.layoutInfo.visibleItemsInfo.any { it.key == message.key }
+                    } }
                     val newDay = index == shown.lastIndex || !sameDay(message.date, shown[index + 1].date)
                     val firstInRun = groupStarts.getOrElse(index) { true }
                     val typingJoins = index == 0 && (chat.isGroup || wide) && typingSameSender(chat, telegram, message, settings)
@@ -1261,7 +1264,7 @@ private fun ChatViewContent(
                                 MessageBubble(
                                     telegram = telegram,
                                     quote = quote,
-                                    message = translations.display(bubbleMessage, telegram, com.pixelgram.desktop.core.I18n.code.ifBlank { "en" }),
+                                    message = translations.display(bubbleMessage, telegram, com.pixelgram.desktop.core.I18n.code.ifBlank { "en" }, visible),
                                     footer = replyFooter,
                                     modifier = Modifier.weight(1f),
                                     senderName = when {
