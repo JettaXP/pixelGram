@@ -347,8 +347,7 @@ private fun AnimatedEmojiView(message: UiMessage, content: TdApi.MessageAnimated
     }
     val animate = PowerSaving.stickersInChat
     val key = message.chatId to message.key
-    var runs by remember(key) { mutableStateOf(if (animate && AnimatedEmojiPlays.first(key)) 1 else 0) }
-    var playing by remember(key) { mutableStateOf(runs > 0) }
+    val runs = remember(key) { if (animate && AnimatedEmojiPlays.first(key)) 1 else 0 }
     var effect by remember(key) { mutableStateOf<TdApi.Sticker?>(null) }
     var effectRuns by remember(key) { mutableStateOf(0) }
     var watching by remember(key) { mutableStateOf(false) }
@@ -362,7 +361,6 @@ private fun AnimatedEmojiView(message: UiMessage, content: TdApi.MessageAnimated
         }
         telegram.emojiClicks.collect { event ->
             if (event.chatId != message.chatId || event.messageId != message.id) return@collect
-            if (!playing) { playing = true; runs++ }
             watching = true
             effect = event.sticker
             effectRuns++
@@ -375,10 +373,6 @@ private fun AnimatedEmojiView(message: UiMessage, content: TdApi.MessageAnimated
             size,
             Modifier.clickable(interactionSource = null, indication = null) {
                 if (!animate) return@clickable
-                if (!playing) {
-                    playing = true
-                    runs++
-                }
                 if (effect == null) {
                     telegram.clickAnimatedEmoji(message.chatId, message.id) { result ->
                         if (result != null && effect == null) {
@@ -391,7 +385,6 @@ private fun AnimatedEmojiView(message: UiMessage, content: TdApi.MessageAnimated
             },
             animate = animate,
             runs = runs,
-            onEnd = { playing = false },
             fallbackEmoji = content.emoji,
         )
         effect?.let { shown ->

@@ -126,36 +126,25 @@ internal fun RatePopup(price: ChatAmount, layout: TextLayoutResult?, press: andr
     val anchor = (press?.let { p -> lines.firstOrNull { it.contains(p) }?.copy(left = p.x, right = p.x) } ?: lines.firstOrNull())?.roundToIntRect() ?: return
     val gap = with(LocalDensity.current) { 8.dp.roundToPx() }
     key(rates, price) {
-        var closing by remember { mutableStateOf(false) }
-        Popup(popupPositionProvider = remember(anchor, gap) { RatePosition(anchor, gap) }, onDismissRequest = { closing = true }, properties = PopupProperties(focusable = false)) {
+        Popup(popupPositionProvider = remember(anchor, gap) { RatePosition(anchor, gap) }, onDismissRequest = close, properties = PopupProperties(focusable = false)) {
             DisableSelection {
-                RateCard(price, rates, closing, { closing = true }, close)
+                RateCard(price, rates, close)
             }
         }
     }
 }
 
 @Composable
-private fun RateCard(price: ChatAmount, rates: RateContext, closing: Boolean, dismiss: () -> Unit, close: () -> Unit) {
+private fun RateCard(price: ChatAmount, rates: RateContext, dismiss: () -> Unit) {
     val target = price.target(rates.home)
-    val entrance = remember { Animatable(0f) }
     var result by remember { mutableStateOf<BigDecimal?>(null) }
     var failed by remember { mutableStateOf(false) }
-    val onClosed by rememberUpdatedState(close)
-    LaunchedEffect(closing) {
-        entrance.animateTo(if (closing) 0f else 1f, tween(if (closing) 140 else 220))
-        if (closing) onClosed()
-    }
     LaunchedEffect(rates, price, target) {
         withFrameNanos { }
         result = rates.convert(price, target)
         failed = result == null
     }
-    Surface(onClick = dismiss, enabled = !closing, modifier = Modifier.graphicsLayer {
-        alpha = entrance.value
-        scaleX = 0.84f + 0.16f * entrance.value
-        scaleY = scaleX
-    }, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    Surface(onClick = dismiss, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHighest,
         contentColor = MaterialTheme.colorScheme.onSurface, shadowElevation = 4.dp) {
         Column(Modifier.widthIn(min = 104.dp, max = 260.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
             Text("${price.amount.toPlainString()} ${price.code}", style = MaterialTheme.typography.labelMedium, translate = false)

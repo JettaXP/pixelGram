@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.57.3 Pixel Triangle
+
+- Keep clicked animated emoji at its current playback instead of restarting the base animation.
+- Apply chat theme colors to standalone premium emoji and open Currency Lens in place without a side animation.
+
 ## 0.57.2 Pixel Triangle
 
 - Open any username in a colored card with a patterned background and Copy link. Collectible usernames also show their purchase date and price.

@@ -29,7 +29,7 @@ import it.tdlight.jni.TdApi
 private const val FallbackScale = 0.8f
 
 @Composable
-fun CustomEmojiView(id: Long, fallback: String, modifier: Modifier = Modifier.fillMaxSize(), openPack: Boolean = false) = key(id) {
+fun CustomEmojiView(id: Long, fallback: String, modifier: Modifier = Modifier.fillMaxSize(), openPack: Boolean = false, forceTint: Boolean = false) = key(id) {
     val telegram = Links.active?.invoke()
     val sticker = telegram?.customEmoji(id)
     val packId = sticker?.setId?.takeIf { openPack && it != 0L }
@@ -56,7 +56,7 @@ fun CustomEmojiView(id: Long, fallback: String, modifier: Modifier = Modifier.fi
         }
         val side = minOf(maxWidth, maxHeight)
         val tint = LocalContentColor.current
-        val repaint = (sticker.fullType as? TdApi.StickerFullTypeCustomEmoji)?.needsRepainting == true
+        val repaint = forceTint || (sticker.fullType as? TdApi.StickerFullTypeCustomEmoji)?.needsRepainting == true
         Box(
             if (repaint) {
                 Modifier
