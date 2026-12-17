@@ -2,6 +2,7 @@ package com.pixelgram.desktop.ui.components
 
 import com.pixelgram.desktop.ui.noBackSwipe
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -222,6 +223,15 @@ fun CodeBlock(code: String, language: String, style: TextStyle, modifier: Modifi
     var copied by remember(code) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val stripe = scheme.primary
+    val copy = {
+        Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(code), null)
+        copied = true
+        scope.launch {
+            delay(CopiedMs)
+            copied = false
+        }
+        Unit
+    }
     Row(
         modifier
             .fillMaxWidth()
@@ -242,14 +252,7 @@ fun CodeBlock(code: String, language: String, style: TextStyle, modifier: Modifi
                     modifier = Modifier.weight(1f),
                 )
                 IconButton(
-                    onClick = {
-                        Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(code), null)
-                        copied = true
-                        scope.launch {
-                            delay(CopiedMs)
-                            copied = false
-                        }
-                    },
+                    onClick = copy,
                     modifier = Modifier.size(CopyButton),
                 ) {
                     Icon(if (copied) Icons.Outlined.Check else Icons.Outlined.ContentCopy, contentDescription = "Copy code", tint = scheme.primary, modifier = Modifier.size(16.dp))
@@ -260,7 +263,7 @@ fun CodeBlock(code: String, language: String, style: TextStyle, modifier: Modifi
                     highlighted,
                     style = style.copy(fontFamily = FontFamily.Monospace, fontSize = style.fontSize * CodeScale),
                     softWrap = false,
-                    modifier = Modifier.noBackSwipe().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier.noBackSwipe().horizontalScroll(rememberScrollState()).clickable(onClick = copy).padding(horizontal = 10.dp, vertical = 8.dp),
                 )
             }
         }

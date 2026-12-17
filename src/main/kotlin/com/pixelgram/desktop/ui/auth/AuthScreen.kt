@@ -59,7 +59,7 @@ import com.pixelgram.desktop.telegram.Telegram
 import com.pixelgram.desktop.ui.themedAppIcon
 
 @Composable
-fun AuthScreen(telegram: Telegram, onCancel: (() -> Unit)? = null) {
+fun AuthScreen(telegram: Telegram, onCancel: (() -> Unit)? = null, authState: AuthState = telegram.authState) {
     Surface(
         modifier = Modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -79,7 +79,7 @@ fun AuthScreen(telegram: Telegram, onCancel: (() -> Unit)? = null) {
                     Logo()
                     Text("pixelGram", style = MaterialTheme.typography.headlineMedium)
                     var editingNumber by remember { mutableStateOf(false) }
-                    val state = telegram.authState
+                    val state = authState
                     com.pixelgram.desktop.ui.OnEscape {
                         when {
                             editingNumber -> {

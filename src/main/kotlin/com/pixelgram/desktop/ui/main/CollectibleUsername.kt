@@ -19,10 +19,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -226,6 +227,13 @@ internal fun UsernameCardContent(
                         contentAlignment = Alignment.Center,
                     ) {
                         UsernamePattern(palette, Modifier.matchParentSize())
+                        Text(
+                            "#${usernamePaletteIndex(username)} ${palette.name}",
+                            Modifier.align(Alignment.BottomStart).padding(12.dp),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = palette.label,
+                            translate = false,
+                        )
                         Column(
                             Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 64.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -331,22 +339,19 @@ private fun UsernamePurchaseInfo(info: TdApi.CollectibleItemInfo) {
     }
     val price = usernamePurchasePrice(info)
     if (date == null && price == null) return
-    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHighest) {
-        Column(Modifier.fillMaxWidth()) {
-            if (date != null) PurchaseRow(Icons.Outlined.CalendarMonth, "Purchased", date)
-            if (date != null && price != null) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-            if (price != null) PurchaseRow(Icons.Outlined.Diamond, "Bought for", price)
-        }
+    val rows = buildList {
+        if (date != null) add(Triple(Icons.Outlined.CalendarMonth, "Purchased", date))
+        if (price != null) add(Triple(Icons.Outlined.Diamond, "Bought for", price))
     }
-}
-
-@Composable
-private fun PurchaseRow(icon: ImageVector, label: String, value: String) {
-    Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, translate = false)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+        rows.forEachIndexed { index, (icon, label, value) ->
+            SegmentedListItem(
+                onClick = {},
+                shapes = ListItemDefaults.segmentedShapes(index, rows.size),
+                colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
+                leadingContent = { Icon(icon, null, tint = MaterialTheme.colorScheme.primary) },
+                supportingContent = { Text(value, translate = false) },
+            ) { Text(label) }
         }
     }
 }

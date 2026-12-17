@@ -89,7 +89,7 @@ data class FormatColors(val accent: Color, val code: Color, val quote: Color)
 
 internal val LocalBotCommand = androidx.compose.runtime.compositionLocalOf<((String) -> Unit)?> { null }
 
-fun formattedString(text: String, entities: List<TdApi.TextEntity>, colors: FormatColors, command: ((String) -> Unit)? = null): AnnotatedString {
+fun formattedString(text: String, entities: List<TdApi.TextEntity>, colors: FormatColors, command: ((String) -> Unit)? = null, copyCode: ((String) -> Unit)? = null): AnnotatedString {
     val length = text.length
     val chars = text.toCharArray()
     entities.filter { it.type is TdApi.TextEntityTypeBlockQuote || it.type is TdApi.TextEntityTypeExpandableBlockQuote }.forEach {
@@ -107,8 +107,10 @@ fun formattedString(text: String, entities: List<TdApi.TextEntity>, colors: Form
             is TdApi.TextEntityTypeBold -> builder.addStyle(SpanStyle(fontWeight = FontWeight.Bold), start, end)
             is TdApi.TextEntityTypeItalic -> builder.addStyle(SpanStyle(fontStyle = FontStyle.Italic), start, end)
             is TdApi.TextEntityTypeUnderline -> builder.addStyle(SpanStyle(textDecoration = TextDecoration.Underline), start, end)
-            is TdApi.TextEntityTypeCode, is TdApi.TextEntityTypePre, is TdApi.TextEntityTypePreCode ->
+            is TdApi.TextEntityTypeCode, is TdApi.TextEntityTypePre, is TdApi.TextEntityTypePreCode -> {
                 builder.addStyle(SpanStyle(fontFamily = FontFamily.Monospace, background = colors.code), start, end)
+                if (copyCode != null) builder.addLink(LinkAnnotation.Clickable("copy-code-$start") { copyCode(text.substring(start, end)) }, start, end)
+            }
             is TdApi.TextEntityTypeBlockQuote, is TdApi.TextEntityTypeExpandableBlockQuote ->
                 builder.addStyle(ParagraphStyle(textIndent = TextIndent(QuoteIndent, QuoteIndent)), start, end)
             is TdApi.TextEntityTypeTextUrl -> {
@@ -234,7 +236,9 @@ fun FormattedText(
     val accent = if (ownBubble) scheme.onPrimaryContainer else scheme.primary
     val colors = FormatColors(accent, (if (ownBubble) scheme.onPrimaryContainer else scheme.onSurface).copy(alpha = 0.1f), accent)
     val command = LocalBotCommand.current
-    val base = remember(text, entities, colors, command) { formattedString(text, entities, colors, command) }
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val copyCode: (String) -> Unit = remember(clipboard) { { value -> clipboard.setText(AnnotatedString(value)) } }
+    val base = remember(text, entities, colors, command, copyCode) { formattedString(text, entities, colors, command, copyCode) }
     val excluded = remember(entities, text) {
         ranges(entities, text.length) {
             it is TdApi.TextEntityTypeCode || it is TdApi.TextEntityTypePre || it is TdApi.TextEntityTypePreCode || it is TdApi.TextEntityTypeSpoiler

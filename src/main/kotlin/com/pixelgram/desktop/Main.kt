@@ -313,6 +313,7 @@ private fun ApplicationScope.PixelApp() {
     }
 
     val toasts = remember { ToastStack() }
+    val soundedAlbums = remember { LinkedHashMap<Triple<Int, Long, Long>, Long>() }
     var raise by remember { mutableIntStateOf(0) }
     DisposableEffect(Unit) {
         MacSystem.quit = quit
@@ -341,21 +342,34 @@ private fun ApplicationScope.PixelApp() {
         Notifications.onMessage = { telegram, message ->
             val allowed = (settings.notifyAllAccounts.value || telegram == accounts.active) &&
                 !(settings.respectFocus.value && com.pixelgram.desktop.core.FocusMode.supported && com.pixelgram.desktop.core.FocusMode.active())
-            if (allowed && settings.notificationSound.value) com.pixelgram.desktop.core.Sounds.newMessage(settings.notificationVolume.value)
+            val sound = allowed && settings.notificationSound.value && (
+                message.mediaAlbumId == 0L || synchronized(soundedAlbums) {
+                    val now = System.currentTimeMillis()
+                    soundedAlbums.entries.removeIf { now - it.value > 60_000L }
+                    val key = Triple(telegram.account, message.chatId, message.mediaAlbumId)
+                    if (key in soundedAlbums) false else {
+                        soundedAlbums[key] = now
+                        while (soundedAlbums.size > 512) soundedAlbums.remove(soundedAlbums.keys.first())
+                        true
+                    }
+                }
+            )
             if (allowed && settings.flashTaskbar.value) Notifications.flash()
             val card = (if (allowed && settings.notificationPopups.value) toastFor(telegram, message) else null)
-                ?.let { if (AppLock.locked || !settings.notifyShowText.value) it.copy(text = "", thumb = null) else it }
+                ?.let { if (AppLock.locked || !settings.notifyShowText.value) it.copy(text = "", thumb = null, thumbs = emptyList()) else it }
                 ?.let { if (settings.notifyShowName.value) it else it.copy(title = "pixelGram", sender = null, appIcon = true) }
             when {
-                card == null -> Unit
-                SystemNotifications.enabled(settings) ->
+                card == null -> if (sound) com.pixelgram.desktop.core.Sounds.newMessage(settings.notificationVolume.value)
+                SystemNotifications.enabled(settings) -> {
+                    if (sound) com.pixelgram.desktop.core.Sounds.newMessage(settings.notificationVolume.value)
                     SystemNotifications.show(
                         title = card.sender?.let { "$it · ${card.title}" } ?: card.title,
                         body = card.text.ifEmpty { LockedBody },
                         icon = if (card.appIcon) null else telegram.localPath(card.chat.photo),
                         onClick = { openFromNotification(card) },
                     )
-                else -> toasts.push(card)
+                }
+                else -> if (toasts.push(card) && sound) com.pixelgram.desktop.core.Sounds.newMessage(settings.notificationVolume.value)
             }
         }
         Notifications.showTest = {
@@ -758,12 +772,13 @@ private fun App(accounts: Accounts, telegram: Telegram, settings: AppSettings) {
         val exit = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
         val grow = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
         AnimatedContent(
-            targetState = ready to screen,
+            targetState = Triple(ready, screen, telegram.authState),
+            contentKey = { it.first to it.second },
             transitionSpec = {
                 (fadeIn(enter) + androidx.compose.animation.scaleIn(grow, initialScale = ScreenScaleFrom)) togetherWith
                     (fadeOut(exit) + androidx.compose.animation.scaleOut(grow, targetScale = ScreenScaleTo))
             },
-        ) { (isReady, current) ->
+        ) { (isReady, current, authState) ->
             saved.SaveableStateProvider(if (isReady) current.toString() else "auth") {
                 when {
                     !isReady -> AuthScreen(
@@ -773,6 +788,7 @@ private fun App(accounts: Accounts, telegram: Telegram, settings: AppSettings) {
                         } else {
                             null
                         },
+                        authState = authState,
                     )
                     current is Screen.Settings -> SettingsScreen(
                         telegram,

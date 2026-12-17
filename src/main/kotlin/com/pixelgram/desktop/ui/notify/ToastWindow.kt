@@ -33,6 +33,8 @@ fun toastFor(telegram: Telegram, message: TdApi.Message): ToastData? {
     }
     return ToastData(
         thumb = thumb,
+        albumId = message.mediaAlbumId,
+        thumbs = listOfNotNull(thumb),
         id = System.nanoTime(),
         telegram = telegram,
         chat = chat,

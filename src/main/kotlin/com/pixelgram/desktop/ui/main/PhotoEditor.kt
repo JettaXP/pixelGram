@@ -78,6 +78,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
@@ -413,9 +414,20 @@ private fun PhotoEditor(request: EditRequest, onClose: () -> Unit) {
             .focusRequester(focus)
             .focusable()
             .onPreviewKeyEvent { event ->
-                if (stickers || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                if (stickers || picking || textTarget != null || exporting || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 val command = event.isCtrlPressed || event.isMetaPressed
+                val shortcutTool = if (command || event.isAltPressed) null else when (event.key) {
+                    Key.L -> DrawTool.Pen
+                    Key.A -> DrawTool.Arrow
+                    Key.E -> DrawTool.Eraser
+                    else -> null
+                }
                 when {
+                    shortcutTool != null && state != null -> {
+                        tool = shortcutTool
+                        mode = EditorMode.Draw
+                        selected = null
+                    }
                     command && event.key == Key.Z && event.isShiftPressed -> history.stepForward()
                     command && event.key == Key.Z -> history.stepBack()
                     command && event.key == Key.Y -> history.stepForward()

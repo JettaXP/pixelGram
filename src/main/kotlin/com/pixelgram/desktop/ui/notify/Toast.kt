@@ -49,7 +49,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -124,7 +126,8 @@ private fun exitFor(side: ToastSide): ExitTransition {
 private const val ExitMs = 450
 
 class ToastStack {
-    class Entry(val data: ToastData) {
+    class Entry(data: ToastData) {
+        var data by mutableStateOf(data)
         val visible = MutableTransitionState(false).apply { targetState = true }
     }
 
@@ -134,10 +137,31 @@ class ToastStack {
 
     val shown: List<Entry> get() = entries.filter { it.visible.targetState }
 
-    fun push(data: ToastData) {
+    fun push(data: ToastData): Boolean {
+        if (data.albumId != 0L) {
+            val entry = entries.lastOrNull {
+                it.visible.targetState &&
+                    it.data.telegram === data.telegram &&
+                    it.data.chat.id == data.chat.id &&
+                    it.data.albumId == data.albumId
+            }
+            if (entry != null) {
+                val previous = entry.data
+                val thumbnails = (previous.thumbs.ifEmpty { listOfNotNull(previous.thumb) } + data.thumbs.ifEmpty { listOfNotNull(data.thumb) })
+                    .distinctBy { it.id }
+                entry.data = previous.copy(
+                    id = data.id,
+                    text = previous.text.ifBlank { data.text },
+                    thumb = thumbnails.firstOrNull(),
+                    thumbs = thumbnails,
+                )
+                return false
+            }
+        }
         val showing = shown
         showing.dropLast((max - 1).coerceAtLeast(0)).forEach { it.visible.targetState = false }
         entries.add(Entry(data))
+        return true
     }
 
     fun dismiss(entry: Entry) {
@@ -218,11 +242,14 @@ data class ToastData(
     val text: String,
     val appIcon: Boolean = false,
     val thumb: it.tdlight.jni.TdApi.File? = null,
+    val albumId: Long = 0L,
+    val thumbs: List<it.tdlight.jni.TdApi.File> = emptyList(),
 )
 
 @Composable
 private fun ToastCard(toast: ToastData, settings: AppSettings, onClick: () -> Unit, onClose: () -> Unit, opaque: Boolean = false) {
     val colors = toastColors()
+    val thumbnails = toast.thumbs.ifEmpty { listOfNotNull(toast.thumb) }
     Surface(
         onClick = onClick,
         shape = if (opaque) androidx.compose.ui.graphics.RectangleShape else MaterialTheme.shapes.extraLarge,
@@ -277,12 +304,15 @@ private fun ToastCard(toast: ToastData, settings: AppSettings, onClick: () -> Un
                             modifier = Modifier.streamerBlur(clickable = false),
                         )
                     }
-                    if (toast.text.isNotEmpty() || toast.thumb != null) {
+                    if (toast.text.isNotEmpty() || thumbnails.isNotEmpty()) {
                         androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-                        toast.thumb?.let { file ->
+                        thumbnails.take(2).forEach { file ->
                             com.pixelgram.desktop.ui.components.AvatarImage("", file, toast.telegram, androidx.compose.foundation.shape.RoundedCornerShape(5.dp), 30.dp)
                         }
-                        if (toast.thumb == null || toast.text !in listOf(com.pixelgram.desktop.core.tr("Photo"), com.pixelgram.desktop.core.tr("Video"))) EmojiText(
+                        if (thumbnails.size > 2) Surface(shape = MaterialTheme.shapes.small, color = colors.band) {
+                            Text("+${thumbnails.size - 2}", Modifier.padding(horizontal = 5.dp, vertical = 3.dp), style = MaterialTheme.typography.labelSmall, color = colors.fg)
+                        }
+                        if (thumbnails.isEmpty() || toast.text !in listOf(com.pixelgram.desktop.core.tr("Photo"), com.pixelgram.desktop.core.tr("Video"))) EmojiText(
                             toast.text,
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.fg.copy(alpha = 0.88f),
