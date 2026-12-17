@@ -27,6 +27,7 @@ internal object MacObjC {
         fun send1(receiver: Pointer, selector: Pointer, arg: Pointer): Pointer
         fun send2(receiver: Pointer, selector: Pointer, arg1: Pointer, arg2: Pointer): Pointer
         fun send3(receiver: Pointer, selector: Pointer, arg1: Pointer, arg2: Pointer, arg3: Pointer): Pointer
+        fun send4(receiver: Pointer, selector: Pointer, arg1: Pointer, arg2: Pointer, arg3: Pointer, arg4: Pointer): Pointer
         fun void0(receiver: Pointer, selector: Pointer)
         fun void1(receiver: Pointer, selector: Pointer, arg1: Pointer)
         fun void2(receiver: Pointer, selector: Pointer, arg1: Pointer, arg2: Pointer)
@@ -64,6 +65,9 @@ internal object MacObjC {
 
     fun send(receiver: Pointer, selector: String, arg1: Pointer, arg2: Pointer, arg3: Pointer): Pointer =
         messages.send3(receiver, sel(selector), arg1, arg2, arg3)
+
+    fun send(receiver: Pointer, selector: String, arg1: Pointer, arg2: Pointer, arg3: Pointer, arg4: Pointer): Pointer =
+        messages.send4(receiver, sel(selector), arg1, arg2, arg3, arg4)
 
     fun sendVoid(receiver: Pointer, selector: String) = messages.void0(receiver, sel(selector))
 

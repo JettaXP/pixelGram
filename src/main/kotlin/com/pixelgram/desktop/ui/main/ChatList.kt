@@ -602,7 +602,7 @@ private fun ChatRow(
                                 val (partThumb, partVideo) = mediaThumb(part.content)
                                 if (partThumb != null) {
                                     Box(Modifier.padding(end = 3.dp), contentAlignment = Alignment.Center) {
-                                        com.pixelgram.desktop.ui.components.AvatarImage("", partThumb, telegram, RoundedCornerShape(4.dp), PreviewThumb)
+                                        ThumbImage(partThumb, null, telegram, Modifier.size(PreviewThumb).clip(RoundedCornerShape(4.dp)))
                                         if (partVideo) Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(PreviewThumb * 0.7f))
                                     }
                                 }
@@ -626,7 +626,7 @@ private fun ChatRow(
                         }
                         if (thumb != null) {
                             Box(Modifier.padding(end = 4.dp), contentAlignment = Alignment.Center) {
-                                com.pixelgram.desktop.ui.components.AvatarImage("", thumb, telegram, RoundedCornerShape(4.dp), PreviewThumb)
+                                ThumbImage(thumb, null, telegram, Modifier.size(PreviewThumb).clip(RoundedCornerShape(4.dp)))
                                 if (video) {
                                     Icon(
                                         Icons.Filled.PlayArrow,
@@ -649,7 +649,11 @@ private fun ChatRow(
                             if (thumb == null) previewIcon(last?.content)?.let { icon ->
                                 Icon(icon, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.padding(end = 4.dp).size(16.dp))
                             }
-                            EmojiText(
+                            val showMediaText = when (last?.content) {
+                                is TdApi.MessagePhoto, is TdApi.MessageVideo, is TdApi.MessageAnimation -> thumb == null
+                                else -> true
+                            }
+                            if (showMediaText) EmojiText(
                                 last?.let { message -> telegram.membershipText(message) ?: contentText(message.content, message.isOutgoing).replace('\n', ' ') } ?: "",
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,

@@ -1,6 +1,7 @@
 package com.pixelgram.desktop.core
 
 import com.sun.jna.Callback
+import com.sun.jna.Memory
 import com.sun.jna.Pointer
 import java.awt.EventQueue
 import java.util.UUID
@@ -16,7 +17,7 @@ object MacNotifications {
     private const val BannerAndList = 24L
     private const val MaxCallbacks = 256
 
-    private data class Delivery(val id: String, val title: String, val body: String)
+    private data class Delivery(val id: String, val title: String, val body: String, val mediaPath: String?)
 
     private val callbacks = ConcurrentHashMap<String, () -> Unit>()
     private val pending = ArrayDeque<Delivery>()
@@ -47,7 +48,7 @@ object MacNotifications {
         }
     }
 
-    fun show(title: String, body: String, onClick: () -> Unit) {
+    fun show(title: String, body: String, mediaPath: String?, onClick: () -> Unit) {
         if (!supported) return
         EventQueue.invokeLater {
             runCatching {
@@ -56,9 +57,9 @@ object MacNotifications {
                 if (callbacks.size >= MaxCallbacks) callbacks.keys.firstOrNull()?.let(callbacks::remove)
                 callbacks[id] = onClick
                 when (authorized) {
-                    true -> deliver(Delivery(id, title, body))
+                    true -> deliver(Delivery(id, title, body, mediaPath))
                     null -> {
-                        pending.addLast(Delivery(id, title, body))
+                        pending.addLast(Delivery(id, title, body, mediaPath))
                         requestAuthorization()
                     }
                     else -> callbacks.remove(id)
@@ -138,6 +139,20 @@ object MacNotifications {
         val content = MacObjC.send(MacObjC.send(MacObjC.cls("UNMutableNotificationContent"), "alloc"), "init")
         MacObjC.sendVoid(content, "setTitle:", MacObjC.string(delivery.title))
         MacObjC.sendVoid(content, "setBody:", MacObjC.string(delivery.body))
+        delivery.mediaPath?.takeIf { java.io.File(it).isFile }?.let { path ->
+            val error = Memory(8)
+            val attachment = MacObjC.send(
+                MacObjC.cls("UNNotificationAttachment"),
+                "attachmentWithIdentifier:URL:options:error:",
+                MacObjC.string(delivery.id),
+                MacObjC.send(MacObjC.cls("NSURL"), "fileURLWithPath:", MacObjC.string(path)),
+                Pointer.NULL,
+                error,
+            )
+            if (attachment != Pointer.NULL) {
+                MacObjC.sendVoid(content, "setAttachments:", MacObjC.send(MacObjC.cls("NSArray"), "arrayWithObject:", attachment))
+            }
+        }
         val request = MacObjC.send(
             MacObjC.cls("UNNotificationRequest"),
             "requestWithIdentifier:content:trigger:",

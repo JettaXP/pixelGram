@@ -362,12 +362,18 @@ private fun ApplicationScope.PixelApp() {
                 card == null -> if (sound) com.pixelgram.desktop.core.Sounds.newMessage(settings.notificationVolume.value)
                 SystemNotifications.enabled(settings) -> {
                     if (sound) com.pixelgram.desktop.core.Sounds.newMessage(settings.notificationVolume.value)
-                    SystemNotifications.show(
-                        title = card.sender?.let { "$it · ${card.title}" } ?: card.title,
-                        body = card.text.ifEmpty { LockedBody },
-                        icon = if (card.appIcon) null else telegram.localPath(card.chat.photo),
-                        onClick = { openFromNotification(card) },
-                    )
+                    val showSystem = { mediaPath: String? ->
+                        SystemNotifications.show(
+                            title = card.sender?.let { "$it · ${card.title}" } ?: card.title,
+                            body = card.text.ifEmpty { LockedBody },
+                            icon = if (card.appIcon) null else telegram.localPath(card.chat.photo),
+                            mediaPath = mediaPath,
+                            onClick = { openFromNotification(card) },
+                        )
+                    }
+                    val media = card.thumbs.firstOrNull()
+                    if (media == null) showSystem(null)
+                    else exitScope.launch { showSystem(telegram.downloaded(media)) }
                 }
                 else -> if (toasts.push(card) && sound) com.pixelgram.desktop.core.Sounds.newMessage(settings.notificationVolume.value)
             }
@@ -814,7 +820,7 @@ private fun App(accounts: Accounts, telegram: Telegram, settings: AppSettings) {
                             openChatId = null
                         },
                         onOpenChatInside = openChatInside,
-                        onChatBack = if (chatTrail.isNotEmpty()) chatBack else null,
+                        onChatBack = chatBack,
                     )
                 }
             }

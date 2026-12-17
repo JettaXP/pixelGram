@@ -574,6 +574,7 @@ fun ChatInfoContent(
     inline: Boolean,
 ) {
     val user = telegram.users[chat.privateUserId]
+    LaunchedEffect(chat.privateUserId) { telegram.ensureUser(chat.privateUserId) }
     var bio by remember(chat.id) { mutableStateOf("") }
     var bioEntities by remember(chat.id) { mutableStateOf(emptyList<TdApi.TextEntity>()) }
     var mentioned by remember(chat.id) { mutableStateOf<ChatState?>(null) }
@@ -660,8 +661,8 @@ fun ChatInfoContent(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val custom = telegram.chatTitle(chat)
-                    val originalName = remember(chat.id, custom, user) { originalTitle(chat, user, telegram)?.takeIf { it != custom } }
                     val nameKey = chat.privateUserId.takeIf { it != 0L } ?: chat.id
+                    val originalName = originalTitle(chat, user, telegram)?.takeIf { it != custom }
                     LaunchedEffect(nameKey, originalName) {
                         originalName?.let { com.pixelgram.desktop.core.OriginalNames.set(nameKey, it.replace(' ', '\u0000')) }
                     }
@@ -1038,5 +1039,6 @@ private fun originalTitle(chat: ChatState, user: TdApi.User?, telegram: Telegram
     val saved = com.pixelgram.desktop.core.OriginalNames.get(chat.privateUserId)?.split("\u0000")?.joinToString(" ")?.trim()?.ifBlank { null }
     val account = user?.let { listOf(it.firstName, it.lastName).filter(String::isNotBlank).joinToString(" ") }
     val custom = telegram.chatTitle(chat)
-    return account?.takeIf { it.isNotBlank() && it != custom } ?: saved?.takeIf { com.pixelgram.desktop.core.LocalNames.get(chat.privateUserId) != null && it != custom }
+    return account?.takeIf { it.isNotBlank() && it != custom }
+        ?: saved?.takeIf { com.pixelgram.desktop.core.LocalNames.get(chat.privateUserId) != null && it != custom }
 }

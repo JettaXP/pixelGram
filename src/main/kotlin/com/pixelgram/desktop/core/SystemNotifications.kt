@@ -48,9 +48,9 @@ object SystemNotifications {
         appIcon = file.absolutePath.takeIf { file.isFile }
     }
 
-    fun show(title: String, body: String, icon: String?, onClick: () -> Unit) {
+    fun show(title: String, body: String, icon: String?, onClick: () -> Unit, mediaPath: String? = null) {
         if (AppPaths.isMac) {
-            MacNotifications.show(title, body, onClick)
+            MacNotifications.show(title, body, mediaPath, onClick)
             return
         }
         if (AppPaths.isWindows) {
@@ -62,11 +62,12 @@ object SystemNotifications {
         }
         Thread {
             runCatching {
+                val notificationIcon = mediaPath ?: icon ?: appIcon ?: "pixelgram"
                 if (!notifySend) {
-                    viaDbus(title, body, icon ?: appIcon ?: "pixelgram")
+                    viaDbus(title, body, notificationIcon)
                     return@runCatching
                 }
-                val base = listOf("notify-send", "--app-name=pixelGram", "--icon=${icon ?: appIcon ?: "pixelgram"}")
+                val base = listOf("notify-send", "--app-name=pixelGram", "--icon=$notificationIcon")
                 val text = listOf(title, escape(body))
                 val clicked = run(base + listOf("--action=default=Open", "--wait") + text)
                     ?: run(base + text).let { null }
