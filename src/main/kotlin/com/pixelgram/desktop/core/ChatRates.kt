@@ -15,8 +15,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-internal data class ChatAmount(val amount: BigDecimal, val code: String, val range: IntRange) {
-    fun target(home: String) = when {
+internal data class ChatAmount(val amount: BigDecimal, val code: String, val range: IntRange, val targetCode: String? = null) {
+    fun target(home: String) = targetCode ?: when {
         code != home -> home
         home == "USD" -> "EUR"
         else -> "USD"
@@ -69,11 +69,12 @@ internal object ChatRates {
         "XMR" to "monero", "DOT" to "polkadot", "AVAX" to "avalanche-2", "DAI" to "dai",
         "SHIB" to "shiba-inu", "BCH" to "bitcoin-cash", "NOT" to "notcoin", "LINK" to "chainlink",
     )
-    private val codes = regionCurrencies.values.toSet() + crypto.keys + names.values + setOf("CZK", "CHF", "THB", "VND", "PHP", "NGN", "KRW", "AZN")
+    private val codes = java.util.Currency.getAvailableCurrencies().mapTo(mutableSetOf()) { it.currencyCode } + regionCurrencies.values + crypto.keys + names.values + setOf("CZK", "CHF", "THB", "VND", "PHP", "NGN", "KRW", "AZN")
     private const val number = """[+-]?(?:[0-9]{1,3}(?:[ \u00a0\u202f][0-9]{3}){1,5}|[0-9]{1,18})(?:[.,][0-9]{1,18})?"""
     private val unit = """(?:${names.keys.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }}|[a-zA-Z]{3,5}|[гГ][рР][нН]|[рР][уУ][бБ]|[zZ][łŁ]|[$€₴£₽¥₿₹₺₸₪₩₾₼֏₫฿₱₦Ξ⭐★])"""
     private val pattern = Regex("""(?iu)(?<![\p{L}\p{N}_@/])(?<![0-9][.,])(?:($number)[\p{Zs}\t]*($unit)|($unit)[\p{Zs}\t]*($number))(?![\p{L}\p{M}\p{N}_]|[.,][0-9])""")
     private val ambiguous = setOf("ALL", "TRY", "MAD", "TOP", "PEN", "GEL", "BAM", "SOS", "NOT", "LINK", "COP", "BOB", "CUP", "RUB", "Р")
+    private val explicitTarget = Regex("""[\p{Zs}\t]+([a-zA-Z]{3,5})[\p{Zs}\t]*$""")
 
     fun home(phone: String): String {
         val digits = phone.filter(Char::isDigit)
@@ -108,6 +109,12 @@ internal object ChatRates {
     fun expression(text: String): ChatAmount? {
         if (!text.endsWith('=')) return null
         val input = text.dropLast(1).trimEnd()
+        val targetMatch = explicitTarget.find(input)
+        val targetCode = targetMatch?.groupValues?.get(1)?.uppercase(Locale.ROOT)
+        if (targetCode != null && targetCode !in codes) return null
+        val source = targetMatch?.let { input.substring(0, it.range.first).trimEnd() } ?: input
+        val amount = amounts(source).lastOrNull()?.takeIf { it.range.last == source.lastIndex }
+        if (amount != null && targetCode != null) return amount.copy(targetCode = targetCode)
         return amounts(input).lastOrNull()?.takeIf { it.range.last == input.lastIndex }
     }
 

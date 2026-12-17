@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.57.5 Pixel Triangle
+
+- Convert message-field amounts into an explicitly chosen currency and keep the result card anchored at a stable width.
+- Keep messages steady when returning to the chat after switching windows.
+
 ## 0.57.4 Pixel Triangle
 
 - Keep each profile's selected contact or server name when reopening the profile.

@@ -1069,13 +1069,8 @@ private fun ChatViewContent(
             LaunchedEffect(wide) { wideAnim.animateTo(if (wide) 1f else 0f, wideSpec) }
             val wideProgress = remember(wideAnim) { { wideAnim.value } }
             val entrance = remember(chat.id) { Animatable(if (PowerSaving.messageAnimations) 0f else 1f) }
-            LaunchedEffect(chat.id, PowerSaving.messageAnimations) {
-                if (PowerSaving.messageAnimations) {
-                    entrance.snapTo(0f)
-                    entrance.animateTo(1f, tween(MessageEntranceMs, easing = androidx.compose.animation.core.FastOutSlowInEasing))
-                } else {
-                    entrance.snapTo(1f)
-                }
+            LaunchedEffect(chat.id) {
+                if (entrance.value == 0f) entrance.animateTo(1f, tween(MessageEntranceMs, easing = androidx.compose.animation.core.FastOutSlowInEasing))
             }
             androidx.compose.runtime.CompositionLocalProvider(LocalWideChat provides wide, LocalWideProgress provides wideProgress) {
             LazyColumn(
@@ -1165,7 +1160,7 @@ private fun ChatViewContent(
                             alpha = entrance.value
                             translationX = (if (message.isOutgoing && !wide) 1f else -1f) * MessageEntranceShift.toPx() * (1f - entrance.value)
                         }.then(
-                            if (PowerSaving.messageAnimations) {
+                            if (settings.messageAnimations.value && !com.pixelgram.desktop.core.BatterySaver.saving) {
                                 Modifier.animateItem(fadeInSpec = if (message.fresh || jumping) null else fade, placementSpec = if (listState.isScrollInProgress || jumping) null else placement, fadeOutSpec = if (jumping) null else fade)
                             } else {
                                 Modifier

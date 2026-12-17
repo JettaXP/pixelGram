@@ -146,7 +146,7 @@ private fun RateCard(price: ChatAmount, rates: RateContext, dismiss: () -> Unit)
     }
     Surface(onClick = dismiss, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHighest,
         contentColor = MaterialTheme.colorScheme.onSurface, shadowElevation = 4.dp) {
-        Column(Modifier.widthIn(min = 104.dp, max = 260.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
+        Column(Modifier.widthIn(min = 220.dp, max = 260.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
             Text("${price.amount.toPlainString()} ${price.code}", style = MaterialTheme.typography.labelMedium, translate = false)
             val value = result
             when {
