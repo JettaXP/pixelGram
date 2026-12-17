@@ -53,3 +53,9 @@ open class LocalMap(private val field: () -> Setting<String>?) {
 object LocalPhotos : LocalMap({ LocalNames.settings?.localPhotos })
 
 object OriginalNames : LocalMap({ LocalNames.settings?.originalNames })
+
+object ServerNameDisplay : LocalMap({ LocalNames.settings?.serverNameDisplay }) {
+    fun isServerNameVisible(id: Long): Boolean = get(id) == "1"
+
+    fun setServerNameVisible(id: Long, visible: Boolean) = set(id, if (visible) "1" else null)
+}

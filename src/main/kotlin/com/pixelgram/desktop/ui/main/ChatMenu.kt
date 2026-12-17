@@ -661,12 +661,17 @@ fun ChatInfoContent(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val custom = telegram.chatTitle(chat)
                     val originalName = remember(chat.id, custom, user) { originalTitle(chat, user, telegram)?.takeIf { it != custom } }
-                    var showOriginal by remember(chat.id) { mutableStateOf(false) }
+                    val nameKey = chat.privateUserId.takeIf { it != 0L } ?: chat.id
+                    var showOriginal by remember(nameKey) { mutableStateOf(com.pixelgram.desktop.core.ServerNameDisplay.isServerNameVisible(nameKey)) }
                     androidx.compose.animation.AnimatedContent(
                         showOriginal && originalName != null,
                         transitionSpec = { com.pixelgram.desktop.ui.components.Motion.content() },
                         modifier = Modifier.weight(1f, fill = false).then(if (originalName != null) {
-                            Modifier.clip(RoundedCornerShape(12.dp)).clickable { showOriginal = !showOriginal }.padding(horizontal = 6.dp)
+                            Modifier.clip(RoundedCornerShape(12.dp)).clickable {
+                                val next = !showOriginal
+                                showOriginal = next
+                                com.pixelgram.desktop.core.ServerNameDisplay.setServerNameVisible(nameKey, next)
+                            }.padding(horizontal = 6.dp)
                         } else {
                             Modifier
                         }),

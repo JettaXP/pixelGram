@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.57.4 Pixel Triangle
+
+- Keep each profile's selected contact or server name when reopening the profile.
+
 ## 0.57.3 Pixel Triangle
 
 - Keep clicked animated emoji at its current playback instead of restarting the base animation.
