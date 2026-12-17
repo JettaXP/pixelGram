@@ -662,6 +662,9 @@ fun ChatInfoContent(
                     val custom = telegram.chatTitle(chat)
                     val originalName = remember(chat.id, custom, user) { originalTitle(chat, user, telegram)?.takeIf { it != custom } }
                     val nameKey = chat.privateUserId.takeIf { it != 0L } ?: chat.id
+                    LaunchedEffect(nameKey, originalName) {
+                        originalName?.let { com.pixelgram.desktop.core.OriginalNames.set(nameKey, it.replace(' ', '\u0000')) }
+                    }
                     var showOriginal by remember(nameKey) { mutableStateOf(com.pixelgram.desktop.core.ServerNameDisplay.isServerNameVisible(nameKey)) }
                     androidx.compose.animation.AnimatedContent(
                         showOriginal && originalName != null,
@@ -1034,5 +1037,6 @@ private fun originalTitle(chat: ChatState, user: TdApi.User?, telegram: Telegram
     if (chat.privateUserId == 0L) return chat.title.takeIf { com.pixelgram.desktop.core.LocalNames.get(chat.id) != null }
     val saved = com.pixelgram.desktop.core.OriginalNames.get(chat.privateUserId)?.split("\u0000")?.joinToString(" ")?.trim()?.ifBlank { null }
     val account = user?.let { listOf(it.firstName, it.lastName).filter(String::isNotBlank).joinToString(" ") }
-    return saved ?: account?.takeIf { com.pixelgram.desktop.core.LocalNames.get(chat.privateUserId) != null }
+    val custom = telegram.chatTitle(chat)
+    return account?.takeIf { it.isNotBlank() && it != custom } ?: saved?.takeIf { com.pixelgram.desktop.core.LocalNames.get(chat.privateUserId) != null && it != custom }
 }
