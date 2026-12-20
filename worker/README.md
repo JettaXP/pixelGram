@@ -5,6 +5,12 @@ The worker checks the file and commits `Banners/<userId>.jpg` and `Banners/index
 `/badge <custom emoji id or 0> <emoji> <text>` from a user listed in `BADGE_OWNERS` writes their custom badge to `Banners/badges.tsv`; `/badge` alone removes it.
 The build workflow also ignores `Banners/**`, so banner commits never start a build.
 
+## Android diagnostics
+
+The Android debug menu sends a text document to @pixelGramCI_bot with a one-time receipt in its caption. The worker sends the document to the first user in `OWNERS`, or to the private chat set in `LOG_CHAT_ID`. The recipient must start the bot first. The bot confirms the receipt only after Telegram accepts the delivery. Reports stay in Telegram and are never committed to GitHub.
+
+Deploy the updated `banners.js` to the existing `pixelgram-banners` worker with its current bindings and webhook. Run `node --test logs.test.mjs` from this directory to test with simulated Telegram requests.
+
 ## Setup
 
 1. Create a fine-grained GitHub token with **Contents: Read and write** for this repository only.

@@ -29,6 +29,7 @@ async function handle(message, env) {
   const command = (message.caption || message.text || "").trim().split(/\s+/)[0];
   if (command === "/commands" || command === "/command") {
     return reply(env, message.chat.id, [
+      "/logs — send diagnostics from the pixelGram Android debug menu",
       "/banner <caption> — send it with a JPEG to set your banner",
       "/remove — remove your banner",
       "/badge <custom emoji id or 0> <emoji> <text> — set your custom badge, or /badge alone to reset",
@@ -38,6 +39,7 @@ async function handle(message, env) {
       "/commands — show this list",
     ].join("\n"));
   }
+  if (command === "/logs" || command === "/crash") return deliverLogs(message, env, command);
   if (command === "/support" || command === "/custom" || command === "/unsupport") return grant(message, env, userId, command);
   if (command === "/badge") return badge(message, env, userId);
   if (command !== "/banner" && command !== "/remove") return;
@@ -65,6 +67,43 @@ const BADGES_PATH = "docs/api/badges.json";
 
 function owners(env) {
   return (env.OWNERS || "").split(",").map((id) => id.trim()).filter(Boolean);
+}
+
+async function deliverLogs(message, env, command) {
+  const match = (message.caption || "").trim().match(/^\/(?:logs|crash) ([a-f0-9]{32})$/);
+  if (!match) return reply(env, message.chat.id, "Use the debug menu in pixelGram Android to send logs.");
+  const receipt = match[1];
+  const file = message.document;
+  const target = env.LOG_CHAT_ID || owners(env)[0];
+  const user = String(message.from.id);
+  const deny = () => reply(env, message.chat.id, "/logs_failed " + receipt);
+  if (!target || !file?.file_id ||
+      file.file_name !== "pixelgram-" + receipt + ".txt" || !(file.file_size > 0 && file.file_size <= 256 * 1024) ||
+      (env.BANNED || "").split(",").some(id => id.trim() === user)) return deny();
+  const key = command + ":" + user;
+  if (Date.now() - (recent.get(key) || 0) < COOLDOWN_MS) return deny();
+  recent.set(key, Date.now());
+  let delivered = false;
+  try {
+    const response = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendDocument", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: target,
+        document: file.file_id,
+        caption: "pixelGram Android · " + (command === "/crash" ? "Crash" : "Debug log") + " · " + user,
+        protect_content: true,
+      }),
+    });
+    delivered = response.ok && (await response.json()).ok === true;
+  } catch {
+    delivered = false;
+  }
+  if (!delivered) {
+    recent.delete(key);
+    return deny();
+  }
+  return reply(env, message.chat.id, "/logs_ok " + receipt);
 }
 
 async function readBadges(env) {
