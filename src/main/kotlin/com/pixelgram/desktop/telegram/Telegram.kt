@@ -4137,7 +4137,7 @@ fun isRich(content: TdApi.MessageContent?): Boolean = when (content) {
     is TdApi.MessageDocument, is TdApi.MessageAudio, is TdApi.MessageVoiceNote, is TdApi.MessageCall,
     is TdApi.MessageSticker, is TdApi.MessageGift, is TdApi.MessageUpgradedGift, is TdApi.MessageGiftedStars,
     is TdApi.MessageGiftedPremium, is TdApi.MessageAnimation, is TdApi.MessageVideo, is TdApi.MessageVideoNote,
-    is TdApi.MessagePoll, is TdApi.MessageContact, is TdApi.MessageLocation, is TdApi.MessageAnimatedEmoji,
+    is TdApi.MessagePoll, is TdApi.MessageContact, is TdApi.MessageLocation, is TdApi.MessageLiveLocation, is TdApi.MessageVenue, is TdApi.MessageAnimatedEmoji,
     is TdApi.MessageDice, is TdApi.MessageRichMessage, is TdApi.MessageChecklist, is TdApi.MessagePaidMedia,
     is TdApi.MessageTonWalletTransfer -> true
     else -> false
@@ -4217,6 +4217,7 @@ fun contentText(content: TdApi.MessageContent?, outgoing: Boolean = false): Stri
     is TdApi.MessageSticker -> "${content.sticker?.emoji ?: ""} ${com.pixelgram.desktop.core.tr("Sticker")}".trim()
     is TdApi.MessageAnimation -> mediaPreview("🎞", com.pixelgram.desktop.core.tr("GIF"), content.caption?.text)
     is TdApi.MessageContact -> "" + com.pixelgram.desktop.core.tr("Contact")
+    is TdApi.MessageVenue -> content.venue.title.ifBlank { com.pixelgram.desktop.core.tr("Location") }
     is TdApi.MessageLiveLocation -> "" + com.pixelgram.desktop.core.tr("Live location")
     is TdApi.MessageLocation -> "" + com.pixelgram.desktop.core.tr("Location")
     is TdApi.MessagePoll -> "" + com.pixelgram.desktop.core.tr("Poll")

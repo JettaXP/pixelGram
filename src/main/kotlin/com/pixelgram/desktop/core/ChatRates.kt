@@ -79,7 +79,7 @@ internal object ChatRates {
     private val unit = """(?:$labels|[a-zA-Z]{3,5})"""
     private val pattern = Regex("""(?iu)(?<![\p{L}\p{N}_@/])(?<![0-9][.,])(?:($number)[\p{Zs}\t]*($unit)|([+−-]?)($unit)[\p{Zs}\t]*($number))(?![\p{L}\p{M}\p{N}_/]|[.,][0-9])""")
     private val ambiguous = setOf("ALL", "TRY", "MAD", "TOP", "PEN", "GEL", "BAM", "SOS", "NOT", "LINK", "COP", "BOB", "CUP", "RUB", "Р")
-    private val explicitTarget = Regex("""[\p{Zs}\t]+([a-zA-Z]{3,5})[\p{Zs}\t]*$""")
+    private val explicitTarget = Regex("""(?i)[\p{Zs}\t]+(?:(to)[\p{Zs}\t]+)?([a-z]{3,5})$""")
 
     fun home(phone: String): String {
         val digits = phone.filter(Char::isDigit)
@@ -129,11 +129,16 @@ internal object ChatRates {
         if (!text.endsWith('=')) return null
         val input = text.dropLast(1).trimEnd()
         val targetMatch = explicitTarget.find(input)
-        val targetCode = targetMatch?.groupValues?.get(1)?.uppercase(Locale.ROOT)
+        val targetCode = targetMatch?.groupValues?.get(2)?.uppercase(Locale.ROOT)
         if (targetCode != null && targetCode !in codes && targetCode !in names) return null
-        val source = targetMatch?.let { input.substring(0, it.range.first).trimEnd() } ?: input
-        val amount = amounts(source).lastOrNull()?.takeIf { it.range.last == source.lastIndex }
-        if (amount != null && targetCode != null && targetCode in codes) return amount.copy(targetCode = targetCode)
+        if (targetMatch != null && targetCode != null && targetCode in codes) {
+            val source = input.take(targetMatch.range.first)
+            val normalized = if (targetMatch.groups[1] != null && source.endsWith("ush", ignoreCase = true)) {
+                source.dropLast(3) + "USD"
+            } else source
+            val amount = amounts(normalized).lastOrNull()?.takeIf { it.range.last == normalized.lastIndex }
+            if (amount != null) return amount.copy(targetCode = targetCode)
+        }
         return amounts(input).lastOrNull()?.takeIf { it.range.last == input.lastIndex }
     }
 

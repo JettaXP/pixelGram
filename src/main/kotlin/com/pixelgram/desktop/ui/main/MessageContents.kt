@@ -727,35 +727,79 @@ fun BlockContent(message: UiMessage, telegram: Telegram, onPlugin: (String) -> U
                 false,
             ) {}
         }
-        is TdApi.MessageLiveLocation -> {
-            val location = content.location.location
-            val active = content.expiresIn > 0
-            Column {
-                FileRow(
-                    Icons.Filled.Place,
-                    "Live location",
-                    if (active) "%.5f, %.5f · %s".format(location.latitude, location.longitude, tr("live")) else tr("Sharing ended"),
-                    false,
-                ) {
-                    openUrl("https://www.openstreetmap.org/?mlat=${location.latitude}&mlon=${location.longitude}#map=16/${location.latitude}/${location.longitude}")
-                }
-                if (active && message.isOutgoing) {
-                    com.pixelgram.desktop.ui.components.expressive.TextButton(onClick = { telegram.stopLiveLocation(message) }) { Text("Stop sharing") }
-                }
-            }
-        }
-        is TdApi.MessageLocation -> {
-            val location = content.location
-            FileRow(
-                Icons.Filled.Place,
-                "Location",
-                "%.5f, %.5f".format(location.latitude, location.longitude),
-                false,
-            ) {
-                openUrl("https://www.openstreetmap.org/?mlat=${location.latitude}&mlon=${location.longitude}#map=16/${location.latitude}/${location.longitude}")
-            }
-        }
+        is TdApi.MessageLiveLocation -> LocationCard(message, telegram, content.location.location, live = content)
+        is TdApi.MessageLocation -> LocationCard(message, telegram, content.location)
+        is TdApi.MessageVenue -> LocationCard(message, telegram, content.venue.location, venue = content.venue)
         else -> Unit
+    }
+}
+
+internal fun liveSecondsLeft(date: Int, period: Int, expiresIn: Int, now: Long): Int {
+    if (expiresIn <= 0 || period <= 0) return 0
+    if (period == Int.MAX_VALUE) return Int.MAX_VALUE
+    return (date.toLong() + period - now).coerceIn(0L, expiresIn.toLong()).toInt()
+}
+
+@Composable
+private fun remainingTime(date: Int, live: TdApi.MessageLiveLocation): Int {
+    val period = live.location.livePeriod
+    fun remaining() = liveSecondsLeft(date, period, live.expiresIn, System.currentTimeMillis() / 1000)
+    return androidx.compose.runtime.key(date, period, live.expiresIn) {
+        produceState(remaining()) {
+            while (value in 1 until Int.MAX_VALUE) {
+                kotlinx.coroutines.delay(1000)
+                value = remaining()
+            }
+        }.value
+    }
+}
+
+private fun timeLeft(seconds: Int): String = when {
+    seconds == Int.MAX_VALUE -> "∞"
+    seconds >= 3600 -> "%d:%02d:%02d".format(seconds / 3600, seconds / 60 % 60, seconds % 60)
+    else -> "%d:%02d".format(seconds / 60, seconds % 60)
+}
+
+@Composable
+private fun LocationCard(
+    message: UiMessage,
+    telegram: Telegram,
+    point: TdApi.Location,
+    venue: TdApi.Venue? = null,
+    live: TdApi.MessageLiveLocation? = null,
+) {
+    val lat = point.latitude
+    val lon = point.longitude
+    val file = remember(telegram, message.chatId, lat, lon) { mutableStateOf<TdApi.File?>(null) }
+    LaunchedEffect(file) {
+        telegram.send(TdApi.GetMapThumbnailFile(point, 15, 280, 150, 2, message.chatId)) { file.value = it as? TdApi.File }
+    }
+    val left = if (live != null) remainingTime(message.date, live) else 0
+    val title = venue?.title?.takeIf { it.isNotBlank() } ?: tr(if (live == null) "Location" else "Live location")
+    val detail = when {
+        live != null -> if (left > 0) timeLeft(left) else tr("Sharing ended")
+        else -> venue?.address?.takeIf { it.isNotBlank() } ?: "%.5f, %.5f".format(lat, lon)
+    }
+    Column(Modifier.width(280.dp)) {
+        Surface(
+            onClick = { openUrl("https://www.openstreetmap.org/?mlat=$lat&mlon=$lon#map=16/$lat/$lon") },
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+        ) {
+            Column {
+                Box(Modifier.fillMaxWidth().height(150.dp), contentAlignment = Alignment.Center) {
+                    ThumbImage(file.value, null, telegram, Modifier.fillMaxSize())
+                    Icon(Icons.Filled.Place, null, Modifier.padding(bottom = 26.dp).size(32.dp), tint = MaterialTheme.colorScheme.error)
+                }
+                Column(Modifier.padding(10.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleSmall)
+                    Text(detail, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+        if (left > 0 && message.isOutgoing) {
+            TextButton(onClick = { telegram.stopLiveLocation(message) }) { Text("Stop sharing") }
+        }
     }
 }
 

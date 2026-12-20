@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.57.6 Pixel Triangle
+
+- Show map previews for locations and venues, with remaining time and a stop button for your live shares.
+- Convert amounts in the message field with either "5 USD to UAH =" or "5 USD UAH =".
+- Recognize more currency symbols, local names and thousands separators in chat messages.
+- Open a compact animated conversion card sized to the amount and dismiss it automatically.
+
 ## 0.57.5 Pixel Triangle
 
 - Convert message-field amounts into an explicitly chosen currency and keep the result card anchored at a stable width.

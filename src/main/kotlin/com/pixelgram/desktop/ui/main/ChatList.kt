@@ -780,7 +780,7 @@ private fun previewIcon(content: TdApi.MessageContent?): androidx.compose.ui.gra
     is TdApi.MessageVoiceNote -> Icons.Outlined.Mic
     is TdApi.MessageVideoNote -> Icons.Outlined.Videocam
     is TdApi.MessageContact -> Icons.Outlined.Person
-    is TdApi.MessageLocation, is TdApi.MessageLiveLocation -> Icons.Outlined.Place
+    is TdApi.MessageLocation, is TdApi.MessageLiveLocation, is TdApi.MessageVenue -> Icons.Outlined.Place
     is TdApi.MessagePoll -> Icons.Outlined.BarChart
     is TdApi.MessagePinMessage -> Icons.Outlined.PushPin
     is TdApi.MessageCall -> if (content.isVideo) Icons.Outlined.Videocam else Icons.Outlined.Call
