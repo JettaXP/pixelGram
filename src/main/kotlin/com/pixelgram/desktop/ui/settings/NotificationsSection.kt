@@ -198,7 +198,7 @@ internal fun NotificationsSection(telegram: Telegram, settings: AppSettings) {
     OutlinedButton(
         onClick = {
             if (!ownCards) {
-                SystemNotifications.show("pixelGram", "This is how new messages will look 🎉", null) {}
+                SystemNotifications.show("pixelGram", "This is how new messages will look 🎉", null, onClick = {})
             } else {
                 Notifications.showTest?.invoke()
             }

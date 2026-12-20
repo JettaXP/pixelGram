@@ -29,15 +29,19 @@ internal object ChatRates {
         "TRY" to "₺", "INR" to "₹", "ILS" to "₪", "KRW" to "₩", "GEL" to "₾", "AZN" to "₼", "AMD" to "֏",
         "VND" to "₫", "THB" to "฿", "PHP" to "₱", "NGN" to "₦", "BTC" to "₿", "XTR" to "⭐",
     )
-    private val aliases = symbols.entries.associate { it.value to it.key } + mapOf("★" to "XTR", "ГРН" to "UAH", "РУБ" to "RUB", "ZŁ" to "PLN", "Ξ" to "ETH")
+    private val aliases = symbols.entries.associate { it.value to it.key } + mapOf(
+        "US$" to "USD", "CA$" to "CAD", "AU$" to "AUD", "HK$" to "HKD", "NZ$" to "NZD",
+        "CN¥" to "CNY", "JP¥" to "JPY", "R$" to "BRL",
+        "★" to "XTR", "ГРН" to "UAH", "РУБ" to "RUB", "ZŁ" to "PLN", "Ξ" to "ETH",
+    )
     private val names = buildMap {
         fun add(code: String, words: String) = words.split('|').forEach { put(it.uppercase(Locale.ROOT), code) }
-        add("USD", "доллар|доллара|долларов|доллары|долларах|долл|долар|долари|доларів|бакс|бакса|баксов|баксы|баксах|бакси|баксів|dollar|dollars|buck|bucks")
+        add("USD", "доллар|доллара|долларов|доллары|долларах|долл|долар|долари|доларів|бакс|бакса|баксов|баксів|баксами|баксу|дол|доллары сша|долларов сша|доллар сша|баксы|баксах|бакси|баксів|dollar|dollars|buck|bucks")
         add("UAH", "гривна|гривны|гривен|гривну|гривне|гривной|гривнами|гривнах|гривня|гривні|гривні́|гривень|гривню|гривнею|гривнями|гривнях|грн|hryvnia|hryvnias|hryvna|hryvnas")
-        add("RUB", "рубль|рубля|рублей|рубли|рублях|рублів|рублі|руб|р|ruble|rubles|rouble|roubles|российский рубль|российских рубля|российских рублей")
+        add("RUB", "рубль|рубля|рублей|рубли|рублях|рублів|рублі|руб|р|рублей рф|рубля рф|рубль рф|рубликов|рублик|рублями|ruble|rubles|rouble|roubles|российский рубль|российских рубля|российских рублей")
         add("BYN", "белорусский рубль|белорусских рубля|белорусских рублей|белорусские рубли|бел. руб.|белорусских руб.|беларускі рубель|беларускія рублі|беларускіх рублёў|белруб|белрубля|белрублей|бун|буна|буны|бунов|бунаў|belarusian ruble|belarusian rubles")
         add("KZT", "тенге|теңге|tenge|тг")
-        add("EUR", "евро|євро|euro|euros")
+        add("EUR", "евро|євро|еврик|еврика|евриков|еврики|euro|euros")
         add("GBP", "фунт|фунта|фунтов|фунты|фунтах|pound|pounds|quid")
         add("PLN", "злотый|злотого|злотых|злотые|злотих|zloty|zlotys|złoty|złote|złotych|zł")
         add("CZK", "kč")
@@ -70,9 +74,10 @@ internal object ChatRates {
         "SHIB" to "shiba-inu", "BCH" to "bitcoin-cash", "NOT" to "notcoin", "LINK" to "chainlink",
     )
     private val codes = java.util.Currency.getAvailableCurrencies().mapTo(mutableSetOf()) { it.currencyCode } + regionCurrencies.values + crypto.keys + names.values + setOf("CZK", "CHF", "THB", "VND", "PHP", "NGN", "KRW", "AZN")
-    private const val number = """[+-]?(?:[0-9]{1,3}(?:[ \u00a0\u202f][0-9]{3}){1,5}|[0-9]{1,18})(?:[.,][0-9]{1,18})?"""
-    private val unit = """(?:${names.keys.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }}|[a-zA-Z]{3,5}|[гГ][рР][нН]|[рР][уУ][бБ]|[zZ][łŁ]|[$€₴£₽¥₿₹₺₸₪₩₾₼֏₫฿₱₦Ξ⭐★])"""
-    private val pattern = Regex("""(?iu)(?<![\p{L}\p{N}_@/])(?<![0-9][.,])(?:($number)[\p{Zs}\t]*($unit)|($unit)[\p{Zs}\t]*($number))(?![\p{L}\p{M}\p{N}_]|[.,][0-9])""")
+    private const val number = """[+−-]?(?:[0-9]{1,3}(?:[ \u00a0\u202f.,’'][0-9]{3}){1,5}|[0-9]{1,18})(?:[.,][0-9]{1,18})?"""
+    private val labels = (names.keys + aliases.keys).sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
+    private val unit = """(?:$labels|[a-zA-Z]{3,5})"""
+    private val pattern = Regex("""(?iu)(?<![\p{L}\p{N}_@/])(?<![0-9][.,])(?:($number)[\p{Zs}\t]*($unit)|([+−-]?)($unit)[\p{Zs}\t]*($number))(?![\p{L}\p{M}\p{N}_/]|[.,][0-9])""")
     private val ambiguous = setOf("ALL", "TRY", "MAD", "TOP", "PEN", "GEL", "BAM", "SOS", "NOT", "LINK", "COP", "BOB", "CUP", "RUB", "Р")
     private val explicitTarget = Regex("""[\p{Zs}\t]+([a-zA-Z]{3,5})[\p{Zs}\t]*$""")
 
@@ -92,18 +97,32 @@ internal object ChatRates {
         var start = 0
         while (start < text.length) {
             val match = pattern.find(text, start) ?: break
-            val token = match.groups[2]?.value ?: match.groupValues[3]
+            val token = match.groups[2]?.value ?: match.groupValues[4]
             val upper = token.uppercase(Locale.ROOT)
             val code = aliases[upper] ?: names[upper] ?: upper
-            if (code !in codes || (upper in ambiguous && token != upper && match.groups[3] != null)) {
+            if (code !in codes || (upper in ambiguous && token != upper && match.groups[4] != null)) {
                 start = match.range.first + 1
                 continue
             }
-            val value = (match.groups[1]?.value ?: match.groupValues[4]).filterNot(Char::isWhitespace).replace(',', '.').toBigDecimalOrNull()
+            val raw = match.groups[1]?.value ?: (match.groupValues[3] + match.groupValues[5])
+            val value = parseAmount(raw, code)
             if (value != null) result += ChatAmount(value, code, match.range)
             start = match.range.last + 1
         }
         return result
+    }
+
+    private fun parseAmount(raw: String, code: String): BigDecimal? {
+        val digits = raw.replace('−', '-').filterNot { it.isWhitespace() || it == '\'' || it == '’' }
+        val separator = digits.indexOfLast { it == ',' || it == '.' }
+        if (separator < 0) return digits.toBigDecimalOrNull()
+        val whole = digits.take(separator)
+        val grouped = digits[separator] in whole ||
+            (digits.length - separator == 4 && code !in crypto && whole.trimStart('+', '-') != "0" &&
+                '.' !in whole && ',' !in whole)
+        val integer = whole.filterNot { it == '.' || it == ',' }
+        val fraction = digits.substring(separator + 1)
+        return (if (grouped) integer + fraction else "$integer.$fraction").toBigDecimalOrNull()
     }
 
     fun expression(text: String): ChatAmount? {
@@ -111,10 +130,10 @@ internal object ChatRates {
         val input = text.dropLast(1).trimEnd()
         val targetMatch = explicitTarget.find(input)
         val targetCode = targetMatch?.groupValues?.get(1)?.uppercase(Locale.ROOT)
-        if (targetCode != null && targetCode !in codes) return null
+        if (targetCode != null && targetCode !in codes && targetCode !in names) return null
         val source = targetMatch?.let { input.substring(0, it.range.first).trimEnd() } ?: input
         val amount = amounts(source).lastOrNull()?.takeIf { it.range.last == source.lastIndex }
-        if (amount != null && targetCode != null) return amount.copy(targetCode = targetCode)
+        if (amount != null && targetCode != null && targetCode in codes) return amount.copy(targetCode = targetCode)
         return amounts(input).lastOrNull()?.takeIf { it.range.last == input.lastIndex }
     }
 
