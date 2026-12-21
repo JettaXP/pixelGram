@@ -8,6 +8,16 @@ import com.pixelgram.desktop.ui.icons.outlined.Language
 import com.pixelgram.desktop.ui.icons.outlined.PermMedia
 import com.pixelgram.desktop.ui.icons.outlined.Storage
 import com.pixelgram.desktop.ui.components.expressive.Button
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import com.pixelgram.desktop.core.AppSettings
+import com.pixelgram.desktop.core.cacheLimitRange
+import com.pixelgram.desktop.core.tr
+import kotlin.math.roundToInt
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import com.pixelgram.desktop.ui.components.Text
@@ -26,13 +36,36 @@ import com.pixelgram.desktop.ui.components.InfoRow
 import it.tdlight.jni.TdApi
 
 @Composable
-fun MemoryContent(telegram: Telegram) {
+fun MemoryContent(telegram: Telegram, settings: AppSettings) {
     var stats by remember { mutableStateOf<TdApi.StorageStatisticsFast?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
     var clearing by remember { mutableStateOf(false) }
-    LaunchedEffect(refresh) { telegram.storageStatistics { stats = it } }
+    LaunchedEffect(telegram, refresh, telegram.cacheRevision) { telegram.storageStatistics { stats = it } }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val unlimited = cacheLimitRange.last + 1
+        val saved = settings.cacheLimitGb.value
+        var position by remember(saved) { mutableIntStateOf(saved.takeIf { it in cacheLimitRange } ?: unlimited) }
+        Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainer) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Cache limit", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Text(if (position == unlimited) "∞ " + tr("No limit") else "$position " + tr("GB"),
+                        color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
+                }
+                Slider(
+                    value = position.toFloat(),
+                    onValueChange = { position = it.roundToInt() },
+                    valueRange = cacheLimitRange.first.toFloat()..unlimited.toFloat(),
+                    steps = cacheLimitRange.count() - 1,
+                    onValueChangeFinished = { settings.cacheLimitGb.value = if (position == unlimited) 0 else position },
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(cacheLimitRange.first.toString() + " " + tr("GB"), style = MaterialTheme.typography.labelMedium)
+                    Text("∞", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
         val current = stats
         if (current == null) {
             LoadingIndicator()

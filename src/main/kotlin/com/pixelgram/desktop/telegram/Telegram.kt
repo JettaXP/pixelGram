@@ -17,6 +17,7 @@ import com.pixelgram.desktop.core.AppLog
 import com.pixelgram.desktop.core.ProxyEntry
 import com.pixelgram.desktop.core.AppPaths
 import com.pixelgram.desktop.core.AppSettings
+import com.pixelgram.desktop.core.cacheLimitRange
 import com.pixelgram.desktop.core.Sounds
 import com.pixelgram.desktop.core.describe
 import com.pixelgram.desktop.core.diskFull
@@ -34,6 +35,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 data class CodeInfo(
@@ -1240,6 +1242,33 @@ class Telegram(
         }
     }
 
+    private var cacheWatch: Job? = null
+    var cacheRevision by mutableIntStateOf(0)
+        private set
+
+    private fun watchCacheLimit() {
+        cacheWatch?.cancel()
+        cacheWatch = scope.launch(Dispatchers.Main) {
+            androidx.compose.runtime.snapshotFlow { settings.cacheLimitGb.value }.collectLatest { gb ->
+                if (gb !in cacheLimitRange) return@collectLatest
+                val limit = gb * 1024L * 1024 * 1024
+                while (!isClosed && !exiting) {
+                    storageStatistics { stats ->
+                        if (stats != null && stats.filesSize > limit && settings.cacheLimitGb.value == gb && !isClosed && !exiting) {
+                            send(TdApi.OptimizeStorage().apply {
+                                size = limit
+                                ttl = Int.MAX_VALUE
+                                count = Int.MAX_VALUE
+                                immunityDelay = 300
+                            }) { cacheRevision++ }
+                        }
+                    }
+                    delay(300_000L)
+                }
+            }
+        }
+    }
+
     fun clearCache(onDone: () -> Unit) {
         send(TdApi.OptimizeStorage().apply {
             size = 0
@@ -1545,6 +1574,7 @@ class Telegram(
             ))
             is TdApi.AuthorizationStateWaitPassword -> AuthState.WaitPassword(state.passwordHint ?: "")
             is TdApi.AuthorizationStateReady -> {
+                watchCacheLimit()
                 send(TdApi.LoadTonWalletState())
                 send(TdApi.GetMe()) { result ->
                     if (result is TdApi.User) {
@@ -1567,6 +1597,7 @@ class Telegram(
             }
             is TdApi.AuthorizationStateClosing -> AuthState.Closing
             is TdApi.AuthorizationStateClosed -> {
+                cacheWatch?.cancel()
                 chats.clear()
                 searchByUser.clear()
                 searchByGroup.clear()

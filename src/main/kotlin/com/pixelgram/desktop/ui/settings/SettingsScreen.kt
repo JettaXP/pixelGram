@@ -2335,7 +2335,7 @@ private const val TitleLimit = 32
 @Composable
 private fun AdvancedSection(telegram: Telegram, settings: AppSettings) {
     Header("Data and storage")
-    MemoryContent(telegram)
+    MemoryContent(telegram, settings)
     Header("Data folder")
     Description(
         (if (AppPaths.isPortable) com.pixelgram.desktop.core.tr("Portable mode") + ": " else "") + AppPaths.dataDir.absolutePath

@@ -76,6 +76,8 @@ class Setting<T>(
     }
 }
 
+internal val cacheLimitRange = 3..25
+
 class AppSettings private constructor(private val props: Properties, private val readOnly: Boolean = false) {
     private fun string(key: String, default: String) =
         Setting(this, key, props.getProperty(key) ?: default, default)
@@ -155,6 +157,7 @@ class AppSettings private constructor(private val props: Properties, private val
     val pythonMessages = bool("pythonMessages", false)
     val inlineMath = bool("inlineMath", true)
     val themeReplies = bool("themeReplies", false)
+    val cacheLimitGb = int("cacheLimitGb", 0)
     val conversions = string("conversions", "")
     val chatRates = bool("chatRates", true)
     val hiddenPins = string("hiddenPins", "")
@@ -295,7 +298,7 @@ class AppSettings private constructor(private val props: Properties, private val
         stickersInPanel, stickersInChat, emojiInMessages, spoilerEffect, messageAnimations, interfaceAnimations, autoplayGifs, autoplayVideos, titleChatName, titleAccount, titleUnread, trayIcon, trayMonochrome, restoreWindow, windowBounds, emptyShapes, emptyShapesMotion, snow, autostart, launchMinimized, language, localNames, localPhotos, originalNames, serverNameDisplay, recentEmoji, bigReactions, liquidCursor, cursorStyle, trailFast, trailSlow, trailThreshold, cursorStretch, handleStretch, sidePull, smoothCursor, cursorSpeed, cursorWidth, cursorBlink, blinkCycle, blinkSmoothness,
         miniAppsAndroid, proxies, proxySelected, proxyOn, renderApi,
         apiId, apiHash,
-        conversions, chatRates, inlineRates, accounts, activeAccount,
+        cacheLimitGb, conversions, chatRates, inlineRates, accounts, activeAccount,
     ) + avatarKindShapes.values
 
     private val localOnly = setOf(apiId, apiHash, accounts, activeAccount, proxies, proxySelected, proxyOn, renderApi, outputDevice, inputDevice, cameraDevice, windowBounds, autostart, launchMinimized)

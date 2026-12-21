@@ -1851,7 +1851,7 @@ fun MessageBubble(
             val inset = photo != null || media || album != null
             Column(
                 Modifier
-                    .padding(if (inset) PhotoInset else 0.dp)
+                    .padding(if (inset && footer == null) PhotoInset else 0.dp)
                     .then(if (inset) Modifier.widthIn(max = postWidth ?: if (album != null) PhotoMaxWidth else (mediaFrameOf(message)?.width?.coerceAtLeast(MediaBubbleMin) ?: PhotoMaxWidth)) else Modifier)
                     .width(IntrinsicSize.Max),
             ) {
@@ -2170,8 +2170,8 @@ private fun BareMessage(
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier.widthIn(min = QuoteMinWidth, max = BareQuoteWidth),
                     ) {
-                        Column(Modifier.padding(4.dp)) {
-                            quote()
+                        Column {
+                            Box(Modifier.padding(4.dp)) { quote() }
                             footer?.invoke()
                         }
                     }
@@ -4059,25 +4059,19 @@ private val RepliesThumbSize = 42.dp
 @Composable
 private fun ViewInChatRow(onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth()) {
-        HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 10.dp),
-            color = colors.outlineVariant.copy(alpha = 0.45f),
-        )
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().pointerHoverIcon(PointerIcon.Hand),
+        color = colors.surfaceContainerHighest,
+        contentColor = colors.primary,
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp, vertical = 4.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .clickable(onClick = onClick)
-                .pointerHoverIcon(PointerIcon.Hand)
-                .padding(horizontal = 8.dp, vertical = 7.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
         ) {
             Icon(Icons.AutoMirrored.Outlined.Chat, contentDescription = null, tint = colors.primary, modifier = Modifier.size(16.dp))
-            Text(com.pixelgram.desktop.core.tr("View in chat"), style = MaterialTheme.typography.labelLarge, color = colors.primary)
-            Spacer(Modifier.weight(1f))
+            Text(com.pixelgram.desktop.core.tr("View in chat"), style = MaterialTheme.typography.labelLarge, color = colors.primary, modifier = Modifier.weight(1f))
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.primary, modifier = Modifier.size(18.dp))
         }
     }
