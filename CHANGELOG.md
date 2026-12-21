@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.57.7 Pixel Triangle
+
+- Click times such as "8 MSK" or "8:00 UTC-3" to see them in your time zone. Times without a zone stay plain.
+- Convert measurements in messages and while typing. Try "10cm=", "1 cm to m =" or "1 cm m=" and press Space to insert the result.
+- Choose your time zone and preferred units in Chats → Conversions. Turn on highlighting for your own units to pick another unit from the result card.
+- Use pixelGram in Simplified or Traditional Chinese.
+
 ## 0.57.6 Pixel Triangle
 
 - Show map previews for locations and venues, with remaining time and a stop button for your live shares.
