@@ -136,6 +136,8 @@ import com.pixelgram.desktop.ui.icons.automirrored.filled.Send
 import com.pixelgram.desktop.ui.icons.outlined.AttachFile
 import com.pixelgram.desktop.ui.icons.outlined.EmojiEmotions
 import com.pixelgram.desktop.ui.components.expressive.FilledIconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import com.pixelgram.desktop.ui.components.expressive.IconButton
@@ -202,6 +204,10 @@ import com.pixelgram.desktop.telegram.DeletedAccountTitle
 import com.pixelgram.desktop.telegram.RepliesUserId
 import com.pixelgram.desktop.telegram.SourceMessageState
 import com.pixelgram.desktop.telegram.Telegram
+import com.pixelgram.desktop.telegram.PostingProfile
+import com.pixelgram.desktop.telegram.postingProfile
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import com.pixelgram.desktop.telegram.fullName
 import com.pixelgram.desktop.ui.icons.automirrored.filled.KeyboardArrowRight
 import com.pixelgram.desktop.ui.icons.automirrored.outlined.Chat
@@ -271,6 +277,7 @@ private fun ChatViewContent(
         telegram.openChat(chat.id)
         onDispose { telegram.closeChat(chat.id) }
     }
+    var profile by remember(telegram, chat.id) { mutableStateOf<PostingProfile?>(null) }
     val guarded = chat.protectedContent
     DisposableEffect(chat.id, guarded) {
         if (guarded) com.pixelgram.desktop.core.ScreenProtection.acquire()
@@ -454,7 +461,7 @@ private fun ChatViewContent(
                     return
                 }
                 replyTo = null
-                telegram.sendVideoNote(chat.id, note, reply, schedule)
+                telegram.sendVideoNote(chat.id, note, reply, schedule, profile = profile)
             }
             if (scheduledView) {
                 pendingRound = note.file
@@ -485,6 +492,13 @@ private fun ChatViewContent(
         }
     }
     var pillNotice by remember(chat.id) { mutableStateOf<String?>(null) }
+    val previousFailure = remember(telegram) { mutableIntStateOf(telegram.postingFailure) }
+    LaunchedEffect(telegram.postingFailure) {
+        if (previousFailure.intValue != telegram.postingFailure) {
+            previousFailure.intValue = telegram.postingFailure
+            pillNotice = com.pixelgram.desktop.core.tr("Could not send from this account")
+        }
+    }
     LaunchedEffect(pillNotice) {
         if (pillNotice != null) {
             delay(PillNoticeMs)
@@ -1238,7 +1252,7 @@ private fun ChatViewContent(
                             }
                             val allowCommand = (telegram.isBot(chat) || chat.isGroup && !chat.isChannel) && !topicClosed && telegram.writeRestriction(chat) == null && !telegram.isLeft(chat)
                             val command = remember(chat.id, openTopic, allowCommand) {
-                                if (allowCommand) { value: String -> telegram.sendText(chat.id, value) } else null
+                                if (allowCommand) { value: String -> telegram.sendText(chat.id, value, profile = profile) } else null
                             }
                             androidx.compose.runtime.CompositionLocalProvider(com.pixelgram.desktop.ui.components.LocalBotCommand provides command) {
                             MessageGestures(message, actions, itemModifier) {
@@ -1501,6 +1515,8 @@ private fun ChatViewContent(
             val muted = telegram.isMuted(chat)
             ComposerBar(if (muted) "UNMUTE" else "MUTE") { telegram.setMuted(chat, !muted) }
         } else Composer(
+            profile = profile,
+            onProfile = { profile = it },
             chatId = chat.id,
             inGroup = chat.isGroup,
             telegram = telegram,
@@ -1566,6 +1582,7 @@ private fun ChatViewContent(
                         schedule = how.schedule,
                         spoiler = photos && spoiler,
                         highQuality = Attachments.highQuality,
+                        profile = profile,
                     )
                     attachments.clear()
                     asFiles = false
@@ -1574,17 +1591,18 @@ private fun ChatViewContent(
                     val code = if (com.pixelgram.desktop.core.Tweaks.settings?.pythonMessages?.value == true) com.pixelgram.desktop.core.PythonRunner.code(text) else null
                     if (code != null) {
                         val chatId = chat.id
+                        val author = profile
                         Thread {
                             val (output, quotes) = com.pixelgram.desktop.core.PythonRunner.message(code, com.pixelgram.desktop.core.PythonRunner.run(code))
-                            telegram.sendText(chatId, output, replyId, quotes)
+                            telegram.sendText(chatId, output, replyId, quotes, profile = author)
                         }.apply { isDaemon = true }.start()
                     } else {
                         val how = sendWith ?: AttachmentSend()
-                        telegram.sendText(chat.id, text, replyId, entities, how.silent, how.schedule)
+                        telegram.sendText(chat.id, text, replyId, entities, how.silent, how.schedule, profile = profile)
                     }
                 }
                 sendWith = null
-                if (edited == null) PendingForward.send(telegram, chat.id)
+                if (edited == null && profile == null) PendingForward.send(telegram, chat.id)
             },
         )
         }
@@ -2707,17 +2725,28 @@ internal fun SenderAvatar(message: UiMessage, telegram: Telegram, settings: AppS
     )
 }
 @Composable
-private fun SendAsButton(chat: ChatState, telegram: Telegram, settings: AppSettings) {
+private fun SendAsButton(
+    chat: ChatState, telegram: Telegram, settings: AppSettings,
+    profile: PostingProfile?, onProfile: (PostingProfile?) -> Unit,
+) {
     var senders by remember(chat.id) { mutableStateOf(emptyList<TdApi.ChatMessageSender>()) }
+    var accounts by remember(telegram, chat.id) { mutableStateOf(emptyList<PostingProfile>()) }
     var picking by remember(chat.id) { mutableStateOf(false) }
-    LaunchedEffect(chat.id) {
+    val connected = telegram.connectedAccounts().filter { it !== telegram && it.me != null && !it.isClosed }
+    LaunchedEffect(chat.id, telegram, connected.map { it.me?.id }, picking) {
         telegram.loadMessageSender(chat.id)
         telegram.availableSenders(chat.id) { senders = it }
+        accounts = connected.map { client ->
+            async { runCatching { client.postingProfile(chat.id, client.me?.id ?: 0L) }.getOrNull() }
+        }.awaitAll().filterNotNull()
     }
-    if (senders.size < 2) return
-    val current = telegram.messageSenders[chat.id] ?: senders.first().sender
+    if (senders.size < 2 && accounts.isEmpty() && profile == null) return
+    val current = telegram.messageSenders[chat.id] ?: if (chat.isChannel) TdApi.MessageSenderChat(chat.id)
+        else TdApi.MessageSenderUser(telegram.me?.id ?: 0L)
+    val selectedClient = profile?.client ?: telegram
+    val shown = profile?.let { TdApi.MessageSenderUser(it.userId) } ?: current
     IconButton(onClick = { picking = true }) {
-        Avatar(telegram.senderTitle(current), senderPhoto(telegram, current), telegram, settings, 28.dp)
+        Avatar(profile?.name ?: telegram.senderTitle(current), senderPhoto(selectedClient, shown), selectedClient, settings, 28.dp)
     }
     if (picking) {
         AlertDialog(
@@ -2725,11 +2754,20 @@ private fun SendAsButton(chat: ChatState, telegram: Telegram, settings: AppSetti
             title = { Text("Send message as…") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text("Choose whether you want to be displayed as your personal account or as your channel.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.height(12.dp))
-                    senders.forEach { option ->
+                    accounts.forEach { account ->
+                        ListItem(
+                            headlineContent = { Text(account.name) },
+                            leadingContent = { Avatar(account.name, senderPhoto(account.client, TdApi.MessageSenderUser(account.userId)), account.client, settings, 40.dp) },
+                            trailingContent = { RadioButton(selected = profile?.userId == account.userId, onClick = null) },
+                            modifier = Modifier.clickable { onProfile(account); picking = false },
+                        )
+                    }
+                    val options = senders.ifEmpty {
+                        listOf(TdApi.ChatMessageSender().apply { sender = current })
+                    }
+                    options.sortedBy { it.sender is TdApi.MessageSenderChat }.forEach { option ->
                         val locked = option.needsPremium && !telegram.isPremium
-                        val selected = sameSender(option.sender, current)
+                        val selected = profile == null && sameSender(option.sender, current)
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -2738,7 +2776,8 @@ private fun SendAsButton(chat: ChatState, telegram: Telegram, settings: AppSetti
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                                 .clickable(enabled = !locked) {
-                                    telegram.setMessageSender(chat.id, option.sender)
+                                    if (!sameSender(option.sender, current)) telegram.setMessageSender(chat.id, option.sender)
+                                    onProfile(null)
                                     picking = false
                                 }
                                 .padding(horizontal = 8.dp, vertical = 8.dp),
@@ -2917,6 +2956,8 @@ private fun emDash(before: String, typed: TextFieldValue): TextFieldValue {
 @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 private fun Composer(
+    profile: PostingProfile?,
+    onProfile: (PostingProfile?) -> Unit,
     chatId: Long,
     inGroup: Boolean,
     telegram: Telegram,
@@ -3036,7 +3077,7 @@ private fun Composer(
     val showInline = inlineMatch != null && inlineBot != null
     val inlineLoading = inlineMatch != null && (inlineResolving || inlineBot != null && inlineResults == null)
     val pickInline = { queryId: Long, resultId: String ->
-        telegram.sendInlineResult(chatId, queryId, resultId, replyTo?.id ?: 0)
+        if (profile != null) telegram.rejectPost() else telegram.sendInlineResult(chatId, queryId, resultId, replyTo?.id ?: 0)
         text = TextFieldValue("")
         spans = emptyList()
         onCancelReply()
@@ -3057,7 +3098,7 @@ private fun Composer(
     val pickCommand = { item: BotCommandItem ->
         val manyBots = commands.map { it.botId }.distinct().size > 1
         val suffix = if (manyBots) telegram.users[item.botId]?.usernames?.activeUsernames?.firstOrNull()?.let { "@$it" }.orEmpty() else ""
-        telegram.sendText(chatId, "/${item.command}$suffix", replyTo?.id ?: 0)
+        telegram.sendText(chatId, "/${item.command}$suffix", replyTo?.id ?: 0, profile = profile)
         text = TextFieldValue("")
         spans = emptyList()
         onCancelReply()
@@ -3125,7 +3166,7 @@ private fun Composer(
         runCatching { focus.requestFocus() }
     }
     val hasForward = editing == null && PendingForward.drafts[chatId] != null
-    val canSend = if (editing?.photo != null) hasAttachments else text.text.isNotBlank() || hasAttachments || hasForward
+    val canSend = if (hasForward && profile != null) false else if (editing?.photo != null) hasAttachments else text.text.isNotBlank() || hasAttachments || hasForward
     val scheduleArmed = remember(chatId) { booleanArrayOf(false) }
     val send = send@{
         if (askSchedule != null && editing == null && canSend && !scheduleArmed[0]) {
@@ -3308,16 +3349,16 @@ private fun Composer(
     }
     val actionTopic = telegram.selectedTopic(chatId)
     val focused = androidx.compose.ui.platform.LocalWindowInfo.current.isWindowFocused
-    LaunchedEffect(telegram, chatId, actionTopic, ownAction?.javaClass, focused, askSchedule != null) {
+    LaunchedEffect(telegram, profile, chatId, actionTopic, ownAction?.javaClass, focused, askSchedule != null) {
         val action = ownAction ?: return@LaunchedEffect
         if (!focused || askSchedule != null) return@LaunchedEffect
         try {
             while (true) {
-                telegram.sendAction(chatId, action, actionTopic)
+                (profile?.client ?: telegram).sendAction(chatId, action, actionTopic)
                 delay(ActionRepeatMs)
             }
         } finally {
-            telegram.sendAction(chatId, TdApi.ChatActionCancel(), actionTopic)
+            (profile?.client ?: telegram).sendAction(chatId, TdApi.ChatActionCancel(), actionTopic)
         }
     }
     val voiceScope = rememberCoroutineScope()
@@ -3330,8 +3371,8 @@ private fun Composer(
                 val reply = replyTo?.id ?: 0
                 val deliver = { state: TdApi.MessageSchedulingState? ->
                     when (recorded) {
-                        is Recorded.Voice -> telegram.sendVoice(chatId, recorded.note, reply, state)
-                        is Recorded.Round -> telegram.sendVideoNote(chatId, recorded.note, reply, state)
+                        is Recorded.Voice -> telegram.sendVoice(chatId, recorded.note, reply, state, profile = profile)
+                        is Recorded.Round -> telegram.sendVideoNote(chatId, recorded.note, reply, state, profile = profile)
                     }
                 }
                 if (askSchedule != null) askSchedule { state -> deliver(state) } else deliver(null)
@@ -3369,8 +3410,9 @@ private fun Composer(
                 ) { Text("Menu") }
             }
         }
-        if (composerChat != null && composerChat.isGroup && !composerChat.isChannel) SendAsButton(composerChat, telegram, settings)
+        if (composerChat != null && composerChat.isGroup && editing == null) SendAsButton(composerChat, telegram, settings, profile, onProfile)
         AttachButton(
+            localFilesOnly = profile != null,
             chat = composerChat,
             telegram = telegram,
             replyToId = replyTo?.id ?: 0,
@@ -3582,24 +3624,24 @@ private fun Composer(
                 onEmoji = insert,
                 onCustomEmoji = insertCustom,
                 onSendEmoji = { emoji, id ->
-                    telegram.sendText(chatId, emoji, replyTo?.id ?: 0, id?.let { arrayOf(TdApi.TextEntity(0, emoji.length, TdApi.TextEntityTypeCustomEmoji(it))) } ?: emptyArray())
+                    telegram.sendText(chatId, emoji, replyTo?.id ?: 0, id?.let { arrayOf(TdApi.TextEntity(0, emoji.length, TdApi.TextEntityTypeCustomEmoji(it))) } ?: emptyArray(), profile = profile)
                     onCancelReply()
                     emojiOpen = false
                 },
                 docked = docked,
             whenOnline = telegram.chats[chatId]?.let { it.privateUserId != 0L && !telegram.isSavedMessages(chatId) && !telegram.isBot(it) } == true,
                 onSticker = { sticker, how ->
-                    telegram.sendSticker(chatId, sticker, replyTo?.id ?: 0, how.silent, how.schedule)
+                    telegram.sendSticker(chatId, sticker, replyTo?.id ?: 0, how.silent, how.schedule, profile = profile)
                     onCancelReply()
                     emojiOpen = false
                 },
                 onGif = { animation, how, caption ->
-                    telegram.sendAnimation(chatId, animation, replyTo?.id ?: 0, how.silent, how.schedule, caption)
+                    telegram.sendAnimation(chatId, animation, replyTo?.id ?: 0, how.silent, how.schedule, caption, profile = profile)
                     onCancelReply()
                     emojiOpen = false
                 },
                 onInline = { queryId, resultId ->
-                    telegram.sendInlineResult(chatId, queryId, resultId, replyTo?.id ?: 0)
+                    if (profile != null) telegram.rejectPost() else telegram.sendInlineResult(chatId, queryId, resultId, replyTo?.id ?: 0)
                     onCancelReply()
                     emojiOpen = false
                 },
@@ -3796,7 +3838,7 @@ private fun Composer(
                     telegram.openKeyboardWebApp(chatId, bot, webApp.url, button.text)
                     return@ReplyKeyboardPanel
                 }
-                telegram.sendText(chatId, button.text, replyTo?.id ?: 0)
+                telegram.sendText(chatId, button.text, replyTo?.id ?: 0, profile = profile)
                 onCancelReply()
                 if (shown.oneTime) keyboardOpen = false
             }, modifier = Modifier.padding(bottom = 8.dp))

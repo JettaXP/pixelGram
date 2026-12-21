@@ -1101,6 +1101,26 @@ class Telegram(
     fun setProfilePhoto(path: String, done: (String?) -> Unit) =
         send(TdApi.SetProfilePhoto(TdApi.InputChatPhotoStatic(TdApi.InputFileLocal(path)), false), okOrError(done))
 
+    internal var connectedAccounts: () -> List<Telegram> = { listOf(this) }
+    internal val postMutex = kotlinx.coroutines.sync.Mutex()
+    internal var postingFailure by mutableIntStateOf(0)
+    internal fun rejectPost() { postingFailure++ }
+
+    private fun <T : TdApi.Object> sendPost(profile: PostingProfile?, chatId: Long, replyId: Long, call: TdApi.Function<T>, done: (TdApi.Object) -> Unit = {}) {
+        if (profile == null) {
+            send(call, done)
+            return
+        }
+        scope.launch(Dispatchers.Main) {
+            try {
+                check(profile.client in connectedAccounts() && profile.client.authState == AuthState.Ready)
+                profile.post(chatId, replyId) { done(request(call)) }
+            } catch (_: Exception) {
+                rejectPost()
+            }
+        }
+    }
+
     val messageSenders = androidx.compose.runtime.mutableStateMapOf<Long, TdApi.MessageSender>()
 
     fun loadMessageSender(chatId: Long) {
@@ -2921,10 +2941,11 @@ class Telegram(
         entities: Array<TdApi.TextEntity> = emptyArray(),
         silent: Boolean = false,
         schedule: TdApi.MessageSchedulingState? = null,
+        profile: PostingProfile? = null,
     ) {
         if (text.isBlank()) return
         if (schedule == null) snapToLatestIfDetached(chatId)
-        send(TdApi.SendMessage().apply {
+        sendPost(profile, chatId, replyToId, TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
             replyTo = replyInput(replyToId)
@@ -2936,7 +2957,7 @@ class Telegram(
                 TdApi.InputMessageDice(text.trim(), true)
             } else {
                 TdApi.InputMessageText().apply {
-                    this.text = TdApi.FormattedText(text, outgoingEntities(chatId, entities))
+                    this.text = TdApi.FormattedText(text, if (profile == null) outgoingEntities(chatId, entities) else com.pixelgram.desktop.core.LocalPremiumEmoji.outgoing(entities, profile.premium))
                 }
             }
         })
@@ -3573,9 +3594,10 @@ class Telegram(
         send(TdApi.RemoveRecentSticker(false, remoteInput(sticker.sticker))) { done() }
     }
 
-    fun sendSticker(chatId: Long, sticker: TdApi.Sticker, replyToId: Long = 0, silent: Boolean = false, schedule: TdApi.MessageSchedulingState? = null) {
+    fun sendSticker(chatId: Long, sticker: TdApi.Sticker, replyToId: Long = 0, silent: Boolean = false, schedule: TdApi.MessageSchedulingState? = null, profile: PostingProfile? = null) {
+        if (profile != null && sticker.sticker.remote?.id.isNullOrBlank()) return rejectPost()
         if (schedule == null) snapToLatestIfDetached(chatId)
-        send(TdApi.SendMessage().apply {
+        sendPost(profile, chatId, replyToId, TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
             replyTo = replyInput(replyToId)
@@ -3594,9 +3616,9 @@ class Telegram(
         })
     }
 
-    fun sendVoice(chatId: Long, voice: com.pixelgram.desktop.core.VoiceNote, replyToId: Long = 0, schedule: TdApi.MessageSchedulingState? = null) {
+    fun sendVoice(chatId: Long, voice: com.pixelgram.desktop.core.VoiceNote, replyToId: Long = 0, schedule: TdApi.MessageSchedulingState? = null, profile: PostingProfile? = null) {
         if (schedule == null) snapToLatestIfDetached(chatId)
-        send(TdApi.SendMessage().apply {
+        sendPost(profile, chatId, replyToId, TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
             replyTo = replyInput(replyToId)
@@ -3608,9 +3630,9 @@ class Telegram(
         })
     }
 
-    fun sendVideoNote(chatId: Long, note: com.pixelgram.desktop.core.VideoNote, replyToId: Long = 0, schedule: TdApi.MessageSchedulingState? = null) {
+    fun sendVideoNote(chatId: Long, note: com.pixelgram.desktop.core.VideoNote, replyToId: Long = 0, schedule: TdApi.MessageSchedulingState? = null, profile: PostingProfile? = null) {
         if (schedule == null) snapToLatestIfDetached(chatId)
-        send(TdApi.SendMessage().apply {
+        sendPost(profile, chatId, replyToId, TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
             replyTo = replyInput(replyToId)
@@ -3637,9 +3659,11 @@ class Telegram(
         silent: Boolean = false,
         schedule: TdApi.MessageSchedulingState? = null,
         caption: String = "",
+        profile: PostingProfile? = null,
     ) {
+        if (profile != null && animation.animation.remote?.id.isNullOrBlank()) return rejectPost()
         if (schedule == null) snapToLatestIfDetached(chatId)
-        send(TdApi.SendMessage().apply {
+        sendPost(profile, chatId, replyToId, TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
             replyTo = replyInput(replyToId)
@@ -3919,6 +3943,7 @@ class Telegram(
         schedule: TdApi.MessageSchedulingState? = null,
         spoiler: Boolean = false,
         highQuality: Boolean = true,
+        profile: PostingProfile? = null,
     ) {
         if (System.getProperty("pixelgram.demo") == "true") return demoSendFiles(chatId, files, caption)
         if (schedule == null) snapToLatestIfDetached(chatId)
@@ -3933,7 +3958,7 @@ class Telegram(
             }
             val contents = files.mapIndexed { index, file ->
                 val first = index == 0
-                val text = TdApi.FormattedText(if (first) caption else "", if (first) outgoingEntities(chatId, entities) else arrayOf())
+                val text = TdApi.FormattedText(if (first) caption else "", if (first) if (profile == null) outgoingEntities(chatId, entities) else com.pixelgram.desktop.core.LocalPremiumEmoji.outgoing(entities, profile.premium) else arrayOf())
                 val input = TdApi.InputFileLocal(file.absolutePath)
                 val photoFile by lazy(LazyThreadSafetyMode.NONE) { if (highQuality) file else com.pixelgram.desktop.ui.main.Attachments.standardQuality(file) }
                 if (asPhotos && com.pixelgram.desktop.ui.main.Attachments.isAnimation(file)) {
@@ -4010,7 +4035,7 @@ class Telegram(
             }
             groups.forEachIndexed { groupIndex, group ->
                 if (group.size == 1) {
-                    send(TdApi.SendMessage().apply {
+                    sendPost(profile, chatId, replyToId, TdApi.SendMessage().apply {
                         this.chatId = chatId
                         topicId = topicOf(chatId)
                         if (groupIndex == 0) replyTo = replyInput(replyToId)
@@ -4018,7 +4043,7 @@ class Telegram(
                         inputMessageContent = group.single()
                     })
                 } else {
-                    send(TdApi.SendMessageAlbum().apply {
+                    sendPost(profile, chatId, replyToId, TdApi.SendMessageAlbum().apply {
                         this.chatId = chatId
                         topicId = topicOf(chatId)
                         if (groupIndex == 0) replyTo = replyInput(replyToId)

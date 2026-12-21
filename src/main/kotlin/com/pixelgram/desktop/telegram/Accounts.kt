@@ -29,6 +29,7 @@ class Accounts(private val settings: AppSettings, private val scope: CoroutineSc
     var onDuplicate: () -> Unit = {}
 
     private fun create(account: Int) = Telegram(account, settings, scope, onLoggedOut = ::onLoggedOut).also { telegram ->
+        telegram.connectedAccounts = { list.toList() }
         telegram.findDuplicate = { phone, userId ->
             list.firstOrNull { other ->
                 val user = other.me

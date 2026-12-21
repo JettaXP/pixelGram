@@ -82,6 +82,7 @@ private enum class AttachKind { Media, Document, Poll, Checklist, Article, Locat
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AttachButton(
+    localFilesOnly: Boolean = false,
     chat: ChatState?,
     telegram: Telegram,
     replyToId: Long,
@@ -147,7 +148,7 @@ fun AttachButton(
                     horizontalAlignment = Alignment.Start,
                     button = {},
                 ) {
-                    attachKinds(chat, telegram).forEach { (kind, icon, label) ->
+                    attachKinds(chat, telegram).filter { !localFilesOnly || it.first == AttachKind.Media || it.first == AttachKind.Document }.forEach { (kind, icon, label) ->
                         FloatingActionButtonMenuItem(
                             onClick = {
                                 close()
