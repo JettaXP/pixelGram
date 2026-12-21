@@ -20,6 +20,11 @@ internal suspend fun <T : TdApi.Object> Telegram.request(call: TdApi.Function<T>
 
 data class PostingProfile(val client: Telegram, val userId: Long, val name: String, val premium: Boolean)
 
+internal fun <T> orderedSenders(accountIds: List<Long>, rows: List<T>, owner: (T) -> Long?): List<T> {
+    val positions = accountIds.withIndex().associate { it.value to it.index }
+    return rows.sortedBy { row -> owner(row)?.let { positions[it] ?: accountIds.size } ?: Int.MAX_VALUE }
+}
+
 internal fun mayPost(status: TdApi.ChatMemberStatus?, channel: Boolean, basicAllowed: Boolean): Boolean = when (status) {
     is TdApi.ChatMemberStatusCreator -> status.isMember && (channel || !status.isAnonymous)
     is TdApi.ChatMemberStatusAdministrator -> if (channel) status.rights.canPostMessages else !status.rights.isAnonymous

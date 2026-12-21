@@ -205,6 +205,9 @@ import com.pixelgram.desktop.telegram.RepliesUserId
 import com.pixelgram.desktop.telegram.SourceMessageState
 import com.pixelgram.desktop.telegram.Telegram
 import com.pixelgram.desktop.telegram.PostingProfile
+import com.pixelgram.desktop.telegram.orderedSenders
+import com.pixelgram.desktop.telegram.postingAccess
+import com.pixelgram.desktop.telegram.request
 import com.pixelgram.desktop.telegram.postingProfile
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -2724,6 +2727,12 @@ internal fun SenderAvatar(message: UiMessage, telegram: Telegram, settings: AppS
         localPath = com.pixelgram.desktop.core.LocalPhotos.get(if (message.senderUserId != 0L) message.senderUserId else message.senderChatId)?.takeIf { java.io.File(it).isFile },
     )
 }
+private data class SenderChoice(
+    val sender: TdApi.MessageSender,
+    val account: PostingProfile? = null,
+    val locked: Boolean = false,
+)
+
 @Composable
 private fun SendAsButton(
     chat: ChatState, telegram: Telegram, settings: AppSettings,
@@ -2732,21 +2741,32 @@ private fun SendAsButton(
     var senders by remember(chat.id) { mutableStateOf(emptyList<TdApi.ChatMessageSender>()) }
     var accounts by remember(telegram, chat.id) { mutableStateOf(emptyList<PostingProfile>()) }
     var picking by remember(chat.id) { mutableStateOf(false) }
-    val connected = telegram.connectedAccounts().filter { it !== telegram && it.me != null && !it.isClosed }
+    var signatureOnly by remember(telegram, chat.id) { mutableStateOf(false) }
+    val accountOrder = telegram.connectedAccounts()
+    val connected = accountOrder.filter { it !== telegram && it.me != null && !it.isClosed }
     LaunchedEffect(chat.id, telegram, connected.map { it.me?.id }, picking) {
         telegram.loadMessageSender(chat.id)
         telegram.availableSenders(chat.id) { senders = it }
+        val access = if (connected.isEmpty()) null else runCatching {
+            telegram.postingAccess(telegram.request(TdApi.GetChat(chat.id)))
+        }.getOrNull()
+        signatureOnly = access?.signatureOnly == true
+        if (access == null) {
+            accounts = emptyList()
+            return@LaunchedEffect
+        }
         accounts = connected.map { client ->
             async { runCatching { client.postingProfile(chat.id, client.me?.id ?: 0L) }.getOrNull() }
         }.awaitAll().filterNotNull()
     }
-    if (senders.size < 2 && accounts.isEmpty() && profile == null) return
+    if (!picking && senders.size < 2 && accounts.isEmpty() && profile == null) return
     val current = telegram.messageSenders[chat.id] ?: if (chat.isChannel) TdApi.MessageSenderChat(chat.id)
         else TdApi.MessageSenderUser(telegram.me?.id ?: 0L)
     val selectedClient = profile?.client ?: telegram
-    val shown = profile?.let { TdApi.MessageSenderUser(it.userId) } ?: current
-    IconButton(onClick = { picking = true }) {
-        Avatar(profile?.name ?: telegram.senderTitle(current), senderPhoto(selectedClient, shown), selectedClient, settings, 28.dp)
+    val shown = profile?.let { TdApi.MessageSenderUser(it.userId) }
+        ?: if (signatureOnly) TdApi.MessageSenderUser(telegram.me?.id ?: 0L) else current
+    IconButton(onClick = { accounts = emptyList(); picking = true }) {
+        Avatar(profile?.name ?: telegram.senderTitle(shown), senderPhoto(selectedClient, shown), selectedClient, settings, 28.dp)
     }
     if (picking) {
         AlertDialog(
@@ -2754,20 +2774,21 @@ private fun SendAsButton(
             title = { Text("Send message as…") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    accounts.forEach { account ->
-                        ListItem(
-                            headlineContent = { Text(account.name) },
-                            leadingContent = { Avatar(account.name, senderPhoto(account.client, TdApi.MessageSenderUser(account.userId)), account.client, settings, 40.dp) },
-                            trailingContent = { RadioButton(selected = profile?.userId == account.userId, onClick = null) },
-                            modifier = Modifier.clickable { onProfile(account); picking = false },
-                        )
+                    val native = senders.map { SenderChoice(it.sender, locked = it.needsPremium && !telegram.isPremium) }
+                        .ifEmpty { listOf(SenderChoice(current)) }
+                    val others = accounts.map { SenderChoice(TdApi.MessageSenderUser(it.userId), it) }
+                    val signedByMe = if (signatureOnly && native.size == 1) telegram.me?.id?.let { TdApi.MessageSenderUser(it) } else null
+                    val rows = orderedSenders(accountOrder.mapNotNull { it.me?.id }, native + others) {
+                        (it.sender as? TdApi.MessageSenderUser)?.userId ?: signedByMe?.userId
                     }
-                    val options = senders.ifEmpty {
-                        listOf(TdApi.ChatMessageSender().apply { sender = current })
-                    }
-                    options.sortedBy { it.sender is TdApi.MessageSenderChat }.forEach { option ->
-                        val locked = option.needsPremium && !telegram.isPremium
-                        val selected = profile == null && sameSender(option.sender, current)
+                    rows.forEach { option ->
+                        val account = option.account
+                        val client = account?.client ?: telegram
+                        val identity = if (account == null) signedByMe ?: option.sender else option.sender
+                        val title = account?.name ?: telegram.senderTitle(identity)
+                        val locked = option.locked
+                        val selected = if (account != null) profile?.userId == account.userId
+                            else profile == null && sameSender(option.sender, current)
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -2776,18 +2797,18 @@ private fun SendAsButton(
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
                                 .clickable(enabled = !locked) {
-                                    if (!sameSender(option.sender, current)) telegram.setMessageSender(chat.id, option.sender)
-                                    onProfile(null)
+                                    if (account == null && !sameSender(option.sender, current)) telegram.setMessageSender(chat.id, option.sender)
+                                    onProfile(account)
                                     picking = false
                                 }
                                 .padding(horizontal = 8.dp, vertical = 8.dp),
                         ) {
-                            Avatar(telegram.senderTitle(option.sender), senderPhoto(telegram, option.sender), telegram, settings, 40.dp)
+                            Avatar(title, senderPhoto(client, identity), client, settings, 40.dp)
                             Column(Modifier.weight(1f)) {
-                                EmojiText(telegram.senderTitle(option.sender), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                EmojiText(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
                                     when {
-                                        option.sender is TdApi.MessageSenderUser -> "personal account"
+                                        identity is TdApi.MessageSenderUser -> "personal account"
                                         locked -> "Telegram Premium"
                                         else -> "channel"
                                     },
@@ -2796,6 +2817,7 @@ private fun SendAsButton(
                                 )
                             }
                             if (locked) Icon(Icons.Outlined.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            else RadioButton(selected = selected, onClick = null)
                         }
                     }
                 }
