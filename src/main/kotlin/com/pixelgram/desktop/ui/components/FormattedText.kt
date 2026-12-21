@@ -244,7 +244,7 @@ fun FormattedText(
             it is TdApi.TextEntityTypeCode || it is TdApi.TextEntityTypePre || it is TdApi.TextEntityTypePreCode || it is TdApi.TextEntityTypeSpoiler
         }
     }
-    val selectedPrice = remember(base) { mutableStateOf<com.pixelgram.desktop.core.ChatAmount?>(null) }
+    val selectedPrice = remember(base) { mutableStateOf<com.pixelgram.desktop.core.ChatToken?>(null) }
     val pricePoint = remember { arrayOf<androidx.compose.ui.geometry.Offset?>(null) }
     val priced = pricedText(base, accent, excluded, selectedPrice)
     val (annotated, inline) = remember(priced) { withEmoji(priced, openPack = true) }

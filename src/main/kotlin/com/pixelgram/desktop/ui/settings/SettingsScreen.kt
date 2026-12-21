@@ -268,6 +268,7 @@ private enum class Section(val title: String, val icon: ImageVector, val filled:
     Corners("Corners", Icons.Outlined.RoundedCorner, Icons.Filled.RoundedCorner, pixel = true, parent = Appearance, inline = true),
     FolderStyle("Chat folders", Icons.Outlined.Folder, Icons.Filled.Folder, pixel = true, parent = Appearance, inline = true),
     Navigation("Side menu and settings", Icons.Outlined.FormatListBulleted, Icons.Filled.FormatListBulleted, pixel = true, parent = Appearance, inline = true),
+    Conversions("Conversions", Icons.Outlined.Payments, pixel = true, parent = Chats),
     Cursor("Cursor", Icons.Outlined.Keyboard, Icons.Filled.Keyboard, pixel = true, parent = Chats),
     About("About", Icons.Outlined.Info, Icons.Filled.Info, pixel = true, parent = Other, inline = true),
 }
@@ -616,6 +617,7 @@ fun SettingsScreen(
                         Section.Actions -> ActionsSection(settings)
                         Section.Avatars -> AvatarsSection(settings)
                         Section.AppIcon -> AppIconSection(settings)
+                        Section.Conversions -> ConversionSettings(settings)
                         Section.Cursor -> CursorSection(settings)
                         Section.Privacy -> PrivacySection(telegram, settings)
                         Section.ChatSettings -> ChatSettingsSection(settings)
@@ -1736,11 +1738,6 @@ private fun ChatsSection(settings: AppSettings, onOpen: (Section) -> Unit) {
         CornerSlider("Channel post width", "Maximum width of posts in channels.", settings.channelPostWidth, 320..960)
         SwitchRow(0, 2, "Use app colors for chat backgrounds", "Tint Telegram patterns and gradients with the active theme.", settings.themeWallpapers.value) { settings.themeWallpapers.value = it }
         SwitchRow(1, 2, "Theme colors for replies", "Use the current theme for replies to Premium users.", settings.themeReplies.value) { settings.themeReplies.value = it }
-    }
-    Header("Exchange rates in chats")
-    SegmentedGroup {
-        SwitchRow(0, 2, "Highlight foreign amounts", "Click a price or crypto amount to see its local value.", settings.chatRates.value) { settings.chatRates.value = it }
-        SwitchRow(1, 2, "Currency suggestions", "Type 8 UAH= and press Space or → to insert the conversion.", settings.inlineRates.value) { settings.inlineRates.value = it }
     }
     Header("Interface scale")
     InterfaceScaleRows(settings)

@@ -15,7 +15,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-internal data class ChatAmount(val amount: BigDecimal, val code: String, val range: IntRange, val targetCode: String? = null) {
+internal data class ChatAmount(val amount: BigDecimal, val code: String, override val range: IntRange, val targetCode: String? = null) : ChatToken {
     fun target(home: String) = targetCode ?: when {
         code != home -> home
         home == "USD" -> "EUR"

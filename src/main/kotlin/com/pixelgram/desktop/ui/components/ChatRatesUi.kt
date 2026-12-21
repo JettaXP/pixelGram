@@ -26,6 +26,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.FontWeight
 import com.pixelgram.desktop.core.ChatAmount
+import com.pixelgram.desktop.core.ChatConversions
+import com.pixelgram.desktop.core.ConversionPrefs
+import com.pixelgram.desktop.core.LocalConversion
+import com.pixelgram.desktop.core.ChatToken
 import com.pixelgram.desktop.core.ChatRates
 import com.pixelgram.desktop.core.tr
 import com.pixelgram.desktop.core.AppSettings
@@ -36,8 +40,18 @@ internal class RateContext(
     val home: String,
     val highlight: Boolean,
     val suggest: Boolean,
+    val conversions: ConversionPrefs = ConversionPrefs(),
     val convert: suspend (ChatAmount, String) -> BigDecimal? = ChatRates::convert,
 )
+
+private fun RateContext.tokens(text: String): List<ChatToken> {
+    val local = ChatConversions.matches(text, conversions)
+    if (!highlight) return local
+    val currency = ChatRates.amounts(text).filterNot { ChatConversions.hidesMassAlias(text, it, conversions) }
+    if (local.isEmpty()) return currency
+    return (local + currency.filter { p -> local.none { it.range.first <= p.range.last && it.range.last >= p.range.first } })
+        .sortedBy { it.range.first }
+}
 
 private val LocalRates = compositionLocalOf<RateContext?> { null }
 
@@ -45,7 +59,8 @@ private val LocalRates = compositionLocalOf<RateContext?> { null }
 internal fun ChatRatesHost(telegram: Telegram, settings: AppSettings, content: @Composable () -> Unit) {
     val phone = telegram.me?.phoneNumber.orEmpty()
     val home = remember(telegram, phone) { ChatRates.home(phone) }
-    val rates = remember(telegram, home, settings.chatRates.value, settings.inlineRates.value) {
+    val conversions = remember(settings.conversions.value) { ConversionPrefs.decode(settings.conversions.value) }
+    val rates = remember(conversions, telegram, home, settings.chatRates.value, settings.inlineRates.value) {
         val options = lazy {
             kotlinx.coroutines.CompletableDeferred<List<it.tdlight.jni.TdApi.StarPaymentOption>>().also { pending ->
                 telegram.send(it.tdlight.jni.TdApi.GetStarPaymentOptions()) { result ->
@@ -53,7 +68,7 @@ internal fun ChatRatesHost(telegram: Telegram, settings: AppSettings, content: @
                 }
             }
         }
-        RateContext(home, settings.chatRates.value, settings.inlineRates.value) { price, target ->
+        RateContext(home, settings.chatRates.value, settings.inlineRates.value, conversions) { price, target ->
             val quote = if (price.code == "XTR") kotlinx.coroutines.withTimeoutOrNull(3500) {
                 ChatRates.starQuote(price, target, options.value.await())
             } else null
@@ -71,7 +86,10 @@ internal fun ChatRatesHost(rates: RateContext, content: @Composable () -> Unit) 
 @Composable
 internal fun rateSuggestion(text: String): String? {
     val rates = LocalRates.current ?: return null
-    if (!rates.suggest || !text.endsWith('=')) return null
+    if (!text.endsWith('=')) return null
+    val local = remember(text, rates.conversions) { ChatConversions.suggestion(text, rates.conversions) }
+    if (local != null) return local
+    if (!rates.suggest) return null
     val price = remember(text) { ChatRates.expression(text) } ?: return null
     val target = price.target(rates.home)
     return key(rates, text, target) {
@@ -83,11 +101,10 @@ internal fun rateSuggestion(text: String): String? {
 }
 
 @Composable
-internal fun pricedText(text: AnnotatedString, accent: Color, excluded: List<IntRange>, selection: MutableState<ChatAmount?>): AnnotatedString {
+internal fun pricedText(text: AnnotatedString, accent: Color, excluded: List<IntRange>, selection: MutableState<ChatToken?>): AnnotatedString {
     val rates = LocalRates.current ?: return text
-    if (!rates.highlight) return text
     return remember(text, rates, accent, excluded, selection) {
-        val amounts = ChatRates.amounts(text.text).filter { price ->
+        val amounts = rates.tokens(text.text).filter { price ->
             text.getLinkAnnotations(price.range.first, price.range.last + 1).isEmpty() &&
                 excluded.none { it.first <= price.range.last && it.last >= price.range.first }
         }
@@ -129,9 +146,9 @@ internal class RatePosition(private val amount: IntRect, private val gap: Int) :
 }
 
 @Composable
-internal fun RatePopup(price: ChatAmount, layout: TextLayoutResult?, press: androidx.compose.ui.geometry.Offset?, close: () -> Unit) {
+internal fun RatePopup(price: ChatToken, layout: TextLayoutResult?, press: androidx.compose.ui.geometry.Offset?, close: () -> Unit) {
     val rates = LocalRates.current ?: return
-    if (!rates.highlight || com.pixelgram.desktop.core.AppLock.locked) {
+    if ((price is ChatAmount && !rates.highlight) || com.pixelgram.desktop.core.AppLock.locked) {
         LaunchedEffect(Unit) { close() }
         return
     }
@@ -154,17 +171,23 @@ internal fun RatePopup(price: ChatAmount, layout: TextLayoutResult?, press: andr
 }
 
 @Composable
-private fun RateCard(price: ChatAmount, rates: RateContext, position: RatePosition, closing: Boolean, dismiss: () -> Unit, close: () -> Unit) {
-    val target = price.target(rates.home)
+private fun RateCard(price: ChatToken, rates: RateContext, position: RatePosition, closing: Boolean, dismiss: () -> Unit, close: () -> Unit) {
+    val money = price as? ChatAmount
+    val local = price as? LocalConversion
+    val target = money?.target(rates.home).orEmpty()
+    var picked by remember { mutableStateOf(local?.answer) }
+    var expanded by remember { mutableStateOf(false) }
     val openness = remember { Animatable(0f) }
     var result by remember { mutableStateOf<BigDecimal?>(null) }
-    var loaded by remember { mutableStateOf(false) }
+    var loaded by remember { mutableStateOf(local != null) }
     var showLoading by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        result = rates.convert(price, target)
+        if (money == null) return@LaunchedEffect
+        result = rates.convert(money, target)
         loaded = true
     }
-    LaunchedEffect(loaded) {
+    LaunchedEffect(loaded, expanded, picked) {
+        if (expanded) return@LaunchedEffect
         if (!loaded) {
             delay(80)
             showLoading = true
@@ -180,16 +203,17 @@ private fun RateCard(price: ChatAmount, rates: RateContext, position: RatePositi
             openness.animateTo(1f, tween(320, easing = LinearEasing))
         }
     }
-    val source = "${price.amount.toPlainString()} ${price.code}"
+    val source = local?.source ?: "${money!!.amount.toPlainString()} ${money.code}"
     val value = result
     val label = when {
-        value != null -> (if (price.code == "XTR") "≈ " else "") + ChatRates.format(value, target, true)
+        local != null -> if (picked == local.answer) local.label else "≈ $picked"
+        value != null -> (if (money?.code == "XTR") "≈ " else "") + ChatRates.format(value, target, true)
         loaded -> tr("Rate unavailable")
         showLoading -> tr("Loading rate…")
         else -> ""
     }
     Surface(
-        onClick = dismiss,
+        onClick = { if (!local?.choices.isNullOrEmpty()) expanded = true else dismiss() },
         modifier = Modifier.graphicsLayer {
             val progress = openness.value
             val remaining = 1f - progress
@@ -207,17 +231,27 @@ private fun RateCard(price: ChatAmount, rates: RateContext, position: RatePositi
         shadowElevation = 4.dp,
     ) {
         Column(Modifier.animateContentSize(tween(250, easing = EaseOutCubic))
-            .widthIn(min = 112.dp).padding(horizontal = 14.dp, vertical = 6.dp)) {
+            .widthIn(min = 86.dp).padding(horizontal = 14.dp, vertical = 6.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
             val style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp, lineHeight = 25.sp, fontFeatureSettings = "tnum")
             Box(Modifier.graphicsLayer {
                 alpha = ratePhase(openness.value, 0.13f, 0.78f)
                 translationY = (if (position.above) 1f else -1f) * 5.dp.toPx() * (1f - alpha)
             }) {
                 RateText(label, modifier = Modifier.graphicsLayer { alpha = 0f }.clearAndSetSemantics {}, style = style)
-                if (value == null) {
+                if (local != null && local.choices.isNotEmpty()) {
+                    androidx.compose.material3.Text("$label ▾", style = style)
+                    androidx.compose.material3.DropdownMenu(expanded, { expanded = false }) {
+                        local.choices.forEach { (_, result) ->
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { androidx.compose.material3.Text(result) },
+                                onClick = { picked = result; expanded = false },
+                            )
+                        }
+                    }
+                } else if (value == null) {
                     RateText(label, style = style)
                 } else {
-                    AnimatedRateAmount(value, target, price.code == "XTR", style, showLoading)
+                    AnimatedRateAmount(value, target, money?.code == "XTR", style, showLoading)
                 }
             }
             RateText(source, modifier = Modifier.graphicsLayer {

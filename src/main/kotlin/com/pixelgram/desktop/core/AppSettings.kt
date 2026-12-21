@@ -155,6 +155,7 @@ class AppSettings private constructor(private val props: Properties, private val
     val pythonMessages = bool("pythonMessages", false)
     val inlineMath = bool("inlineMath", true)
     val themeReplies = bool("themeReplies", false)
+    val conversions = string("conversions", "")
     val chatRates = bool("chatRates", true)
     val hiddenPins = string("hiddenPins", "")
     val channelPostWidth = int("channelPostWidth", 520)
@@ -294,7 +295,7 @@ class AppSettings private constructor(private val props: Properties, private val
         stickersInPanel, stickersInChat, emojiInMessages, spoilerEffect, messageAnimations, interfaceAnimations, autoplayGifs, autoplayVideos, titleChatName, titleAccount, titleUnread, trayIcon, trayMonochrome, restoreWindow, windowBounds, emptyShapes, emptyShapesMotion, snow, autostart, launchMinimized, language, localNames, localPhotos, originalNames, serverNameDisplay, recentEmoji, bigReactions, liquidCursor, cursorStyle, trailFast, trailSlow, trailThreshold, cursorStretch, handleStretch, sidePull, smoothCursor, cursorSpeed, cursorWidth, cursorBlink, blinkCycle, blinkSmoothness,
         miniAppsAndroid, proxies, proxySelected, proxyOn, renderApi,
         apiId, apiHash,
-        chatRates, inlineRates, accounts, activeAccount,
+        conversions, chatRates, inlineRates, accounts, activeAccount,
     ) + avatarKindShapes.values
 
     private val localOnly = setOf(apiId, apiHash, accounts, activeAccount, proxies, proxySelected, proxyOn, renderApi, outputDevice, inputDevice, cameraDevice, windowBounds, autostart, launchMinimized)
