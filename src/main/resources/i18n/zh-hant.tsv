@@ -1,0 +1,2017 @@
+This account is already added to pixelGram	此帳號已新增至 pixelGram
+pixelGram Updated!	pixelGram 已更新！
+pixelGram updated to	pixelGram 已更新至
+pixelGram is updating…	pixelGram 正在更新…
+Open pixelGram	開啟 pixelGram
+Enable notifications	啟用通知
+Disable notifications	關閉通知
+Quit pixelGram	退出 pixelGram
+Wrong passcode	鎖定密碼錯誤
+Enter passcode	輸入鎖定密碼
+Checking…	正在檢查…
+You have the latest nightly.	你已使用最新的 nightly 版本。
+Updates are unavailable right now.	暫時無法取得更新。
+A new version is being built. Try again in a few minutes.	新版本正在建置，請幾分鐘後重試。
+Download	下載
+Update	更新
+Show file	顯示檔案
+Copy command	複製命令
+Check for updates	檢查更新
+Close	關閉
+Delete	刪除
+Unlock	解鎖
+Minimize	最小化
+Restore	還原
+Maximize	最大化
+Custom corner	自定義圓角
+Circle	圓形
+Square	正方形
+Slanted	傾斜
+Arch	拱形
+Fan	扇形
+Arrow	箭頭
+Semicircle	半圓形
+Oval	橢圓形
+Pill	膠囊形
+Triangle	三角形
+Diamond	菱形
+Clamshell	貝殼形
+Pentagon	五邊形
+Gem	寶石形
+Sunny	陽光形
+Very sunny	燦爛陽光形
+4-sided cookie	四邊曲奇形
+6-sided cookie	六邊曲奇形
+7-sided cookie	七邊曲奇形
+9-sided cookie	九邊曲奇形
+12-sided cookie	十二邊曲奇形
+Ghost-ish	幽靈形
+4-leaf clover	四葉草形
+8-leaf clover	八葉草形
+Burst	爆裂形
+Soft burst	柔和爆裂形
+Boom	爆炸形
+Soft boom	柔和爆炸形
+Flower	花形
+Puffy	蓬鬆形
+Puffy diamond	蓬鬆菱形
+Pixel circle	畫素圓形
+Pixel triangle	畫素三角形
+Bun	小圓麵包形
+Heart	心形
+This is an official pixelGram resource	pixelGram 官方資源
+Official pixelGram resource	pixelGram 官方資源
+Main developer of pixelGram	pixelGram 首席開發者
+Developer of pixelGram	pixelGram 開發者
+Main sponsor of pixelGram	pixelGram 首席贊助者
+pixelGram tester, hunts bugs in the client	pixelGram 測試員，專門尋找客戶端漏洞
+Back	返回
+Edit	編輯
+Copy	複製
+QR code	QR 碼
+Incorrect password	密碼錯誤
+Enter password	輸入密碼
+Sign in	登入
+Finish it in another Telegram app.	請在另一款 Telegram 應用程式中完成操作。
+Too many attempts	嘗試次數過多
+Cancel	取消
+Enter your API ID and API hash from my.telegram.org. They are stored only on this computer.	請輸入從 my.telegram.org 取得的 API ID 和 API hash。它們只會儲存在這臺電腦上。
+Continue	繼續
+Two-step verification is on. Enter your password.	已啟用兩步驗證，請輸入密碼。
+Open Telegram on your phone → Settings → Devices → Link Desktop Device and scan this code.	在手機上開啟 Telegram → 設定 → 裝置 → 連線桌面裝置，然後掃描此QR 碼。
+Choose your country and enter your phone number.	選擇國家並輸入手機號碼。
+Loading countries…	正在載入國家清單…
+Invalid country code	國家代碼無效
+Choose a country	選擇國家
+Code	驗證碼
+Phone number	手機號碼
+Next	下一步
+Search	搜尋
+in Telegram on your other device	在你的另一臺裝置上的 Telegram 中
+by SMS	透過簡訊
+by a phone call	透過電話
+with a missed call	透過未接來電
+on Fragment	在 Fragment 上
+Send code by SMS	透過簡訊傳送驗證碼
+Call me with the code	撥打電話告知驗證碼
+Get a missed call	透過未接來電取得驗證碼
+Send the code again	重新傳送驗證碼
+Wrong number?	號碼不對？
+Log in by QR code	使用QR 碼登入
+Notifications	通知
+This is how new messages will look 🎉	新訊息會顯示成這樣 🎉
+Close all	全部關閉
+My Profile	我的個人資料
+Not signed in	尚未登入
+Name	姓名
+Phone	電話
+Username	使用者名稱
+Collectible username	收藏版使用者名稱
+Other usernames	其他使用者名稱
+Purchased	已購買
+Bought for	購買價格
+Open on Fragment	在 Fragment 上開啟
+Username details are unavailable	無法取得使用者名稱詳情
+Details unavailable	詳情不可用
+Retry	重試
+Bio	個人簡介
+Not set	未設定
+Birthday	生日
+Change personal channel	更改個人頻道
+Add personal channel	新增個人頻道
+Remove	移除
+First name	名字
+Last name	姓氏
+a-z, 0-9 and underscores, at least 5 characters. Leave empty to remove it.	a-z、0-9 和底線，至少 5 個字元。留空即可移除。
+Day	日
+Month	月
+Year	年
+Year is optional. Clear the day to remove the birthday.	年份為選填。清空日期即可移除生日。
+Save	儲存
+No photos yet	暫無照片
+Previous	上一個
+Set as main	設為主照片
+Delete this photo?	刪除這張照片？
+It will be removed from your profile for everyone.	這張照片將從你的個人資料中對所有人移除。
+Banner updated. Others will see it in a few minutes.	橫幅已更新，其他人幾分鐘後即可看到。
+This image can't be used as a banner	無法將此圖片用作橫幅
+Banner	橫幅
+From computer	從電腦選擇
+From clipboard	從剪貼簿貼上
+Remove banner	移除橫幅
+Banner removed	橫幅已移除
+Personal channel	個人頻道
+You have no public channels to show. Create a channel and give it a public link first.	你沒有可展示的公開頻道。請先建立頻道並設定公開連結。
+The channel and its latest post appear on your profile.	頻道及其最新帖子會顯示在你的個人資料中。
+Set new photo	設定新照片
+Photo or video	照片或影片
+Camera	相機
+No camera found	未找到相機
+Take photo	拍照
+Music	音樂
+Hide	隱藏
+Remove from profile	從個人資料中移除
+Add to profile	新增到個人資料
+Reorder	重新排序
+Save as…	另存為…
+Forward	轉發
+Regular	常規
+Medium	中等
+SemiBold	半粗體
+Bold	粗體
+Tonal spot	色調強調
+Expressive	表現力
+Vibrant	鮮豔
+Fruit salad	水果拼盤
+Rainbow	彩虹
+Content	內容
+Neutral	中性
+Monochrome	單色
+Turn off animations to save battery and make pixelGram lighter on slow computers.	關閉動畫以節省電量，並讓 pixelGram 在效能較弱的電腦上執行更流暢。
+Animated Stickers	動態貼圖
+Autoplay in panel	在面板中自動播放
+Autoplay in chat	在聊天中自動播放
+Animated Emoji	動態表情
+Autoplay in messages	在訊息中自動播放
+Autoplay Media	自動播放媒體
+GIFs	GIF
+Videos	影片
+Animations in Chats	聊天中的動畫
+Animated spoiler effect	動畫劇透效果
+Message animations	訊息動畫
+Interface animations	介面動畫
+Collapse	摺疊
+Expand	展開
+Default	預設
+Speakers and headphones	揚聲器和耳機
+Output device	輸出裝置
+Microphone	麥克風
+Input device	輸入裝置
+Calls and video chats	通話和視訊聊天
+Use the same devices for calls	通話使用同一裝置
+Other settings	其他設定
+Accept calls on this device	在這臺裝置上接聽電話
+Open system sound preferences	開啟系統聲音設定
+Camera preview	相機預覽
+No camera	沒有相機
+Drag folders to change their order. Folders sync with your other Telegram apps; Unread and Mentions live in pixelGram.	拖曳資料夾可更改順序。資料夾會與其他 Telegram 應用程式同步；「未讀」和「提及」僅在 pixelGram 中顯示。
+My folders	我的資料夾
+All chats	所有聊天
+All	全部
+Hidden	已隱藏
+All your chats	所有聊天
+Chats with unread messages	有未讀訊息的聊天
+Mentions and unread private messages	提及和未讀私聊
+Folder	資料夾
+Drag to reorder	拖曳以重新排序
+Create new folder	建立新資料夾
+Delete folder	刪除資料夾
+Edit folder	編輯資料夾
+Folder name	資料夾名稱
+Contacts	聯絡人
+Non-contacts	非聯絡人
+Groups	群組
+Channels	頻道
+Bots	機器人
+Muted	已靜音
+Read	已讀
+Archived	已歸檔
+Custom	自定義
+New folder	新建資料夾
+Icon	圖示
+Included chat types	包含的聊天類型
+Exclude	排除
+Included chats	包含的聊天
+Add chats	新增聊天
+Add at least one chat or chat type	至少新增一個聊天或聊天類型
+Create	建立
+Done	完成
+Everybody	所有人
+My contacts	我的聯絡人
+Nobody	沒有人
+Last seen & online	最後上線時間和線上狀態
+Profile photos	個人大頭照
+Forwarded messages	轉發的訊息
+Calls	通話
+Voice messages	語音訊息
+Gifts	禮物
+Saved Music	已儲存的音樂
+Invites	邀請
+Disabled	已停用
+1 min	1 分鐘
+5 min	5 分鐘
+1 hour	1 小時
+5 hours	5 小時
+Premium	Premium
+Security	安全
+Local passcode	本地密碼鎖
+On	開啟
+Off	關閉
+Active sessions	活動會話
+Privacy	隱私
+Messages	訊息
+Contacts and Premium	聯絡人和會員使用者
+Premium users	Premium 使用者
+Never share with	永不共享
+Always share with	始終共享
+Group	群組
+Add users or groups	新增使用者或群組
+Who can start a chat with you.	誰可以向你發起聊天。
+My contacts and Premium users	我的聯絡人和 Premium 使用者
+Only Telegram Premium subscribers can limit this.	只有 Telegram Premium 訂閱者可以限制此項。
+Passcodes don't match	兩次輸入的鎖定密碼不一致
+New passcode	新鎖定密碼
+Repeat passcode	再次輸入鎖定密碼
+Current passcode	目前鎖定密碼
+Auto-lock if away for	離開後自動鎖定的時間
+Change	更改
+Lock now	立即鎖定
+Turn passcode off	關閉密碼鎖
+Turn off	關閉
+This device	此裝置
+Rename	重新命名
+Logs out all devices except for this one.	除這臺裝置外，所有裝置都會退出登入。
+Terminate all other sessions	結束所有其他會話
+Active devices	活動裝置
+Terminate	結束
+Terminate session?	結束此會話？
+Terminate all other sessions?	結束所有其他會話？
+Every device except this one will be logged out.	除這臺裝置外的所有裝置都將退出登入。
+Device name	裝置名稱
+Other devices will see the new name after pixelGram restarts.	其他裝置將在 pixelGram 重啟後看到新名稱。
+Info	資訊
+Application	應用程式
+System version	系統版本
+Yes	是
+No	否
+Official app	官方應用程式
+Location	位置
+This location estimate is based on the IP address and may not always be accurate.	此位置估算基於 IP 地址，可能不完全準確。
+Terminate Session	結束會話
+Unknown	未知
+My Account	我的帳號
+Notifications and Sounds	通知與聲音
+Privacy and Security	隱私與安全
+Chat Settings	聊天設定
+Folders	資料夾
+Advanced	高階
+Speakers and Camera	揚聲器和相機
+Battery and Animations	電池與動畫
+Language	語言
+Appearance	外觀
+Avatars	大頭照
+Message bubbles	訊息氣泡
+Corners	圓角
+About	關於
+pixelGram Preferences	pixelGram 偏好設定
+Settings	設定
+More	更多
+Log out	退出登入
+Categories	類別
+Search settings	搜尋設定
+Appearance, avatars, bubbles	外觀、大頭照、氣泡
+Personal	個人
+Private	私人
+Work	工作
+Theme	主題
+Window	視窗
+pixelGram title bar	pixelGram 標題欄
+Material 3 buttons instead of the system frame. Applies after restarting pixelGram.	使用 Material 3 按鈕替代系統視窗邊框。重啟 pixelGram 後生效。
+Hide my phone number	隱藏我的電話號碼
+Cover your number with Material shapes in your profile and settings. Click it to peek.	在個人資料和設定中用 Material 圖形遮擋你的號碼。點選即可檢視。
+Seconds in message time	訊息時間顯示秒數
+Show 18:52:33 instead of 18:52 under messages.	在訊息下方顯示 18:52:33，而不是 18:52。
+Emoji	表情
+Your colors	你的配色
+Pick a style. Expressive, Vibrant and the others are the bright Material 3 Expressive schemes from Google's Material color utilities.	選擇一種風格。表現力、鮮豔等方案是 Google Material Color Utilities 提供的鮮明 Material 3 Expressive 配色。
+Select a color	選擇顏色
+Slide to pick any hue, or use one of the presets below.	滑動選擇任意色相，或使用下方的預設。
+Material You (matugen)	Material You（matugen）
+Dynamic colors from matugen	matugen 動態配色
+Colors follow your wallpaper. Overrides the accent color.	顏色會隨桌面桌布變化，並覆蓋強調色。
+pixelGram applies new colors automatically.	pixelGram 會自動套用新配色。
+Copy config	複製配置
+Chat folders	聊天資料夾
+Position	位置
+Left	左側
+Top	頂部
+The capsule is always on top.	膠囊導覽始終置頂。
+Left is a Material 3 navigation rail, top is a bar above the chat list.	左側顯示 Material 3 導覽列，頂部則在聊天清單上方顯示導覽條。
+Style on top	頂部樣式
+Tabs	標籤頁
+Capsule	膠囊
+Hide "All chats"	隱藏「所有聊天」
+Only works when you have at least one folder.	僅在至少有一個資料夾時生效。
+The selected folder shows its name, the others only their icon. Try it here:	選中資料夾會顯示名稱，其他資料夾僅顯示圖示。試試看：
+Spacing	間距
+Height	高度
+Chat type	聊天類型
+Pick a shape for all chats, or a separate one for each kind of chat.	為所有聊天選擇形狀，也可以按聊天類型分別設定。
+Official Material 3 Expressive shapes.	Google 官方 Material 3 Expressive 形狀。
+Same as all chats.	與所有聊天相同。
+Use the shape for all chats	所有聊天使用同一形狀
+Shape	形狀
+Corner radius	圓角半徑
+Used by the "Custom corner" shape: 0% is a square, 50% is a circle.	用於「自定義圓角」形狀：0% 為正方形，50% 為圓形。
+Hi! How do the new corners look?	嗨！新的圓角看起來怎麼樣？
+Way better with Material 3 ✨	Material 3 真的更好看 ✨
+Tail corner	氣泡尾部圓角
+The corner next to the sender. Set it equal to the radius for fully round bubbles.	傳送者一側的圓角。設為與半徑相同即可讓氣泡完全圓潤。
+Pick how round each kind of element is, everywhere in pixelGram.	在 pixelGram 的各處選擇每種元素的圓潤程度。
+A list row	清單行
+Another one	另一個
+A card	卡片
+Lists	清單
+Grouped rows in settings, profiles and lists.	設定、個人資料和清單中成組排列的行。
+Cards	卡片
+Panels, cards and previews.	面板、卡片和預覽。
+Dialogs and bars	對話方塊和頂欄
+Dialogs, the message bar, pop-ups and sheets.	對話方塊、訊息欄、彈出視窗和底部面板。
+Menus and fields	選單和輸入框
+Context menus and text fields.	上下文選單和文字輸入框。
+Reset to default	恢復預設
+Open profile	開啟個人資料
+Bubble corners, avatar shapes and colors are in pixelGram Preferences.	氣泡圓角、大頭照形狀和顏色都可以在 pixelGram 偏好設定中調整。
+Double click on a message	雙擊訊息
+Swipe actions	滑動操作
+Hold the right mouse button on a message and drag it sideways, or swipe sideways on a touchpad. A right click without dragging still opens the menu.	按住滑鼠右鍵並橫向拖曳訊息，或在觸控板上橫向滑動。不拖曳直接右鍵仍會開啟選單。
+Swipe left	向左滑動
+Swipe right	向右滑動
+Typing	正在輸入
+Show typing as a message bubble	用訊息氣泡顯示輸入狀態
+When off, only the chat header says that someone is typing.	關閉後，只有聊天頂部會顯示對方正在輸入。
+Reaction	回應
+Reply	回覆
+Reply to	回覆給
+Nothing	無
+Your messages	你的訊息
+Other people's messages	其他人的訊息
+Wallpaper	桌布
+Shown behind every chat, except chats that have their own background in Telegram.	顯示在所有聊天后方，但 Telegram 中單獨設定背景的聊天除外。
+No wallpaper	無桌布
+Current	目前桌布
+Add image	新增圖片
+Dimming in dark theme	深色主題下的變暗程度
+Colors from wallpaper	桌布配色
+Pick the accent color from the wallpaper with Google's Material color utilities, the same way Android does.	使用 Google Material Color Utilities 從桌布中選擇強調色，方式與 Android 相同。
+Message font	訊息字型
+The font and size of message text. Pick an installed font or load a .ttf or .otf file.	訊息文字的字型和大小。選擇已安裝的字型，或載入 .ttf 或 .otf 檔案。
+The quick brown fox jumps over the lazy dog	敏捷的棕色狐狸跳過了懶狗
+From file	從檔案匯入
+Use this font everywhere	在所有介面使用此字型
+Menus, titles, settings and the chat list use it too, not only messages.	選單、標題、設定和聊天清單也會使用此字型，不僅限於訊息。
+Size	字號
+Search fonts	搜尋字型
+Notifications are disabled from the tray menu.	通知已在托盤選單中關閉。
+Sound for new messages	新訊息提示音
+Plays when a message arrives in a chat that is not muted.	收到未靜音聊天中的訊息時播放。
+Play sound	播放聲音
+Pop-ups	彈出通知
+Show pop-up notifications	顯示彈出式通知
+A card with the chat and message, closes by itself or on click.	顯示聊天和訊息的卡片，可自動關閉，也可點選關閉。
+Style	樣式
+System	系統
+Shown by your desktop's notification daemon (mako, swaync, dunst…).	由桌面通知服務顯示（mako、swaync、dunst…）。
+pixelGram's own Material 3 cards.	pixelGram 自帶的 Material 3 卡片。
+Show test notification	顯示測試通知
+Data and storage	資料與儲存
+Data folder	資料目錄
+Open data folder	開啟資料目錄
+Links	連結
+Channel	頻道
+Backup	備份
+Save pixelGram Preferences to a .backup file and send it to any chat, or load them from one. Accounts are not included.	將 pixelGram 偏好設定儲存為 .backup 檔案併傳送到任意聊天，也可以從檔案匯入。不會包含帳號。
+Export settings	匯出設定
+Choose a chat to send the backup to	選擇要傳送備份的聊天
+Couldn't create the backup.	無法建立備份。
+Import settings	匯入設定
+Pick a .backup file	選擇 .backup 檔案
+That's not a pixelGram backup.	這不是 pixelGram 備份檔案。
+Reset	重置
+Reset all settings	重置所有設定
+Theme, colors, folders, corners, fonts and everything else in pixelGram	pixelGram 中的主題、顏色、資料夾、圓角、字型等所有設定
+Reset all settings?	重置所有設定？
+Every pixelGram setting goes back to its default. Your accounts, chats and passcode stay.	pixelGram 中的所有設定都將恢復預設。你的帳號、聊天和密碼鎖會保留。
+All settings were reset.	所有設定已重置。
+Updates	更新
+Check for updates on start	啟動時檢查更新
+Looks for a newer nightly build on GitHub.	在 GitHub 上檢查是否有更新的 nightly 版本。
+Settings imported.	設定已匯入。
+Message database	訊息資料庫
+Language pack	語言包
+Logs	日誌
+Clearing…	正在清除…
+Clears downloaded media and files. Chats and messages stay, media downloads again when needed.	清除已下載的媒體和檔案。聊天和訊息會保留，之後可重新下載媒體。
+Could not create the chat.	無法建立聊天。
+New Channel	新頻道
+New Group	新群組
+Channel name	頻道名稱
+Group name	群組名稱
+Description (optional)	說明（選填）
+You can add members from the group after it is created.	群組建立後可以新增成員。
+Close search	關閉搜尋
+Search messages	搜尋訊息
+Clear	清除
+Search messages in	搜尋以下聊天中的訊息
+Searching…	正在搜尋…
+1 message found	找到 1 條訊息
+{n} messages found	找到 {n} 條訊息
+Chats	聊天
+Smileys & Emotion	表情與情感
+People & Body	人物與身體
+Animals & Nature	動物與自然
+Food & Drink	食物與飲料
+Travel & Places	旅行與地點
+Activities	活動
+Objects	物品
+Symbols	符號
+Flags	旗幟
+Menu	選單
+Update available	有可用更新
+Archived chats	已歸檔的聊天
+Draft: 	草稿：
+You	你
+Lock pixelGram	鎖定 pixelGram
+Unread	未讀
+Mention	提及
+Mentions	提及
+Unmuted	未靜音
+Italic	斜體
+Underline	底線
+Strikethrough	刪除線
+Quote	引用
+Monospace	等寬
+Spoiler	劇透
+Create link	建立連結
+Date	日期
+Leave a comment	發表評論
+1 comment	1 條評論
+{n} comments	{n} 條評論
+Discussion	討論
+Comments	評論
+No comments here yet…	這裡還沒有評論……
+Join group	加入群組
+Comment	評論
+Send	傳送
+Voice message	語音訊息
+Sound	聲音
+Repeat	迴圈播放
+Close player	關閉播放器
+Play	播放
+Pause	暫停
+Previous photo	上一張照片
+Next photo	下一張照片
+Photo	照片
+Copy photo	複製照片
+Cut	剪下
+Paste	貼上
+Formatting	文字格式
+Select All	全選
+Clear formatting	清除格式
+Insert	插入
+Scroll to the newest message	捲動到最新訊息
+Choose a wallpaper	選擇桌布
+No results	沒有結果
+More reactions	更多回應
+OK	確定
+Dark	深色
+Light	淺色
+Shot	螢幕截圖
+Preferences	偏好設定
+Show background	顯示背景
+Show date	顯示日期
+Show colorful replies	顯示彩色回覆
+Message	訊息
+Select a chat to start messaging	選擇聊天以開始對話
+Night	夜間
+Saved	已儲存
+New chat	新聊天
+New message	新訊息
+New group	新群組
+New channel	新頻道
+Signing in…	正在登入…
+Current account	目前帳號
+Add Account	新增帳號
+Accounts	帳號
+Video	影片
+Can't play this video	無法播放此影片
+Mute	靜音
+Add to folder	新增到資料夾
+Open in new window	在新視窗中開啟
+Unmute	解除靜音
+View profile	檢視個人資料
+To beginning	跳轉到開頭
+Unpin	取消置頂
+Pin	置頂
+Unarchive	取消歸檔
+Archive	歸檔
+Unblock bot	解除對機器人的遮蔽
+Unblock user	解除對使用者的遮蔽
+Stop and block bot	停止並遮蔽機器人
+Block user	遮蔽使用者
+Clear history	清空聊天記錄
+Delete chat	刪除聊天
+Leave channel	退出頻道
+Leave group	退出群組
+Clear history?	清空聊天記錄？
+Delete chat?	刪除聊天？
+All messages in this chat will be deleted for you.	此聊天中的所有訊息都將僅從你這裡刪除。
+The chat will be removed from your chat list.	此聊天將從你的聊天清單中移除。
+They won't be able to message you.	對方將無法向你傳送訊息。
+Block	遮蔽
+View stickers	檢視貼圖
+View sticker	檢視貼圖
+View theme	檢視主題
+View background	檢視背景
+Open bot	開啟機器人
+Send message	傳送訊息
+View channel	檢視頻道
+View group	檢視群組
+Boost	提升等級
+View message	檢視訊息
+Join	加入
+Open app	開啟應用程式
+Add folder	新增資料夾
+View story	檢視動態
+Show in folder	在資料夾中顯示
+Copy text	複製文字
+Copy file path	複製檔案路徑
+Copy Link	複製連結
+Copy Callback Data	複製回撥資料
+Select	選擇
+Delete message?	刪除訊息？
+Stickers	貼圖
+Share stickers	分享貼圖
+Copy link	複製連結
+1 Star	1 顆星星
+{n} Stars	{n} 顆星星
+From	從
+To	到
+Price	價格
+Can be converted to	可兌換成
+Upgrade	升級
+Refunded	已退款
+Upgraded to a collectible	已升級為收藏品
+Converted to Stars	已兌換為星星
+Shown on the profile	在個人資料中顯示
+Not shown on the profile	不在個人資料中顯示
+Status	狀態
+Sender	傳送者
+Hidden from others	對其他人隱藏
+Owner	所有者
+Number	編號
+Model	型號
+Symbol	符號
+Backdrop	背景
+Value	價值
+Stars	星星
+Paid	已支付
+Transaction	交易
+Duration	時長
+Gift	禮物
+Import settings?	匯入設定？
+Import	匯入
+Pin message	置頂訊息
+Would you like to pin this message?	要置頂此訊息嗎？
+Notify all subscribers	通知所有訂閱者
+Notify all members	通知所有成員
+Search in chat	在聊天中搜尋
+Chat menu	聊天選單
+UNBLOCK	解除遮蔽
+JOIN CHANNEL	加入頻道
+JOIN GROUP	加入群組
+UNMUTE	解除靜音
+MUTE	靜音
+Forwarded from	轉發自
+Views	瀏覽量
+Pinned	已置頂
+Edited	已編輯
+Editing	正在編輯
+Attach files	附加檔案
+Add a caption	新增說明文字
+Bot keyboard	機器人鍵盤
+Forward to…	轉發至…
+Search chats	搜尋聊天
+Send files	傳送檔案
+File	檔案
+Add files	新增檔案
+Audio	音訊
+Canceled call	已取消的通話
+Missed call	未接來電
+Declined call	已拒接的通話
+Outgoing call	去電
+Incoming call	來電
+Final results	最終結果
+Anonymous quiz	匿名測驗
+Quiz	測驗
+Anonymous poll	匿名投票
+Public poll	公開投票
+1 vote	1 票
+{n} votes	{n} 票
+Vote	投票
+Retract vote	撤回投票
+Collectible gift	收藏版禮物
+View	檢視
+Can't open this file	無法開啟此檔案
+Forward message without sender	隱藏傳送者並轉發
+Cancel forwarding	取消轉發
+Forward Message	轉發訊息
+Show Sender Name	顯示傳送者姓名
+Hide Sender Name	隱藏傳送者姓名
+Show Caption	顯示說明文字
+Hide Caption	隱藏說明文字
+Change Recipient	更改接收者
+Do Not Forward	不轉發
+You can remove the sender's name so that this message will look like it was sent by you.	移除傳送者姓名後，這條訊息看起來就像是你自己傳送的。
+Drop files here	將檔案拖到此處
+to send them as documents	以文件形式傳送
+Drop images here	將圖片拖到此處
+to send them without compression	傳送未壓縮的原圖
+Drop photos here	將照片拖到此處
+to send them in a quick way	快速傳送
+Photos	照片
+Files	檔案
+Voice	語音
+Nothing here yet	暫無內容
+Open link	開啟連結
+Open	開啟
+Go to message	跳轉到訊息
+No groups in common	沒有共同群組
+Saved Messages	收藏夾
+My Notes	我的筆記
+Author Hidden	作者已隱藏
+Chat	聊天
+Favorites	收藏
+Recently used	最近使用
+Send without sound	靜默傳送
+Schedule message	定時傳送
+Send when online	對方上線時傳送
+Remove from Favorites	取消收藏
+Add to Favorites	新增到收藏
+View Sticker Set	檢視貼圖包
+Remove from Recent	從最近使用中移除
+Search GIFs	搜尋 GIF 動圖
+Send at	傳送時間
+Schedule	定時傳送
+What can this bot do?	這個機器人能做什麼？
+Start	開始
+Hold to record a voice message	按住錄製語音訊息
+Hold to record audio. Click to switch to video.	按住錄音，點選切換到影片。
+Hold to record video. Click to switch to audio.	按住錄影，點選切換到語音。
+Video messages aren't supported yet	暫不支援視訊訊息
+Slide to cancel	滑動取消
+No recent calls.	暫無最近通話。
+Making calls is not supported yet, this is your call history.	暫不支援撥打電話，這裡顯示你的通話記錄。
+Outgoing	去電
+Missed	未接
+Incoming	來電
+You have no contacts yet.	你還沒有聯絡人。
+Nothing found.	未找到結果。
+Mutual contact: you're in their contacts too	互為聯絡人：對方也已將你加入聯絡人
+Mutual contact	互為聯絡人
+Waiting for network…	正在等待網路…
+Connecting to proxy…	正在連線代理…
+Connecting…	正在連線…
+Updating…	正在更新…
+Telegram is taking too long to respond. Try again.	Telegram 響應超時。請重試。
+last seen recently	最近上線過
+last seen within a week	一週內上線過
+last seen within a month	一個月內上線過
+last seen a long time ago	很久以前上線過
+last seen just now	剛剛上線過
+online	線上
+Comments are unavailable	評論不可用
+Anonymous	匿名
+Copied	已複製
+This button isn't supported yet	暫不支援此按鈕
+Invalid phone number. Check the country code and number.	手機號碼無效。請檢查國家或地區代碼和號碼。
+This phone number is banned in Telegram.	此手機號碼已被 Telegram 封禁。
+Wrong code. Try again.	驗證碼錯誤。請重試。
+The code has expired. Request a new one.	驗證碼已過期。請重新取得。
+Enter the code.	請輸入驗證碼。
+Wrong password.	密碼錯誤。
+Too many attempts. Please wait a bit and try again.	嘗試次數過多。請稍後重試。
+The API ID / hash are not valid. Check them on my.telegram.org.	API ID 或雜湊值無效。請前往 my.telegram.org 核對。
+Something went wrong.	出了點問題。
+Accept	接受
+Download failed	下載失敗
+Unknown error	未知錯誤
+Install failed	安裝失敗
+Downloads	下載
+No microphone found	未找到麥克風
+Recording failed	錄製失敗
+Private chats	私聊
+Forums	論壇
+There is no translation to this language yet	此語言暫無翻譯
+{n} selected	已選擇 {n} 項
+Forward {n}	轉發 {n} 項
+Delete {n}	刪除 {n} 項
+Shot {n}	螢幕截圖 {n}
+{n} chats	{n} 個聊天
+{n} days	{n} 天
+{n} months	{n} 個月
+Version {n}.{n}.{n}	版本 {n}.{n}.{n}
+Pinned message	置頂訊息
+Pinned message #{n}	置頂訊息 #{n}
+Unread messages	未讀訊息
+Mark as read	標為已讀
+Wallpapers	桌布
+Recent	最近使用
+GIF	GIF 動圖
+Edit profile	編輯個人資料
+Window title bar	視窗標題欄
+Show chat name	顯示聊天名稱
+Show active account	顯示目前帳號
+Total unread count	未讀總數
+Use system window frame	使用系統視窗邊框
+Applies after restarting pixelGram.	重啟 pixelGram 後生效。
+System integration	系統整合
+Show tray icon	顯示托盤圖示
+Use monochrome icon	使用單色圖示
+Launch pixelGram when system starts	系統啟動時執行 pixelGram
+Launch minimized	啟動時最小化
+pixelGram starts in the tray: notifications work, the window opens from the tray icon.	pixelGram 將在托盤中啟動。通知正常工作，點選托盤圖示即可開啟視窗。
+Save to GIFs	儲存到 GIF 動圖
+Saved to GIFs	已儲存到 GIF 動圖
+Couldn't save the GIF	無法儲存 GIF 動圖
+Friend of pixelGram	pixelGram 之友
+Release to cancel	鬆開取消
+Reactions	回應
+Always big reactions	始終使用大號回應
+Every reaction you set plays the big effect, like a long press.	每次新增回應時都播放長按時的大號動畫效果。
+Link	連結
+Description	描述
+Verified	已認證
+Cursor	游標
+The text cursor in the message field.	訊息輸入框中的文字游標。
+Liquid cursor	液態游標
+The cursor stretches like a drop when it moves.	移動時游標像水滴一樣拉伸。
+Smooth cursor	平滑游標
+The cursor glides to its new place instead of jumping.	游標平滑移動到新位置，避免突然跳轉。
+Cursor blinking	游標閃爍
+Cursor stretch	游標拉伸
+Handle stretch	手柄拉伸
+Side pull	側向拉伸
+Cursor speed	游標速度
+Cursor width	游標寬度
+Blink cycle	閃爍週期
+Blink smoothness	閃爍平滑度
+1 gift	1 件禮物
+{n} gifts	{n} 件禮物
+Add to contacts	新增到聯絡人
+Edit contact	編輯聯絡人
+Delete contact	刪除聯絡人
+Only you will see this name. They stay out of your contacts.	只有你能看到此名稱。對方不會被加入聯絡人。
+Restore original name	恢復原名
+Restore window size and position	恢復視窗大小和位置
+Empty chat area	空白聊天區域
+Material shapes	Material 圖形
+Shapes behind the hint when no chat is open.	未開啟聊天時，顯示在提示文字後方的圖形。
+typing…	正在輸入…
+recording a voice message	正在錄製語音訊息
+sending a voice message	正在傳送語音訊息
+recording a video message	正在錄製視訊訊息
+sending a video message	正在傳送視訊訊息
+recording a video	正在錄製影片
+sending a video	正在傳送影片
+sending a photo	正在傳送照片
+sending a file	正在傳送檔案
+choosing a sticker	正在選擇貼圖
+choosing a location	正在選擇位置
+choosing a contact	正在選擇聯絡人
+playing a game	正在玩遊戲
+watching	正在觀看
+Copy emoji	複製表情
+Search emoji	搜尋表情
+Search stickers	搜尋貼圖
+Nothing found	未找到結果
+Animated cursor	游標動畫
+pixelGram draws its own animated cursor.	pixelGram 自行繪製帶動畫的游標。
+Cursor style	游標樣式
+Liquid	液態
+Kitty trail	Kitty 拖尾
+A trail follows the cursor on big jumps, the same way the kitty terminal does it.	游標大幅移動時顯示拖尾，效果與 kitty 終端相同。
+Trail front	拖尾前端
+Trail end	拖尾末端
+Trail start distance	觸發拖尾的距離
+START	開始
+Open this link?	開啟此連結？
+Open this file?	開啟此檔案？
+Open anyway	仍然開啟
+An admin has to approve your request.	你的申請需要管理員批准。
+Request to join	申請加入
+Join channel	加入頻道
+Document	文件
+Poll	投票
+Checklist	清單
+Article	文章
+Attach	新增附件
+Telegram Premium needed	需要 Telegram Premium
+New poll	新建投票
+Question	問題
+Ask a question	提出問題
+Add Description (optional)	新增描述（可選）
+Poll options	投票選項
+Add an option…	新增選項…
+Show Who Voted	顯示投票者
+Display voter name on each option.	在每個選項上顯示投票者姓名。
+Allow Multiple Answers	允許多選
+Voters can select more than one option.	投票者可選擇多個選項。
+Allow Adding Options	允許新增選項
+Participants can suggest new options.	參與者可以提出新選項。
+Allow Revoting	允許改投
+Voters can change their vote.	投票者可以更改選擇。
+Shuffle Options	打亂選項順序
+Answers appear in random order for each voter.	每位投票者看到的選項順序隨機排列。
+Set Correct Answer	設定正確答案
+Mark one or more options as the right answer.	將一個或多個選項標為正確答案。
+Explanation (optional)	解釋（可選）
+Restrict to Subscribers	僅限訂閱者
+Only subscribers who joined 24+ hours ago can vote.	只有加入滿 24 小時的訂閱者才能投票。
+Limit by Country	按國家或地區限制
+Only users from selected countries can vote.	只有來自所選國家或地區的使用者才能投票。
+Choose countries	選擇國家或地區
+Countries	國家或地區
+Limit Duration	限制時長
+Automatically close the poll at a set time.	在指定時間自動結束投票。
+New Checklist	新建清單
+Title	標題
+Add a task…	新增任務…
+Allow Others to Add Tasks	允許他人新增任務
+Allow Others to Mark As Done	允許他人標記為完成
+Send location	傳送位置
+Latitude, longitude	緯度，經度
+Check on the map	在地圖上檢視
+Music from your profile	個人資料中的音樂
+Add music to your profile to send it from here.	將音樂新增到個人資料後，即可從這裡傳送。
+New article	新建文章
+Write something…	寫點什麼…
+Write with AI	用 AI 寫作
+Read the full article	閱讀全文
+Heading	標題
+Subheading	副標題
+Text	文字
+Formula	公式
+Table	表格
+Bulleted list	專案符號清單
+Numbered list	編號清單
+Code block	程式碼區塊
+Copy code	複製程式碼
+Pullquote	摘引
+Footer	頁尾
+Text style	文字樣式
+Media	媒體
+video	影片
+Settings style	設定樣式
+Material You	Material You
+Expressive groups the sections into segmented cards. Material You shows a flat list with a highlighted pill, like Android settings.	Expressive 使用分段卡片對設定分組。Material You 使用扁平清單和膠囊形高亮，類似 Android 設定。
+last seen {n} min ago	{n} 分鐘前上線
+last seen today at {n}:{n}	今天 {n}:{n} 上線
+last seen yesterday at {n}:{n}	昨天 {n}:{n} 上線
+last seen {n}.{n}.{n} at {n}:{n}	上次上線：{n}.{n}.{n} {n}:{n}
+bot	機器人
+Couldn't edit the message	無法編輯訊息
+Side menu	側邊選單
+Over the chats	覆蓋聊天
+Push aside	推開聊天
+Over the chats keeps the window still and dims it. Push aside moves the chats to make room for the menu.	覆蓋模式保持視窗不動並調暗背景。推開模式會移動聊天，為選單留出空間。
+Add members	新增成員
+Add new admins	新增新管理員
+Admin actions from the last 48 hours.	過去 48 小時內的管理員操作。
+Admin rights	管理員許可權
+Admin title	管理員頭銜
+Administrators	管理員
+Ban	封禁
+Ban users	封禁使用者
+Banned	已封禁
+Change chat info	更改聊天資訊
+Closed	已關閉
+Create topics	建立話題
+Delete all their messages	刪除此人的所有訊息
+Delete messages	刪除訊息
+Delete stories of others	刪除他人的動態
+Dismiss admin	撤銷管理員身份
+Edit admin rights	編輯管理員許可權
+Edit member tags	編輯成員標籤
+Edit messages of others	編輯他人的訊息
+Edit own tag	編輯自己的標籤
+Edit restrictions	編輯限制
+Edit stories of others	編輯他人的動態
+Embed links	嵌入連結
+Exceptions	例外
+Invite users via link	透過連結邀請使用者
+Load more	載入更多
+Manage	管理
+Manage channel	管理頻道
+Manage direct messages	管理私信
+Manage group	管理群組
+Manage topics	管理話題
+Manage video chats	管理視訊聊天
+Member tag	成員標籤
+Members	成員
+Members can send one message per this interval.	成員在此時間間隔內只能傳送一條訊息。
+Name and description	名稱和描述
+New topic	新建話題
+No messages here yet…	還沒有訊息…
+Nobody here	暫無成員
+Nothing happened lately	最近沒有操作
+Permissions	許可權
+Pin messages	置頂訊息
+Post messages	釋出訊息
+Post stories	釋出動態
+Preview	預覽
+Promote	提升許可權
+Promote to admin	設為管理員
+Recent actions	最近操作
+Remain anonymous	保持匿名
+Remove from channel	移出頻道
+Remove from group	移出群組
+Remove restrictions	解除限制
+Removed users	已移除的使用者
+Restrict	限制
+Restrictions	限制條件
+Save tag	儲存標籤
+Send music	傳送音樂
+Send photos	傳送照片
+Send polls	傳送投票
+Send stickers and GIFs	傳送貼圖和 GIF 動圖
+Send text messages	傳送文字訊息
+Send video messages	傳送視訊訊息
+Send videos	傳送影片
+Send voice messages	傳送語音訊息
+Since	自
+Slow mode	慢速模式
+Split the group into topics, each with its own messages.	將群組劃分為多個話題，每個話題都有獨立的訊息。
+Subscribers	訂閱者
+The title is set in the member card after saving.	儲存後可在成員資料卡中設定頭銜。
+They won't be able to come back through invite links.	對方將無法透過邀請連結重新加入。
+This topic is closed	此話題已關閉
+To add an administrator, open Members and pick someone.	要新增管理員，請開啟成員清單並選擇一位成員。
+Topic name	話題名稱
+Topics	話題
+Topics need a supergroup	需要超級群組才能使用話題
+Unban	解除封禁
+What can members of this group do?	群組成員可以做什麼？
+What can this admin do?	此管理員可以做什麼？
+You can't change anything for this member.	你無法更改此成員的設定。
+owner	所有者
+admin	管理員
+banned	已封禁
+restricted	已受限
+restricted, left	已受限，已退出
+You don't have the rights to do this.	你沒有執行此操作的許可權。
+Only the admin who promoted this member can change them.	只有提拔該成員的管理員才能更改其許可權。
+This chat has too many administrators.	此聊天的管理員人數已達上限。
+This user's privacy settings don't allow this.	該使用者的隱私設定不允許此操作。
+Nothing changed.	沒有任何更改。
+Received Gift	收到的禮物
+Unknown sender	未知傳送者
+This gift is visible on your profile.	此禮物已顯示在你的個人資料中。
+This gift is hidden from your profile.	此禮物已從你的個人資料中隱藏。
+Show	顯示
+Hide from profile	從個人資料中隱藏
+Show on profile	在個人資料中顯示
+Convert to {n} Stars	兌換為 {n} 顆星星
+Convert to 1 Star	兌換為 1 顆星星
+Convert to Stars?	兌換為星星？
+Convert	兌換
+The gift will disappear from your profile and you will get {n} Stars. This can't be undone.	此禮物將從你的個人資料中消失，你將獲得 {n} 顆星星。此操作無法撤銷。
+Reply privately…	私聊回覆…
+Reply sent	已回覆
+{n} views	{n} 次瀏覽
+No views yet	暫無瀏覽記錄
+Like	贊
+Unlike	取消贊
+Undo	撤銷
+Redo	重做
+List	清單
+Caption	說明文字
+What should the article be about?	文章的主題是什麼？
+Error	錯誤
+Divider	分隔線
+Remove photo	移除照片
+Attach photo	附加照片
+Remove option	移除選項
+You have added the maximum number of options.	選項數量已達上限。
+Remove task	移除任務
+Checklists	清單
+Badge text	徽章文字
+Reset badge	重置徽章
+Save badge	儲存徽章
+Checksum mismatch	校驗和不匹配
+Library not found in the archive	壓縮包中找不到所需的庫
+Downloading call components…	正在下載通話元件…
+Requesting…	正在請求…
+Ringing…	正在響鈴…
+Incoming video call	視訊來電
+Exchanging encryption keys…	正在交換加密金鑰…
+Call ended	通話已結束
+Decline	拒接
+Turn camera off	關閉攝像頭
+Turn camera on	開啟攝像頭
+End call	結束通話
+Stop sharing	停止共享
+Share screen	共享螢幕
+Nothing to share	沒有可共享的內容
+Calls aren't available on this device	此裝置不支援通話
+Call declined	通話被拒接
+No answer	無人接聽
+Disconnected	連線已斷開
+Couldn't connect	無法連線
+Couldn't start the call	無法發起通話
+Telegram doesn't share this list	Telegram 不提供此清單
+Delete for everyone	為所有人刪除
+Call	語音通話
+Video call	視訊通話
+All Gifts	全部禮物
+Add Collection	新增收藏集
+No gifts here yet	暫無禮物
+New collection	新建收藏集
+Collection name	收藏集名稱
+Not found	未找到
+Notifications for chats	聊天通知
+Events	事件
+Contact joined Telegram	聯絡人加入 Telegram
+Pinned messages	置頂訊息
+Badge counter	角標計數
+Include muted chats in unread count	未讀數包含已靜音的聊天
+Include muted chats in folder counters	資料夾計數包含已靜音的聊天
+Count unread messages	統計未讀訊息數
+Use system notifications	使用系統通知
+Respect system Focus mode	遵循系統專注模式
+No pop-ups or sounds while Do Not Disturb is on.	開啟勿擾模式時，不彈出通知，也不播放提示音。
+Display for notifications	顯示通知的螢幕
+Location on the screen	螢幕上的位置
+Notifications count	通知數量
+Show notifications from	接收來自以下帳號的通知
+All accounts	所有帳號
+Turn this off if you want to receive notifications only from the account you are currently using.	關閉後，僅接收目前帳號的通知。
+Global settings	全域性設定
+Desktop notifications	桌面通知
+Flash the taskbar icon	閃爍工作列圖示
+Allow sound	允許播放聲音
+Volume	音量
+Enter the code you received.	輸入你收到的驗證碼。
+All Stories	全部動態
+Add Album	新增相簿
+No stories here yet	暫無動態
+New album	新建相簿
+Album name	相簿名稱
+Story Archive	動態存檔
+You haven't posted any stories yet	你還沒有釋出過動態
+This story isn't supported yet	暫不支援此動態
+Live	直播
+Add image or video	新增圖片或影片
+Stories	動態
+This collectible wasn't found	找不到此收藏品
+Link copied	連結已複製
+Quantity	數量
+Uncommon	非凡
+Rare	稀有
+Epic	史詩
+Legendary	傳說
+Hold to record a video message	按住錄製視訊訊息
+Slide up to lock	上滑鎖定
+Hold to record a voice message, click for a video message	按住錄製語音訊息，點選切換到視訊訊息
+Hold to record a video message, click for a voice message	按住錄製視訊訊息，點選切換到語音訊息
+Paste coordinates or a map link, for example 55.7539, 37.6208.	貼上座標或地圖連結，例如 55.7539, 37.6208。
+API ID	API ID
+API hash	API 雜湊值
+We've sent the code in Telegram on your other device.	驗證碼已傳送到你其他裝置上的 Telegram。
+We've sent the code by SMS.	驗證碼已透過簡訊傳送。
+We're calling you with the code.	我們將致電告知你驗證碼。
+We've sent the code with a missed call.	驗證碼已透過未接來電傳送。
+We've sent the code on Fragment.	驗證碼已傳送至 Fragment。
+Too many attempts. Try again in {n}:{n}	嘗試次數過多。請在 {n}:{n} 後重試
+Two-step verification is on. Hint:	已開啟兩步驗證。提示：
+{n} more digit	還差 {n} 位數字
+{n} more digits	還差 {n} 位數字
+This sign-in step is not supported yet. Finish it in another Telegram app.	暫不支援此登入步驟。請在其他 Telegram 客戶端中完成。
+Discuss	討論
+Read all mentions	將所有提及標為已讀
+Read all reactions	將所有回應標為已讀
+Next unread mention	下一條未讀提及
+Next unread reaction	下一條未讀回應
+Blocked users	已遮蔽的使用者
+No blocked users	沒有已遮蔽的使用者
+Unblock	解除遮蔽
+Show more	顯示更多
+None	無
+Blocked users can't send you messages or add you to groups. They will not see your profile photos, stories, online and last seen status.	已遮蔽的使用者無法給你發訊息或將你加入群組，也無法看到你的大頭照、動態、線上狀態和最後上線時間。
+Auto-delete	自動刪除
+Auto-delete messages	自動刪除訊息
+Automatically delete new messages sent in this chat after a certain period of time.	在指定時間後自動刪除此聊天中新傳送的訊息。
+Automatically delete messages in new chats you start after a certain period of time.	在你新建的聊天中，訊息將在指定時間後自動刪除。
+{n} sec	{n} 秒
+{n} min	{n} 分鐘
+{n} h	{n} 小時
+1 week	1 周
+2 weeks	2 周
+1 month	1 個月
+3 months	3 個月
+6 months	6 個月
+1 year	1 年
+Save as image	儲存為圖片
+Delete sticker	刪除貼圖
+Invite links	邀請連結
+Primary link	主要連結
+Additional links	其他連結
+Create a new link	建立新連結
+You can create additional invite links that have a limited time or number of uses, or that need admin approval.	你可以建立更多邀請連結，並限制有效期、使用次數或要求管理員批准。
+Revoked links	已撤銷的連結
+Revoke link	撤銷連結
+The current primary link will stop working and a new one will be created.	目前主要連結將失效，系統會建立一個新連結。
+This link will stop working. Anyone who has it won't be able to join.	此連結將失效，任何人都無法再透過它加入。
+Revoke	撤銷
+Share link	分享連結
+Edit link	編輯連結
+Delete link	刪除連結
+New link	新連結
+Link name (optional)	連結名稱（可選）
+Request admin approval	需管理員批准
+New members will need to be approved by an admin.	新成員須經管理員批准才能加入。
+Limit by time period	限制有效期
+Limit by number of users	限制使用者人數
+No limit	無限制
+Never	永不
+1 day	1 天
+{n} joined	{n} 人已加入
+{n} requests	{n} 個申請
+{n} left	剩餘 {n} 次
+expired	已過期
+until {date}	截至 {date}
+{n} member	{n} 名成員
+{n} members	{n} 名成員
+{n} subscriber	{n} 位訂閱者
+{n} subscribers	{n} 位訂閱者
+Secret chat	私密聊天
+Encryption key	加密金鑰
+Start secret chat	發起私密聊天
+Waiting for the contact to get online…	正在等待聯絡人上線…
+Secret chat cancelled	私密聊天已取消
+If this image and text look the same on {name}'s device, your chat is 100% secure.	如果 {name} 的裝置上顯示的影象和文字與這裡完全一致，你們的聊天就是 100% 安全的。
+Chat theme	聊天主題
+No theme	無主題
+Choose wallpaper	選擇桌布
+Reset wallpaper	重置桌布
+The theme and wallpaper are shown to both you and your contact.	你和對方都能看到此主題和桌布。
+Wear	佩戴
+Take off	摘下
+Transfer	轉讓
+Sell	出售
+Change price	更改價格
+Remove from sale	下架
+Share	分享
+Transfer gift?	轉讓禮物？
+Sell gift	出售禮物
+Price in Stars	價格（星星）
+Enter a number of Stars	輸入星星數量
+Upgrade gift	升級禮物
+Keep sender's name and comment	保留贈送者的姓名和留言
+Upgrade for free	免費升級
+Upgrade for {n} Stars	花費 {n} 顆星星升級
+Turn your gift into a unique collectible that you can wear, sell or transfer.	將禮物升級為獨一無二的收藏品，你可以佩戴、出售或轉讓它。
+This gift can't be worn	此禮物無法佩戴
+Upgrade failed	升級失敗
+Mini apps	小程式
+Spoof client as Android	模擬 Android 客戶端
+Mini apps see pixelGram as Telegram for Android. Some apps unlock mobile-only features.	小程式會將 pixelGram 識別為 Android 版 Telegram。部分小程式將開放僅限行動版的功能。
+Reload page	重新載入頁面
+Left-click on the photo to edit.	用滑鼠左鍵按一下照片進行編輯。
+High Quality	高畫質
+Hide with Spoiler	用劇透效果隱藏
+Rotate	旋轉
+Mirror	映象
+Original	原始比例
+Free	自由
+Pen	畫筆
+Marker	記號筆
+Blur	模糊
+Eraser	橡皮擦
+Brush size	筆刷大小
+Draw	繪製
+Sticker	貼圖
+Shapes	形狀
+Rectangle	矩形
+Star	星形
+Bubble	氣泡
+Filled	填充
+Couldn't open this photo	無法開啟此照片
+Add text	新增文字
+Edit text	編輯文字
+Color	顏色
+{n} photo	{n} 張照片
+{n} photos	{n} 張照片
+{n} video	{n} 個影片
+{n} videos	{n} 個影片
+{n} file	{n} 個檔案
+{n} files	{n} 個檔案
+{n} media file	{n} 個媒體檔案
+{n} media files	{n} 個媒體檔案
+{n} GIF	{n} 張 GIF 動圖
+{n} GIFs	{n} 張 GIF 動圖
+Input	輸入
+Capitalize sentences	句首字母大寫
+The first letter of each sentence becomes a capital letter as you type.	輸入時自動將每句話的首字母轉為大寫。
+Video chat	視訊聊天
+Live stream	直播
+Start video chat	發起視訊聊天
+Start live stream	開始直播
+Start video chat?	發起視訊聊天？
+Start live stream?	開始直播？
+Members of this group will be able to join the video chat.	此群組的成員將可以加入視訊聊天。
+Subscribers will be able to watch and listen to your live stream.	訂閱者將可以收看和收聽你的直播。
+Stream with other apps	使用其他應用程式直播
+Use OBS or another app to stream over RTMP.	使用 OBS 或其他應用程式透過 RTMP 推流。
+Paste these into your streaming app. Keep the stream key secret.	將以下資訊貼上到直播應用程式中。請勿洩露推流金鑰。
+Server URL	伺服器地址
+Stream key	推流金鑰
+Couldn't get the stream key	無法取得推流金鑰
+No one is here yet	還沒有人加入
+{n} watching	{n} 人正在觀看
+{n} participant	{n} 人參與
+{n} participants	{n} 人參與
+Watch	觀看
+Join call	加入通話
+End live stream?	結束直播？
+End video chat?	結束視訊聊天？
+The live stream will end for all viewers.	所有觀眾的直播都將結束。
+The video chat will end for all participants.	所有參與者的視訊聊天都將結束。
+End	結束
+End live stream	結束直播
+End video chat	結束視訊聊天
+LIVE	直播中
+Joining…	正在加入…
+Video chat ended	視訊聊天已結束
+Live stream ended	直播已結束
+Your screen	你的螢幕
+wants to speak	申請發言
+speaking	正在發言
+muted for you	僅對你靜音
+muted	已靜音
+listening	正在收聽
+Allow to speak	允許發言
+Mute for everyone	對所有人靜音
+Unmute for me	僅為我解除靜音
+Mute for me	僅對我靜音
+Lower hand	放下手
+Raise hand	舉手
+Hand raised	已舉手
+Waiting for the stream…	正在等待直播訊號…
+The stream has no video yet	直播暫無畫面
+Stop video	關閉影片
+Screen	螢幕
+Leave	離開
+You left the video chat	你已離開視訊聊天
+Couldn't join the video chat	無法加入視訊聊天
+Screen sharing stopped	已停止螢幕共享
+Couldn't share the screen	無法共享螢幕
+Leave the current video chat first	請先離開目前視訊聊天
+Finish the current call first	請先結束目前通話
+Loading…	正在載入…
+Update failed	更新失敗
+Proxy	代理
+Use proxy	使用代理
+Add proxy	新增代理
+Edit proxy	編輯代理
+Proxies	代理清單
+Connection	連線
+Server	伺服器
+Port	埠
+Type	類型
+Secret	金鑰
+Proxy link	代理連結
+Username (optional)	使用者名稱（可選）
+Password (optional)	密碼（可選）
+Unavailable	不可用
+ms	毫秒
+Add a proxy first	請先新增代理
+Connect	連線
+Proxy on	代理已開啟
+Connect to Telegram through a SOCKS5, HTTP or MTProto proxy. The proxy is used by all accounts.	透過 SOCKS5、HTTP 或 MTProto 代理連線 Telegram。所有帳號共用此代理。
+Connect through this proxy? It will be used by all accounts.	透過此代理連線？所有帳號都將使用它。
+All reactions	所有回應
+Some reactions	部分回應
+No reactions	禁用回應
+Choose which reactions people can use.	選擇大家可以使用的回應。
+Linked channel	已關聯的頻道
+Comments under posts are sent to the discussion group.	帖子下的評論會傳送到討論群組。
+This group is used for comments of the linked channel.	此群組用於討論關聯頻道的帖子。
+Discussion group	討論群組
+Unlink group	解除群組關聯
+Unlink channel	解除頻道關聯
+You have no groups that can be linked. Create a public group first.	沒有可關聯的群組。請先建立一個公開群組。
+Choose a group	選擇群組
+Statistics	統計資料
+Statistics are not available for this chat	此聊天暫無統計資料
+Views per post	每篇帖子的瀏覽量
+Shares per post	每篇帖子的分享次數
+Reactions per post	每篇帖子的回應數
+Views per story	每條動態的瀏覽量
+Shares per story	每條動態的分享次數
+Reactions per story	每條動態的回應數
+Viewing members	瀏覽成員數
+Posting members	發言成員數
+Notifications enabled	已開啟通知
+Boosts	助力
+Level	等級
+Premium subscribers	高階會員訂閱者
+Boost link	助力連結
+Thanks for the boost!	感謝你的助力！
+Boost channel	為頻道助力
+Boost group	為群組助力
+Boosting needs Telegram Premium	助力需要 Telegram Premium
+You already boost this chat	你已為此聊天助力
+All your boosts are on cooldown	你的所有助力都在冷卻中
+New story	新動態
+Post story	釋出動態
+Choose a photo or video	選擇照片或影片
+Choose another file	選擇其他檔案
+Who can see it	誰可以看到
+Everyone	所有人
+Close friends	密友
+Disappears after	自動消失時間
+Keep on my profile	保留在我的個人資料中
+Keep on the channel page	保留在頻道主頁
+Post	釋出
+Posting more stories needs Telegram Premium	釋出更多動態需要 Telegram Premium
+The channel needs more boosts to post stories	頻道需要更多助力才能釋出動態
+Too many active stories	目前顯示的動態過多
+Weekly story limit reached	本週動態數量已達上限
+Monthly story limit reached	本月動態數量已達上限
+Translate	翻譯
+Translation	譯文
+Translation failed	翻譯失敗
+Report	舉報
+Comment (optional)	備註（可選）
+Describe the problem	請描述問題
+Select the messages you want to report, then choose Report again.	選擇要舉報的訊息，然後再次點選「舉報」。
+Thank you! Your report will be reviewed by Telegram moderators.	謝謝！Telegram 稽核團隊會處理你的舉報。
+Report failed	舉報失敗
+Transcribe	轉為文字
+Couldn't recognize speech	無法識別語音
+Two-step verification	兩步驗證
+Your account is protected by an additional password. You'll need it when you log in on a new device.	你的帳號已設定額外密碼。在新裝置上登入時需要輸入此密碼。
+Hint	提示
+Recovery email is set	已設定恢復信箱
+No recovery email	未設定恢復信箱
+Change password	更改密碼
+Turn password off	關閉密碼
+Set an additional password that will be required when you log in on a new device.	設定額外密碼，以便在新裝置上登入時驗證身份。
+Current password	目前密碼
+New password	新密碼
+Repeat password	再次輸入密碼
+Hint (optional)	提示（可選）
+Recovery email (optional)	恢復信箱（可選）
+Enter your current password to turn two-step verification off.	請輸入目前密碼以關閉兩步驗證。
+Enter the code we sent to	請輸入驗證碼，接收地址為
+Two-step verification settings are saved.	兩步驗證設定已儲存。
+Confirm	確認
+Password is too short	密碼太短
+Passwords don't match	兩次輸入的密碼不一致
+The hint must be different from the password	提示不能與密碼相同
+Something went wrong	出了點問題
+join request	個加入申請
+join requests	個加入申請
+Join requests	加入申請
+No pending requests	沒有待處理的申請
+Dismiss	忽略
+Add	新增
+Approve new members	稽核新成員
+New subscribers need an admin's approval.	新訂閱者須經管理員批准。
+New members need an admin's approval.	新成員須經管理員批准。
+Once	一次
+15 min	15 分鐘
+8 hours	8 小時
+Live location	實時位置
+live	實時
+Sharing ended	共享已結束
+Rendering	渲染
+Applies after restart. Auto uses DirectX on Windows and switches to OpenGL if pixelGram closed unexpectedly twice in a row.	重啟後生效。自動模式在 Windows 上使用 DirectX，若 pixelGram 連續兩次意外關閉，將切換到 OpenGL。
+Auto	自動
+Software	軟體渲染
+General	常規
+Window and system	視窗與系統
+Other	其他
+Theme and colors	主題與顏色
+Fonts	字型
+Side menu and settings	側邊選單與設定
+Message actions	訊息操作
+Disable number rounding	顯示完整數字
+Show 1,234 views instead of 1.2K.	瀏覽量顯示為 1,234，而非 1.2K。
+Filter Zalgo	過濾 Zalgo 字元
+Removes stacked Zalgo symbols from names and messages.	移除姓名和訊息中重疊的 Zalgo 符號。
+Website	網站
+Credits	鳴謝
+Ideas for the preferences layout and some features	偏好設定佈局和部分功能的創意
+These features are still in testing and may change or break.	這些功能仍在測試中，可能發生變化或無法正常使用。
+Python in messages	訊息中的 Python
+Run Python from messages	執行訊息中的 Python 程式碼
+Looking for Python…	正在查詢 Python…
+Interpreter	直譯器
+Python 3 was not found. Install it from python.org, then restart pixelGram.	未找到 Python 3。請從 python.org 安裝，然後重啟 pixelGram。
+Python 3 was not found. Install it with your package manager, then restart pixelGram.	未找到 Python 3。請透過套件管理器安裝，然後重啟 pixelGram。
+Packages	套件
+Install packages from PyPI for your code, for example requests. They are stored in the pixelGram data folder.	從 PyPI 安裝程式碼所需的套件，例如 requests。套件儲存在 pixelGram 資料目錄中。
+Package name	套件名稱
+Install	安裝
+Installing…	正在安裝…
+Calculator in the message field	訊息輸入框計算器
+Type an example ending with =, like 5+5=, to see the answer in gray. Press → to insert it.	輸入以 = 結尾的算式，例如 5+5=，即可看到灰色的計算結果。按 → 插入結果。
+Ideas for the preferences layout, the calculator in the message field and more	偏好設定佈局、訊息輸入框計算器等功能的創意
+Chat list title	聊天清單標題
+The text above the chat list. Your username updates when you change it.	顯示在聊天清單上方的文字。更改使用者名稱後，標題會同步更新。
+Title text	標題文字
+Experimental	實驗性功能
+Custom text	自定義文字
+Add these lines to ~/.config/matugen/config.toml, then run matugen. pixelGram applies new colors automatically.	將以下內容新增到 ~/.config/matugen/config.toml，然後執行 matugen。pixelGram 將自動套用新配色。
+Noto is Google's latest emoji set and is built in. Noto 3D is the new style from Android 17: each emoji is loaded from Google the first time it is shown. Apple is the iOS set (Emoji 16), loaded the same way.	內建的 Noto 是 Google 最新的表情符號集。Noto 3D 是 Android 17 引入的新樣式，每個表情符號在首次顯示時從 Google 下載。Apple 使用 iOS 的表情符號集（Emoji 16），載入方式相同。
+Messages, Poll votes	訊息、投票
+Shown by your desktop's notification daemon instead of pixelGram's own Material 3 cards.	使用桌面系統的通知服務顯示通知，取代 pixelGram 自帶的 Material 3 卡片。
+Portable mode	便攜模式
+Folder title	資料夾標題
+Names with icons	名稱和圖示
+Names only	僅名稱
+Icons only	僅圖示
+The title above the chat list shows the name of the open folder.	聊天清單上方的標題會顯示目前資料夾的名稱。
+Capsules	膠囊
+Icons	圖示
+Material Symbols by Google.	Google 設計的 Material Symbols。
+Solar Icon Set by 480 Design.	480 Design 設計的 Solar 圖示集。
+Icons from Telegram Desktop.	來自 Telegram Desktop 的圖示。
+Material Symbols icons	Material Symbols 圖示
+Solar icon set	Solar 圖示集
+Telegram Desktop icons	Telegram Desktop 圖示
+Google, Apache License 2.0	Google，Apache 許可協議 2.0
+480 Design, CC BY 4.0	480 Design，CC BY 4.0
+Telegram, GPL v3	Telegram，GPL v3
+A Telegram client with Material 3 Expressive, built on TDLib.	基於 TDLib 建置、採用 Material 3 Expressive 設計的 Telegram 客戶端。
+Google's latest emoji set.	Google 最新的表情符號集。
+Google's new 3D emoji style from Android 17.	Google 在 Android 17 中推出的全新 3D 表情符號。
+Apple's emoji set from iOS (Emoji 16).	Apple 的 iOS 表情符號集（Emoji 16）。
+Used by pixelGram in	pixelGram 佔用空間
+Media and files	媒體與檔案
+Clear cache	清除快取
+B	B
+KB	KB
+MB	MB
+GB	GB
+TB	TB
+Output	輸出
+(no output)	（無輸出）
+Send .py "code" and pixelGram runs it on this computer, then sends the output in a quote and the code as a code block. Only messages you send are run.	傳送 .py "程式碼" 後，pixelGram 會在此電腦上執行程式碼，再以引用格式傳送輸出，以程式碼區塊格式傳送程式碼。只會執行你自己傳送的訊息。
+Mute notifications	靜音通知
+For 1 hour	1 小時
+For 8 hours	8 小時
+For 1 day	1 天
+For 7 days	7 天
+Forever	永久
+Mark as unread	標為未讀
+Set Wallpaper	設定桌布
+Disable Sharing	禁用分享
+Enable Sharing	啟用分享
+Go to beginning	跳轉到開頭
+Export chat history	匯出聊天記錄
+Send a Gift	贈送禮物
+Auto-Delete	自動刪除
+Only you will see this name.	只有你能看到此名稱。
+Use original name	使用原名
+Text messages are exported without media files.	僅匯出文字訊息，不含媒體檔案。
+Export failed	匯出失敗
+Export	匯出
+Open folder	開啟資料夾
+Hide my name and message	隱藏我的姓名和留言
+Send for	傳送，費用為
+Deleted Account	已登出帳號
+Replies	回覆
+Writing messages isn't allowed in this group.	此群組不允許傳送訊息。
+The admins of this group have restricted your ability to send messages until	群管理員已限制你傳送訊息，截止時間為
+The admins of this group have restricted your ability to send messages.	群管理員已限制你傳送訊息。
+Name on active	僅顯示目前資料夾名稱
+Deleted message	已刪除的訊息
+Unread counters in secondary color	使用輔助色顯示未讀數
+Use the secondary palette color for unread badges instead of the accent.	未讀角標使用調色盤中的輔助色代替強調色。
+Chat list	聊天清單
+Avatar size	大頭照大小
+Full screen	全屏
+Also toggles with F11.	也可按 F11 切換。
+View votes	檢視投票
+Poll results	投票結果
+Interface scale	介面縮放
+Default interface scale	預設介面縮放
+Follow the system scale.	跟隨系統縮放比例。
+Remix Icon by Remix Design.	Remix Design 設計的 Remix Icon。
+Send GIF with caption	傳送帶說明的 GIF 動圖
+Set a reminder	設定提醒
+Scheduled messages	定時訊息
+Reminders	提醒
+No scheduled messages	沒有定時訊息
+When online	對方上線時
+Copy Text	複製文字
+Send Now	立即傳送
+Reschedule	重新安排時間
+Jump to date	跳轉到日期
+Select days	選擇日期
+Delete all messages from this day?	刪除這一天的所有訊息？
+Delete all messages from the selected days?	刪除所選日期的所有訊息？
+Also delete for	同時為以下使用者刪除
+Search for messages	搜尋訊息
+Who can find me by my number	誰可以透過手機號碼找到我
+Who can see my phone number	誰可以看到我的手機號碼
+Add exceptions	新增例外
+Add users or groups to override the settings above.	新增使用者或群組，為其單獨設定規則。
+1 user	1 位使用者
+users	位使用者
+Chats you are in	你參與的聊天
+chats	個聊天
+Apply this theme	套用此主題
+This theme file could not be read	無法讀取此主題檔案
+Colors are adapted to Material You	顏色已配合 Material You
+added the message below for all empty chats.	為所有空白聊天新增了以下訊息。
+How?	如何設定？
+No messages here yet...	還沒有訊息…
+Send a message or click on the greeting below	傳送訊息或點選下方的問候語
+Start page	起始頁
+Choose sticker	選擇貼圖
+Random	隨機
+Choosing a sticker is available with Telegram Premium.	選擇貼圖需要 Telegram Premium。
+You can customize the message people see before they start a chat with you.	你可以自定義他人開始與你聊天前看到的訊息。
+Telegram Premium users can set a custom title, message and sticker that people see before they start a chat. Set yours in My profile → Start page.	Telegram Premium 使用者可以自定義他人在開始聊天前看到的標題、訊息和貼圖。請前往「我的個人資料 → 起始頁」設定。
+Have you seen the new theme?	你看到新主題了嗎？
+Looks great!	真好看！
+Apply it in one click	一鍵套用
+set	已設定
+of	共
+Retry sending	重新傳送
+Cancel sending	取消傳送
+Track	曲目
+Synced lyrics	同步歌詞
+Lyrics	歌詞
+No lyrics found	找不到歌詞
+There are no lyrics for this track on LRCLIB.	LRCLIB 中沒有此曲目的歌詞。
+Instrumental	純音樂
+This track is marked as having no lyrics.	此曲目已標記為無歌詞。
+Profile music	個人資料音樂
+Shuffle	隨機播放
+Queue	播放佇列
+Full player	完整播放器
+Collapse player	收起播放器
+By window size	按視窗大小
+One side	單側
+Both sides	兩側
+One side puts every message on the left with avatars, like Telegram Desktop in a wide window.	單側模式將所有訊息和大頭照靠左顯示，類似 Telegram Desktop 的寬視窗布局。
+Full screen with F11	按 F11 全屏顯示
+Press F11 to switch the window to full screen and back.	按 F11 進入或退出全屏。
+Save to Music	儲存到音樂
+Details	詳情
+Format	格式
+Bitrate	位元率
+Sample rate	取樣率
+File size	檔案大小
+File name	檔名
+File path	檔案路徑
+Chats you can view	可檢視的聊天
+Hidden chats	隱藏的聊天
+Community	社群
+Paid media	付費媒體
+Local photo	本地大頭照
+Only on this device	僅在此裝置上
+Set photo for me	為我設定大頭照
+Only you will see it, on all your devices	只有你能看到，所有裝置同步
+Suggest photo	建議大頭照
+Choose file	選擇檔案
+Paste from clipboard	從剪貼簿貼上
+No image in the clipboard	剪貼簿中沒有圖片
+Local photo, only on this device	本地大頭照，僅限此裝置
+Photo set by you	你設定的大頭照
+Unlock for {star} {n}	支付 {star} {n} 解鎖
+This message contains emoji from this pack:	此訊息包含以下表情包中的表情：
+This message contains emoji from these packs:	此訊息包含以下多個表情包中的表情：
+Send emoji	傳送表情
+Copy emoji ID	複製表情 ID
+View emoji set	檢視錶情包
+pixelGram Preferences from {file} will replace your current ones. Accounts stay as they are.	{file} 中的 pixelGram 偏好設定將替換目前設定。帳號不受影響。
+Gift from {name}	來自 {name} 的禮物
+{name} sent you a gift for {stars}	{name} 向你贈送了價值 {stars} 的禮物
+Rounded icons	圓角圖示
+Material Symbols Rounded instead of the sharp outlined style	使用圓角 Material Symbols 圖示替代直角描邊樣式
+Send message as…	傳送訊息的身份…
+Choose whether you want to be displayed as your personal account or as your channel.	選擇以個人帳號還是頻道的身份顯示。
+personal account	個人帳號
+channel	頻道
+Scrollbars	捲軸
+Thin scrollbars in the chat list and the player	在聊天清單和播放器中顯示細捲軸
+Remove emoji	移除表情
+Add emoji	新增表情
+Remove stickers	移除貼圖
+Add stickers	新增貼圖
+Back swipe	滑動返回
+Swipe to go back	滑動以返回
+Swipe right with two fingers to go back, with the arrow from Android. Only for laptops: needs a touchpad.	雙指向右滑動返回，顯示 Android 風格的箭頭。僅適用於配備觸控板的膝上型電腦。
+{name} can set it as their photo	{name} 可以將其設為大頭照
+Suggested profile photo	推薦的大頭照
+You suggested this photo for {name}'s Telegram profile.	你建議 {name} 將此照片設為 Telegram 大頭照。
+{name} suggests this photo for your Telegram profile.	{name} 建議你將此照片設為 Telegram 大頭照。
+View Photo	檢視照片
+{a}/{b} Reacted	{a}/{b} 人已回應
+{n} Reacted	{n} 人已回應
+{n} Seen	{n} 人已讀
+today at {time}	今天 {time}
+yesterday at {time}	昨天 {time}
+{date} at {time}	{date} {time}
+This emoji is from the {pack} pack	此表情來自 {pack} 表情包
+View pack	檢視錶情包
+Remove local photo	移除本地大頭照
+Remove photo for me	移除為我設定的大頭照
+Use this photo	使用此照片
+{file} has the .{ext} extension. It can run programs on your computer. Open it only if you trust the sender.	{file} 的副檔名為 .{ext}，可在你的電腦上執行程式。請僅在信任傳送者時開啟。
+Save Power on Low Battery	低電量時節能
+Battery saver is on, animations are paused	已開啟省電模式，動畫已暫停
+Turn off all animations while your laptop is in battery saver mode	膝上型電腦處於省電模式時關閉所有動畫
+Money	錢包
+NEW	新功能
+Add Funds	充值
+Transactions	交易記錄
+Collectibles	收藏品
+Setting up your wallet…	正在設定錢包…
+Wallet is not available for this account.	此帳號無法使用錢包。
+Looking for transactions	正在查詢交易記錄
+No transactions yet	暫無交易記錄
+No collectibles yet	暫無收藏品
+Share your address or QR code to receive GRAM.	分享你的地址或QR 碼以接收 GRAM。
+Copy address	複製地址
+Balance:	餘額：
+Key changed	金鑰已更改
+Collectible	收藏品
+Failed	失敗
+Tiles	磁貼
+Side menu items	側邊選單項
+Shown when available	可用時顯示
+Night mode	夜間模式
+Drag items by the handle to reorder them or to move them between the tiles at the top and the list. Tap an item to hide it, tap a hidden one to bring it back.	拖曳控柄可調整順序，或在頂部磁貼和清單之間移動專案。點選專案可隱藏，再次點選可恢復。
+Hidden items	已隱藏的專案
+Your balance is public due to blockchain transparency.	由於區塊鏈的透明性，你的餘額是公開的。
+{name} owns {amount} Grams on the TON blockchain.	{name} 在 TON 區塊鏈上擁有 {amount} Gram。
+{name} doesn't own any Grams yet.	{name} 還沒有 Gram。
+Open My Wallet	開啟我的錢包
+How does it work?	如何使用？
+How It Works	使用說明
+Send Money Instantly	即時轉帳
+Send Grams in any chat, just like sharing a photo.	在任何聊天中傳送 Gram，就像分享照片一樣簡單。
+No Fees	免手續費
+First transfers each day are free, the rest cost almost nothing.	每天前幾筆轉帳免費，之後的手續費也很低。
+Blockchain Verified	區塊鏈驗證
+All transactions are recorded and verifiable on a public ledger.	所有交易均記錄在公開帳本中，可供驗證。
+Send Money	轉帳
+Developers	開發者
+Sponsors	贊助者
+Testers	測試人員
+Standing on the shoulders of	特別鳴謝
+Thank you for using pixelGram	感謝使用 pixelGram
+Free software under the GNU General Public License v3	按 GNU 通用公共許可證第 3 版釋出的自由軟體
+with Kotlin, Compose Multiplatform and TDLib	使用 Kotlin、Compose Multiplatform 和 TDLib 建置
+Refresh	重新整理
+Owner ID copied	已複製所有者 ID
+Pick from photo	從照片取色
+Send as file	作為檔案傳送
+Open setting	開啟設定
+Installed: {build}	已安裝：{build}
+pixelGram {version} is out ({commit})	pixelGram {version} 已釋出（{commit}）
+New nightly {commit} is out	新版每日建置 {commit} 已釋出
+Downloading {name}… {percent}%	正在下載 {name}… {percent}%
+Downloaded {file}.	已下載 {file}。
+Not enough free disk space to download the update.	磁碟可用空間不足，無法下載更新。
+There isn't enough free space on the disk for pixelGram to start. Free up some space and restart pixelGram.	磁碟可用空間不足，無法啟動 pixelGram。請釋放一些空間後重啟 pixelGram。
+Restart	重啟
+Profile panel	個人資料面板
+Hide profile panel	隱藏個人資料面板
+Show less	收起
+Read more	閱讀更多
+Repeat: off	迴圈播放：關閉
+Repeat: all	迴圈播放：全部
+Repeat: one	迴圈播放：單曲
+Speed	速度
+Close full player	關閉完整播放器
+Rail	側邊導覽列
+Style on the left	左側樣式
+Left is a Material 3 navigation rail or a capsule beside the chat list.	在聊天清單左側顯示 Material 3 側邊導覽列或膠囊。
+Top is a bar of tabs or a capsule above the chat list.	在聊天清單上方顯示標籤欄或膠囊。
+Left is a Material 3 navigation rail.	左側使用 Material 3 側邊導覽列。
+Pills	藥丸形按鈕
+Top is a bar of tabs, a capsule or pills above the chat list.	在聊天清單上方顯示標籤欄、膠囊或藥丸形按鈕。
+Video message	視訊訊息
+Contact	聯絡人
+Created «{title}»	建立了「{title}」
+Created the group «{title}»	建立了群組「{title}」
+Changed the name to «{title}»	將名稱改為「{title}」
+Updated the photo	更新了大頭照
+Changed the chat theme to {name}	將聊天主題改為 {name}
+Changed the chat theme	更改了聊天主題
+Disabled the chat theme	關閉了聊天主題
+Removed the photo	移除了大頭照
+Added new members	新增了新成員
+joined the group	加入了群組
+left the group	退出了群組
+Joined via invite link	透過邀請連結加入
+Joined the chat	加入了聊天
+Left the chat	退出了聊天
+Pinned a message	置頂了一條訊息
+Took a screenshot	擷取了螢幕截圖
+Joined Telegram	加入了 Telegram
+The group was upgraded to a supergroup	群組已升級為超級群組
+Disabled auto-delete	關閉了自動刪除
+Enabled auto-delete	開啟了自動刪除
+Created the topic «{name}»	建立了話題「{name}」
+Started a video chat	發起了視訊聊天
+Chips	標籤按鈕
+Top is a bar of tabs, a capsule or chips above the chat list.	在聊天清單上方顯示標籤欄、膠囊或標籤按鈕。
+Mobile backup	行動版備份
+This backup was made in pixelGram for Android. Mobile and desktop settings are different, so it can't be applied here.	此備份由 Android 版 pixelGram 建立。行動版與電腦版的設定不同，無法在這裡使用。
+Stop poll	結束投票
+Similar	相似頻道
+No similar channels	沒有相似頻道
+New sticker set	新建貼圖包
+Latin letters, digits and underscores	英文字母、數字和底線
+Link is available	此連結可用
+This link is already taken	此連結已被佔用
+This link is not valid	連結無效
+Images are resized to 512 px. Each sticker needs an emoji.	圖片將縮放至 512 畫素。每張貼圖都需要一個表情符號。
+Add images	新增圖片
+PNG, JPG or WEBP	PNG、JPG 或 WEBP
+Choose images	選擇圖片
+Some images could not be opened	部分圖片無法開啟
+Couldn't create the sticker set	無法建立貼圖包
+Trending sticker sets	熱門貼圖包
+Sticker sets	貼圖包
+{n} stickers	{n} 張貼圖
+Support Development	贊助開發
+pixelGram is made by one person in their free time. Every donation helps keep it going.	pixelGram 由一位開發者利用業餘時間製作。每筆捐贈都能幫助專案持續發展。
+Supporters get	支持者權益
+Numbered badge · 2 TON or 2 USDT	編號徽章 · 2 TON 或 2 USDT
+A pixelGram badge with your own number next to your name, visible to everyone using pixelGram on desktop and Android.	你的名字旁將顯示帶有專屬編號的 pixelGram 徽章，所有電腦版和 Android 版 pixelGram 使用者都能看到。
+Custom badge · 5 TON or 5 USDT	自定義徽章 · 5 TON 或 5 USDT
+Pick any emoji or premium emoji and your own caption for the badge. You can change it whenever you like.	選擇任意表情或會員表情，併為徽章新增自定義文字。可隨時更改。
+How to get it	如何取得
+Make a donation	捐贈
+Send TON or USDT to one of the addresses below.	將 TON 或 USDT 傳送至下方任一地址。
+Send proof of payment	傳送付款憑證
+Receive your badge	領取徽章
+Once the payment is checked, the badge appears on your profile within a few minutes.	付款核實後，徽章將在幾分鐘內顯示在你的個人資料中。
+Support	支援
+Support development	贊助開發
+Donate TON or USDT and get a unique badge	捐贈 TON 或 USDT，取得專屬徽章
+{name} supported pixelGram and earned unique supporter badge #{n}!	{name} 支援了 pixelGram，獲得了專屬支持者徽章 #{n}！
+Supporter Badge #{n}	支持者徽章 #{n}
+Supporter Perks	支持者權益
+You are supporter #{n}. Here is what you have unlocked:	你是第 {n} 位支持者。你已解鎖以下權益：
+Numbered Badge	編號徽章
+Your personal number appears next to your name for every user.	每位使用者都能在你的名字旁看到你的專屬編號。
+Now Playing	正在播放
+Show what you are listening to on Last.fm or stats.fm right in your profile.	在個人資料中顯示你在 Last.fm 或 stats.fm 上正在收聽的曲目。
+Exact registration date	準確註冊日期
+See the exact account creation date of other users in their profiles.	在其他使用者的個人資料中檢視帳號的準確建立日期。
+Pixel Badge #{n}	畫素徽章 #{n}
+{name} supports pixelGram	{name} 支援了 pixelGram
+Supporters get these perks:	支持者可享受以下權益：
+A numbered badge shown next to their name for every user.	所有使用者都能在其名字旁看到編號徽章。
+Their current track from Last.fm or stats.fm shown right in the profile.	在個人資料中顯示其在 Last.fm 或 stats.fm 上正在收聽的曲目。
+Got it	知道了
+This user	此使用者
+Send @jettaxp a screenshot of the transfer with the amount and date.	請將包含金額和日期的轉帳螢幕截圖傳送給 @jettaxp。
+Message @jettaxp	聯絡 @jettaxp
+Telegram Premium	Telegram Premium
+Telegram Stars	Telegram 星星
+You are subscribed to Telegram Premium. Thank you for supporting Telegram!	你已訂閱 Telegram Premium。感謝你支援 Telegram！
+Go beyond the limits and unlock dozens of exclusive features by subscribing to Telegram Premium.	訂閱 Telegram Premium，突破使用限制，解鎖數十項專屬功能。
+Annual	按年
+Monthly	按月
+{n} years	{n} 年
+/month	/月
+Subscribe for {price} per year	以每年 {price} 訂閱
+Subscribe for {price} per month	以每月 {price} 訂閱
+Unlimited posting, priority order, stealth mode, permanent view history and more.	不限釋出次數、優先展示、隱身模式、永久瀏覽記錄等。
+Unlimited cloud storage	無限雲端儲存
+4 GB per document, unlimited storage for your chats and media.	單個檔案最大 4 GB，聊天和媒體儲存空間不限。
+Doubled limits	雙倍上限
+Up to 1000 channels, 30 folders, 10 pins, 20 public links, 4 accounts and more.	最多可加入 1000 個頻道，建立 30 個資料夾，置頂 10 個聊天，使用 20 個公開連結、4 個帳號等。
+Telegram Business	Telegram 商業版
+Location, opening hours, quick replies and other business features.	地點、營業時間、快捷回覆等商業功能。
+Faster downloads	更快的下載速度
+No more limits on the speed with which media and documents are downloaded.	下載媒體和文件不再限速。
+Voice-to-text	語音轉文字
+Read the transcript of any incoming voice message.	檢視收到的任何語音訊息的文字內容。
+Real-time translation	實時翻譯
+Translate whole chats in real time with one click.	一鍵實時翻譯整個聊天。
+No ads	無廣告
+No more ads in public channels.	公開頻道中不再顯示廣告。
+Infinite reactions	無限回應
+React with thousands of emoji, several per message.	使用數千種表情回應，每條訊息可新增多個回應。
+Animated emoji	動態表情
+Use hundreds of animated emoji from different packs in messages.	在訊息中使用來自不同表情包的數百種動態表情。
+Emoji status	表情狀態
+Choose any emoji to show next to your name.	選擇任意表情顯示在名字旁。
+Premium badge	會員徽章
+A special badge next to your name showing that you support Telegram.	名字旁的專屬徽章表明你支援 Telegram。
+Choose how to pay	選擇支付方式
+Card	銀行卡
+Telegram's official payment form	Telegram 官方付款表單
+TON on Fragment	透過 Fragment 使用 TON
+Pay with TON through fragment.com	透過 fragment.com 使用 TON 支付
+Buy Stars to unlock content and services in bots and mini apps on Telegram.	購買星星，解鎖 Telegram 機器人和小程式中的內容與服務。
+your balance	你的餘額
+Top up	充值
+Stars purchase	購買星星
+Gift sent	已贈送禮物
+Converted gift	已兌換禮物
+Bot purchase	機器人消費
+Media purchase	購買媒體
+Star reaction	星星回應
+Subscription	訂閱
+Sold by {name}	由 {name} 出售
+Your balance: ⭐ {n}	你的餘額：⭐ {n}
+Pay ⭐ {n}	支付 ⭐ {n}
+Not enough Stars. Top up your balance in Settings → Telegram Stars.	星星不足。請前往「設定 → Telegram 星星」充值。
+Continue to payment	繼續付款
+The payment page opens in your browser.	支付頁面將在瀏覽器中開啟。
+This payment can't be completed in pixelGram yet.	暫時無法在 pixelGram 中完成此付款。
+Payment failed	付款失敗
+{name} set this emoji from «{pack}» as their current status.	{name} 將「{pack}」中的此表情設為了目前狀態。
+{name} set this emoji as their current status.	{name} 將此表情設為了目前狀態。
+Emoji statuses are a premium feature. Other features included in Telegram Premium:	表情狀態是會員功能。Telegram Premium 還包括以下功能：
+Learn about Telegram Premium	瞭解 Telegram Premium
+Copy selected text	複製所選文字
+Copy all text	複製全部文字
+Card number	卡號
+Invalid card number	卡號無效
+MM	月
+YY	年
+Invalid expiry date	有效期無效
+Cardholder name	持卡人姓名
+Country	國家或地區
+Postal code	郵政編碼
+Email	電子信箱
+Pay {sum}	支付 {sum}
+Card details go straight to {provider} and are never stored in pixelGram.	銀行卡資訊直接傳送至 {provider}，不會儲存在 pixelGram 中。
+Couldn't verify the card. Check the details and try again.	無法驗證銀行卡。請檢查資訊後重試。
+More options	更多選項
+Streamer mode	直播模式
+Hides private details while you stream or record your screen. Names, usernames and profile info turn into a blur you can click to peek; phone numbers are covered with Material shapes. Messages stay readable.	直播或錄屏時隱藏隱私資訊。姓名、使用者名稱和個人資料會被模糊處理，點選可暫時檢視。手機號碼會被 Material 圖形遮擋。訊息仍可正常閱讀。
+OBS is running	OBS 正在執行
+Switch in the side menu	在側邊選單中顯示開關
+Turn streamer mode on and off right from the main menu.	直接從主選單開啟或關閉直播模式。
+Turn on automatically	自動開啟
+When pixelGram starts	啟動 pixelGram 時
+When OBS is open	開啟 OBS 時
+If you turn it off by hand, it stays off until OBS is closed and opened again.	手動關閉後，直到下次重新開啟 OBS 才會自動開啟。
+When OBS records or streams	OBS 錄製或直播時
+Uses the OBS WebSocket server (Tools → WebSocket Server Settings).	使用 OBS WebSocket 伺服器（工具 → WebSocket 伺服器設定）。
+Password	密碼
+What to hide	隱藏內容
+Blur names and profile info	模糊姓名和個人資料
+Chat titles, senders, usernames, bio and other profile rows. Click a blur to peek.	聊天標題、傳送者、使用者名稱、簡介等個人資料。點選模糊區域可暫時檢視。
+Cover phone numbers	遮擋手機號碼
+Yours and other people's numbers are replaced with Material shapes.	用 Material 圖形遮擋你和他人的手機號碼。
+Blur message previews	模糊訊息預覽
+Last messages in the chat list.	聊天清單中的最新訊息。
+Collapse the chat list	收起聊天清單
+Show only avatars while streaming.	直播時僅顯示大頭照。
+Solid color	純色
+Initials	首字母
+Keep photos	保留大頭照
+Solid color hides photos completely, Initials keeps the first letter (or two for longer names) on a solid background.	純色會完全隱藏大頭照，首字母會在純色背景上顯示名字的首字母（較長的名字顯示兩個）。
+Streamer mode switch	直播模式開關
+Turn streamer mode on and off right from the side menu.	直接從側邊選單開啟或關閉直播模式。
+Owner Tags	群主標籤
+Admin Tags	管理員標籤
+Member Tags	成員標籤
+Edit My Tag	編輯我的標籤
+Member Tag	成員標籤
+Admin Tag	管理員標籤
+Owner Tag	群主標籤
+Edit tag	編輯標籤
+purple	紫色
+green	綠色
+gray	灰色
+owner tag	群主標籤
+admin tag	管理員標籤
+member tag	成員標籤
+Frequent contacts	常用聯絡人
+Search chats and messages	搜尋聊天和訊息
+This %s tag	此%s標籤
+is %1$s's %2$s in %3$s.	是%1$s在%3$s中的%2$s。
+Share your role, title or how you're known in this group. Your tag is visible to all members.	介紹你在群組中的角色、頭銜或稱呼。所有成員都能看到你的標籤。
+%d photos	%d 張照片
+%d videos	%d 個影片
+%d files	%d 個檔案
+%d audio files	%d 個音訊檔案
+%d media	%d 個媒體檔案
+Usernames	使用者名稱
+Active	已啟用
+No active usernames	沒有已啟用的使用者名稱
+Inactive	已停用
+Main username	主要使用者名稱
+Editable username	可編輯的使用者名稱
+Tap the circle to choose the main username.	點選圓圈選擇主要使用者名稱。
+Activate	啟用
+Deactivate	停用
+Other active usernames are switched on and off here. New collectible usernames are acquired in Fragment.	在這裡啟用或停用其他使用者名稱。可在 Fragment 取得新的收藏版使用者名稱。
+Saving…	正在儲存…
+Animate shapes	圖形動畫
+Slowly rotate the shapes at different speeds.	讓圖形以不同速度緩慢旋轉。
+Sent	已傳送
+Received	已接收
+GRAM transfer	GRAM 轉帳
+Gram wallet	Gram 錢包
+App icon	應用程式圖示
+Dynamic app icon	動態應用程式圖示
+Recolor the app icon to match your Material 3 palette.	根據 Material 3 調色盤調整應用程式圖示顏色。
+Apply	套用
+Snow	飄雪
+Snowflakes slowly drift down across the window.	雪花緩緩飄落在視窗中。
+pixelGram Crashed last time	pixelGram 上次執行時崩潰了
+Message doesn't exist	訊息不存在
+View in chat	在聊天中檢視
+Message was deleted	訊息已刪除
+Sorry, this channel is not accessible.	抱歉，無法訪問此頻道。
+Thank You for Your Support!	感謝你的支援！
+Your badge is #{n}.	你的徽章編號是 #{n}。
+Learn more	瞭解更多
+Added to the community	已新增到社群
+This chat was added to the community	此聊天已新增到社群
+Touch keyboard text input	觸控鍵盤輸入
+Windows Text Services Framework: enables swipe typing and suggestions from the touch keyboard in input fields. Takes effect after a restart.	Windows 文字服務框架：在輸入框中啟用觸控鍵盤的滑行輸入和輸入建議。重啟後生效。
+Exchange rates in chats	聊天中的匯率
+Highlight foreign amounts	高亮顯示外幣金額
+Click a price or crypto amount to see its local value.	點選價格或加密貨幣金額，檢視摺合本地貨幣的價值。
+Currency suggestions	貨幣換算建議
+Type 8 UAH= and press Space or → to insert the conversion.	輸入 8 UAH=，然後按空格或 → 插入換算結果。
+Rate unavailable	匯率不可用
+Loading rate…	正在載入匯率…
+Edit video	編輯影片
+Click a thumbnail to edit.	點選縮圖進行編輯。
+Couldn't open this video	無法開啟此影片
+Couldn't prepare this video	無法處理此影片
+No messages	暫無訊息
+1 message	1 條訊息
+{n} messages	{n} 條訊息
+Topic started!	話題已建立！
+Send a message to start the topic.	傳送訊息開始討論。
+joined via the community	透過社群加入
+joined via invite link	透過邀請連結加入
+was accepted into the group	獲准加入群組
+added {users}	新增了 {users}
+removed {users}	移除了 {users}
+Theme colors for replies	回覆使用主題顏色
+Use the current theme for replies to Premium users.	回覆會員使用者時使用目前主題顏色。
+choosing emoji, a sticker or a GIF	正在選擇表情、貼圖或 GIF 動圖
+Scheduled for today	定於今天傳送
+Scheduled for tomorrow	定於明天傳送
+Scheduled for	定時傳送於
+The topic is closed.	此話題已關閉。
+Hide pinned messages?	隱藏置頂訊息？
+Only on this device. A new pin will bring the bar back.	僅在此裝置上隱藏。有新的置頂訊息時，置頂欄會重新顯示。
+Translate chat	翻譯聊天
+Show original	顯示原文
+Translate chat with AI	使用 AI 翻譯聊天
+Star Reaction	星星回應
+Show me in Top Senders	在贈星排行榜中顯示我

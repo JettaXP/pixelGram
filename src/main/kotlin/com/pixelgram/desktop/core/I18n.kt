@@ -39,7 +39,8 @@ object I18n {
         Language("uz", "O'zbek", "Uzbek", false),
         Language("ar", "العربية", "Arabic", false, rtl = true),
         Language("ja", "日本語", "Japanese", false),
-        Language("zh-hans", "简体中文", "Chinese (Simplified)", false),
+        Language("zh-hans", "简体中文", "Chinese (Simplified)", true),
+        Language("zh-hant", "繁體中文", "Chinese (Traditional)", true),
         Language("vi", "Tiếng Việt", "Vietnamese", false),
         Language("hi", "हिन्दी", "Hindi", false),
     )
