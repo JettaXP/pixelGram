@@ -235,6 +235,9 @@ fun MainScreen(
         action()
     }
 
+    LaunchedEffect(telegram, openChatId, telegram.hiddenChats) {
+        if (openChatId != null && openChatId in telegram.hiddenChats) onCloseChat()
+    }
     LaunchedEffect(selectedKey) { telegram.loadChats(selectedKey) }
     var searchFolder by remember { mutableStateOf(selectedKey) }
     LaunchedEffect(selectedKey) {

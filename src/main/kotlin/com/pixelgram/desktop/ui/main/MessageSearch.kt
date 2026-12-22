@@ -98,11 +98,12 @@ fun MessageSearchPanel(telegram: Telegram, settings: AppSettings, onOpen: (Long)
             localChats = telegram.localChatSearch(needle)
         }
     }
-    val foundChats = remember(localChats, remoteChats) { (localChats + remoteChats).distinct() }
+    val hidden = telegram.hiddenChats
+    val foundChats = remember(localChats, remoteChats, hidden) { (localChats + remoteChats).distinct().filterNot { it in hidden } }
     val contacts = if (needle.isEmpty()) emptyList() else {
         val matches = matchingContacts(telegram, needle, telegram.contactIds.orEmpty())
         val shown = foundChats.mapNotNull { telegram.chats[it]?.takeIf { chat -> chat.secretChatId == 0 }?.privateUserId }.toSet()
-        matches.filter { it.id !in shown && it.id != telegram.me?.id }
+        matches.filter { it.id !in shown && it.id !in hidden && it.id != telegram.me?.id }
     }
     val savedChat = scope != null && telegram.isSavedMessages(scope)
     var tags by remember(scope) { mutableStateOf<List<TdApi.SavedMessagesTag>>(emptyList()) }
@@ -112,7 +113,7 @@ fun MessageSearchPanel(telegram: Telegram, settings: AppSettings, onOpen: (Long)
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     val generation = remember { intArrayOf(0) }
-    LaunchedEffect(telegram, query, scope, tag) {
+    LaunchedEffect(telegram, query, scope, tag, hidden) {
         val token = ++generation[0]
         if (query.isBlank() && tag == null) {
             results = emptyList()
@@ -313,8 +314,8 @@ private fun SearchHome(telegram: Telegram, settings: AppSettings, modifier: Modi
         telegram.topChats { top = it }
         telegram.recentChats { recent = it }
     }
-    val frequent = top.filter { telegram.chats[it] != null }
-    val recents = recent.filter { telegram.chats[it] != null }
+    val frequent = top.filter { it !in telegram.hiddenChats && telegram.chats[it] != null }
+    val recents = recent.filter { it !in telegram.hiddenChats && telegram.chats[it] != null }
     LazyColumn(
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),

@@ -249,7 +249,10 @@ fun FormattedText(
     val priced = pricedText(base, accent, excluded, selectedPrice)
     val (annotated, inline) = remember(priced) { withEmoji(priced, openPack = true) }
     val prices = remember(annotated) {
-        annotated.getLinkAnnotations(0, annotated.length).filter { (it.item as? LinkAnnotation.Clickable)?.tag?.startsWith("amount-") == true }
+        annotated.getLinkAnnotations(0, annotated.length).filter {
+            val tag = (it.item as? LinkAnnotation.Clickable)?.tag.orEmpty()
+            tag.startsWith("amount-") || tag.startsWith("license-")
+        }
     }
     if (entities.isEmpty() && priced === base) {
         var plain by remember { mutableStateOf<TextLayoutResult?>(null) }

@@ -1106,6 +1106,39 @@ class Telegram(
     internal var postingFailure by mutableIntStateOf(0)
     internal fun rejectPost() { postingFailure++ }
 
+    private class TopicPost(val viewer: Telegram, val owner: Long, val topic: Int, val sender: Long)
+    private val pendingTopicPosts = mutableMapOf<Pair<Long, Long>, TopicPost>()
+
+    private fun receiveTopicPost(chatId: Long, id: Long, post: TopicPost) {
+        if (me?.id != post.owner || chatId !in openChats || selectedTopic(chatId) != post.topic) return
+        val list = messages[chatId] ?: return
+        if (detached[chatId] == true || list.any { it.id == id }) return
+        send(TdApi.GetMessage(chatId, id)) { result ->
+            val message = result as? TdApi.Message ?: return@send
+            if (me?.id != post.owner || chatId !in openChats || selectedTopic(chatId) != post.topic ||
+                messages[chatId] !== list || detached[chatId] == true || list.any { it.id == id }) return@send
+            if (!matchesPost(message, chatId, post.topic, post.sender)) return@send
+            val index = list.indexOfFirst { it.id < id }.takeIf { it >= 0 } ?: list.size
+            list.add(index, message.toUi().copy(fresh = true))
+        }
+    }
+
+    private fun trackTopicPost(result: TdApi.Object, post: TopicPost) {
+        val sent = when (result) {
+            is TdApi.Message -> listOf(result)
+            is TdApi.Messages -> result.messages.filterNotNull()
+            else -> emptyList()
+        }
+        for (message in sent) {
+            if (message.schedulingState != null) continue
+            when (message.sendingState) {
+                is TdApi.MessageSendingStatePending -> pendingTopicPosts[message.chatId to message.id] = post
+                is TdApi.MessageSendingStateFailed -> post.viewer.rejectPost()
+                else -> post.viewer.receiveTopicPost(message.chatId, message.id, post)
+            }
+        }
+    }
+
     private fun <T : TdApi.Object> sendPost(profile: PostingProfile?, chatId: Long, replyId: Long, call: TdApi.Function<T>, done: (TdApi.Object) -> Unit = {}) {
         if (profile == null) {
             send(call, done)
@@ -1114,7 +1147,25 @@ class Telegram(
         scope.launch(Dispatchers.Main) {
             try {
                 check(profile.client in connectedAccounts() && profile.client.authState == AuthState.Ready)
-                profile.post(chatId, replyId) { done(request(call)) }
+                val topic = postingTopic(call)
+                val viewer = this@Telegram
+                val post = topic?.let { TopicPost(viewer, checkNotNull(viewer.me?.id), it, profile.userId) }
+                profile.post(chatId, replyId) {
+                    if (post == null) {
+                        done(request(call))
+                    } else {
+                        val temporary = chatId !in openChats
+                        if (temporary) request(TdApi.OpenChat(chatId))
+                        try {
+                            request(TdApi.GetForumTopic(chatId, post.topic))
+                            val result = request(call)
+                            trackTopicPost(result, post)
+                            done(result)
+                        } finally {
+                            if (temporary && chatId !in openChats) send(TdApi.CloseChat(chatId))
+                        }
+                    }
+                }
             } catch (_: Exception) {
                 rejectPost()
             }
@@ -1408,9 +1459,14 @@ class Telegram(
             }
             is TdApi.UpdateReactionNotificationSettings -> reactionNotifications = update.notificationSettings
             is TdApi.UpdateChatReadOutbox -> chats[update.chatId]?.lastReadOutbox = update.lastReadOutboxMessageId
-            is TdApi.UpdateMessageSendFailed -> messages[update.message.chatId]?.let { list ->
-                val index = list.indexOfFirst { it.id == update.oldMessageId }
-                if (index >= 0) list[index] = update.message.toUi().copy(key = list[index].key)
+            is TdApi.UpdateMessageSendFailed -> {
+                pendingTopicPosts.remove(update.message.chatId to update.oldMessageId)?.let { post ->
+                    if (post.viewer.me?.id == post.owner) post.viewer.rejectPost()
+                }
+                messages[update.message.chatId]?.let { list ->
+                    val index = list.indexOfFirst { it.id == update.oldMessageId }
+                    if (index >= 0) list[index] = update.message.toUi().copy(key = list[index].key)
+                }
             }
             is TdApi.UpdateUserStatus -> statuses[update.userId] = update.status
             is TdApi.UpdateChatAction -> {
@@ -1491,9 +1547,13 @@ class Telegram(
             }
             is TdApi.UpdateScopeNotificationSettings ->
                 scopeNotifications[update.scope.javaClass] = update.notificationSettings
-            is TdApi.UpdateMessageSendSucceeded -> if (update.message.schedulingState != null) {
-                scheduledVersion++
-            } else {
+            is TdApi.UpdateMessageSendSucceeded -> {
+                val post = pendingTopicPosts.remove(update.message.chatId to update.oldMessageId)
+                if (update.message.schedulingState != null) {
+                    scheduledVersion++
+                    return
+                }
+                post?.viewer?.receiveTopicPost(update.message.chatId, update.message.id, post)
                 messages[update.message.chatId]?.let { list ->
                     val index = list.indexOfFirst { it.id == update.oldMessageId }
                     if (index >= 0) list[index] = update.message.toUi().copy(key = list[index].key, fresh = true)
@@ -1643,6 +1703,7 @@ class Telegram(
     }
 
     private fun forgetSession() {
+        pendingTopicPosts.clear()
         statuses.clear()
         filePaths.clear()
         transfers.clear()
@@ -1737,13 +1798,22 @@ class Telegram(
         chatListsChanged()
     }
 
+    val hiddenChats by androidx.compose.runtime.derivedStateOf {
+        hiddenFor(settings.hiddenChats.value, me?.id ?: 0L)
+    }
+
+    fun setHidden(chatId: Long, hide: Boolean) {
+        val owner = me?.id ?: return
+        settings.hiddenChats.value = changeHidden(settings.hiddenChats.value, owner, chatId, hide)
+    }
+
     private val listCache = HashMap<ChatListKey, List<ChatState>>()
     private var listsVersion by mutableIntStateOf(0)
     private var listsRefresh: Job? = null
 
     fun chatList(key: ChatListKey): List<ChatState> {
         listsVersion
-        return listCache.getOrPut(key) {
+        val sorted = listCache.getOrPut(key) {
             Snapshot.withoutReadObservation {
                 val source = if (key == ChatListKey.Unread || key == ChatListKey.Mentions) ChatListKey.Main else key
                 val ordered = ArrayList<Pair<ChatState, Long>>()
@@ -1761,6 +1831,8 @@ class Telegram(
                 ordered.map { it.first }
             }
         }
+        val hidden = hiddenChats
+        return if (hidden.isEmpty()) sorted else sorted.filterNot { it.id in hidden }
     }
 
     internal fun chatListsChanged() {
@@ -1807,7 +1879,7 @@ class Telegram(
     private var synced = System.getProperty("pixelgram.demo") == "true"
 
     private fun shouldNotify(message: TdApi.Message): Boolean {
-        if (message.isOutgoing || settings.notificationsMuted.value) return false
+        if (message.isOutgoing || message.chatId in hiddenChats || settings.notificationsMuted.value) return false
         if (isSavedMessages(message.chatId)) return false
         if (!synced || connection != ConnectionStatus.Ready) return false
         if (System.currentTimeMillis() / 1000 - message.date > MissedNotificationSeconds) return false
@@ -3374,7 +3446,7 @@ class Telegram(
         }
         searchChanges.clear()
         return index.find(query).mapNotNull { chats[it] }.filter {
-            it.id != serviceBotChat && !isServiceBot(it) && (it.positions.isNotEmpty() || isContact(it) || isSavedMessages(it.id))
+            it.id !in hiddenChats && it.id != serviceBotChat && !isServiceBot(it) && (it.positions.isNotEmpty() || isContact(it) || isSavedMessages(it.id))
         }.sortedWith(compareBy<ChatState> {
             when {
                 ChatListKey.Main in it.positions -> 0
@@ -3388,13 +3460,13 @@ class Telegram(
         send(TdApi.SearchChats(query, null, ChatSearchLimit)) { result ->
             val found = (result as? TdApi.Chats)?.chatIds?.toList().orEmpty()
             val local = localChatSearch(query).toSet()
-            val mine = found.filter { it !in local && chats[it] != null }
+            val mine = found.filter { it !in local && it !in hiddenChats && chats[it] != null }
             onResult(mine)
             val username = query.removePrefix("@").trim()
             if (username.length < MinPublicSearch) return@send
             send(TdApi.SearchPublicChats().apply { this.query = username }) { public ->
                 val global = (public as? TdApi.Chats)?.chatIds?.toList().orEmpty()
-                onResult((mine + global).distinct().filter { it !in local && chats[it] != null })
+                onResult((mine + global).distinct().filter { it !in local && it !in hiddenChats && chats[it] != null })
             }
         }
     }
@@ -3412,13 +3484,13 @@ class Telegram(
 
     fun topChats(onResult: (List<Long>) -> Unit) {
         send(TdApi.GetTopChats(TdApi.TopChatCategoryUsers(), TopChatsLimit)) { result ->
-            onResult((result as? TdApi.Chats)?.chatIds?.toList().orEmpty())
+            onResult((result as? TdApi.Chats)?.chatIds?.toList().orEmpty().filterNot { it in hiddenChats })
         }
     }
 
     fun recentChats(onResult: (List<Long>) -> Unit) {
         send(TdApi.SearchRecentlyFoundChats("", null, RecentChatsLimit)) { result ->
-            onResult((result as? TdApi.Chats)?.chatIds?.toList().orEmpty())
+            onResult((result as? TdApi.Chats)?.chatIds?.toList().orEmpty().filterNot { it in hiddenChats })
         }
     }
 
@@ -3457,7 +3529,10 @@ class Telegram(
         send(function) { result ->
             when (result) {
                 is TdApi.FoundChatMessages -> onResult(result.totalCount, result.messages.toList())
-                is TdApi.FoundMessages -> onResult(result.totalCount, result.messages.toList())
+                is TdApi.FoundMessages -> {
+                    val visible = result.messages.filterNot { it.chatId in hiddenChats }
+                    onResult(result.totalCount - (result.messages.size - visible.size), visible)
+                }
                 else -> onResult(0, emptyList())
             }
         }

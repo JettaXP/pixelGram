@@ -42,7 +42,9 @@ internal class RateContext(
     val suggest: Boolean,
     val conversions: ConversionPrefs = ConversionPrefs(),
     val convert: suspend (ChatAmount, String) -> BigDecimal? = ChatRates::convert,
-)
+) {
+    var license by mutableStateOf<String?>(null)
+}
 
 private fun RateContext.tokens(text: String): List<ChatToken> {
     val local = ChatConversions.matches(text, conversions)
@@ -81,6 +83,9 @@ internal fun ChatRatesHost(telegram: Telegram, settings: AppSettings, content: @
 @Composable
 internal fun ChatRatesHost(rates: RateContext, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalRates provides rates, content = content)
+    rates.license?.let { id ->
+        com.pixelgram.desktop.ui.main.LicenseDialog(id) { rates.license = null }
+    }
 }
 
 @Composable
@@ -108,8 +113,16 @@ internal fun pricedText(text: AnnotatedString, accent: Color, excluded: List<Int
             text.getLinkAnnotations(price.range.first, price.range.last + 1).isEmpty() &&
                 excluded.none { it.first <= price.range.last && it.last >= price.range.first }
         }
-        if (amounts.isEmpty()) text else AnnotatedString.Builder(text).apply {
+        val licenses = com.pixelgram.desktop.core.LicenseReader.matches(text.text).filter { (range, _) ->
+            text.getLinkAnnotations(range.first, range.last + 1).isEmpty() &&
+                excluded.none { it.first <= range.last && it.last >= range.first }
+        }
+        if (amounts.isEmpty() && licenses.isEmpty()) text else AnnotatedString.Builder(text).apply {
             val styles = TextLinkStyles(SpanStyle(color = accent, fontWeight = FontWeight.Medium))
+            for ((range, id) in licenses) {
+                val action = LinkAnnotation.Clickable("license-$id", styles) { rates.license = id }
+                addLink(action, range.first, range.last + 1)
+            }
             for (price in amounts) {
                 val action = LinkAnnotation.Clickable("amount-${price.range.first}", styles) { selection.value = price }
                 addLink(action, price.range.first, price.range.last + 1)

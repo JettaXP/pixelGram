@@ -109,6 +109,8 @@ import com.pixelgram.desktop.ui.icons.automirrored.outlined.OpenInNew
 import com.pixelgram.desktop.ui.icons.filled.Check
 import com.pixelgram.desktop.ui.icons.filled.Close
 import com.pixelgram.desktop.ui.icons.filled.MoreVert
+import com.pixelgram.desktop.ui.icons.outlined.Visibility
+import com.pixelgram.desktop.ui.icons.outlined.Block
 import com.pixelgram.desktop.ui.icons.filled.AutoAwesome
 import com.pixelgram.desktop.ui.icons.filled.BatterySaver
 import com.pixelgram.desktop.ui.icons.filled.Category
@@ -268,6 +270,7 @@ private enum class Section(val title: String, val icon: ImageVector, val filled:
     Corners("Corners", Icons.Outlined.RoundedCorner, Icons.Filled.RoundedCorner, pixel = true, parent = Appearance, inline = true),
     FolderStyle("Chat folders", Icons.Outlined.Folder, Icons.Filled.Folder, pixel = true, parent = Appearance, inline = true),
     Navigation("Side menu and settings", Icons.Outlined.FormatListBulleted, Icons.Filled.FormatListBulleted, pixel = true, parent = Appearance, inline = true),
+    HiddenChats("Hidden chats", Icons.Outlined.Visibility, pixel = true, parent = Chats),
     Conversions("Conversions", Icons.Outlined.Payments, pixel = true, parent = Chats),
     Cursor("Cursor", Icons.Outlined.Keyboard, Icons.Filled.Keyboard, pixel = true, parent = Chats),
     About("About", Icons.Outlined.Info, Icons.Filled.Info, pixel = true, parent = Other, inline = true),
@@ -617,6 +620,7 @@ fun SettingsScreen(
                         Section.Actions -> ActionsSection(settings)
                         Section.Avatars -> AvatarsSection(settings)
                         Section.AppIcon -> AppIconSection(settings)
+                        Section.HiddenChats -> HiddenChatsSection(telegram, settings)
                         Section.Conversions -> ConversionSettings(settings)
                         Section.Cursor -> CursorSection(settings)
                         Section.Privacy -> PrivacySection(telegram, settings)
@@ -1671,6 +1675,48 @@ private fun ChatSettingsSection(settings: AppSettings) {
 @Composable
 private fun FontsSection(settings: AppSettings) {
     MessageFontSettings(settings)
+}
+
+@Composable
+private fun HiddenChatsSection(telegram: Telegram, settings: AppSettings) {
+    val hidden = telegram.hiddenChats
+    if (hidden.isEmpty()) Description("No hidden chats")
+    SegmentedGroup {
+        hidden.forEachIndexed { index, id ->
+            androidx.compose.runtime.key(telegram, id) {
+                val chat = telegram.chats[id]
+                LaunchedEffect(telegram, id) { telegram.loadChat(id) }
+                var menu by remember { mutableStateOf(false) }
+                val name = chat?.let(telegram::chatTitle) ?: id.toString()
+                SegmentedListItem(
+                    colors = com.pixelgram.desktop.ui.components.rowColors(),
+                    shapes = groupShapes(index, hidden.size),
+                    onClick = { menu = true },
+                    leadingContent = { Avatar(name, chat?.photo, telegram, settings, size = 40.dp) },
+                    trailingContent = {
+                        Box {
+                            IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More") }
+                            com.pixelgram.desktop.ui.components.GroupedMenu(expanded = menu, onDismiss = { menu = false }) {
+                                com.pixelgram.desktop.ui.components.MenuGroups(listOf(buildList {
+                                    add(com.pixelgram.desktop.ui.components.MenuEntry(Icons.Outlined.Visibility, "Restore chat") {
+                                        menu = false
+                                        telegram.setHidden(id, false)
+                                    })
+                                    if (chat != null && chat.privateUserId != 0L) {
+                                        val blocked = telegram.isBlocked(chat)
+                                        add(com.pixelgram.desktop.ui.components.MenuEntry(Icons.Outlined.Block, if (blocked) "Unblock user" else "Block user") {
+                                            menu = false
+                                            if (blocked) telegram.unblock(chat) else telegram.block(chat)
+                                        })
+                                    }
+                                }))
+                            }
+                        }
+                    },
+                ) { androidx.compose.material3.Text(name, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+            }
+        }
+    }
 }
 
 @Composable

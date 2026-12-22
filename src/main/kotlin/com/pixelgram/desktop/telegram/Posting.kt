@@ -67,6 +67,19 @@ internal suspend fun Telegram.postingAccess(chat: TdApi.Chat): PostingAccess? {
     }
 }
 
+internal fun postingTopic(call: TdApi.Function<*>): Int? {
+    val topic = when (call) {
+        is TdApi.SendMessage -> call.topicId
+        is TdApi.SendMessageAlbum -> call.topicId
+        else -> null
+    }
+    return (topic as? TdApi.MessageTopicForum)?.forumTopicId
+}
+
+internal fun matchesPost(message: TdApi.Message, chatId: Long, topic: Int, senderId: Long): Boolean =
+    message.chatId == chatId && (message.topicId as? TdApi.MessageTopicForum)?.forumTopicId == topic &&
+        (message.senderId as? TdApi.MessageSenderUser)?.userId == senderId && !message.isOutgoing
+
 internal suspend fun PostingProfile.post(chatId: Long, replyId: Long, action: suspend Telegram.() -> Unit) {
     client.postMutex.withLock {
         check(client.request(TdApi.GetMe()).id == userId)

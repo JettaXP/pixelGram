@@ -248,6 +248,11 @@ fun ChatActions(
                             MenuEntry(if (chat.protectedContent) Icons.Outlined.Share else Icons.Outlined.LinkOff, if (chat.protectedContent) "Enable Sharing" else "Disable Sharing",
                                 onClick = act { telegram.setProtectedContent(chat, !chat.protectedContent) })
                         } else null
+                        val hide = if (saved || chat.id in telegram.hiddenChats || telegram.me == null) null else
+                            MenuEntry(Icons.Outlined.Visibility, "Hide chat", onClick = act {
+                                telegram.setHidden(chat.id, true)
+                                ChatWindows.open.remove(telegram to chat.id)
+                            })
                         val export = MenuEntry(Icons.Outlined.Upload, "Export chat history", onClick = act { exporting = true })
                         val groups: List<List<MenuEntry>> = when {
                             inList -> listOf(
@@ -265,6 +270,7 @@ fun ChatActions(
                                     if (telegram.folders.isNotEmpty()) {
                                         add(MenuEntry(Icons.Outlined.CreateNewFolder, "Add to folder", trailing = Icons.AutoMirrored.Filled.KeyboardArrowRight) { page = MenuPage.Folders })
                                     }
+                                    hide?.let(::add)
                                     add(clearEntry)
                                     add(deleteEntry)
                                 },
@@ -288,7 +294,7 @@ fun ChatActions(
                                     onToBeginning?.let { add(MenuEntry(Icons.Outlined.KeyboardDoubleArrowUp, "Go to beginning", onClick = act(it))) }
                                     if (!saved && !telegram.isOfficial(chat) && chat.privateUserId == 0L) add(MenuEntry(Icons.Outlined.Flag, "Report", onClick = act { reportingChat = true }))
                                 },
-                                listOf(export, clearEntry, deleteEntry),
+                                listOfNotNull(export, hide, clearEntry, deleteEntry),
                             )
                             else -> listOf(
                                 buildList { if (telegram.canSetAutoDelete(chat)) add(MenuEntry(Icons.Outlined.Timer, "Auto-Delete", onClick = act { autoDeleting = true })) },
@@ -304,6 +310,7 @@ fun ChatActions(
                                         add(MenuEntry(Icons.Outlined.DriveFileRenameOutline, "Rename", onClick = act { renaming = true }))
                                     }
                                     if (person && !bot) add(MenuEntry(Icons.Outlined.CardGiftcard, "Send a Gift", onClick = act { gifting = true }))
+                                    hide?.let(::add)
                                     add(export)
                                     sharing?.let(::add)
                                     if (telegram.folders.isNotEmpty()) {

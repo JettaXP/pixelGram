@@ -93,6 +93,36 @@ fun MarkdownDialog(path: String, onDismiss: () -> Unit) {
             }.getOrNull()
         }
     }
+    ReaderDialog(File(path).name, path, onDismiss) {
+        val doc = document
+        if (doc == null) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Can't open this file", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        } else {
+            SelectionContainer {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxSize().padding(end = 12.dp)) {
+                    items(doc.blocks) { node -> MdBlock(node, doc.source) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun LicenseDialog(id: String, onDismiss: () -> Unit) {
+    val paragraphs by produceState<List<String>?>(null, id) {
+        value = withContext(Dispatchers.IO) { com.pixelgram.desktop.core.LicenseReader.text(id).split("\n\n") }
+    }
+    ReaderDialog(id, null, onDismiss) {
+        SelectionContainer {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxSize().padding(end = 12.dp)) {
+                items(paragraphs.orEmpty()) { paragraph -> androidx.compose.material3.Text(paragraph, style = MaterialTheme.typography.bodyMedium) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReaderDialog(title: String, path: String?, onDismiss: () -> Unit, content: @Composable () -> Unit) {
     BasicAlertDialog(onDismissRequest = onDismiss) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
@@ -102,25 +132,16 @@ fun MarkdownDialog(path: String, onDismiss: () -> Unit) {
             Column(Modifier.padding(start = 24.dp, end = 12.dp, top = 12.dp, bottom = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        File(path).name,
+                        title,
                         style = MaterialTheme.typography.titleLarge,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
-                    IconButton(onClick = { showInFolder(path) }) { Icon(Icons.Outlined.FolderOpen, contentDescription = "Show in folder") }
+                    if (path != null) IconButton(onClick = { showInFolder(path) }) { Icon(Icons.Outlined.FolderOpen, contentDescription = "Show in folder") }
                     IconButton(onClick = onDismiss) { Icon(Icons.Rounded.Close, contentDescription = "Close") }
                 }
-                val doc = document
-                if (doc == null) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("Can't open this file", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                } else {
-                    SelectionContainer {
-                        LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxSize().padding(end = 12.dp)) {
-                            items(doc.blocks) { node -> MdBlock(node, doc.source) }
-                        }
-                    }
-                }
+                content()
             }
         }
     }
