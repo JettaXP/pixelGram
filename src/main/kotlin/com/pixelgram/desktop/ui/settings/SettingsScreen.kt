@@ -1008,19 +1008,23 @@ private fun AppearanceSection(settings: AppSettings, onOpen: (Section) -> Unit) 
         },
     )
     SegmentedGroup {
-        SwitchRow(0, 2, "Scrollbars", "Thin scrollbars in the chat list and the player", settings.scrollbars.value) { settings.scrollbars.value = it }
-        SwitchRow(1, 2, "Snow", "Snowflakes slowly drift down across the window.", settings.snow.value) { settings.snow.value = it }
+        val count = if (settings.snow.value) 3 else 2
+        SwitchRow(0, count, "Scrollbars", "Thin scrollbars in the chat list and the player", settings.scrollbars.value) { settings.scrollbars.value = it }
+        SwitchRow(1, count, "Snow", if (settings.backgroundSnow.value) null else "Snowflakes slowly drift down across the window.", settings.snow.value) { settings.snow.value = it }
+        Reveal(settings.snow.value) {
+            SwitchRow(2, 3, "Snow behind chat messages only", null, settings.backgroundSnow.value) { settings.backgroundSnow.value = it }
+        }
     }
     Header("Emoji")
     EmojiStyleChoice(settings)
     Header("Chat list title")
     Description("The text above the chat list. Your username updates when you change it.")
     SegmentedGroup {
-        SwitchRow(0, 5, "Center title", "", settings.centerTitle.value) { settings.centerTitle.value = it }
-        SwitchRow(1, 5, "Hide connection status", "", settings.hideListStatus.value) { settings.hideListStatus.value = it }
-        SwitchRow(2, 5, "Hide search button", "", settings.hideListSearch.value) { settings.hideListSearch.value = it }
-        SwitchRow(3, 5, "Hide floating button", "", settings.hideListFab.value) { settings.hideListFab.value = it }
-        SwitchRow(4, 5, "Sender mini avatars", "", settings.listSenderAvatars.value) { settings.listSenderAvatars.value = it }
+        SwitchRow(0, 5, "Center title", null, settings.centerTitle.value) { settings.centerTitle.value = it }
+        SwitchRow(1, 5, "Hide connection status", null, settings.hideListStatus.value) { settings.hideListStatus.value = it }
+        SwitchRow(2, 5, "Hide search button", null, settings.hideListSearch.value) { settings.hideListSearch.value = it }
+        SwitchRow(3, 5, "Hide floating button", null, settings.hideListFab.value) { settings.hideListFab.value = it }
+        SwitchRow(4, 5, "Sender mini avatars", null, settings.listSenderAvatars.value) { settings.listSenderAvatars.value = it }
     }
     val titles = mapOf(
         com.pixelgram.desktop.core.TitleText.App to "pixelGram",

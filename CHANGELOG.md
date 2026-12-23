@@ -2,6 +2,7 @@
 
 ## 0.57.9 Pixel Triangle
 
+- Turn on Snow to reveal an option to show snowflakes behind chat messages only.
 - Choose pixelGram, First name, Username without @, Chats or custom text in Preferences → Appearance. Center the title, hide the connection status and chat list buttons, or show mini avatars beside message previews.
 - Use filled primary actions and outlined cancel buttons in dialogs.
 - Download updates automatically when update checks are enabled. On Arch Linux and CachyOS, click Update to open the system terminal and continue with sudo pacman -U. If the terminal cannot start, the app stays open and offers the command to copy.

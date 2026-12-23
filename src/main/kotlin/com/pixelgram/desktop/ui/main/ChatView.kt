@@ -1099,6 +1099,9 @@ private fun ChatViewContent(
                 },
         ) {
             ChatWallpaper(chat, telegram, settings, com.pixelgram.desktop.ui.theme.isDarkTheme(settings))
+            if (settings.backgroundSnow.value) {
+                com.pixelgram.desktop.ui.Snowfall(settings.snow.value, Modifier.fillMaxSize())
+            }
             BoxWithConstraints(Modifier.fillMaxSize()) {
             val wide = when (settings.messageSides.value) {
                 com.pixelgram.desktop.core.MessageSides.OneSide -> true
