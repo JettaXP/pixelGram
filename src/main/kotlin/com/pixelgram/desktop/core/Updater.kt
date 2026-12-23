@@ -58,6 +58,7 @@ object Updater {
                 AppLog.write("Update check without the GitHub API failed", it)
                 UpdateState.Unavailable
             }
+            if (state is UpdateState.Available) download()
         }.apply { isDaemon = true }.start()
     }
 
@@ -155,6 +156,7 @@ object Updater {
         return assets.firstOrNull { it.name.matches(SafeAssetName) && it.name.endsWith(suffix, ignoreCase = true) }
     }
 
+    @Synchronized
     fun download() {
         AppLog.trace("download update")
         val available = state as? UpdateState.Available ?: return
@@ -189,7 +191,7 @@ object Updater {
 
     private fun fetch(asset: UpdateAsset, part: File, target: File): UpdateState {
         val uri = URI(asset.url)
-        require(uri.scheme == "https" && uri.host == "github.com") { "Unexpected download address" }
+        require(uri.scheme == "https" && uri.host == "github.com" && uri.path.startsWith("/$Repository/releases/download/", ignoreCase = true)) { "Unexpected download address" }
         val connection = uri.toURL().openConnection() as HttpURLConnection
         connection.connectTimeout = TimeoutMs
         connection.readTimeout = TimeoutMs
@@ -312,9 +314,34 @@ object Updater {
         }
     }
 
+    private fun installPackage(ready: UpdateState.Ready, beforeExit: () -> Unit) {
+        if (installing) return
+        installing = true
+        Thread {
+            runCatching {
+                require(ready.file.isFile) { "Update package is missing" }
+                PackageTerminal.start(ready.file)
+                beforeExit()
+                shutdown()
+                exitProcess(0)
+            }.onFailure {
+                installing = false
+                AppLog.write("Update terminal failed", it)
+                state = ready.copy(manual = "Could not start the terminal. Run manually:\n" + manualStep(ready.file))
+            }
+        }.apply {
+            isDaemon = true
+            name = "pixelgram-package-install"
+        }.start()
+    }
+
     fun install(beforeExit: () -> Unit) {
         AppLog.trace("install update")
         val ready = state as? UpdateState.Ready ?: return
+        if (AppPaths.isLinux && ready.file.name.endsWith(".pkg.tar.zst")) {
+            installPackage(ready, beforeExit)
+            return
+        }
         if (ready.manual != null) return
         val file = ready.file
         if (file.name.endsWith(".dmg")) {

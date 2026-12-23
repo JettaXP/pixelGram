@@ -1015,23 +1015,61 @@ private fun AppearanceSection(settings: AppSettings, onOpen: (Section) -> Unit) 
     EmojiStyleChoice(settings)
     Header("Chat list title")
     Description("The text above the chat list. Your username updates when you change it.")
-    ConnectedChoice(
-        listOf(
-            com.pixelgram.desktop.core.TitleText.App to "pixelGram",
-            com.pixelgram.desktop.core.TitleText.Username to "Username",
-            com.pixelgram.desktop.core.TitleText.Custom to "Custom text",
-        ),
-        settings.titleText.value,
-        { settings.titleText.value = it },
+    SegmentedGroup {
+        SwitchRow(0, 5, "Center title", "", settings.centerTitle.value) { settings.centerTitle.value = it }
+        SwitchRow(1, 5, "Hide connection status", "", settings.hideListStatus.value) { settings.hideListStatus.value = it }
+        SwitchRow(2, 5, "Hide search button", "", settings.hideListSearch.value) { settings.hideListSearch.value = it }
+        SwitchRow(3, 5, "Hide floating button", "", settings.hideListFab.value) { settings.hideListFab.value = it }
+        SwitchRow(4, 5, "Sender mini avatars", "", settings.listSenderAvatars.value) { settings.listSenderAvatars.value = it }
+    }
+    val titles = mapOf(
+        com.pixelgram.desktop.core.TitleText.App to "pixelGram",
+        com.pixelgram.desktop.core.TitleText.Username to "Username",
+        com.pixelgram.desktop.core.TitleText.FirstName to "First name",
+        com.pixelgram.desktop.core.TitleText.Chats to "Chats",
+        com.pixelgram.desktop.core.TitleText.Custom to "Custom text",
     )
+    var choosing by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(onClick = { choosing = true }) { Text(titles.getValue(settings.titleText.value)) }
+        androidx.compose.material3.DropdownMenu(choosing, { choosing = false }) {
+            titles.forEach { (mode, label) ->
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(label) },
+                    trailingIcon = { if (mode == settings.titleText.value) Text("✓") },
+                    onClick = {
+                        settings.titleText.value = mode
+                        choosing = false
+                    },
+                )
+            }
+        }
+    }
     Reveal(settings.titleText.value == com.pixelgram.desktop.core.TitleText.Custom) {
-        OutlinedTextField(
-            value = settings.titleCustom.value,
-            visualTransformation = EmojiVisualTransformation,
-            onValueChange = { settings.titleCustom.value = it.replace("\n", "").take(TitleLimit) },
-            label = { Text("Title text") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+        Button(onClick = { editing = true }) { Text("Title text") }
+    }
+    if (editing) {
+        var draft by remember { mutableStateOf(settings.titleCustom.value) }
+        AlertDialog(
+            onDismissRequest = { editing = false },
+            title = { Text("Title text") },
+            text = {
+                OutlinedTextField(
+                    value = draft,
+                    visualTransformation = EmojiVisualTransformation,
+                    onValueChange = { draft = it.replace("\n", "").replace("\r", "").take(TitleLimit) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                Button(enabled = draft.isNotBlank(), onClick = {
+                    settings.titleCustom.value = draft.trim()
+                    editing = false
+                }) { Text("Save") }
+            },
+            dismissButton = { OutlinedButton(onClick = { editing = false }) { Text("Cancel") } },
         )
     }
     SubsectionLinks(Section.Appearance, onOpen)
@@ -2151,7 +2189,7 @@ private fun FontPickerDialog(settings: AppSettings, onDismiss: () -> Unit) {
                         }
                     }
                 }
-                com.pixelgram.desktop.ui.components.expressive.OutlinedButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { Text("Close") }
+                OutlinedButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { Text("Close") }
             }
         }
     }
@@ -2465,13 +2503,13 @@ private fun OtherSection(telegram: Telegram, settings: AppSettings, onOpenChat: 
             title = { Text("Reset all settings?") },
             text = { Text("Every pixelGram setting goes back to its default. Your accounts, chats and passcode stay.") },
             confirmButton = {
-                TextButton(onClick = {
+                Button(onClick = {
                     settings.resetAll()
                     confirmReset = false
                     status = "All settings were reset."
                 }) { Text("Reset", color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancel") } },
+            dismissButton = { OutlinedButton(onClick = { confirmReset = false }) { Text("Cancel") } },
         )
     }
 

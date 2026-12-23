@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
+import com.pixelgram.desktop.ui.components.expressive.Button
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -7,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +49,7 @@ fun LinkDialogs(settings: AppSettings, onOpenChat: (Long) -> Unit) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                Button(onClick = {
                     val list = com.pixelgram.desktop.core.ProxyEntry.decode(settings.proxies.value)
                     val index = list.indexOf(proxy).takeIf { it >= 0 }
                     val updated = if (index == null) list + proxy else list
@@ -58,7 +59,7 @@ fun LinkDialogs(settings: AppSettings, onOpenChat: (Long) -> Unit) {
                     Links.proxy = null
                 }) { Text("Connect") }
             },
-            dismissButton = { TextButton(onClick = { Links.proxy = null }) { Text("Cancel") } },
+            dismissButton = { OutlinedButton(onClick = { Links.proxy = null }) { Text("Cancel") } },
         )
     }
     Links.notFound?.let { username ->
@@ -70,7 +71,7 @@ fun LinkDialogs(settings: AppSettings, onOpenChat: (Long) -> Unit) {
             onDismissRequest = { Links.notFound = null },
             title = { Text("Not found") },
             text = { Text("Username @$username not found.") },
-            confirmButton = { TextButton(onClick = { Links.notFound = null }) { Text("OK") } },
+            confirmButton = { Button(onClick = { Links.notFound = null }) { Text("OK") } },
         )
     }
     FileSafety.pending?.let { path -> DangerousFileDialog(path) { FileSafety.pending = null } }
@@ -92,9 +93,9 @@ private fun DangerousFileDialog(path: String, onDismiss: () -> Unit) {
                     .replace("{file}", name).replace("{ext}", FileSafety.extension(name)),
             )
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } },
         confirmButton = {
-            TextButton(onClick = {
+            Button(onClick = {
                 onDismiss()
                 openFile(path)
             }) { Text("Open anyway") }
@@ -140,9 +141,9 @@ private fun InviteDialog(request: Links.InviteRequest, settings: AppSettings, on
                 }
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } },
         confirmButton = {
-            TextButton(enabled = !joining, onClick = {
+            Button(enabled = !joining, onClick = {
                 joining = true
                 request.telegram.joinByInvite(request.link) { chatId ->
                     SwingUtilities.invokeLater {
@@ -173,9 +174,9 @@ private fun OpenLinkDialog(url: String, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text("Open this link?") },
         text = { Text(url, color = MaterialTheme.colorScheme.primary) },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } },
         confirmButton = {
-            TextButton(onClick = {
+            Button(onClick = {
                 onDismiss()
                 Links.open(url)
             }) { Text("Open") }

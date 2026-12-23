@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
+import com.pixelgram.desktop.ui.components.expressive.Button
 import com.pixelgram.desktop.telegram.Telegram
 import com.pixelgram.desktop.telegram.UiMessage
 import com.pixelgram.desktop.telegram.translateMessage
@@ -99,11 +101,11 @@ internal fun TranslationSetup(close: () -> Unit, start: () -> Unit) {
             OutlinedTextField(token, { token = it }, label = { Text("API key (this session)") }, singleLine = true, visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation())
         }
     }, confirmButton = {
-        TextButton(enabled = endpoint.startsWith("https://") && token.isNotBlank() && model.isNotBlank(), onClick = {
+        Button(enabled = endpoint.startsWith("https://") && token.isNotBlank() && model.isNotBlank(), onClick = {
             AiTranslator.endpoint = endpoint.trim()
             AiTranslator.model = model.trim()
             AiTranslator.token = token.trim()
             start()
         }) { Text("Translate") }
-    }, dismissButton = { TextButton(onClick = close) { Text("Cancel") } })
+    }, dismissButton = { OutlinedButton(onClick = close) { Text("Cancel") } })
 }

@@ -63,7 +63,8 @@ Not sure on Windows? Take the **setup.exe**. Already have pixelGram? You don't n
 Requirements: JDK 21.
 
 ```bash
-./gradlew run                    # run from sources
+./gradlew :run                   # run from sources
+./gradlew :run --args=--test     # sample chats in a temporary profile, no Telegram sign-in
 ./gradlew createDistributable    # Linux app folder (Arch package: packaging/arch)
 ./gradlew packageMsi             # Windows .msi
 ./gradlew packageDmg             # macOS .dmg (Apple Silicon)

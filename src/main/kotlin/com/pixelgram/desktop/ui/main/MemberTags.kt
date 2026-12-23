@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
+import com.pixelgram.desktop.ui.components.expressive.Button
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -112,7 +113,7 @@ private fun TagInfoDialog(info: TagInfo, telegram: Telegram) {
                     TagDialogs.edit = info.chat
                 }, modifier = Modifier.fillMaxWidth()) { Text("Edit My Tag") }
             } else {
-                TextButton(onClick = close) { Text("OK") }
+                Button(onClick = close) { Text("OK") }
             }
         },
     )
@@ -190,9 +191,9 @@ private fun EditOwnTagDialog(chat: ChatState, telegram: Telegram) {
                 )
             }
         },
-        dismissButton = { TextButton(onClick = close) { Text("Cancel") } },
+        dismissButton = { OutlinedButton(onClick = close) { Text("Cancel") } },
         confirmButton = {
-            TextButton(enabled = !busy, onClick = {
+            Button(enabled = !busy, onClick = {
                 busy = true
                 telegram.setMemberTag(chat, me.id, value) { failure ->
                     busy = false

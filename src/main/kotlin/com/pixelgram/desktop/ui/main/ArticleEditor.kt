@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
+import com.pixelgram.desktop.ui.components.expressive.Button
 import com.pixelgram.desktop.ui.rememberWindowChrome
 import com.pixelgram.desktop.ui.TitleBar
 import com.pixelgram.desktop.ui.ResizeHandles
@@ -27,7 +29,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -467,9 +468,9 @@ private fun AiDialog(telegram: Telegram, onDismiss: () -> Unit, onError: (String
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } },
         confirmButton = {
-            TextButton(enabled = prompt.isNotBlank() && !busy, onClick = {
+            Button(enabled = prompt.isNotBlank() && !busy, onClick = {
                 busy = true
                 telegram.composeArticle(prompt.trim()) { result, failure ->
                     busy = false

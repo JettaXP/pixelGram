@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
+import com.pixelgram.desktop.ui.components.expressive.Button
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -26,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -103,7 +104,7 @@ fun EmptyChatGreeting(chat: ChatState, telegram: Telegram, modifier: Modifier = 
             onDismissRequest = { how = false },
             title = { Text("Start page") },
             text = { Text("Telegram Premium users can set a custom title, message and sticker that people see before they start a chat. Set yours in My profile → Start page.") },
-            confirmButton = { TextButton(onClick = { how = false }) { Text("OK") } },
+            confirmButton = { Button(onClick = { how = false }) { Text("OK") } },
         )
     }
 }
@@ -198,13 +199,13 @@ fun StartPageDialog(telegram: Telegram, current: TdApi.BusinessStartPage?, onDis
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            Button(onClick = {
                 telegram.setStartPage(title, message, sticker) { failure ->
                     if (failure == null) onSaved() else error = failure
                 }
             }) { Text("Save") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } },
     )
     if (choosing) {
         StickerChooser(telegram, onDismiss = { choosing = false }) { picked ->
@@ -249,6 +250,6 @@ private fun StickerChooser(telegram: Telegram, onDismiss: () -> Unit, onPicked: 
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { Button(onClick = onDismiss) { Text("Cancel") } },
     )
 }

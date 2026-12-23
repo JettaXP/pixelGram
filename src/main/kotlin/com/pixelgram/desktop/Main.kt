@@ -1,5 +1,6 @@
 package com.pixelgram.desktop
 
+import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
 import com.pixelgram.desktop.ui.BackSwipeIndicator
 import com.pixelgram.desktop.core.AppLock
 import com.pixelgram.desktop.ui.LockScreen
@@ -62,7 +63,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -125,6 +125,10 @@ import kotlinx.coroutines.MainScope
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main(args: Array<String>) {
+    if ("--test" in args) {
+        System.setProperty("pixelgram.demo", "true")
+        System.setProperty(AppPaths.DataDirProperty, java.nio.file.Files.createTempDirectory("pixelgram-demo-").toString())
+    }
     System.setProperty("sun.awt.noerasebackground", "true")
     if (System.getProperty("prism.order") == null) System.setProperty("prism.order", "sw")
     if (AppPaths.isMac) {
@@ -220,6 +224,11 @@ private fun ApplicationScope.PixelApp() {
             accounts.closeAll()
             Thread.sleep(ShutdownGraceMs)
         }
+        if (System.getProperty("pixelgram.demo") == "true") {
+            accounts.active.loadDemo()
+            accounts.active.authState = AuthState.Ready
+            return@LaunchedEffect
+        }
         if (settings.checkUpdates.value) Updater.check()
         if (settings.wallpaperColors.value) com.pixelgram.desktop.ui.main.Wallpapers.applyColors(settings)
         if (settings.notificationStyle.value == NotificationStyle.System) SystemNotifications.prepare()
@@ -227,7 +236,6 @@ private fun ApplicationScope.PixelApp() {
         com.pixelgram.desktop.core.CustomBadges.start()
         com.pixelgram.desktop.core.Banners.start()
         accounts.start()
-        if (System.getProperty("pixelgram.demo") == "true") accounts.active.loadDemo()
     }
 
     val exitScope = rememberCoroutineScope()
@@ -611,7 +619,7 @@ private fun ApplicationScope.PixelApp() {
                 }
                 var changelog by remember { mutableStateOf<String?>(null) }
                 LaunchedEffect(Unit) {
-                    if (settings.lastSeenVersion.value != BuildConfig.VERSION) {
+                    if (System.getProperty("pixelgram.demo") != "true" && settings.lastSeenVersion.value != BuildConfig.VERSION) {
                         val section = com.pixelgram.desktop.core.Changelog.section(BuildConfig.VERSION)
                         if (section.isNullOrBlank()) settings.lastSeenVersion.value = BuildConfig.VERSION else changelog = section
                     }
@@ -676,7 +684,7 @@ private fun CrashReport() {
                 },
             ) { Text("Copy") }
         },
-        dismissButton = { TextButton(onClick = close) { Text("Close") } },
+        dismissButton = { OutlinedButton(onClick = close) { Text("Close") } },
     )
 }
 

@@ -162,7 +162,7 @@ fun ChatList(
                 onOpen, archivedCount, onOpenArchive, onMenu, onBack, menuOpen, onSearch, belowHeader, archiveOn,
             )
         }
-        ConnectionPill(
+        if (!settings.hideListStatus.value) ConnectionPill(
             status = telegram.connection,
             modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
         )
@@ -206,7 +206,11 @@ private fun ChatListBody(
             }
             Text(
                 title,
+                translate = false,
                 style = MaterialTheme.typography.titleLarge,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                textAlign = if (settings.centerTitle.value) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Start,
                 modifier = Modifier.weight(1f).padding(start = 4.dp),
             )
             if (Updater.state is UpdateState.Available || Updater.state is UpdateState.Ready || Updater.state is UpdateState.Downloading) {
@@ -218,7 +222,7 @@ private fun ChatListBody(
             }
             if (onSearch != null) {
                 if (com.pixelgram.desktop.core.AppLock.enabled) LockButton()
-                IconButton(onClick = onSearch) { Icon(Icons.Filled.Search, contentDescription = "Search messages") }
+                if (!settings.hideListSearch.value) IconButton(onClick = onSearch) { Icon(Icons.Filled.Search, contentDescription = "Search messages") }
             }
         }
         belowHeader()
@@ -398,7 +402,7 @@ private fun CompactChatList(
                 Icon(menuIcon(menuOpen), contentDescription = "Menu")
             }
         }
-        if (onSearch != null) IconButton(onClick = onSearch, modifier = Modifier.padding(top = if (onBack == null && onMenu == null) 8.dp else 0.dp)) {
+        if (onSearch != null && !settings.hideListSearch.value) IconButton(onClick = onSearch, modifier = Modifier.padding(top = if (onBack == null && onMenu == null) 8.dp else 0.dp)) {
             Icon(Icons.Filled.Search, contentDescription = "Search")
         }
         val compactState = rememberLazyListState()
@@ -593,6 +597,16 @@ private fun ChatRow(
                             name.trim().split(Regex("\\s+")).firstOrNull()?.takeIf { it.isNotBlank() }
                         }
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (settings.listSenderAvatars.value && !sender.isNullOrBlank() && last != null && !last.isOutgoing) {
+                            val photo = when (val from = last.senderId) {
+                                is TdApi.MessageSenderUser -> telegram.users[from.userId]?.profilePhoto?.small
+                                is TdApi.MessageSenderChat -> telegram.chats[from.chatId]?.photo
+                                else -> null
+                            }
+                            com.pixelgram.desktop.ui.components.Avatar(
+                                sender, photo, telegram, settings, 16.dp, Modifier.padding(end = 4.dp).streamerBlur(clickable = false),
+                            )
+                        }
                         if (!sender.isNullOrBlank()) EmojiText("$sender: ", color = colors.primary, maxLines = 1, modifier = Modifier.streamerBlur(clickable = false))
                         val album = last?.mediaAlbumId?.takeIf { it != 0L }
                         if (album != null && last != null) androidx.compose.runtime.LaunchedEffect(last.id) { telegram.loadAlbum(last) }

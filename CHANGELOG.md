@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.57.9 Pixel Triangle
+
+- Choose pixelGram, First name, Username without @, Chats or custom text in Preferences → Appearance. Center the title, hide the connection status and chat list buttons, or show mini avatars beside message previews.
+- Use filled primary actions and outlined cancel buttons in dialogs.
+- Download updates automatically when update checks are enabled. On Arch Linux and CachyOS, click Update to open the system terminal and continue with sudo pacman -U. If the terminal cannot start, the app stays open and offers the command to copy.
+- Start with --test to explore sample chats in a temporary profile without signing in.
+
 ## 0.57.8 Pixel Triangle
 
 - Select part of a message or media caption and right-click to copy it or quote it in a reply. Quotes keep the selected position and supported formatting.

@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
+import com.pixelgram.desktop.ui.components.expressive.Button
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +24,6 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -127,12 +128,12 @@ fun ScheduledPane(chat: ChatState, telegram: Telegram, settings: com.pixelgram.d
             title = { Text("Edit") },
             text = { OutlinedTextField(draft, { draft = it }, modifier = Modifier.fillMaxWidth()) },
             confirmButton = {
-                TextButton(enabled = draft.isNotBlank(), onClick = {
+                Button(enabled = draft.isNotBlank(), onClick = {
                     telegram.editScheduledText(chat.id, message.id, draft) { refresh() }
                     editing = null
                 }) { Text("Save") }
             },
-            dismissButton = { TextButton(onClick = { editing = null }) { Text("Cancel") } },
+            dismissButton = { OutlinedButton(onClick = { editing = null }) { Text("Cancel") } },
         )
     }
     Column(modifier) {

@@ -1,5 +1,6 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.ui.components.expressive.Button
 import com.pixelgram.desktop.telegram.Telegram
 import com.pixelgram.desktop.ui.components.Text
 import com.pixelgram.desktop.ui.icons.Icons

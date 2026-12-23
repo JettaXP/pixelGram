@@ -392,7 +392,7 @@ fun MainScreen(
                                 ChatList(
                                     listKey = selectedKey,
                                     title = when {
-                                        selectedKey == ChatListKey.Archive -> "Archived chats"
+                                        selectedKey == ChatListKey.Archive -> com.pixelgram.desktop.core.tr("Archived chats")
                                         settings.folderTitle.value == com.pixelgram.desktop.core.FolderTitle.Icons && !foldersLeft && settings.pillFolders.value && selectedKey != ChatListKey.Main ->
                                             tabs.firstOrNull { it.key == selectedKey }?.title ?: listTitle(telegram, settings)
                                         else -> listTitle(telegram, settings)
@@ -422,7 +422,7 @@ fun MainScreen(
                                 )
                                 Box(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).width(expandedWidth).fillMaxHeight()) {
                                     androidx.compose.animation.AnimatedVisibility(
-                                        visible = !compact && selectedKey != ChatListKey.Archive,
+                                        visible = !settings.hideListFab.value && !compact && selectedKey != ChatListKey.Archive,
                                         modifier = Modifier.align(Alignment.BottomEnd),
                                         enter = scaleIn(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(fade),
                                         exit = scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeOut(fade),
@@ -1179,8 +1179,10 @@ private const val EmptySpinMs = 24_000
 private fun listTitle(telegram: Telegram, settings: AppSettings): String = when (settings.titleText.value) {
     com.pixelgram.desktop.core.TitleText.App -> AppTitle
     com.pixelgram.desktop.core.TitleText.Username -> telegram.me?.let { me ->
-        me.usernames?.activeUsernames?.firstOrNull() ?: me.firstName
+        me.usernames?.activeUsernames?.firstOrNull()?.removePrefix("@")?.takeIf { it.isNotBlank() } ?: me.firstName
     }?.takeIf { it.isNotBlank() } ?: AppTitle
+    com.pixelgram.desktop.core.TitleText.FirstName -> telegram.me?.firstName?.takeIf { it.isNotBlank() } ?: AppTitle
+    com.pixelgram.desktop.core.TitleText.Chats -> com.pixelgram.desktop.core.tr("Chats")
     com.pixelgram.desktop.core.TitleText.Custom -> settings.titleCustom.value.trim().ifEmpty { AppTitle }
 }
 
@@ -1273,7 +1275,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                 AboutLine("News and updates are posted in ", "@pixelgramclient", ChannelLink, ".")
             }
         },
-        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { androidx.compose.material3.Button(onClick = onDismiss) { Text("Close") } },
     )
 }
 

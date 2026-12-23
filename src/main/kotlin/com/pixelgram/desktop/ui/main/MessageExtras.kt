@@ -407,7 +407,7 @@ fun BotAnswer(answer: Pair<String, Boolean>?, onDismiss: () -> Unit, modifier: M
         com.pixelgram.desktop.ui.components.expressive.AlertDialog(
             onDismissRequest = onDismiss,
             text = { EmojiText(text) },
-            confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("OK") } },
+            confirmButton = { androidx.compose.material3.Button(onClick = onDismiss) { Text("OK") } },
         )
         return
     }

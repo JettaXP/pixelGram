@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
+import com.pixelgram.desktop.ui.components.expressive.Button
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.graphics.graphicsLayer
@@ -202,7 +204,7 @@ fun PremiumNeededDialog(feature: String, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text("Telegram Premium needed") },
         text = { Text("$feature are available with Telegram Premium.") },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } },
+        confirmButton = { Button(onClick = onDismiss) { Text("OK") } },
     )
 }
 
@@ -232,8 +234,8 @@ private fun FormDialog(
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-        confirmButton = { TextButton(enabled = enabled, onClick = onConfirm) { Text(confirm) } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { Button(enabled = enabled, onClick = onConfirm) { Text(confirm) } },
     )
 }
 
@@ -472,8 +474,8 @@ private fun CountryPicker(initial: List<String>, onDismiss: () -> Unit, onDone: 
                 }
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
-        confirmButton = { TextButton(onClick = { onDone(chosen.toList()) }) { Text("Done") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { Button(onClick = { onDone(chosen.toList()) }) { Text("Done") } },
     )
 }
 
@@ -621,7 +623,7 @@ private fun MusicDialog(telegram: Telegram, chatId: Long, onDismiss: () -> Unit,
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { Button(onClick = onDismiss) { Text("Close") } },
     )
 }
 

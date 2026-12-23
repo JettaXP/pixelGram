@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
+import com.pixelgram.desktop.ui.components.expressive.Button
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,7 +17,6 @@ import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
@@ -78,13 +79,13 @@ fun ChatCalendar(chat: ChatState, telegram: Telegram, initialDate: Int, onDismis
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                Button(onClick = {
                     telegram.deleteByDate(chat.id, localStart(from), localStart(to) + DaySeconds - 1, revoke)
                     confirm = null
                     onDismiss()
                 }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancel") } },
+            dismissButton = { OutlinedButton(onClick = { confirm = null }) { Text("Cancel") } },
         )
     }
     OnEscape(overlay = true) {
@@ -96,7 +97,7 @@ fun ChatCalendar(chat: ChatState, telegram: Telegram, initialDate: Int, onDismis
         confirmButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (canClear) {
-                    TextButton(onClick = {
+                    Button(onClick = {
                         if (!selecting) {
                             selecting = true
                         } else {
@@ -106,15 +107,15 @@ fun ChatCalendar(chat: ChatState, telegram: Telegram, initialDate: Int, onDismis
                     }) { Text(if (selecting) "Clear history" else "Select days", color = if (selecting) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary) }
                 }
                 if (!selecting) {
-                    TextButton(onClick = {
-                        val picked = single.selectedDateMillis ?: return@TextButton onDismiss()
+                    Button(onClick = {
+                        val picked = single.selectedDateMillis ?: return@Button onDismiss()
                         telegram.messageByDate(chat.id, localStart(picked) + DaySeconds - 1) { id ->
                             if (id != null) MessageSearch.jump = chat.id to id
                         }
                         onDismiss()
                     }) { Text("Jump to date") }
                 } else {
-                    TextButton(onClick = { selecting = false }) { Text("Cancel") }
+                    OutlinedButton(onClick = { selecting = false }) { Text("Cancel") }
                 }
             }
         },

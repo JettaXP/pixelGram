@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
+import com.pixelgram.desktop.ui.components.expressive.Button
 import com.pixelgram.desktop.ui.components.expressive.popIn
 import com.pixelgram.desktop.ui.OnEscape
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -504,9 +506,9 @@ private fun StickerSetRow(info: TdApi.StickerSetInfo, installed: Boolean, telegr
             }
         }
         if (installed) {
-            com.pixelgram.desktop.ui.components.expressive.OutlinedButton(onClick = { onInstall(false) }) { Text("Remove") }
+            OutlinedButton(onClick = { onInstall(false) }) { Text("Remove") }
         } else {
-            com.pixelgram.desktop.ui.components.expressive.Button(onClick = { onInstall(true) }) { Text("Add") }
+            Button(onClick = { onInstall(true) }) { Text("Add") }
         }
     }
 }
@@ -560,12 +562,12 @@ private fun GifsTab(
                 androidx.compose.material3.OutlinedTextField(caption, { caption = it }, label = { Text("Caption") }, modifier = Modifier.fillMaxWidth())
             },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = {
+                androidx.compose.material3.Button(onClick = {
                     onGif(animation, StickerSend(), caption)
                     captioning = null
                 }) { Text("Send") }
             },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { captioning = null }) { Text("Cancel") } },
+            dismissButton = { androidx.compose.material3.OutlinedButton(onClick = { captioning = null }) { Text("Cancel") } },
         )
     }
     Column(modifier) {
@@ -784,7 +786,7 @@ internal fun ScheduleDialog(onDismiss: () -> Unit, initial: Int = 0, onPick: (In
         androidx.compose.material3.DatePickerDialog(
             onDismissRequest = { pickingDay = false },
             confirmButton = {
-                androidx.compose.material3.TextButton(
+                androidx.compose.material3.Button(
                     onClick = {
                         dateState.selectedDateMillis?.let { day = java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneOffset.UTC).toLocalDate() }
                         pickingDay = false
@@ -792,7 +794,7 @@ internal fun ScheduleDialog(onDismiss: () -> Unit, initial: Int = 0, onPick: (In
                     enabled = dateState.selectedDateMillis != null,
                 ) { Text("OK") }
             },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { pickingDay = false }) { Text("Cancel") } },
+            dismissButton = { androidx.compose.material3.OutlinedButton(onClick = { pickingDay = false }) { Text("Cancel") } },
         ) { androidx.compose.material3.DatePicker(dateState) }
         return
     }

@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
+import com.pixelgram.desktop.ui.components.expressive.Button
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,7 +19,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -138,7 +139,7 @@ fun ThemeImportDialog(request: ThemeRequest, settings: AppSettings, onDismiss: (
         },
         confirmButton = {
             val theme = parsed
-            TextButton(enabled = theme != null, onClick = {
+            Button(enabled = theme != null, onClick = {
                 if (theme != null) {
                     settings.seedColor.value = theme.accent
                     settings.themeMode.value = if (theme.dark) ThemeMode.Dark else ThemeMode.Light
@@ -147,7 +148,7 @@ fun ThemeImportDialog(request: ThemeRequest, settings: AppSettings, onDismiss: (
                 onDismiss()
             }) { Text("Apply this theme") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
 

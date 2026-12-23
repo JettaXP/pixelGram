@@ -14,7 +14,6 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
 import com.pixelgram.desktop.ui.components.Text
-import com.pixelgram.desktop.ui.components.expressive.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -64,11 +63,13 @@ fun UpdateActions(onBeforeExit: () -> Unit) {
             if (state.manual == null) {
                 Button(onClick = { Updater.install(onBeforeExit) }) { Text("Update") }
             } else {
-                Button(onClick = { Updater.openFolder(state.file.parentFile) }) { Text("Show file") }
-                if (state.manual.startsWith("sudo")) {
+                if (state.file.name.endsWith(".pkg.tar.zst")) {
+                    Button(onClick = { Updater.install(onBeforeExit) }) { Text("Update") }
                     OutlinedButton(onClick = {
-                        Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(state.manual), null)
+                        Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(Updater.manualStep(state.file).orEmpty()), null)
                     }) { Text("Copy command") }
+                } else {
+                    Button(onClick = { Updater.openFolder(state.file.parentFile) }) { Text("Show file") }
                 }
             }
         }
@@ -85,6 +86,6 @@ fun UpdateDialog(onBeforeExit: () -> Unit, onDismiss: () -> Unit) {
         title = { Text("Update") },
         text = { UpdatePanel(onBeforeExit, showActions = false) },
         confirmButton = { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { UpdateActions(onBeforeExit) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Close") } },
     )
 }

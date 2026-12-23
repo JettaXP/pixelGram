@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
+import com.pixelgram.desktop.ui.components.expressive.Button
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,7 +22,6 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -111,7 +112,7 @@ fun SendGiftDialog(chat: ChatState, telegram: Telegram, settings: AppSettings, o
         },
         confirmButton = {
             if (gift != null) {
-                TextButton(enabled = !sending, onClick = {
+                Button(enabled = !sending, onClick = {
                     sending = true
                     error = null
                     val owner = TdApi.MessageSenderUser(chat.privateUserId)
@@ -123,7 +124,7 @@ fun SendGiftDialog(chat: ChatState, telegram: Telegram, settings: AppSettings, o
             }
         },
         dismissButton = {
-            TextButton(onClick = { if (gift != null) chosen = null else onDismiss() }) { Text(if (gift != null) "Back" else "Cancel") }
+            OutlinedButton(onClick = { if (gift != null) chosen = null else onDismiss() }) { Text(if (gift != null) "Back" else "Cancel") }
         },
     )
 }

@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
+import com.pixelgram.desktop.ui.components.expressive.Button
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -26,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import com.pixelgram.desktop.ui.components.Text
-import com.pixelgram.desktop.ui.components.expressive.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -125,9 +126,9 @@ fun LinkDialog(onDismiss: () -> Unit, onApply: (String) -> Unit) {
             OutlinedTextField(value = url, onValueChange = { url = it }, singleLine = true, label = { Text("URL") })
         },
         confirmButton = {
-            TextButton(onClick = { onApply(url.trim()) }, enabled = url.trim().length > "https://".length) { Text("Create") }
+            Button(onClick = { onApply(url.trim()) }, enabled = url.trim().length > "https://".length) { Text("Create") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }
 
@@ -138,12 +139,12 @@ fun DateDialog(onDismiss: () -> Unit, onApply: (Int) -> Unit) {
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(
+            Button(
                 onClick = { state.selectedDateMillis?.let { onApply((it / 1000 + NoonSeconds).toInt()) } },
                 enabled = state.selectedDateMillis != null,
             ) { Text("Insert") }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } },
     ) {
         DatePicker(state)
     }
