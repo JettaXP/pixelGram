@@ -28,7 +28,7 @@ object AppPaths {
 
     val portableDir: File? by lazy {
         if (isMac) return@lazy null
-        appDir?.let { File(it, "pixelgram-data") }?.takeIf { it.isDirectory }
+        appDir?.let { File(it, "pixelgram-data") }?.takeIf { it.isDirectory && (!isLinux || it.canWrite()) }
     }
 
     val isPortable: Boolean get() = portableDir != null

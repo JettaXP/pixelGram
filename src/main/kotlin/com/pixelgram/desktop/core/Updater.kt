@@ -43,7 +43,7 @@ object Updater {
     var progress by mutableFloatStateOf(0f)
         private set
 
-    val enabled: Boolean get() = BuildConfig.COMMIT != "dev"
+    val enabled: Boolean get() = BuildConfig.COMMIT != "dev" && System.getenv("FLATPAK_ID") == null
 
     var shutdown: () -> Unit = {}
 
@@ -141,15 +141,19 @@ object Updater {
             AppPaths.isWindows && AppPaths.isPortable -> find { it.endsWith("portable.zip") }
             AppPaths.isWindows -> find { it.endsWith("-setup.exe") } ?: find { it.endsWith(".msi") }
             AppPaths.isMac -> find { it.endsWith(".dmg") }
-            System.getenv("APPIMAGE") != null -> find { it.endsWith(".appimage") }
-            isPacmanInstall() -> find { it.endsWith(".pkg.tar.zst") }
-            AppPaths.isLinux -> find { it.endsWith(".tar.gz") }
+            AppPaths.isLinux -> linuxAsset(assets, launcher()?.canonicalPath, System.getenv("APPIMAGE"))
             else -> null
         }
     }
 
-    private fun isPacmanInstall(): Boolean =
-        System.getProperty("jpackage.app-path")?.startsWith("/usr/") == true || File("/usr/lib/pixelgram").isDirectory
+    internal fun linuxAsset(assets: List<UpdateAsset>, launcherPath: String?, appImage: String?): UpdateAsset? {
+        val suffix = when {
+            !appImage.isNullOrBlank() -> ".AppImage"
+            launcherPath?.startsWith("/usr/") == true || launcherPath?.startsWith("/opt/pixelgram/") == true -> ".pkg.tar.zst"
+            else -> ".tar.gz"
+        }
+        return assets.firstOrNull { it.name.matches(SafeAssetName) && it.name.endsWith(suffix, ignoreCase = true) }
+    }
 
     fun download() {
         AppLog.trace("download update")
@@ -213,9 +217,9 @@ object Updater {
         return UpdateState.Ready(target, manualStep(target))
     }
 
-    private fun manualStep(file: File): String? = when {
+    internal fun manualStep(file: File): String? = when {
         file.name.endsWith(".msi") || file.name.endsWith("-setup.exe") || file.name.endsWith(".AppImage", ignoreCase = true) -> null
-        file.name.endsWith(".pkg.tar.zst") -> "sudo pacman -U \"${file.absolutePath}\""
+        file.name.endsWith(".pkg.tar.zst") -> "sudo pacman -U '${file.absolutePath.replace("'", "'\\''")}'"
         isArchive(file) && launcher() != null && AppPaths.appDir != null -> null
         else -> "Unpack ${file.name} over the current pixelGram folder."
     }
@@ -311,6 +315,7 @@ object Updater {
     fun install(beforeExit: () -> Unit) {
         AppLog.trace("install update")
         val ready = state as? UpdateState.Ready ?: return
+        if (ready.manual != null) return
         val file = ready.file
         if (file.name.endsWith(".dmg")) {
             runCatching { ProcessBuilder("open", file.absolutePath).start() }

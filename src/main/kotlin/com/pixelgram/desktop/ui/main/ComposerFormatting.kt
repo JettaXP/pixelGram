@@ -154,6 +154,7 @@ class FormatTransformation(
     private val ghostColor: Color = Color.Gray,
     private val settled: IntRange? = null,
     private val settledColor: Color = Color.Unspecified,
+    private val reserveEquals: Boolean = false,
 ) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val builder = AnnotatedString.Builder(emojiText(text.text))
@@ -185,6 +186,7 @@ class FormatTransformation(
             if (start < end) builder.addStyle(SpanStyle(color = settledColor), start, end)
         }
         if (ghost.isNullOrEmpty()) return TransformedText(builder.toAnnotatedString(), OffsetMapping.Identity)
+        if (reserveEquals) builder.withStyle(SpanStyle(color = Color.Transparent)) { append('=') }
         builder.withStyle(SpanStyle(color = ghostColor)) { append(ghost) }
         return TransformedText(
             builder.toAnnotatedString(),
@@ -196,6 +198,6 @@ class FormatTransformation(
     }
 
     override fun equals(other: Any?) = other is FormatTransformation && other.spans == spans && other.accent == accent && other.code == code && other.ghost == ghost && other.ghostColor == ghostColor &&
-        other.settled == settled && other.settledColor == settledColor
+        other.settled == settled && other.settledColor == settledColor && other.reserveEquals == reserveEquals
     override fun hashCode() = (spans.hashCode() * 31 + accent.hashCode()) * 31 + ghost.hashCode()
 }

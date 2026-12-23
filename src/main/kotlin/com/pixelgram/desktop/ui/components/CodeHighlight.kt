@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.components
 
+import com.pixelgram.desktop.ui.main.withQuotePositions
+
 import com.pixelgram.desktop.ui.noBackSwipe
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -220,6 +222,8 @@ fun CodeBlock(code: String, language: String, style: TextStyle, modifier: Modifi
     val colors = codeColors()
     val scheme = MaterialTheme.colorScheme
     val highlighted = remember(code, language, colors.keyword, colors.string) { highlightCode(code, language, colors) }
+    val offset = com.pixelgram.desktop.ui.main.LocalTextOffset.current
+    val protected = com.pixelgram.desktop.ui.main.LocalProtectedContent.current
     var copied by remember(code) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val stripe = scheme.primary
@@ -251,19 +255,19 @@ fun CodeBlock(code: String, language: String, style: TextStyle, modifier: Modifi
                     color = scheme.primary,
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(
+                if (!protected) IconButton(
                     onClick = copy,
                     modifier = Modifier.size(CopyButton),
                 ) {
                     Icon(if (copied) Icons.Outlined.Check else Icons.Outlined.ContentCopy, contentDescription = "Copy code", tint = scheme.primary, modifier = Modifier.size(16.dp))
                 }
             }
-            SelectionContainer {
+            com.pixelgram.desktop.ui.main.MessageSelection {
                 androidx.compose.material3.Text(
-                    highlighted,
+                    remember(highlighted, offset) { highlighted.withQuotePositions(offset) },
                     style = style.copy(fontFamily = FontFamily.Monospace, fontSize = style.fontSize * CodeScale),
                     softWrap = false,
-                    modifier = Modifier.noBackSwipe().horizontalScroll(rememberScrollState()).clickable(onClick = copy).padding(horizontal = 10.dp, vertical = 8.dp),
+                    modifier = Modifier.noBackSwipe().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 8.dp),
                 )
             }
         }

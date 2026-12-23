@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.components
 
+import com.pixelgram.desktop.ui.main.withQuotePositions
+
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
@@ -167,12 +169,13 @@ fun formatDateEntity(unixTime: Int): String =
             ),
         )
 
-private class FoldedText(val text: String, val entities: List<TdApi.TextEntity>, val toggles: List<Pair<IntRange, Int>>)
+private class FoldedText(val text: String, val entities: List<TdApi.TextEntity>, val toggles: List<Pair<IntRange, Int>>, val offsets: IntArray? = null)
 
 private fun foldQuotes(text: String, entities: List<TdApi.TextEntity>, opened: Set<Int>): FoldedText {
     val expandable = entities.filter { it.type is TdApi.TextEntityTypeExpandableBlockQuote }.sortedBy { it.offset }
     if (expandable.isEmpty()) return FoldedText(text, entities, emptyList())
     var out = text
+    var offsets = IntArray(text.length) { it }
     var list = entities.toList()
     val toggles = mutableListOf<Pair<IntRange, Int>>()
     var shift = 0
@@ -191,6 +194,7 @@ private fun foldQuotes(text: String, entities: List<TdApi.TextEntity>, opened: S
         val removed = body.length - keep.length
         out = out.substring(0, start) + keep + out.substring(end)
         val cut = start + keep.length
+        offsets = offsets.copyOfRange(0, cut - 1) + intArrayOf(-1) + offsets.copyOfRange(end, offsets.size)
         list = list.mapNotNull { entity ->
             val from = entity.offset
             val to = entity.offset + entity.length
@@ -206,7 +210,7 @@ private fun foldQuotes(text: String, entities: List<TdApi.TextEntity>, opened: S
         toggles += (start until start + keep.length) to quote.offset
         shift -= removed
     }
-    return FoldedText(out, list, toggles)
+    return FoldedText(out, list, toggles, offsets)
 }
 
 private const val FoldLines = 3
@@ -247,7 +251,12 @@ fun FormattedText(
     val selectedPrice = remember(base) { mutableStateOf<com.pixelgram.desktop.core.ChatToken?>(null) }
     val pricePoint = remember { arrayOf<androidx.compose.ui.geometry.Offset?>(null) }
     val priced = pricedText(base, accent, excluded, selectedPrice)
-    val (annotated, inline) = remember(priced) { withEmoji(priced, openPack = true) }
+    val (display, inline) = remember(priced) { withEmoji(priced, openPack = true) }
+    val baseOffset = com.pixelgram.desktop.ui.main.LocalTextOffset.current
+    val selectable = com.pixelgram.desktop.ui.main.LocalMessageSelection.current != null
+    val annotated = remember(display, selectable, baseOffset, folded) {
+        if (selectable) display.withQuotePositions(baseOffset, folded.offsets) else display
+    }
     val prices = remember(annotated) {
         annotated.getLinkAnnotations(0, annotated.length).filter {
             val tag = (it.item as? LinkAnnotation.Clickable)?.tag.orEmpty()

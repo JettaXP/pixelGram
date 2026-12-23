@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.pixelgram.desktop.telegram.Telegram
+import com.pixelgram.desktop.telegram.UiMessage
 import com.pixelgram.desktop.ui.OnEscape
 import com.pixelgram.desktop.ui.components.Text
 import com.pixelgram.desktop.ui.components.expressive.IconButton
@@ -110,7 +111,7 @@ private class ArticleBlock(type: BlockType, text: String = "", val file: File? =
 private class Snapshot(val blocks: List<Triple<BlockType, String, File?>>)
 
 @Composable
-fun ArticleEditor(telegram: Telegram, chatId: Long, replyToId: Long, onDismiss: () -> Unit, onSent: () -> Unit) {
+fun ArticleEditor(telegram: Telegram, chatId: Long, replyTo: UiMessage?, onDismiss: () -> Unit, onSent: () -> Unit) {
     val blocks = remember { mutableStateListOf(ArticleBlock(BlockType.Title), ArticleBlock(BlockType.Paragraph)) }
     var current by remember { mutableIntStateOf(0) }
     val undo = remember { mutableStateListOf<Snapshot>() }
@@ -287,7 +288,7 @@ fun ArticleEditor(telegram: Telegram, chatId: Long, replyToId: Long, onDismiss: 
                                     TdApi.InputRichMessage(TdApi.RichMessageSourceBlocks(buildBlocks(blocks)), false, true),
                                     true,
                                 )
-                                telegram.sendContent(chatId, content, replyToId) { failure ->
+                                telegram.sendContent(chatId, content, replyTo) { failure ->
                                     busy = false
                                     if (failure == null) onSent() else toast = failure
                                 }

@@ -195,6 +195,8 @@ data class UiMessage(
     val crossReplyId: Long = 0,
     val crossReplyPreview: UiMessage? = null,
     val replySource: TdApi.ForwardSource? = null,
+    val replyQuote: String = "",
+    val selectedQuote: TdApi.InputTextQuote? = null,
 )
 
 enum class MemberRank { Member, Admin, Owner }
@@ -1204,6 +1206,8 @@ class Telegram(
     }
 
     var giftSellPeriod = DefaultGiftSellPeriod
+    var quoteLengthMax by mutableIntStateOf(1024)
+        private set
 
     fun canSellGift(sellStarCount: Long, date: Int): Boolean =
         sellStarCount > 0 && (date == 0 || date.toLong() + giftSellPeriod > System.currentTimeMillis() / 1000)
@@ -1217,12 +1221,12 @@ class Telegram(
         if (detached[chatId] == true) returnToLatest(chatId) {}
     }
 
-    fun sendContent(chatId: Long, content: TdApi.InputMessageContent, replyToId: Long = 0, done: (String?) -> Unit = {}) {
+    fun sendContent(chatId: Long, content: TdApi.InputMessageContent, reply: UiMessage? = null, done: (String?) -> Unit = {}) {
         snapToLatestIfDetached(chatId)
         send(TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
-            replyTo = replyInput(replyToId)
+            replyTo = replyInput(reply?.id ?: 0L, reply?.selectedQuote)
             inputMessageContent = content
         }) { result -> done((result as? TdApi.Error)?.message) }
     }
@@ -1360,8 +1364,9 @@ class Telegram(
                 searchChanges.add(update.chatId)
                 searchVersion++
             }
-            is TdApi.UpdateOption -> if (update.name == "gift_sell_period") {
-                (update.value as? TdApi.OptionValueInteger)?.value?.toInt()?.let { giftSellPeriod = it }
+            is TdApi.UpdateOption -> when (update.name) {
+                "gift_sell_period" -> (update.value as? TdApi.OptionValueInteger)?.value?.toInt()?.let { giftSellPeriod = it }
+                "message_reply_quote_length_max" -> (update.value as? TdApi.OptionValueInteger)?.value?.toInt()?.let { quoteLengthMax = it }
             }
             is TdApi.UpdateChatMessageSender -> scope.launch(Dispatchers.Main) {
                 val sender = update.messageSenderId
@@ -1724,6 +1729,7 @@ class Telegram(
         listsLoading.clear()
         listsComplete.clear()
         pinnedMessages.clear()
+        pinLoads.clear()
         detached.clear()
         botStarts.clear()
         savedTopics.clear()
@@ -3014,13 +3020,14 @@ class Telegram(
         silent: Boolean = false,
         schedule: TdApi.MessageSchedulingState? = null,
         profile: PostingProfile? = null,
+        selectedQuote: TdApi.InputTextQuote? = null,
     ) {
         if (text.isBlank()) return
         if (schedule == null) snapToLatestIfDetached(chatId)
         sendPost(profile, chatId, replyToId, TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
-            replyTo = replyInput(replyToId)
+            replyTo = replyInput(replyToId, selectedQuote)
             options = TdApi.MessageSendOptions().apply {
                 disableNotification = silent
                 schedulingState = schedule
@@ -3188,6 +3195,7 @@ class Telegram(
     }
 
     val pinnedMessages = mutableStateMapOf<Long, List<UiMessage>>()
+    private val pinLoads = mutableMapOf<Long, Any>()
 
     private val customEmojiStickers = KeyedState<Long, TdApi.Sticker>()
     private val customEmojiQueue = LinkedHashSet<Long>()
@@ -3284,14 +3292,34 @@ class Telegram(
             pinnedMessages[chatId] = messages(chatId).filter { it.pinned }
             return
         }
-        send(TdApi.SearchChatMessages().apply {
-            this.chatId = chatId
-            query = ""
-            limit = PinnedLimit
-            filter = TdApi.SearchMessagesFilterPinned()
-        }) { result ->
-            if (result is TdApi.FoundChatMessages) pinnedMessages[chatId] = result.messages.map { it.toUi() }
+        val request = Any()
+        pinLoads[chatId] = request
+        val pins = linkedMapOf<Long, UiMessage>()
+        val cursors = mutableSetOf<Long>()
+        fun page(cursor: Long) {
+            cursors.add(cursor)
+            send(TdApi.SearchChatMessages().apply {
+                this.chatId = chatId
+                query = ""
+                fromMessageId = cursor
+                limit = PinnedLimit
+                filter = TdApi.SearchMessagesFilterPinned()
+            }) { result ->
+                if (pinLoads[chatId] !== request) return@send
+                if (result is TdApi.FoundChatMessages) {
+                    result.messages.filterNotNull().forEach { pins[it.id] = it.toUi() }
+                    val next = result.nextFromMessageId
+                    if (next != 0L && next !in cursors) {
+                        if (cursor == 0L && pinnedMessages[chatId].isNullOrEmpty()) pinnedMessages[chatId] = pins.values.toList()
+                        page(next)
+                        return@send
+                    }
+                    pinnedMessages[chatId] = pins.values.toList()
+                }
+                pinLoads.remove(chatId)
+            }
         }
+        page(0L)
     }
 
     fun togglePin(message: UiMessage, notify: Boolean = true, onlyForSelf: Boolean = false) {
@@ -3669,13 +3697,13 @@ class Telegram(
         send(TdApi.RemoveRecentSticker(false, remoteInput(sticker.sticker))) { done() }
     }
 
-    fun sendSticker(chatId: Long, sticker: TdApi.Sticker, replyToId: Long = 0, silent: Boolean = false, schedule: TdApi.MessageSchedulingState? = null, profile: PostingProfile? = null) {
+    fun sendSticker(chatId: Long, sticker: TdApi.Sticker, replyToId: Long = 0, silent: Boolean = false, schedule: TdApi.MessageSchedulingState? = null, profile: PostingProfile? = null, selectedQuote: TdApi.InputTextQuote? = null) {
         if (profile != null && sticker.sticker.remote?.id.isNullOrBlank()) return rejectPost()
         if (schedule == null) snapToLatestIfDetached(chatId)
         sendPost(profile, chatId, replyToId, TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
-            replyTo = replyInput(replyToId)
+            replyTo = replyInput(replyToId, selectedQuote)
             options = TdApi.MessageSendOptions().apply {
                 disableNotification = silent
                 schedulingState = schedule
@@ -3691,12 +3719,12 @@ class Telegram(
         })
     }
 
-    fun sendVoice(chatId: Long, voice: com.pixelgram.desktop.core.VoiceNote, replyToId: Long = 0, schedule: TdApi.MessageSchedulingState? = null, profile: PostingProfile? = null) {
+    fun sendVoice(chatId: Long, voice: com.pixelgram.desktop.core.VoiceNote, replyToId: Long = 0, schedule: TdApi.MessageSchedulingState? = null, profile: PostingProfile? = null, selectedQuote: TdApi.InputTextQuote? = null) {
         if (schedule == null) snapToLatestIfDetached(chatId)
         sendPost(profile, chatId, replyToId, TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
-            replyTo = replyInput(replyToId)
+            replyTo = replyInput(replyToId, selectedQuote)
             if (schedule != null) options = TdApi.MessageSendOptions().apply { schedulingState = schedule }
             inputMessageContent = TdApi.InputMessageVoiceNote().apply {
                 voiceNote = TdApi.InputVoiceNote(TdApi.InputFileLocal(voice.file.absolutePath), voice.duration, voice.waveform)
@@ -3705,12 +3733,12 @@ class Telegram(
         })
     }
 
-    fun sendVideoNote(chatId: Long, note: com.pixelgram.desktop.core.VideoNote, replyToId: Long = 0, schedule: TdApi.MessageSchedulingState? = null, profile: PostingProfile? = null) {
+    fun sendVideoNote(chatId: Long, note: com.pixelgram.desktop.core.VideoNote, replyToId: Long = 0, schedule: TdApi.MessageSchedulingState? = null, profile: PostingProfile? = null, selectedQuote: TdApi.InputTextQuote? = null) {
         if (schedule == null) snapToLatestIfDetached(chatId)
         sendPost(profile, chatId, replyToId, TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
-            replyTo = replyInput(replyToId)
+            replyTo = replyInput(replyToId, selectedQuote)
             if (schedule != null) options = TdApi.MessageSendOptions().apply { schedulingState = schedule }
             inputMessageContent = TdApi.InputMessageVideoNote().apply {
                 videoNote = TdApi.InputVideoNote().apply {
@@ -3735,13 +3763,14 @@ class Telegram(
         schedule: TdApi.MessageSchedulingState? = null,
         caption: String = "",
         profile: PostingProfile? = null,
+        selectedQuote: TdApi.InputTextQuote? = null,
     ) {
         if (profile != null && animation.animation.remote?.id.isNullOrBlank()) return rejectPost()
         if (schedule == null) snapToLatestIfDetached(chatId)
         sendPost(profile, chatId, replyToId, TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
-            replyTo = replyInput(replyToId)
+            replyTo = replyInput(replyToId, selectedQuote)
             options = TdApi.MessageSendOptions().apply {
                 disableNotification = silent
                 schedulingState = schedule
@@ -3774,9 +3803,9 @@ class Telegram(
         }
     }
 
-    fun sendInlineResult(chatId: Long, queryId: Long, resultId: String, replyToId: Long = 0) {
+    fun sendInlineResult(chatId: Long, queryId: Long, resultId: String, replyToId: Long = 0, selectedQuote: TdApi.InputTextQuote? = null) {
         snapToLatestIfDetached(chatId)
-        send(TdApi.SendInlineQueryResultMessage(chatId, null, replyInput(replyToId), null, queryId, resultId, false)) { result ->
+        send(TdApi.SendInlineQueryResultMessage(chatId, null, replyInput(replyToId, selectedQuote), null, queryId, resultId, false)) { result ->
             if (result is TdApi.Error) AppLog.write("Inline send failed ${result.code}: ${result.message}")
         }
     }
@@ -3981,8 +4010,8 @@ class Telegram(
         }
     }
 
-    private fun replyInput(id: Long): TdApi.InputMessageReplyTo? =
-        if (id == 0L) null else TdApi.InputMessageReplyToMessage().apply { messageId = id }
+    private fun replyInput(id: Long, selectedQuote: TdApi.InputTextQuote? = null): TdApi.InputMessageReplyTo? =
+        if (id == 0L) null else TdApi.InputMessageReplyToMessage().apply { messageId = id; quote = selectedQuote }
 
     fun deleteMessages(chatId: Long, ids: LongArray, revoke: Boolean) {
         send(TdApi.DeleteMessages(chatId, ids, revoke))
@@ -4019,6 +4048,7 @@ class Telegram(
         spoiler: Boolean = false,
         highQuality: Boolean = true,
         profile: PostingProfile? = null,
+        selectedQuote: TdApi.InputTextQuote? = null,
     ) {
         if (System.getProperty("pixelgram.demo") == "true") return demoSendFiles(chatId, files, caption)
         if (schedule == null) snapToLatestIfDetached(chatId)
@@ -4113,7 +4143,7 @@ class Telegram(
                     sendPost(profile, chatId, replyToId, TdApi.SendMessage().apply {
                         this.chatId = chatId
                         topicId = topicOf(chatId)
-                        if (groupIndex == 0) replyTo = replyInput(replyToId)
+                        if (groupIndex == 0) replyTo = replyInput(replyToId, selectedQuote)
                         this.options = options
                         inputMessageContent = group.single()
                     })
@@ -4121,7 +4151,7 @@ class Telegram(
                     sendPost(profile, chatId, replyToId, TdApi.SendMessageAlbum().apply {
                         this.chatId = chatId
                         topicId = topicOf(chatId)
-                        if (groupIndex == 0) replyTo = replyInput(replyToId)
+                        if (groupIndex == 0) replyTo = replyInput(replyToId, selectedQuote)
                         this.options = options
                         inputMessageContents = group.toTypedArray()
                     })
@@ -4253,6 +4283,7 @@ fun TdApi.Message.toUi(): UiMessage {
             is TdApi.MessageAnimation -> media.showCaptionAboveMedia
             else -> false
         },
+        replyQuote = crossReply?.quote?.text?.text.orEmpty(),
         replyToId = (replyTo as? TdApi.MessageReplyToMessage)?.takeIf { it.chatId == 0L || it.chatId == chatId }?.messageId ?: 0L,
         crossReplyChatId = crossChatId ?: 0L,
         crossReplyId = if (crossChatId == null) 0L else crossReply.messageId,
@@ -4277,8 +4308,7 @@ fun isRich(content: TdApi.MessageContent?): Boolean = when (content) {
 fun inlineRows(markup: TdApi.ReplyMarkup?): List<List<TdApi.InlineKeyboardButton>> =
     (markup as? TdApi.ReplyMarkupInlineKeyboard)?.rows?.map { it.toList() }.orEmpty()
 
-fun messageEntities(content: TdApi.MessageContent?): List<TdApi.TextEntity> {
-    val formatted = when (content) {
+internal fun messageBody(content: TdApi.MessageContent?): TdApi.FormattedText? = when (content) {
         is TdApi.MessageText -> content.text
         is TdApi.MessagePhoto -> content.caption
         is TdApi.MessagePaidMedia -> content.caption
@@ -4289,8 +4319,8 @@ fun messageEntities(content: TdApi.MessageContent?): List<TdApi.TextEntity> {
         is TdApi.MessageVideo -> content.caption
         else -> null
     }
-    return formatted?.entities?.toList().orEmpty()
-}
+
+fun messageEntities(content: TdApi.MessageContent?): List<TdApi.TextEntity> = messageBody(content)?.entities?.toList().orEmpty()
 
 fun messageText(content: TdApi.MessageContent?, outgoing: Boolean = false): String = when (content) {
     is TdApi.MessagePhoto -> content.caption?.text.orEmpty()

@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "com.pixelgram.desktop"
-version = "0.57.7"
+version = "0.57.8"
 description = "Material 3 Expressive Telegram desktop client"
 val codename = "Pixel Triangle"
 
@@ -56,6 +56,7 @@ val javafxPlatform: String = run {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     implementation(compose.desktop.currentOs)
     implementation(libs.material3)
     implementation(libs.coroutines.swing)
@@ -157,6 +158,7 @@ compose.desktop {
         mainClass = "com.pixelgram.desktop.MainKt"
         jvmArgs += listOf(
             "-Xmx1g",
+            "--add-exports=java.desktop/sun.awt=ALL-UNNAMED",
             "-XX:MinHeapFreeRatio=10",
             "-XX:MaxHeapFreeRatio=30",
             "-XX:G1PeriodicGCInterval=30000",

@@ -27,7 +27,7 @@ import java.awt.datatransfer.StringSelection
 @Composable
 fun UpdatePanel(onBeforeExit: () -> Unit, modifier: Modifier = Modifier, showActions: Boolean = true) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val build = if (Updater.enabled) "${BuildConfig.VERSION} (${BuildConfig.COMMIT.take(7)})" else "${BuildConfig.VERSION} (dev build)"
+        val build = if (BuildConfig.COMMIT != "dev") "${BuildConfig.VERSION} (${BuildConfig.COMMIT.take(7)})" else "${BuildConfig.VERSION} (dev build)"
         Text(com.pixelgram.desktop.core.tr("Installed: {build}").replace("{build}", build), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         when (val state = Updater.state) {
             UpdateState.Idle -> Unit

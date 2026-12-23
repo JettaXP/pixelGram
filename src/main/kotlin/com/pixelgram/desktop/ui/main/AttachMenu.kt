@@ -48,6 +48,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.pixelgram.desktop.telegram.ChatState
 import com.pixelgram.desktop.telegram.Telegram
+import com.pixelgram.desktop.telegram.UiMessage
 import com.pixelgram.desktop.ui.OnEscape
 import com.pixelgram.desktop.ui.components.Text
 import com.pixelgram.desktop.ui.components.expressive.IconButton
@@ -85,7 +86,7 @@ fun AttachButton(
     localFilesOnly: Boolean = false,
     chat: ChatState?,
     telegram: Telegram,
-    replyToId: Long,
+    replyTo: UiMessage?,
     onMedia: (List<File>) -> Unit,
     onDocuments: (List<File>) -> Unit,
     onSent: () -> Unit,
@@ -172,10 +173,10 @@ fun AttachButton(
         onSent()
     }
     when (open) {
-        AttachKind.Poll -> PollDialog(telegram, chat, replyToId, onDismiss = { open = null }, onSent = done)
-        AttachKind.Checklist -> ChecklistDialog(telegram, chatId, replyToId, onDismiss = { open = null }, onSent = done)
-        AttachKind.Article -> ArticleEditor(telegram, chatId, replyToId, onDismiss = { open = null }, onSent = done)
-        AttachKind.Location -> LocationDialog(telegram, chatId, replyToId, onDismiss = { open = null }, onSent = done)
+        AttachKind.Poll -> PollDialog(telegram, chat, replyTo, onDismiss = { open = null }, onSent = done)
+        AttachKind.Checklist -> ChecklistDialog(telegram, chatId, replyTo, onDismiss = { open = null }, onSent = done)
+        AttachKind.Article -> ArticleEditor(telegram, chatId, replyTo, onDismiss = { open = null }, onSent = done)
+        AttachKind.Location -> LocationDialog(telegram, chatId, replyTo, onDismiss = { open = null }, onSent = done)
         AttachKind.Music -> MusicDialog(telegram, chatId, onDismiss = { open = null }, onSent = done)
         else -> Unit
     }
@@ -304,7 +305,7 @@ private class PollOptionDraft(text: String = "") {
 private val DurationChoices = listOf(3600 to "1 hour", 3 * 3600 to "3 hours", 86400 to "1 day", 3 * 86400 to "3 days", 7 * 86400 to "1 week")
 
 @Composable
-private fun PollDialog(telegram: Telegram, chat: ChatState, replyToId: Long, onDismiss: () -> Unit, onSent: () -> Unit) {
+private fun PollDialog(telegram: Telegram, chat: ChatState, replyTo: UiMessage?, onDismiss: () -> Unit, onSent: () -> Unit) {
     val channel = chat.isChannel
     var question by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
@@ -354,7 +355,7 @@ private fun PollDialog(telegram: Telegram, chat: ChatState, replyToId: Long, onD
             }
             closeDate = if (limitDuration) (System.currentTimeMillis() / 1000).toInt() + duration else 0
         }
-        telegram.sendContent(chat.id, content, replyToId) { failure ->
+        telegram.sendContent(chat.id, content, replyTo) { failure ->
             busy = false
             if (failure == null) onSent() else error = failure
         }
@@ -477,7 +478,7 @@ private fun CountryPicker(initial: List<String>, onDismiss: () -> Unit, onDone: 
 }
 
 @Composable
-private fun ChecklistDialog(telegram: Telegram, chatId: Long, replyToId: Long, onDismiss: () -> Unit, onSent: () -> Unit) {
+private fun ChecklistDialog(telegram: Telegram, chatId: Long, replyTo: UiMessage?, onDismiss: () -> Unit, onSent: () -> Unit) {
     var title by remember { mutableStateOf("") }
     val tasks = remember { mutableStateListOf("") }
     var othersAdd by remember { mutableStateOf(true) }
@@ -499,7 +500,7 @@ private fun ChecklistDialog(telegram: Telegram, chatId: Long, replyToId: Long, o
             othersAdd,
             othersMark,
         )
-        telegram.sendContent(chatId, TdApi.InputMessageChecklist(list), replyToId) { failure ->
+        telegram.sendContent(chatId, TdApi.InputMessageChecklist(list), replyTo) { failure ->
             busy = false
             if (failure == null) onSent() else error = failure
         }
@@ -545,7 +546,7 @@ private val LivePeriods = listOf(0 to "Once", 15 * 60 to "15 min", 60 * 60 to "1
 private val Coordinates = Regex("""(-?\d{1,3}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)""")
 
 @Composable
-private fun LocationDialog(telegram: Telegram, chatId: Long, replyToId: Long, onDismiss: () -> Unit, onSent: () -> Unit) {
+private fun LocationDialog(telegram: Telegram, chatId: Long, replyTo: UiMessage?, onDismiss: () -> Unit, onSent: () -> Unit) {
     var input by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var live by remember { mutableStateOf(0) }
@@ -559,7 +560,7 @@ private fun LocationDialog(telegram: Telegram, chatId: Long, replyToId: Long, on
         } else {
             TdApi.InputMessageLocation(point)
         }
-        telegram.sendContent(chatId, content, replyToId) { failure -> if (failure == null) onSent() else error = failure }
+        telegram.sendContent(chatId, content, replyTo) { failure -> if (failure == null) onSent() else error = failure }
     }) {
         Text("Paste coordinates or a map link, for example 55.7539, 37.6208.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(input, { input = it }, placeholder = { Text("Latitude, longitude") }, singleLine = true, modifier = Modifier.fillMaxWidth())

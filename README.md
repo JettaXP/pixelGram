@@ -41,6 +41,7 @@ Every [release](https://github.com/JettaXP/pixelGram/releases) has the same set 
 | `pixelGram-…-windows-x64-portable.zip` | Windows without installing: unpack anywhere, even on a USB drive. Your data stays in the `pixelgram-data` folder next to the app. |
 | `pixelgram-…-x86_64.pkg.tar.zst` | Arch Linux and derivatives (CachyOS, EndeavourOS, Manjaro, etc). |
 | `pixelGram-…-x86_64.AppImage` | Any other Linux distribution, as a single file. |
+| `pixelGram-…-x86_64.flatpak` | Linux with Flatpak and the Flathub runtime. |
 | `pixelGram-…-linux-x86_64.tar.gz` | Any Linux, as a plain folder you unpack and run. |
 | `pixelGram-…-macos-arm64.dmg` | macOS on Apple Silicon (M1 and newer). Intel Macs are not supported. |
 | `SHA256SUMS-*.txt` | Checksums to verify the downloaded files. You don't need them to install. |
@@ -50,6 +51,7 @@ Not sure on Windows? Take the **setup.exe**. Already have pixelGram? You don't n
 ## Install
 
 - **Arch Linux and derivatives:** `sudo pacman -U pixelgram-*.pkg.tar.zst`
+- **Flatpak:** `flatpak install --user ./pixelGram-*-x86_64.flatpak`, then `flatpak run com.pixelgram.desktop`. Install the next bundle the same way to update.
 - **Windows:** run the `-setup.exe`, or unpack the portable `.zip`
 - **Any Linux (AppImage):** `chmod +x pixelGram-x86_64.AppImage && ./pixelGram-x86_64.AppImage`
 - **Any Linux (archive):** unpack `pixelGram-linux-x86_64.tar.gz` and run `pixelGram/bin/pixelGram`

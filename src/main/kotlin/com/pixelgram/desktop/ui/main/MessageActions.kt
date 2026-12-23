@@ -135,6 +135,8 @@ class MessageActions(
     val onReport: ((UiMessage) -> Unit)? = null,
     val onResend: ((UiMessage) -> Unit)? = null,
     val onCancelSending: ((UiMessage) -> Unit)? = null,
+    val onQuote: ((UiMessage) -> Unit)? = null,
+    val quoteLengthMax: Int = 1024,
 )
 
 private class MenuTarget(val at: DpOffset, val link: String?, val button: TdApi.InlineKeyboardButton?)
@@ -152,6 +154,8 @@ fun MessageGestures(
     val threshold = with(LocalDensity.current) { SwipeThreshold.toPx() }
     val step = with(LocalDensity.current) { ScrollUnit.toPx() * SwipeSlow }
     var settle by remember { mutableStateOf<Job?>(null) }
+    val selection = remember(message.key, message.text) { MessageTextSelection() }
+    var selectedText by remember(message.key, message.text) { mutableStateOf<TdApi.InputTextQuote?>(null) }
     var menuAt by remember { mutableStateOf<MenuTarget?>(null) }
     var menuShown by remember { mutableStateOf(false) }
     var lastPress by remember { mutableStateOf(0L to Offset.Zero) }
@@ -197,7 +201,7 @@ fun MessageGestures(
     Box(
         modifier
             .fillMaxWidth()
-            .pointerInput(message.key) {
+            .pointerInput(message.key, selection) {
                 awaitPointerEventScope {
                     var lastMove = 0L
                     while (true) {
@@ -208,6 +212,7 @@ fun MessageGestures(
                         if (event.type == PointerEventType.Press && event.buttons.isSecondaryPressed) {
                             change.consume()
                             AlbumHover.picked = AlbumHover.part
+                            selectedText = selection.quote(current)
                             settle?.cancel()
                             if (swipe.active) finish(swipe.pull, false)
                             drag.start(
@@ -305,11 +310,11 @@ fun MessageGestures(
         }
         }
         Box(Modifier.absoluteOffset { IntOffset(shift.value.roundToInt(), 0) }) {
-            content()
+            androidx.compose.runtime.CompositionLocalProvider(LocalMessageSelection provides selection, content = content)
         }
         menuAt?.let { target ->
             Box(Modifier.offset(target.at.x, target.at.y)) {
-                MessageMenu(message, actions, target.link, target.button, menuShown, onDismiss = { menuShown = false })
+                MessageMenu(message, actions, target.link, target.button, menuShown, selectedText, onDismiss = { menuShown = false })
             }
         }
     }
@@ -368,6 +373,7 @@ private fun MessageMenu(
     link: String?,
     button: TdApi.InlineKeyboardButton?,
     expanded: Boolean,
+    selectedText: TdApi.InputTextQuote?,
     onDismiss: () -> Unit,
 ) {
     val act = { action: () -> Unit -> { onDismiss(); action() } }
@@ -395,6 +401,15 @@ private fun MessageMenu(
         }
     }
     val reply = if (pending) emptyList() else buildList {
+        if (selectedText != null && canSave && !actions.protectedContent && (!checked || known != null)) {
+            add(MenuEntry(Icons.Outlined.ContentCopy, "Copy", onClick = act { copy(selectedText.text.text) }))
+            actions.onQuote?.let { quote ->
+                add(MenuEntry(Icons.AutoMirrored.Outlined.Reply, "Quote", enabled = (!checked || known?.canBeReplied == true) && selectedText.text.text.length <= actions.quoteLengthMax, onClick = act {
+                    val source = message.album.firstOrNull { it.text == message.text } ?: message
+                    quote(source.copy(selectedQuote = selectedText))
+                }))
+            }
+        }
         add(MenuEntry(Icons.AutoMirrored.Outlined.Reply, "Reply", onClick = act { actions.onReply(message) }))
         add(MenuEntry(Icons.AutoMirrored.Outlined.Forward, "Forward", enabled = canForward, onClick = act { actions.onForward(message) }))
         if (canEdit) add(MenuEntry(Icons.Outlined.Edit, "Edit", onClick = act { actions.onEdit(message) }))

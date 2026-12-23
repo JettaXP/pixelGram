@@ -441,6 +441,9 @@ private fun ChatViewContent(
             }
     }
     var replyTo by remember(chat.id) { mutableStateOf<UiMessage?>(null) }
+    LaunchedEffect(chat.id, guarded) {
+        if (guarded && replyTo?.selectedQuote != null) replyTo = null
+    }
     var videoSource by remember(telegram, chat.id) { mutableStateOf<File?>(null) }
     val canSendRound = editing == null && !editingPhoto && telegram.canPost(chat) &&
         telegram.writeRestriction(chat) == null && chat.permissions?.canSendVideoNotes != false
@@ -457,6 +460,7 @@ private fun ChatViewContent(
         ) { note ->
             videoSource = null
             val reply = replyTo?.id ?: 0L
+            val selectedQuote = replyTo?.selectedQuote
             fun sendRound(schedule: TdApi.MessageSchedulingState?) {
                 pendingRound = null
                 if (attachments.singleOrNull() != source || !attachments.remove(source)) {
@@ -464,7 +468,7 @@ private fun ChatViewContent(
                     return
                 }
                 replyTo = null
-                telegram.sendVideoNote(chat.id, note, reply, schedule, profile = profile)
+                telegram.sendVideoNote(chat.id, note, reply, schedule, profile = profile, selectedQuote = selectedQuote)
             }
             if (scheduledView) {
                 pendingRound = note.file
@@ -609,9 +613,12 @@ private fun ChatViewContent(
     starPost?.let { post ->
         StarDialog(telegram, chat.id, post.id, { starPost = null }) { count, type -> sendStars(post, count, type) }
     }
-    val actions = remember(chat.id, canReact, chat.protectedContent) {
+    val allowQuote = !telegram.isSecret(chat) && translations.mode == TranslationMode.Original && !topicClosed && telegram.writeRestriction(chat) == null
+    val actions = remember(chat.id, canReact, chat.protectedContent, allowQuote, telegram.quoteLengthMax) {
         MessageActions(
+            quoteLengthMax = telegram.quoteLengthMax,
             onReply = { editing = null; replyTo = AlbumHover.target(it) },
+            onQuote = if (allowQuote) ({ message -> editing = null; replyTo = message }) else null,
             onEdit = { replyTo = null; editing = it },
             onDelete = { deleting = it },
             onCopyPhoto = { message -> telegram.photoPath(message)?.let(Attachments::copyImage) },
@@ -1003,7 +1010,24 @@ private fun ChatViewContent(
                     }
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                        if (!currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
+                        if (currentEvent.isTouchDrag(down)) {
+                            var last = down.position
+                            var scrolling = false
+                            while (true) {
+                                val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                                if (!change.pressed) {
+                                    if (scrolling) change.consume()
+                                    break
+                                }
+                                if (!scrolling && (change.position - down.position).getDistance() < viewConfiguration.touchSlop) continue
+                                scrolling = true
+                                change.consume()
+                                listState.dispatchRawDelta(change.position.y - last.y)
+                                last = change.position
+                            }
+                            return@awaitEachGesture
+                        }
+                        if (!currentEvent.buttons.isPrimaryPressed || !selectingState.value && com.pixelgram.desktop.ui.components.HoverTarget.text) return@awaitEachGesture
                         val start = keyAt(down.position) ?: return@awaitEachGesture
                         val wasSelecting = selectingState.value
                         if (wasSelecting) down.consume()
@@ -1162,7 +1186,7 @@ private fun ChatViewContent(
                                     replied.isOutgoing -> telegram.senderName(replied).ifBlank { com.pixelgram.desktop.core.tr("You") }
                                     else -> telegram.senderName(replied)
                                 },
-                                text = if (gone) "" else replied?.text?.takeIf { it.isNotEmpty() } ?: if (replied?.photo != null) "Photo" else replied?.let { contentText(it.content) }?.ifBlank { null } ?: "…",
+                                text = if (gone) "" else message.replyQuote.ifBlank { null } ?: replied?.text?.takeIf { it.isNotEmpty() } ?: if (replied?.photo != null) "Photo" else replied?.let { contentText(it.content) }?.ifBlank { null } ?: "…",
                                 onClick = { actions.onQuoteClick(message.replyToId) },
                                 replied = replied,
                                 telegram = telegram,
@@ -1559,6 +1583,7 @@ private fun ChatViewContent(
             onSend = { text, entities ->
                 val edited = editing
                 val replyId = replyTo?.id ?: 0L
+                val selectedQuote = replyTo?.selectedQuote
                 replyTo = null
                 if (edited != null && edited.photo != null) {
                     val file = attachments.firstOrNull()
@@ -1585,6 +1610,7 @@ private fun ChatViewContent(
                         schedule = how.schedule,
                         spoiler = photos && spoiler,
                         highQuality = Attachments.highQuality,
+                        selectedQuote = selectedQuote,
                         profile = profile,
                     )
                     attachments.clear()
@@ -1597,11 +1623,11 @@ private fun ChatViewContent(
                         val author = profile
                         Thread {
                             val (output, quotes) = com.pixelgram.desktop.core.PythonRunner.message(code, com.pixelgram.desktop.core.PythonRunner.run(code))
-                            telegram.sendText(chatId, output, replyId, quotes, profile = author)
+                            telegram.sendText(chatId, output, replyId, quotes, profile = author, selectedQuote = selectedQuote)
                         }.apply { isDaemon = true }.start()
                     } else {
                         val how = sendWith ?: AttachmentSend()
-                        telegram.sendText(chat.id, text, replyId, entities, how.silent, how.schedule, profile = profile)
+                        telegram.sendText(chat.id, text, replyId, entities, how.silent, how.schedule, profile = profile, selectedQuote = selectedQuote)
                     }
                 }
                 sendWith = null
@@ -2292,9 +2318,9 @@ private fun formatViews(count: Int): String = when {
     else -> count.toString()
 }
 
-private sealed class TextPart {
-    class Plain(val text: String, val entities: List<TdApi.TextEntity>) : TextPart()
-    class Code(val code: String, val language: String) : TextPart()
+private sealed class TextPart(val offset: Int) {
+    class Plain(val text: String, val entities: List<TdApi.TextEntity>, start: Int) : TextPart(start)
+    class Code(val code: String, val language: String, start: Int) : TextPart(start)
 }
 
 private fun splitCode(text: String, entities: List<TdApi.TextEntity>): List<TextPart> {
@@ -2312,13 +2338,13 @@ private fun splitCode(text: String, entities: List<TdApi.TextEntity>): List<Text
             val b = minOf(entity.offset + entity.length, end)
             TdApi.TextEntity(a - start, b - a, entity.type)
         }
-        parts += TextPart.Plain(text.substring(start, end), inside)
+        parts += TextPart.Plain(text.substring(start, end), inside, start)
     }
     blocks.forEach { block ->
         val start = block.offset.coerceIn(cursor, text.length)
         val end = (block.offset + block.length).coerceIn(start, text.length)
         plain(cursor, start)
-        parts += TextPart.Code(text.substring(start, end).trimEnd('\n'), (block.type as? TdApi.TextEntityTypePreCode)?.language.orEmpty())
+        parts += TextPart.Code(text.substring(start, end).trimEnd('\n'), (block.type as? TdApi.TextEntityTypePreCode)?.language.orEmpty(), start)
         cursor = end
     }
     plain(cursor, text.length)
@@ -2332,13 +2358,15 @@ private fun TextWithCode(text: String, entities: List<TdApi.TextEntity>, meta: @
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         parts.forEachIndexed { index, part ->
             val last = index == parts.lastIndex
-            when (part) {
-                is TextPart.Plain -> if (last) {
-                    TextWithMeta(part.text, part.entities, meta)
-                } else {
-                    MessageSelection { FormattedText(part.text, part.entities, style = style) }
+            androidx.compose.runtime.CompositionLocalProvider(LocalTextOffset provides part.offset) {
+                when (part) {
+                    is TextPart.Plain -> if (last) {
+                        TextWithMeta(part.text, part.entities, meta)
+                    } else {
+                        MessageSelection { FormattedText(part.text, part.entities, style = style) }
+                    }
+                    is TextPart.Code -> com.pixelgram.desktop.ui.components.CodeBlock(part.code, part.language, style, Modifier.widthIn(min = CodeMinWidth))
                 }
-                is TextPart.Code -> com.pixelgram.desktop.ui.components.CodeBlock(part.code, part.language, style, Modifier.widthIn(min = CodeMinWidth))
             }
         }
         if (parts.lastOrNull() !is TextPart.Plain) Box(Modifier.align(Alignment.End)) { meta() }
@@ -3099,7 +3127,7 @@ private fun Composer(
     val showInline = inlineMatch != null && inlineBot != null
     val inlineLoading = inlineMatch != null && (inlineResolving || inlineBot != null && inlineResults == null)
     val pickInline = { queryId: Long, resultId: String ->
-        if (profile != null) telegram.rejectPost() else telegram.sendInlineResult(chatId, queryId, resultId, replyTo?.id ?: 0)
+        if (profile != null) telegram.rejectPost() else telegram.sendInlineResult(chatId, queryId, resultId, replyTo?.id ?: 0, selectedQuote = replyTo?.selectedQuote)
         text = TextFieldValue("")
         spans = emptyList()
         onCancelReply()
@@ -3120,7 +3148,7 @@ private fun Composer(
     val pickCommand = { item: BotCommandItem ->
         val manyBots = commands.map { it.botId }.distinct().size > 1
         val suffix = if (manyBots) telegram.users[item.botId]?.usernames?.activeUsernames?.firstOrNull()?.let { "@$it" }.orEmpty() else ""
-        telegram.sendText(chatId, "/${item.command}$suffix", replyTo?.id ?: 0, profile = profile)
+        telegram.sendText(chatId, "/${item.command}$suffix", replyTo?.id ?: 0, profile = profile, selectedQuote = replyTo?.selectedQuote)
         text = TextFieldValue("")
         spans = emptyList()
         onCancelReply()
@@ -3271,7 +3299,7 @@ private fun Composer(
                     overflow = TextOverflow.Ellipsis,
                 )
                 EmojiText(
-                    banner?.second?.text?.takeIf { it.isNotEmpty() } ?: banner?.second?.let { if (it.photo != null) "Photo" else contentText(it.content) }.orEmpty(),
+                    banner?.second?.selectedQuote?.text?.text ?: banner?.second?.text?.takeIf { it.isNotEmpty() } ?: banner?.second?.let { if (it.photo != null) "Photo" else contentText(it.content) }.orEmpty(),
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -3393,8 +3421,8 @@ private fun Composer(
                 val reply = replyTo?.id ?: 0
                 val deliver = { state: TdApi.MessageSchedulingState? ->
                     when (recorded) {
-                        is Recorded.Voice -> telegram.sendVoice(chatId, recorded.note, reply, state, profile = profile)
-                        is Recorded.Round -> telegram.sendVideoNote(chatId, recorded.note, reply, state, profile = profile)
+                        is Recorded.Voice -> telegram.sendVoice(chatId, recorded.note, reply, state, profile = profile, selectedQuote = replyTo?.selectedQuote)
+                        is Recorded.Round -> telegram.sendVideoNote(chatId, recorded.note, reply, state, profile = profile, selectedQuote = replyTo?.selectedQuote)
                     }
                 }
                 if (askSchedule != null) askSchedule { state -> deliver(state) } else deliver(null)
@@ -3437,7 +3465,7 @@ private fun Composer(
             localFilesOnly = profile != null,
             chat = composerChat,
             telegram = telegram,
-            replyToId = replyTo?.id ?: 0,
+            replyTo = replyTo,
             onMedia = onAttach,
             onDocuments = onAttachDocuments,
             onSent = onCancelReply,
@@ -3494,7 +3522,7 @@ private fun Composer(
             var previousAnswer by remember(chatId) { mutableStateOf<Pair<String, String>?>(null) }
             val ghost = mathAnswer ?: previousAnswer?.takeIf { it.first == text.text }?.second
             LaunchedEffect(mathAnswer, text.text) {
-                if (mathAnswer != null) previousAnswer = text.text.dropLast(1) to mathAnswer
+                if (mathAnswer != null && text.text.endsWith('=')) previousAnswer = text.text.dropLast(1) to mathAnswer
                 ghostFade.animateTo(if (mathAnswer == null) 0f else 1f, tween(GhostFadeMs))
                 if (mathAnswer == null) previousAnswer = null
             }
@@ -3520,6 +3548,7 @@ private fun Composer(
                     ghostColor.copy(alpha = GhostAlpha * ghostFade.value),
                     settled,
                     androidx.compose.ui.graphics.lerp(ghostColor, MaterialTheme.colorScheme.onSurface, settle.value),
+                    reserveEquals = mathAnswer == null && ghost != null,
                 ),
                 trailJump = trailJump,
                 customEmoji = spans.filter { it.type == FormatType.CustomEmoji && it.end > it.start }.mapNotNull { span -> span.url.toLongOrNull()?.let { (span.start until span.end) to it } },
@@ -3646,24 +3675,24 @@ private fun Composer(
                 onEmoji = insert,
                 onCustomEmoji = insertCustom,
                 onSendEmoji = { emoji, id ->
-                    telegram.sendText(chatId, emoji, replyTo?.id ?: 0, id?.let { arrayOf(TdApi.TextEntity(0, emoji.length, TdApi.TextEntityTypeCustomEmoji(it))) } ?: emptyArray(), profile = profile)
+                    telegram.sendText(chatId, emoji, replyTo?.id ?: 0, id?.let { arrayOf(TdApi.TextEntity(0, emoji.length, TdApi.TextEntityTypeCustomEmoji(it))) } ?: emptyArray(), profile = profile, selectedQuote = replyTo?.selectedQuote)
                     onCancelReply()
                     emojiOpen = false
                 },
                 docked = docked,
             whenOnline = telegram.chats[chatId]?.let { it.privateUserId != 0L && !telegram.isSavedMessages(chatId) && !telegram.isBot(it) } == true,
                 onSticker = { sticker, how ->
-                    telegram.sendSticker(chatId, sticker, replyTo?.id ?: 0, how.silent, how.schedule, profile = profile)
+                    telegram.sendSticker(chatId, sticker, replyTo?.id ?: 0, how.silent, how.schedule, profile = profile, selectedQuote = replyTo?.selectedQuote)
                     onCancelReply()
                     emojiOpen = false
                 },
                 onGif = { animation, how, caption ->
-                    telegram.sendAnimation(chatId, animation, replyTo?.id ?: 0, how.silent, how.schedule, caption, profile = profile)
+                    telegram.sendAnimation(chatId, animation, replyTo?.id ?: 0, how.silent, how.schedule, caption, profile = profile, selectedQuote = replyTo?.selectedQuote)
                     onCancelReply()
                     emojiOpen = false
                 },
                 onInline = { queryId, resultId ->
-                    if (profile != null) telegram.rejectPost() else telegram.sendInlineResult(chatId, queryId, resultId, replyTo?.id ?: 0)
+                    if (profile != null) telegram.rejectPost() else telegram.sendInlineResult(chatId, queryId, resultId, replyTo?.id ?: 0, selectedQuote = replyTo?.selectedQuote)
                     onCancelReply()
                     emojiOpen = false
                 },
@@ -3860,7 +3889,7 @@ private fun Composer(
                     telegram.openKeyboardWebApp(chatId, bot, webApp.url, button.text)
                     return@ReplyKeyboardPanel
                 }
-                telegram.sendText(chatId, button.text, replyTo?.id ?: 0, profile = profile)
+                telegram.sendText(chatId, button.text, replyTo?.id ?: 0, profile = profile, selectedQuote = replyTo?.selectedQuote)
                 onCancelReply()
                 if (shown.oneTime) keyboardOpen = false
             }, modifier = Modifier.padding(bottom = 8.dp))
@@ -3872,7 +3901,20 @@ val LocalProtectedContent = androidx.compose.runtime.compositionLocalOf { false 
 
 @Composable
 fun MessageSelection(content: @Composable () -> Unit) {
-    if (LocalProtectedContent.current) content() else SelectionContainer(content = content)
+    val selection = LocalMessageSelection.current
+    if (LocalProtectedContent.current) content()
+    else if (selection == null) SelectionContainer(content = content)
+    else {
+        val state = androidx.compose.foundation.text.selection.rememberSelectionState()
+        SelectionContainer(state, modifier = Modifier.pointerInput(selection, state) {
+            awaitEachGesture {
+                val down = awaitFirstDown(false, PointerEventPass.Initial)
+                if (currentEvent.buttons.isPrimaryPressed && !currentEvent.isTouchDrag(down)) {
+                    selection.state = state
+                }
+            }
+        }, content = content)
+    }
 }
 
 private val SentenceEnds = setOf('.', '!', '?')

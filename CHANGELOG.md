@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.57.8 Pixel Triangle
+
+- Select part of a message or media caption and right-click to copy it or quote it in a reply. Quotes keep the selected position and supported formatting.
+- Scroll chat history with a finger on Windows touchscreens and browse more than 100 pinned messages.
+- Keep inline conversion results in place as they fade out after you delete the equals sign.
+- On Arch Linux and CachyOS, download the correct update package and copy the pacman command to finish installation.
+- Install pixelGram on Linux from a Flatpak bundle attached to the release.
+
 ## 0.57.7 Pixel Triangle
 
 - Click times such as "8 MSK" or "8:00 UTC-3" to see them in your time zone. Times without a zone stay plain.

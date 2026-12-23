@@ -303,7 +303,7 @@ private fun ShotMessages(
                         replied.isOutgoing -> telegram.senderName(replied).ifBlank { com.pixelgram.desktop.core.tr("You") }
                         else -> telegram.senderName(replied)
                     },
-                    text = replied?.text?.takeIf { it.isNotEmpty() } ?: replied?.let { contentText(it.content) }?.ifBlank { null } ?: "…",
+                    text = message.replyQuote.ifBlank { null } ?: replied?.text?.takeIf { it.isNotEmpty() } ?: replied?.let { contentText(it.content) }?.ifBlank { null } ?: "…",
                     onClick = {},
                     replied = replied,
                     telegram = telegram,
