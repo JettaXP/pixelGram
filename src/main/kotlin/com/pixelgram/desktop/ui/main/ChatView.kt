@@ -1099,8 +1099,8 @@ private fun ChatViewContent(
                 },
         ) {
             ChatWallpaper(chat, telegram, settings, com.pixelgram.desktop.ui.theme.isDarkTheme(settings))
-            if (settings.backgroundSnow.value) {
-                com.pixelgram.desktop.ui.Snowfall(settings.snow.value, Modifier.fillMaxSize())
+            if (settings.backgroundSnow.value && settings.snow.value) {
+                com.pixelgram.desktop.ui.Snowfall(true, Modifier.fillMaxSize(), background = true)
             }
             BoxWithConstraints(Modifier.fillMaxSize()) {
             val wide = when (settings.messageSides.value) {

@@ -422,7 +422,7 @@ fun MainScreen(
                                 )
                                 Box(Modifier.wrapContentWidth(Alignment.Start, unbounded = true).width(expandedWidth).fillMaxHeight()) {
                                     androidx.compose.animation.AnimatedVisibility(
-                                        visible = !settings.hideListFab.value && !compact && selectedKey != ChatListKey.Archive,
+                                        visible = !compact && selectedKey != ChatListKey.Archive,
                                         modifier = Modifier.align(Alignment.BottomEnd),
                                         enter = scaleIn(MaterialTheme.motionScheme.defaultSpatialSpec()) + fadeIn(fade),
                                         exit = scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()) + fadeOut(fade),

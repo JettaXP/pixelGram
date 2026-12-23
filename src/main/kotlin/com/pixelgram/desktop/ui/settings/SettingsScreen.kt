@@ -1020,11 +1020,8 @@ private fun AppearanceSection(settings: AppSettings, onOpen: (Section) -> Unit) 
     Header("Chat list title")
     Description("The text above the chat list. Your username updates when you change it.")
     SegmentedGroup {
-        SwitchRow(0, 5, "Center title", null, settings.centerTitle.value) { settings.centerTitle.value = it }
-        SwitchRow(1, 5, "Hide connection status", null, settings.hideListStatus.value) { settings.hideListStatus.value = it }
-        SwitchRow(2, 5, "Hide search button", null, settings.hideListSearch.value) { settings.hideListSearch.value = it }
-        SwitchRow(3, 5, "Hide floating button", null, settings.hideListFab.value) { settings.hideListFab.value = it }
-        SwitchRow(4, 5, "Sender mini avatars", null, settings.listSenderAvatars.value) { settings.listSenderAvatars.value = it }
+        SwitchRow(0, 2, "Center title", null, settings.centerTitle.value) { settings.centerTitle.value = it }
+        SwitchRow(1, 2, "Hide search button", null, settings.hideListSearch.value) { settings.hideListSearch.value = it }
     }
     val titles = mapOf(
         com.pixelgram.desktop.core.TitleText.App to "pixelGram",

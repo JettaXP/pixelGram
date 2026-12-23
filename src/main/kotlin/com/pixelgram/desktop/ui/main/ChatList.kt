@@ -162,7 +162,7 @@ fun ChatList(
                 onOpen, archivedCount, onOpenArchive, onMenu, onBack, menuOpen, onSearch, belowHeader, archiveOn,
             )
         }
-        if (!settings.hideListStatus.value) ConnectionPill(
+        ConnectionPill(
             status = telegram.connection,
             modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
         )
@@ -204,15 +204,19 @@ private fun ChatListBody(
                     Icon(menuIcon(menuOpen), contentDescription = "Menu")
                 }
             }
-            Text(
-                title,
-                translate = false,
-                style = MaterialTheme.typography.titleLarge,
-                maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                textAlign = if (settings.centerTitle.value) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Start,
-                modifier = Modifier.weight(1f).padding(start = 4.dp),
+            val titleBias by androidx.compose.animation.core.animateFloatAsState(
+                if (settings.centerTitle.value) 0f else -1f,
+                MaterialTheme.motionScheme.defaultSpatialSpec(),
+                label = "title alignment",
             )
+            Box(Modifier.weight(1f).padding(start = 4.dp), contentAlignment = androidx.compose.ui.BiasAlignment(titleBias, 0f)) {
+                AnimatedContent(title, label = "chat title") { value ->
+                    Text(
+                        value, translate = false, style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                }
+            }
             if (Updater.state is UpdateState.Available || Updater.state is UpdateState.Ready || Updater.state is UpdateState.Downloading) {
                 var updateOpen by remember { mutableStateOf(false) }
                 FilledTonalIconButton(onClick = { updateOpen = true }) {
@@ -597,16 +601,6 @@ private fun ChatRow(
                             name.trim().split(Regex("\\s+")).firstOrNull()?.takeIf { it.isNotBlank() }
                         }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (settings.listSenderAvatars.value && !sender.isNullOrBlank() && last != null && !last.isOutgoing) {
-                            val photo = when (val from = last.senderId) {
-                                is TdApi.MessageSenderUser -> telegram.users[from.userId]?.profilePhoto?.small
-                                is TdApi.MessageSenderChat -> telegram.chats[from.chatId]?.photo
-                                else -> null
-                            }
-                            com.pixelgram.desktop.ui.components.Avatar(
-                                sender, photo, telegram, settings, 16.dp, Modifier.padding(end = 4.dp).streamerBlur(clickable = false),
-                            )
-                        }
                         if (!sender.isNullOrBlank()) EmojiText("$sender: ", color = colors.primary, maxLines = 1, modifier = Modifier.streamerBlur(clickable = false))
                         val album = last?.mediaAlbumId?.takeIf { it != 0L }
                         if (album != null && last != null) androidx.compose.runtime.LaunchedEffect(last.id) { telegram.loadAlbum(last) }

@@ -40,14 +40,15 @@ private class SnowState {
 }
 
 @Composable
-fun Snowfall(enabled: Boolean, modifier: Modifier = Modifier) {
+fun Snowfall(enabled: Boolean, modifier: Modifier = Modifier, background: Boolean = false) {
+    val tint = if (background) androidx.compose.material3.MaterialTheme.colorScheme.onSurface else Color.White
     val density = LocalDensity.current
     val state = remember { SnowState() }
     var frameTick by remember { mutableLongStateOf(0L) }
 
     LaunchedEffect(enabled) {
         if (enabled && state.size.width > 0f && state.size.height > 0f && state.flakes.isEmpty()) {
-            populateTopFlakes(state, density.density)
+            populateFlakes(state, density.density, background)
         }
         var lastNanos = 0L
         while (enabled || state.flakes.isNotEmpty()) {
@@ -96,7 +97,7 @@ fun Snowfall(enabled: Boolean, modifier: Modifier = Modifier) {
         if (state.size != size) {
             state.size = size
             if (enabled && state.flakes.isEmpty() && size.width > 0f && size.height > 0f) {
-                populateTopFlakes(state, density.density)
+                populateFlakes(state, density.density, background)
             }
         }
         val width = size.width
@@ -108,7 +109,7 @@ fun Snowfall(enabled: Boolean, modifier: Modifier = Modifier) {
             val sway = sin(flake.swayFreqRadPerSec * t + flake.phase) * flake.swayAmplitudePx
             val x = ((flake.xRatio * width + sway) % width + width) % width
             drawCircle(
-                color = Color.White,
+                color = tint,
                 radius = flake.radiusPx,
                 center = Offset(x, flake.yPx),
                 alpha = flake.alpha,
@@ -117,13 +118,15 @@ fun Snowfall(enabled: Boolean, modifier: Modifier = Modifier) {
     }
 }
 
-private fun populateTopFlakes(state: SnowState, density: Float) {
+private fun populateFlakes(state: SnowState, density: Float, background: Boolean) {
     val w = state.size.width
     val h = state.size.height
     if (w <= 0f || h <= 0f) return
     val count = (w * h / SnowPerPixels).toInt().coerceIn(SnowMinCount, SnowMaxCount)
     repeat(count) {
-        state.flakes += createTopFlake(h, density, stagger = true)
+        state.flakes += createTopFlake(h, density, stagger = !background).apply {
+            if (background) yPx = Random.nextFloat() * h
+        }
     }
 }
 

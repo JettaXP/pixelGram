@@ -164,10 +164,7 @@ class AppSettings private constructor(private val props: Properties, private val
     val channelPostWidth = int("channelPostWidth", 520)
     val themeWallpapers = bool("themeWallpapers", false)
     val inlineRates = bool("inlineRates", true)
-    val hideListFab = bool("hideListFab", false)
-    val listSenderAvatars = bool("listSenderAvatars", false)
     val centerTitle = bool("centerTitle", false)
-    val hideListStatus = bool("hideListStatus", false)
     val hideListSearch = bool("hideListSearch", false)
     val titleText = enum("titleText", TitleText.App)
     val titleCustom = string("titleCustom", "")
@@ -295,7 +292,7 @@ class AppSettings private constructor(private val props: Properties, private val
         notifyAllAccounts, flashTaskbar, notifyShowName, notifyShowText, badgeIncludeMuted, folderIncludeMuted, badgeCountMessages, respectFocus,
         materialFolders, hideAllChats, folderOrder, folderIcons,
         unreadFolder, unreadFolderName, unreadFolderIcon, mentionsFolder, mentionsFolderName, mentionsFolderIcon,
-        capsuleFolders, pillFolders, capsuleSpacing, capsuleHeight, chatListWidth, customTitleBar, messageSeconds, hidePhone, streamerMode, streamerOnStartup, streamerWithObs, streamerWithObsOutput, obsPort, obsPassword, streamerCompactList, streamerAvatars, streamerHideNames, streamerHidePhones, streamerHidePreviews, streamerRailToggle, exactNumbers, zalgoFilter, pythonMessages, inlineMath, hideListFab, listSenderAvatars, centerTitle, hideListStatus, hideListSearch, titleText, titleCustom, folderTitle, iconPack, roundedIcons, scrollbars, backSwipe, saveOnLowBattery, sideMenuLayout, checkUpdates,
+        capsuleFolders, pillFolders, capsuleSpacing, capsuleHeight, chatListWidth, customTitleBar, messageSeconds, hidePhone, streamerMode, streamerOnStartup, streamerWithObs, streamerWithObsOutput, obsPort, obsPassword, streamerCompactList, streamerAvatars, streamerHideNames, streamerHidePhones, streamerHidePreviews, streamerRailToggle, exactNumbers, zalgoFilter, pythonMessages, inlineMath, centerTitle, hideListSearch, titleText, titleCustom, folderTitle, iconPack, roundedIcons, scrollbars, backSwipe, saveOnLowBattery, sideMenuLayout, checkUpdates,
         listAvatarSize, fullscreen, windowsToasts, defaultScale, interfaceScale, secondaryBadges, messageSides,
         doubleClickOwn, doubleClickOther, doubleClickEmoji, swipeLeft, swipeRight, typingBubble, autoCapitalize, settingsStyle, sideMenuStyle, lastSeenVersion,
         avatarShape, avatarCorner, dynamicAppIcon, appIconVariant,
