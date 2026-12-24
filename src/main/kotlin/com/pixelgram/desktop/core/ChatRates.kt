@@ -70,7 +70,7 @@ internal object ChatRates {
         "BTC" to "bitcoin", "ETH" to "ethereum", "TON" to "the-open-network", "GRAM" to "the-open-network", "USDT" to "tether",
         "USDC" to "usd-coin", "BNB" to "binancecoin", "SOL" to "solana", "XRP" to "ripple",
         "DOGE" to "dogecoin", "LTC" to "litecoin", "TRX" to "tron", "ADA" to "cardano",
-        "XMR" to "monero", "DOT" to "polkadot", "AVAX" to "avalanche-2", "DAI" to "dai",
+        "XMR" to "monero", "XNO" to "nano", "DOT" to "polkadot", "AVAX" to "avalanche-2", "DAI" to "dai",
         "SHIB" to "shiba-inu", "BCH" to "bitcoin-cash", "NOT" to "notcoin", "LINK" to "chainlink",
     )
     private val codes = java.util.Currency.getAvailableCurrencies().mapTo(mutableSetOf()) { it.currencyCode } + regionCurrencies.values + crypto.keys + names.values + setOf("CZK", "CHF", "THB", "VND", "PHP", "NGN", "KRW", "AZN")
