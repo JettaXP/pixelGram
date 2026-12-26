@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.57.12 Pixel Triangle
+
+- Speed up desktop startup with a prebuilt AOT cache for JetBrains Runtime 25. The cache is ready on first launch and adds about 100 MB to the installed app.
+- Update Compose Multiplatform to 1.13.0 and adapt animated sticker playback and font loading to the new graphics libraries.
+
 ## 0.57.11 Pixel Triangle
 
 - Show Material ripple feedback on repeated country picker presses and on additional desktop controls.
