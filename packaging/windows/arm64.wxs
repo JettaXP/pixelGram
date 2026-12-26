@@ -1,0 +1,24 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="pixelGram (ARM64)" Manufacturer="JettaXP" Version="$(var.Version)" UpgradeCode="768BDEC2-59D4-44AF-970A-D32B6DAD7D02" Scope="perUser">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of pixelGram is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Icon Id="pixelGram.ico" SourceFile="packaging\icons\pixelgram.ico" />
+    <Property Id="ARPPRODUCTICON" Value="pixelGram.ico" />
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="INSTALLFOLDER" Name="pixelGram-ARM64" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenu" Guid="3CF49124-E14B-46A0-BCBF-1D095B271BD5">
+        <Shortcut Id="Launch" Name="pixelGram (ARM64)" Target="[INSTALLFOLDER]pixelGram.exe" WorkingDirectory="INSTALLFOLDER" Icon="pixelGram.ico" />
+        <RegistryValue Root="HKCU" Key="Software\JettaXP\pixelGram-ARM64" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+    <ComponentGroup Id="Client" Directory="INSTALLFOLDER">
+      <Files Include="arm\pixelGram\**" />
+    </ComponentGroup>
+    <Feature Id="Main">
+      <ComponentGroupRef Id="Client" />
+      <ComponentRef Id="StartMenu" />
+    </Feature>
+  </Package>
+</Wix>

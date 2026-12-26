@@ -106,6 +106,8 @@ object Updater {
             "pixelGram-$version-windows-x64-portable.zip",
             "pixelGram-$version-windows-x64-setup.exe",
             "pixelGram-$version-windows-x64.msi",
+            "pixelGram-$version-windows-portable-arm64.zip",
+            "pixelGram-$version-windows-arm64.msi",
             "pixelGram-$version-x86_64.AppImage",
             "pixelgram-$version-1-x86_64.pkg.tar.zst",
             "pixelGram-$version-linux-x86_64.tar.gz",
@@ -139,11 +141,22 @@ object Updater {
     private fun pickAsset(assets: List<UpdateAsset>): UpdateAsset? {
         fun find(predicate: (String) -> Boolean) = assets.firstOrNull { it.name.matches(SafeAssetName) && predicate(it.name.lowercase()) }
         return when {
-            AppPaths.isWindows && AppPaths.isPortable -> find { it.endsWith("portable.zip") }
-            AppPaths.isWindows -> find { it.endsWith("-setup.exe") } ?: find { it.endsWith(".msi") }
+            AppPaths.isWindows -> windowsAsset(assets, AppPaths.isPortable, launcher()?.name.equals("pixelGram-runtime.exe", true))
             AppPaths.isMac -> find { it.endsWith(".dmg") }
             AppPaths.isLinux -> linuxAsset(assets, launcher()?.canonicalPath, System.getenv("APPIMAGE"))
             else -> null
+        }
+    }
+
+    internal fun windowsAsset(assets: List<UpdateAsset>, portable: Boolean, arm: Boolean): UpdateAsset? {
+        val suffixes = when {
+            arm && portable -> listOf("-windows-portable-arm64.zip")
+            arm -> listOf("-windows-arm64.msi")
+            portable -> listOf("-windows-x64-portable.zip")
+            else -> listOf("-windows-x64-setup.exe", "-windows-x64.msi")
+        }
+        return suffixes.firstNotNullOfOrNull { suffix ->
+            assets.firstOrNull { it.name.matches(SafeAssetName) && it.name.endsWith(suffix, ignoreCase = true) }
         }
     }
 
