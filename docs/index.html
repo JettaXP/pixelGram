@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>pixelGram</title>
-  <meta name="description" content="pixelGram is a Telegram client for Windows and Linux with Material 3 Expressive, built with Kotlin, Compose Multiplatform and TDLib.">
+  <meta name="description" content="pixelGram is a Telegram client for Windows, macOS and Linux with Material 3 Expressive, built with Kotlin, Compose Multiplatform and TDLib.">
   <meta name="theme-color" content="#141218">
   <meta property="og:title" content="pixelGram">
-  <meta property="og:description" content="Telegram for desktop in Material 3 Expressive. Windows and Linux, free and open source.">
+  <meta property="og:description" content="Telegram for desktop in Material 3 Expressive. Windows, macOS and Linux, free and open source.">
   <meta property="og:image" content="https://pixelgram.jettax.xyz/assets/img/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -17,14 +17,14 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://pixelgram.jettax.xyz/assets/img/og.png">
   <link rel="canonical" href="https://pixelgram.jettax.xyz/">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"pixelGram","alternateName":["pixelGram Desktop","pixelgram"],"url":"https://pixelgram.jettax.xyz/"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"pixelGram","alternateName":"pixelGram Desktop","applicationCategory":"CommunicationApplication","operatingSystem":"Windows, Linux","description":"pixelGram is a Telegram client for Windows and Linux with Material 3 Expressive.","url":"https://pixelgram.jettax.xyz/","downloadUrl":"https://github.com/JettaXP/pixelGram/releases/latest","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"sameAs":["https://github.com/JettaXP/pixelGram","https://t.me/pixelgramclient"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"pixelGram","alternateName":["pixelGram Desktop","pixelgram"],"url":"https://pixelgram.jettax.xyz/"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"pixelGram","alternateName":"pixelGram Desktop","applicationCategory":"CommunicationApplication","operatingSystem":"Windows, macOS, Linux","description":"pixelGram is a Telegram client for Windows, macOS and Linux with Material 3 Expressive.","url":"https://pixelgram.jettax.xyz/","downloadUrl":"https://github.com/JettaXP/pixelGram/releases/latest","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"sameAs":["https://github.com/JettaXP/pixelGram","https://t.me/pixelgramclient"]}</script>
   <link rel="icon" type="image/png" sizes="256x256" href="assets/img/icon.png">
   <link rel="apple-touch-icon" href="assets/img/icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block">
-  <link rel="stylesheet" href="assets/style.css?v=202610301637">
-  <script type="module" src="assets/app.js?v=202611031745"></script>
+  <link rel="stylesheet" href="assets/style.css?v=20261226">
+  <script type="module" src="assets/app.js?v=20261226"></script>
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
@@ -61,7 +61,7 @@
           <span><span data-version>…</span><span data-codename-sep hidden> · </span><span data-codename></span></span>
         </a>
         <h1 data-i18n="hero.title">Telegram, in <em>Material&nbsp;3 Expressive</em></h1>
-        <p class="lead" data-i18n="hero.lead">pixelGram is a desktop Telegram client for Windows and Linux. Kotlin, Compose Multiplatform and TDLib underneath, Google's Material Design on top.</p>
+        <p class="lead" data-i18n="hero.lead">pixelGram is a desktop Telegram client for Windows, macOS and Linux. Kotlin, Compose Multiplatform and TDLib underneath, Google's Material Design on top.</p>
         <div class="cta">
           <md-filled-button href="#download"><md-icon slot="icon">download</md-icon><span data-i18n="hero.download">Download</span></md-filled-button>
           <md-filled-tonal-button href="https://t.me/pixelgramclient" target="_blank"><md-icon slot="icon">send</md-icon><span data-i18n="hero.channel">Telegram channel</span></md-filled-tonal-button>
@@ -69,6 +69,7 @@
         </div>
         <p class="platforms">
           <span><md-icon>desktop_windows</md-icon>Windows</span>
+          <span><md-icon>laptop_mac</md-icon>macOS</span>
           <span><md-icon>terminal</md-icon>Linux</span>
           <span><md-icon>deployed_code</md-icon>Arch</span>
           <span><md-icon>favorite</md-icon><span data-i18n="hero.free">Free, GPLv3</span></span>
@@ -256,11 +257,26 @@
       <p class="section-lead reveal"><span data-i18n="dl.lead">Latest version:</span> <b><span data-version>…</span> <span data-codename></span></b><span class="muted"> · <span id="release-date"></span></span></p>
       <div class="downloads">
         <article class="platform reveal">
-          <div class="platform-head"><md-icon>desktop_windows</md-icon><h3>Windows</h3></div>
-          <p data-i18n="dl.win">Windows 10 and 11, 64-bit. pixelGram's own Material 3 Expressive installer adds the app to the Start menu, the portable version keeps all data next to the app.</p>
+          <div class="platform-head"><md-icon>desktop_windows</md-icon><h3>Windows x64</h3></div>
+          <p data-i18n="dl.win">Windows 10 or 11 on Intel and AMD PCs. The portable version keeps your data in the app folder.</p>
           <div class="buttons">
             <md-filled-button data-asset="windows-x64-setup\.exe$" href="https://github.com/JettaXP/pixelGram/releases/latest"><md-icon slot="icon">install_desktop</md-icon><span data-i18n="dl.msi">Installer (.exe)</span> <span class="size"></span></md-filled-button>
-            <md-outlined-button data-asset="portable\.zip$" href="https://github.com/JettaXP/pixelGram/releases/latest"><md-icon slot="icon">folder_zip</md-icon><span data-i18n="dl.zip">Portable (.zip)</span> <span class="size"></span></md-outlined-button>
+            <md-outlined-button data-asset="windows-x64-portable\.zip$" href="https://github.com/JettaXP/pixelGram/releases/latest"><md-icon slot="icon">folder_zip</md-icon><span data-i18n="dl.zip">Portable (.zip)</span> <span class="size"></span></md-outlined-button>
+          </div>
+        </article>
+        <article class="platform reveal">
+          <div class="platform-head"><md-icon>desktop_windows</md-icon><h3>Windows ARM64</h3></div>
+          <p data-i18n="dl.arm">Windows 11 on Arm. The launcher and installer run natively. The client uses Windows x64 emulation.</p>
+          <div class="buttons">
+            <md-filled-button data-asset="windows-arm64\.msi$" href="https://github.com/JettaXP/pixelGram/releases/latest"><md-icon slot="icon">install_desktop</md-icon><span data-i18n="dl.armInstaller">Installer (.msi)</span> <span class="size"></span></md-filled-button>
+            <md-outlined-button data-asset="windows-portable-arm64\.zip$" href="https://github.com/JettaXP/pixelGram/releases/latest"><md-icon slot="icon">folder_zip</md-icon><span data-i18n="dl.zip">Portable (.zip)</span> <span class="size"></span></md-outlined-button>
+          </div>
+        </article>
+        <article class="platform reveal">
+          <div class="platform-head"><md-icon>laptop_mac</md-icon><h3>macOS</h3></div>
+          <p data-i18n="dl.mac">For Macs with Apple silicon. Open the disk image and drag pixelGram into Applications.</p>
+          <div class="buttons">
+            <md-filled-button data-asset="macos-arm64\.dmg$" href="https://github.com/JettaXP/pixelGram/releases/latest"><md-icon slot="icon">download</md-icon>Apple Silicon (.dmg) <span class="size"></span></md-filled-button>
           </div>
         </article>
         <article class="platform reveal">

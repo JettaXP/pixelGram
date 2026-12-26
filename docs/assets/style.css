@@ -321,7 +321,14 @@ md-tabs {
 .viewer-content img { display: block; width: 100%; height: auto; border-radius: 16px; }
 .viewer-content p { margin: 12px 0 0; color: var(--md-sys-color-on-surface-variant); }
 
-.downloads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 40px; }
+.downloads { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 40px; }
+@media (min-width: 1081px) {
+  .downloads .platform { grid-column: span 2; }
+  .downloads .platform:nth-child(n+4) { grid-column: span 3; }
+}
+@media (min-width: 601px) and (max-width: 1080px) {
+  .downloads .platform:nth-child(3) { grid-column: 1 / -1; }
+}
 .platform {
   display: flex; flex-direction: column;
   padding: 28px; border-radius: 28px; background: var(--md-sys-color-surface-container);
