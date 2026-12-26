@@ -9,7 +9,7 @@ Rename-Item "$root\app\pixelGram.cfg" 'pixelGram-runtime.cfg'
 'ziglang==0.13.0 --hash=sha256:b64b2aa936ebbfeecfbb2611df331a5474edebe1246b98c2f56d6ae4d58b71fc' | Set-Content arm\compiler.txt -Encoding ascii
 python -m pip install --require-hashes -r arm\compiler.txt
 '1 ICON "packaging/icons/pixelgram.ico"' | Set-Content icon.rc -Encoding ascii
-python -m ziglang cc -target aarch64-windows-gnu -O2 -municode -mwindows packaging/windows/arm64.c icon.rc -luser32 -o "$root\pixelGram.exe"
+python -m ziglang cc -target aarch64-windows-gnu -O2 -municode -Wl,--subsystem,windows packaging/windows/arm64.c icon.rc -luser32 -o "$root\pixelGram.exe"
 $bytes = [IO.File]::ReadAllBytes("$root\pixelGram.exe")
 if ([BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 60) + 4) -ne 0xAA64) { throw 'Expected an ARM64 launcher' }
 dotnet tool install wix --version 5.0.2 --tool-path arm\tools
@@ -28,4 +28,9 @@ $expected = (Get-ChildItem -File -Recurse $root | Measure-Object -Property Lengt
 if ($total -ne $expected) { throw "MSI payload size $total differs from $expected" }
 Remove-Item arm-dist\*.wixpdb -ErrorAction SilentlyContinue
 New-Item -ItemType Directory "$root\pixelgram-data" | Out-Null
-7z a "arm-dist\pixelGram-$version-windows-portable-arm64.zip" $root
+Push-Location arm
+try {
+    7z a "..\arm-dist\pixelGram-$version-windows-portable-arm64.zip" pixelGram
+} finally {
+    Pop-Location
+}

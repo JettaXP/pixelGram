@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.57.11 Pixel Triangle
+
+- Show Material ripple feedback on repeated country picker presses and on additional desktop controls.
+- Use outlined window controls in the custom Windows title bar, keeping the existing button shapes and sizes.
+- Add an installer and portable package for Windows 11 on Arm. Both include an ARM64 launcher and run the bundled x64 client using Windows emulation.
+
 ## 0.57.10 Pixel Triangle
 
 - Open Attach → Music to search your profile music and tracks from your chats. Preview a track before sending it or choose an audio file from your computer.
