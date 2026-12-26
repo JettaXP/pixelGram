@@ -10,14 +10,11 @@
     <StandardDirectory Id="ProgramMenuFolder">
       <Component Id="StartMenu" Guid="3CF49124-E14B-46A0-BCBF-1D095B271BD5">
         <Shortcut Id="Launch" Name="pixelGram (ARM64)" Target="[INSTALLFOLDER]pixelGram.exe" WorkingDirectory="INSTALLFOLDER" Icon="pixelGram.ico" />
+        <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
         <RegistryValue Root="HKCU" Key="Software\JettaXP\pixelGram-ARM64" Name="installed" Type="integer" Value="1" KeyPath="yes" />
       </Component>
     </StandardDirectory>
-    <ComponentGroup Id="Client" Directory="INSTALLFOLDER">
-      <Files Include="arm\pixelGram\**" />
-    </ComponentGroup>
     <Feature Id="Main">
-      <ComponentGroupRef Id="Client" />
       <ComponentRef Id="StartMenu" />
     </Feature>
   </Package>

@@ -13,7 +13,19 @@ python -m ziglang cc -target aarch64-windows-gnu -O2 -municode -mwindows packagi
 $bytes = [IO.File]::ReadAllBytes("$root\pixelGram.exe")
 if ([BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 60) + 4) -ne 0xAA64) { throw 'Expected an ARM64 launcher' }
 dotnet tool install wix --version 5.0.2 --tool-path arm\tools
-.\arm\tools\wix.exe build -arch arm64 -d "Version=$version" -o "arm-dist\pixelGram-$version-windows-arm64.msi" packaging\windows\arm64.wxs
+python packaging/windows/arm64.py
+.\arm\tools\wix.exe build -arch arm64 -d "Version=$version" -o "arm-dist\pixelGram-$version-windows-arm64.msi" arm\client.wxs
+$msi = Get-Item "arm-dist\pixelGram-$version-windows-arm64.msi"
+if ($msi.Length -lt 50MB) { throw 'MSI payload missing' }
+$installer = New-Object -ComObject WindowsInstaller.Installer
+$db = $installer.OpenDatabase($msi.FullName, 0)
+$view = $db.OpenView('SELECT `FileSize` FROM `File`')
+$view.Execute()
+$total = 0L
+while ($record = $view.Fetch()) { $total += $record.IntegerData(1) }
+$view.Close()
+$expected = (Get-ChildItem -File -Recurse $root | Measure-Object -Property Length -Sum).Sum
+if ($total -ne $expected) { throw "MSI payload size $total differs from $expected" }
 Remove-Item arm-dist\*.wixpdb -ErrorAction SilentlyContinue
 New-Item -ItemType Directory "$root\pixelgram-data" | Out-Null
 7z a "arm-dist\pixelGram-$version-windows-portable-arm64.zip" $root
