@@ -576,6 +576,6 @@ fun EmojiStatusBadge(userId: Long, telegram: Telegram, size: Dp, profile: Boolea
     Box(
         Modifier
             .size(size)
-            .clickable(enabled = profile, interactionSource = null, indication = null) { EmojiStatusInfo.request = Triple(telegram, userId, status.customEmojiId) },
+            .clickable(enabled = profile, interactionSource = null, indication = androidx.compose.material3.ripple()) { EmojiStatusInfo.request = Triple(telegram, userId, status.customEmojiId) },
     ) { com.pixelgram.desktop.ui.main.CustomEmojiView(status.customEmojiId, "⭐", Modifier.size(size)) }
 }

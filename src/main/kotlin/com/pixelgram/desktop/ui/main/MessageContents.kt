@@ -371,7 +371,7 @@ private fun AnimatedEmojiView(message: UiMessage, content: TdApi.MessageAnimated
             sticker,
             telegram,
             size,
-            Modifier.clickable(interactionSource = null, indication = null) {
+            Modifier.clickable(interactionSource = null, indication = androidx.compose.material3.ripple()) {
                 if (!animate) return@clickable
                 if (effect == null) {
                     telegram.clickAnimatedEmoji(message.chatId, message.id) { result ->

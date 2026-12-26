@@ -63,6 +63,7 @@ object WindowsFrame {
         @Volatile var onMaximize: (() -> Unit)?,
         @Volatile var onMaximized: ((Boolean) -> Unit)?,
         @Volatile var onMaxHover: ((Boolean) -> Unit)?,
+        @Volatile var onMaxPress: ((Boolean) -> Unit)?,
     ) {
         val previous = HashMap<Long, Long>()
         lateinit var proc: WndProc
@@ -156,6 +157,7 @@ object WindowsFrame {
         state.onMaximize = null
         state.onMaximized = null
         state.onMaxHover = null
+        state.onMaxPress = null
     }
 
     fun nativeAnimations(
@@ -163,13 +165,14 @@ object WindowsFrame {
         onMaximize: (() -> Unit)? = null,
         onMaximized: ((Boolean) -> Unit)? = null,
         onMaxHover: ((Boolean) -> Unit)? = null,
+        onMaxPress: ((Boolean) -> Unit)? = null,
     ): Boolean {
         if (windowHandle == 0L) return false
         states[windowHandle]?.let { return true }
         val user32 = user32 ?: return false
         return runCatching {
             val hwnd = Pointer(windowHandle)
-            val state = State(user32, hwnd, onMaximize, onMaximized, onMaxHover)
+            val state = State(user32, hwnd, onMaximize, onMaximized, onMaxHover, onMaxPress)
             state.proc = WndProc { h, message, wParam, lParam -> dispatch(state, h, message, wParam, lParam) }
             if (!subclass(state, hwnd)) return@runCatching false
             hookChildren(state)
@@ -220,15 +223,19 @@ object WindowsFrame {
                 state.pass(hwnd, message, wParam, lParam)
             }
             frame && message == WmNcMouseLeave -> {
+                if (state.maxPressed) SwingUtilities.invokeLater { state.onMaxPress?.invoke(false) }
+                state.maxPressed = false
                 setMaxHover(state, false)
                 state.pass(hwnd, message, wParam, lParam)
             }
             frame && message == WmNcLButtonDown && wParam == HtMaxButton -> {
+                SwingUtilities.invokeLater { state.onMaxPress?.invoke(true) }
                 state.maxPressed = true
                 0L
             }
             frame && message == WmNcLButtonUp && state.maxPressed -> {
                 state.maxPressed = false
+                SwingUtilities.invokeLater { state.onMaxPress?.invoke(false) }
                 if (wParam == HtMaxButton) {
                     SwingUtilities.invokeLater { state.onMaximize?.invoke() }
                     0L
@@ -238,6 +245,7 @@ object WindowsFrame {
             }
             message == WmMouseMove -> {
                 if (state.maxHovered) setMaxHover(state, false)
+                if (state.maxPressed) SwingUtilities.invokeLater { state.onMaxPress?.invoke(false) }
                 state.maxPressed = false
                 state.pass(hwnd, message, wParam, lParam)
             }

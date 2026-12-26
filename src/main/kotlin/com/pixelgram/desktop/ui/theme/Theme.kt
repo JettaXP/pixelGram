@@ -99,6 +99,7 @@ fun PixelTheme(settings: AppSettings, content: @Composable () -> Unit) {
         val density = remember(base, scale) { androidx.compose.ui.unit.Density(base.density * scale, base.fontScale) }
         CompositionLocalProvider(
             androidx.compose.ui.platform.LocalDensity provides density,
+            androidx.compose.foundation.LocalIndication provides androidx.compose.material3.ripple(),
             LocalUriHandler provides Links,
             com.pixelgram.desktop.ui.components.LocalCorners provides corners,
             LocalMessageFont provides font,

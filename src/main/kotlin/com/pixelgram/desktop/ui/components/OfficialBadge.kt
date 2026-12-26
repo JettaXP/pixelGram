@@ -106,7 +106,7 @@ fun OfficialBadge(size: Dp = 18.dp, modifier: Modifier = Modifier, profile: Bool
             .clip(MaterialShapes.Cookie12Sided.toShape())
             .background(if (EasterEgg.israel) IsraelWhite else scheme.primary)
             .then(if (profile) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
-            .clickable(enabled = profile, interactionSource = null, indication = null) { tip = OfficialNotice },
+            .clickable(enabled = profile, interactionSource = null, indication = androidx.compose.material3.ripple()) { tip = OfficialNotice },
     ) {
         BadgeTip(tip) { tip = null }
         Icon(
@@ -157,7 +157,7 @@ fun UserBadgeView(badge: UserBadge, telegram: com.pixelgram.desktop.telegram.Tel
             .then(if (custom == null) Modifier.clip(MaterialShapes.Cookie12Sided.toShape()).background(scheme.primary) else Modifier)
             .then(if (profile && editable) Modifier.onSecondaryPress { editing = true } else Modifier)
             .then(if (profile) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
-            .clickable(enabled = profile, interactionSource = null, indication = null) { tip = custom?.text?.takeIf { it.isNotBlank() } ?: badge.notice },
+            .clickable(enabled = profile, interactionSource = null, indication = androidx.compose.material3.ripple()) { tip = custom?.text?.takeIf { it.isNotBlank() } ?: badge.notice },
     ) {
         BadgeTip(tip) { tip = null }
         if (custom != null) {
@@ -237,7 +237,7 @@ fun SupporterBadge(userId: Long, name: String, telegram: com.pixelgram.desktop.t
             .then(if (custom == null) Modifier.clip(MaterialShapes.Cookie12Sided.toShape()).background(scheme.primary) else Modifier)
             .then(if (label && editable && telegram?.me?.id == userId) Modifier.onSecondaryPress { editing = true } else Modifier)
             .then(if (label) Modifier.pointerHoverIcon(PointerIcon.Hand) else Modifier)
-            .clickable(enabled = label, interactionSource = null, indication = null) {
+            .clickable(enabled = label, interactionSource = null, indication = androidx.compose.material3.ripple()) {
                 if (custom != null) notice = noticeText else if (shownLabel) dialog = true else shownLabel = true
             },
     ) {

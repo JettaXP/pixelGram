@@ -144,7 +144,7 @@ fun PinnedGiftsOrbit(gifts: List<TdApi.UpgradedGift>, telegram: Telegram, avatar
                     .clip(CircleShape)
                     .border(OrbitRingWidth, ring, CircleShape)
                     .pointerHoverIcon(PointerIcon.Hand)
-                    .clickable(interactionSource = hover, indication = null) { Links.open("https://t.me/nft/${gift.name}") },
+                    .clickable(interactionSource = hover, indication = androidx.compose.material3.ripple()) { Links.open("https://t.me/nft/${gift.name}") },
                 contentAlignment = Alignment.Center,
             ) {
                 StickerView(gift.model?.sticker, telegram, 26.dp, animate = false)

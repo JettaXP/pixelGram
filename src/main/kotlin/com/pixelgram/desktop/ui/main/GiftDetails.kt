@@ -321,7 +321,7 @@ private fun GiftCell(gift: TdApi.ReceivedGift, own: Boolean, telegram: Telegram,
             .then(if (upgraded == null) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest) else Modifier)
             .hoverable(hover)
             .pointerHoverIcon(PointerIcon.Hand)
-            .clickable(interactionSource = hover, indication = null) { open = true },
+            .clickable(interactionSource = hover, indication = androidx.compose.material3.ripple()) { open = true },
         contentAlignment = Alignment.Center,
     ) {
         if (upgraded != null) {

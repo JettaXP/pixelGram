@@ -6,7 +6,8 @@ import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -25,9 +26,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.window.WindowDraggableArea
 import com.pixelgram.desktop.ui.icons.Icons
 import com.pixelgram.desktop.ui.icons.filled.WindowClose
+import com.pixelgram.desktop.ui.icons.outlined.WindowClose
 import com.pixelgram.desktop.ui.icons.filled.WindowRestore
+import com.pixelgram.desktop.ui.icons.outlined.WindowRestore
 import com.pixelgram.desktop.ui.icons.filled.WindowMaximize
+import com.pixelgram.desktop.ui.icons.outlined.WindowMaximize
 import com.pixelgram.desktop.ui.icons.filled.WindowMinimize
+import com.pixelgram.desktop.ui.icons.outlined.WindowMinimize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.pixelgram.desktop.ui.components.Text
@@ -177,6 +182,15 @@ class WindowChrome(private val window: Window, private val scope: CoroutineScope
         }
     }
 
+    internal val maxInteraction = MutableInteractionSource()
+    private var maxCenter = androidx.compose.ui.geometry.Offset.Zero
+    private var nativePress: PressInteraction.Press? = null
+
+    private fun maxPress(pressed: Boolean) {
+        nativePress?.let { maxInteraction.tryEmit(PressInteraction.Release(it)) }
+        nativePress = if (pressed) PressInteraction.Press(maxCenter).also { maxInteraction.tryEmit(it) } else null
+    }
+
     var maxHovered by mutableStateOf(false)
         private set
     var usesNativeFrame by mutableStateOf(false)
@@ -200,12 +214,14 @@ class WindowChrome(private val window: Window, private val scope: CoroutineScope
     }
 
     fun maximizeArea(rect: Rectangle?, composeWidth: Int = 0, topEdgePx: Int = 0) {
+        if (rect != null) maxCenter = androidx.compose.ui.geometry.Offset(rect.width / 2f, rect.height / 2f)
         if (disposed || !AppPaths.isWindows) return
         val hwnd = handle
         if (hwnd != 0L) com.pixelgram.desktop.core.WindowsFrame.setMaximizeArea(hwnd, rect, composeWidth, topEdgePx)
     }
 
     fun clearTitleAreas() {
+        maxPress(false)
         maxHovered = false
         val hwnd = cachedHandle
         if (hwnd == 0L) return
@@ -224,6 +240,7 @@ class WindowChrome(private val window: Window, private val scope: CoroutineScope
                 onMaximize = ::toggleMaximized,
                 onMaximized = ::nativeMaximized,
                 onMaxHover = { maxHovered = it },
+                onMaxPress = ::maxPress,
             )
         ) {
             hooked = true
@@ -399,18 +416,25 @@ fun FrameWindowScope.TitleBar(chrome: WindowChrome, onClose: () -> Unit, title: 
                 },
             ) { captionContent() }
         }
-        TitleButton(Icons.Filled.WindowMinimize, "Minimize", onClick = chrome::minimize)
+        val windows = AppPaths.isWindows
+        TitleButton(if (windows) Icons.Outlined.WindowMinimize else Icons.Filled.WindowMinimize, "Minimize", onClick = chrome::minimize)
         TitleButton(
-            if (chrome.maximized) Icons.Filled.WindowRestore else Icons.Filled.WindowMaximize,
+            when {
+                windows && chrome.maximized -> Icons.Outlined.WindowRestore
+                windows -> Icons.Outlined.WindowMaximize
+                chrome.maximized -> Icons.Filled.WindowRestore
+                else -> Icons.Filled.WindowMaximize
+            },
             if (chrome.maximized) "Restore" else "Maximize",
-            onClick = if (chrome.usesNativeFrame) ({}) else chrome::toggleMaximized,
+            onClick = chrome::toggleMaximized,
+            interaction = chrome.maxInteraction,
             externalHovered = chrome.maxHovered,
             onPlaced = { coords ->
                 val barWidth = coords.parentLayoutCoordinates?.size?.width ?: 0
                 chrome.maximizeArea(coords.boundsInWindow().toAwt(), barWidth, topEdgePx)
             },
         )
-        TitleButton(Icons.Filled.WindowClose, "Close", danger = true, onClick = onClose)
+        TitleButton(if (windows) Icons.Outlined.WindowClose else Icons.Filled.WindowClose, "Close", danger = true, onClick = onClose)
         Spacer(Modifier.width(6.dp))
     }
 }
@@ -428,10 +452,10 @@ private fun TitleButton(
     label: String,
     danger: Boolean = false,
     onClick: () -> Unit,
+    interaction: MutableInteractionSource = remember { MutableInteractionSource() },
     externalHovered: Boolean = false,
     onPlaced: ((androidx.compose.ui.layout.LayoutCoordinates) -> Unit)? = null,
 ) {
-    val interaction = remember { MutableInteractionSource() }
     val pointerHovered by interaction.collectIsHoveredAsState()
     val hovered = pointerHovered || externalHovered
     val colors = MaterialTheme.colorScheme
@@ -443,25 +467,15 @@ private fun TitleButton(
         }, animationSpec = com.pixelgram.desktop.ui.components.Motion.effects(),
     )
     val content by animateColorAsState(if (hovered && danger) colors.onError else colors.onSurfaceVariant, animationSpec = com.pixelgram.desktop.ui.components.Motion.effects())
-    Box(
-        modifier = Modifier
-            .padding(horizontal = 2.dp)
-            .size(36.dp)
-            .clip(CircleShape)
-            .background(container)
-            .hoverable(interaction)
-            .onGloballyPositioned { onPlaced?.invoke(it) }
-            .pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        if (event.type == PointerEventType.Release) onClick()
-                    }
-                }
-            },
-        contentAlignment = Alignment.Center,
+    androidx.compose.material3.IconButton(
+        onClick = onClick,
+        interactionSource = interaction,
+        shape = CircleShape,
+        colors = androidx.compose.material3.IconButtonDefaults.iconButtonColors(containerColor = container, contentColor = content),
+        modifier = Modifier.padding(horizontal = 2.dp).size(36.dp)
+            .onGloballyPositioned { onPlaced?.invoke(it) },
     ) {
-        Icon(icon, contentDescription = label, tint = content, modifier = Modifier.size(18.dp))
+        Icon(icon, contentDescription = label, modifier = Modifier.size(18.dp))
     }
 }
 

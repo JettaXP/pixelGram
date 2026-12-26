@@ -67,7 +67,6 @@ fun PhoneStep(telegram: Telegram, onQr: () -> Unit, onCancel: (() -> Unit)? = nu
     var picked by remember { mutableStateOf<Country?>(null) }
     var code by remember { mutableStateOf("") }
     var number by remember { mutableStateOf("") }
-    var picking by remember { mutableStateOf(false) }
     val numberFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     var numberVisited by remember { mutableStateOf(false) }
     var codeTouched by remember { mutableStateOf(false) }
@@ -98,26 +97,23 @@ fun PhoneStep(telegram: Telegram, onQr: () -> Unit, onCancel: (() -> Unit)? = nu
     val submit = { if (complete && !busy) telegram.sendPhone("+$callingCode$digits") }
 
     Hint("Choose your country and enter your phone number.")
-    OutlinedCard(
-        onClick = { picking = true },
+    CountryButton(
+        label = when {
+            country != null -> "${country.flag}  ${country.name}"
+            countries.isEmpty() -> "Loading countries…"
+            else -> "Invalid country code"
+        },
         enabled = countries.isNotEmpty() && !busy,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            EmojiText(
-                (when {
-                    country != null -> "${country.flag}  ${country.name}"
-                    countries.isEmpty() -> "Loading countries…"
-                    else -> "Invalid country code"
-                }),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-            )
-            Icon(Icons.Filled.ArrowDropDown, contentDescription = "Choose a country")
-        }
+    ) { dismiss ->
+        CountryPicker(
+            countries = countries,
+            onPick = {
+                picked = it
+                code = it.callingCode
+                dismiss()
+            },
+            onDismiss = dismiss,
+        )
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
         var codeField by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue("+$code", androidx.compose.ui.text.TextRange(code.length + 1))) }
@@ -184,17 +180,40 @@ fun PhoneStep(telegram: Telegram, onQr: () -> Unit, onCancel: (() -> Unit)? = nu
     )
     BusyButton("Next", busy, enabled = complete, onClick = submit)
     PhoneActions(busy, onQr, onCancel)
+}
 
-    if (picking) {
-        CountryPicker(
-            countries = countries,
-            onPick = {
-                picked = it
-                code = it.callingCode
-                picking = false
-            },
-            onDismiss = { picking = false },
-        )
+@Composable
+internal fun CountryButton(label: String, enabled: Boolean, picker: @Composable (dismiss: () -> Unit) -> Unit) {
+    var picking by remember { mutableStateOf(false) }
+    var session by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    androidx.compose.runtime.key(session) {
+        CountryField(label, enabled) { picking = true }
+    }
+    if (picking) picker {
+        picking = false
+        session++
+    }
+}
+
+@Composable
+private fun CountryField(label: String, enabled: Boolean, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    OutlinedCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .clickable(
+                    enabled = enabled,
+                    interactionSource = interaction,
+                    indication = androidx.compose.material3.ripple(color = MaterialTheme.colorScheme.primary),
+                    role = androidx.compose.ui.semantics.Role.Button,
+                    onClick = onClick,
+                )
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            EmojiText(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Icon(Icons.Filled.ArrowDropDown, contentDescription = "Choose a country")
+        }
     }
 }
 

@@ -542,7 +542,7 @@ private fun VideoSurface(request: VideoRequest, engine: VideoEngine?, close: () 
                     Modifier
                         .aspectRatio(aspect)
                         .clip(RoundedCornerShape(16.dp))
-                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { engine.toggle() },
+                        .clickable(interactionSource = remember { MutableInteractionSource() }, indication = androidx.compose.material3.ripple()) { engine.toggle() },
                 )
             }
         } else {

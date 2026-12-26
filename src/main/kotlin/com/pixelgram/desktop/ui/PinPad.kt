@@ -174,7 +174,7 @@ private fun PinKey(key: String, onKey: (String) -> Unit) {
             .size(KeySize)
             .clip(RoundedCornerShape(percent))
             .background(if (pressed) container.blend(content) else container)
-            .clickable(interactionSource = interaction, indication = null) { onKey(key) },
+            .clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple()) { onKey(key) },
     ) {
         when (key) {
             BackspaceKey -> Icon(Icons.AutoMirrored.Outlined.Backspace, contentDescription = "Delete", tint = content)

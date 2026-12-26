@@ -1231,7 +1231,7 @@ private fun FooterLink(text: String, color: Color, onClick: () -> Unit) {
         color = color,
         modifier = Modifier
             .hoverable(interaction)
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple(), onClick = onClick)
             .pointerHoverIcon(androidx.compose.ui.input.pointer.PointerIcon.Hand),
     )
 }

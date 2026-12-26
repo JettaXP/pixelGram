@@ -267,7 +267,7 @@ private fun SettingGroup(build: SettingRows.() -> Unit) {
                     .fillMaxWidth()
                     .clip(shape)
                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    .clickable(interactionSource = null, indication = null) { item.onChange(!item.checked) }
+                    .clickable(interactionSource = null, indication = androidx.compose.material3.ripple()) { item.onChange(!item.checked) }
                     .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
                 Box(Modifier.size(SettingIcon).clip(RoundedCornerShape(8.dp)).background(item.tint), contentAlignment = Alignment.Center) {

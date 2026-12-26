@@ -65,6 +65,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
@@ -260,6 +263,7 @@ fun MicButton(voice: VoiceRecording, onRelease: (cancel: Boolean) -> Unit, modif
     val turn by animateFloatAsState(if (RecordButton.mode == RecordMode.Round) 90f else 0f, MaterialTheme.motionScheme.defaultSpatialSpec())
     val scheme = MaterialTheme.colorScheme
     val micShape = CircleShape
+    val micInteractions = remember { MutableInteractionSource() }
     if (hint && !recording) {
         androidx.compose.ui.window.Popup(
             alignment = Alignment.TopEnd,
@@ -324,47 +328,54 @@ fun MicButton(voice: VoiceRecording, onRelease: (cancel: Boolean) -> Unit, modif
                     val buttons = currentEvent.buttons
                     if (!buttons.isPrimaryPressed && !buttons.isSecondaryPressed) return@awaitEachGesture
                     down.consume()
-                    if (voice.active && voice.locked) {
-                        waitForUpOrCancellation()
-                        voice.locked = false
-                        onRelease(false)
-                        return@awaitEachGesture
-                    }
-                    hovered = false
-                    pressed = true
-                    val early = withTimeoutOrNull(HoldMs) { waitForUpOrCancellation() }
-                    if (early != null) {
-                        pressed = false
-                        RecordButton.mode = if (RecordButton.mode == RecordMode.Voice) RecordMode.Round else RecordMode.Voice
-                        hovered = true
-                        return@awaitEachGesture
-                    }
-                    voice.start(RecordButton.mode)
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                        change.consume()
-                        if (!voice.locked) {
-                            val dx = (change.position.x - down.position.x).coerceAtMost(0f)
-                            val dy = (change.position.y - down.position.y).coerceAtMost(0f)
-                            if (-dy > -dx) {
-                                voice.dragY = dy
-                                voice.dragX = 0f
-                                if (-dy >= lockPx) {
-                                    voice.locked = true
+                    val press = PressInteraction.Press(down.position)
+                    micInteractions.tryEmit(press)
+                    try {
+                        if (voice.active && voice.locked) {
+                            waitForUpOrCancellation()
+                            voice.locked = false
+                            onRelease(false)
+                            return@awaitEachGesture
+                        }
+                        hovered = false
+                        pressed = true
+                        val early = withTimeoutOrNull(HoldMs) { waitForUpOrCancellation() }
+                        if (early != null) {
+                            pressed = false
+                            RecordButton.mode = if (RecordButton.mode == RecordMode.Voice) RecordMode.Round else RecordMode.Voice
+                            hovered = true
+                            return@awaitEachGesture
+                        }
+                        voice.start(RecordButton.mode)
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            change.consume()
+                            if (!voice.locked) {
+                                val dx = (change.position.x - down.position.x).coerceAtMost(0f)
+                                val dy = (change.position.y - down.position.y).coerceAtMost(0f)
+                                if (-dy > -dx) {
+                                    voice.dragY = dy
+                                    voice.dragX = 0f
+                                    if (-dy >= lockPx) {
+                                        voice.locked = true
+                                        voice.dragY = 0f
+                                    }
+                                } else {
+                                    voice.dragX = dx
                                     voice.dragY = 0f
                                 }
-                            } else {
-                                voice.dragX = dx
-                                voice.dragY = 0f
                             }
+                            if (!change.pressed) break
                         }
-                        if (!change.pressed) break
+                        pressed = false
+                        if (voice.active && !voice.locked) onRelease(voice.dragX < -cancelPx)
+                        voice.dragX = 0f
+                        voice.dragY = 0f
+                    } finally {
+                        micInteractions.tryEmit(PressInteraction.Release(press))
+                        pressed = false
                     }
-                    pressed = false
-                    if (voice.active && !voice.locked) onRelease(voice.dragX < -cancelPx)
-                    voice.dragX = 0f
-                    voice.dragY = 0f
                 }
             },
     ) {
@@ -387,7 +398,9 @@ fun MicButton(voice: VoiceRecording, onRelease: (cancel: Boolean) -> Unit, modif
                     scaleY = scale
                     rotationZ = turn
                 }
-                .background(container, micShape),
+                .clip(micShape)
+                .background(container)
+                .indication(micInteractions, androidx.compose.material3.ripple(color = scheme.onPrimary)),
         ) {
             androidx.compose.animation.AnimatedContent(
                 targetState = if (voice.locked && voice.active) null else RecordButton.mode,
