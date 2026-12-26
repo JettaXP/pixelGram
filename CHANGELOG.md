@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.57.10 Pixel Triangle
+
+- Open Attach → Music to search your profile music and tracks from your chats. Preview a track before sending it or choose an audio file from your computer.
+- Keep the reply and selected quote when sending music from the attachment menu.
+- Animate changes to the chat list title and its alignment. Remove the extra switches for connection status, the floating button and sender avatars.
+- Show background snow across the chat from the start and improve its visibility in light themes.
+- Convert Nano (XNO) amounts in chats.
+
 ## 0.57.9 Pixel Triangle
 
 - Turn on Snow to reveal an option to show snowflakes behind chat messages only.
