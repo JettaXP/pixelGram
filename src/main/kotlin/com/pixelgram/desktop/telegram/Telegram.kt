@@ -1245,19 +1245,22 @@ class Telegram(
         send(TdApi.GetFullRichMessage(message.chatId, message.id)) { result -> done(result as? TdApi.RichMessage) }
     }
 
-    fun sendAudio(chatId: Long, audio: TdApi.Audio) {
+    fun sendAudio(chatId: Long, audio: TdApi.Audio, reply: UiMessage? = null) {
+        sendAudio(chatId, TdApi.InputAudio().apply {
+            this.audio = remoteInput(audio.audio)
+            duration = audio.duration
+            title = audio.title
+            performer = audio.performer
+        }, reply)
+    }
+
+    fun sendAudio(chatId: Long, track: TdApi.InputAudio, reply: UiMessage?) {
         snapToLatestIfDetached(chatId)
         send(TdApi.SendMessage().apply {
             this.chatId = chatId
             topicId = topicOf(chatId)
-            inputMessageContent = TdApi.InputMessageAudio().apply {
-                this.audio = TdApi.InputAudio().apply {
-                    this.audio = remoteInput(audio.audio)
-                    duration = audio.duration
-                    title = audio.title
-                    performer = audio.performer
-                }
-            }
+            replyTo = replyInput(reply?.id ?: 0L, reply?.selectedQuote)
+            inputMessageContent = TdApi.InputMessageAudio().apply { audio = track }
         })
     }
 

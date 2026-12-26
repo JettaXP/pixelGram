@@ -61,6 +61,12 @@ fun Telegram.loadDemo() {
     }
     users[2] = TdApi.User().apply { id = 2; firstName = "Alice"; lastName = "" }
     users[3] = TdApi.User().apply { id = 3; firstName = "Bob"; lastName = "" }
+    demoProfileAudios(2L).firstOrNull()?.let { track ->
+        messages(109L).add(UiMessage(207, 109, 2, 0, false, now - 32400, "", content = TdApi.MessageAudio().apply {
+            audio = track
+            caption = TdApi.FormattedText("", emptyArray())
+        }))
+    }
     messages(104L).addAll(listOf(
         UiMessage(206, 104, 1, 0, true, now - 60, "Pizza then 🍕"),
         UiMessage(205, 104, 3, 0, false, now - 120, "I'm in, but after 7"),

@@ -179,7 +179,7 @@ fun AttachButton(
         AttachKind.Checklist -> ChecklistDialog(telegram, chatId, replyTo, onDismiss = { open = null }, onSent = done)
         AttachKind.Article -> ArticleEditor(telegram, chatId, replyTo, onDismiss = { open = null }, onSent = done)
         AttachKind.Location -> LocationDialog(telegram, chatId, replyTo, onDismiss = { open = null }, onSent = done)
-        AttachKind.Music -> MusicDialog(telegram, chatId, onDismiss = { open = null }, onSent = done)
+        AttachKind.Music -> MusicDialog(telegram, chatId, replyTo, onDismiss = { open = null }, onSent = done)
         else -> Unit
     }
 }
@@ -578,53 +578,6 @@ private fun LocationDialog(telegram: Telegram, chatId: Long, replyTo: UiMessage?
             }
         }
     }
-}
-
-@Composable
-private fun MusicDialog(telegram: Telegram, chatId: Long, onDismiss: () -> Unit, onSent: () -> Unit) {
-    var audios by remember { mutableStateOf<List<TdApi.Audio>?>(null) }
-    LaunchedEffect(Unit) {
-        val me = telegram.me?.id ?: return@LaunchedEffect run { audios = emptyList() }
-        telegram.profileAudios(me) { audios = it }
-    }
-    OnEscape(overlay = true) {
-        onDismiss()
-        true
-    }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Music from your profile") },
-        text = {
-            val list = audios
-            Column(Modifier.width(DialogWidth)) {
-                when {
-                    list == null -> androidx.compose.material3.LoadingIndicator(Modifier.align(Alignment.CenterHorizontally))
-                    list.isEmpty() -> Text("Add music to your profile to send it from here.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    else -> LazyColumn(Modifier.heightIn(max = 400.dp)) {
-                        items(list) { audio ->
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable {
-                                    telegram.sendAudio(chatId, audio)
-                                    onSent()
-                                }.padding(8.dp),
-                            ) {
-                                Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Outlined.LibraryMusic, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
-                                }
-                                Column(Modifier.weight(1f)) {
-                                    EmojiText(audio.title.ifBlank { audio.fileName }, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
-                                    if (audio.performer.isNotBlank()) Text(audio.performer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { Button(onClick = onDismiss) { Text("Close") } },
-    )
 }
 
 private const val MaxPollOptions = 12
