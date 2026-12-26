@@ -1,5 +1,6 @@
 import java.time.LocalDate
 import java.time.ZoneOffset
+import org.jetbrains.compose.desktop.application.dsl.AotMode
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
@@ -58,6 +59,14 @@ val javafxPlatform: String = run {
 dependencies {
     testImplementation("junit:junit:4.13.2")
     implementation(compose.desktop.currentOs)
+    val skiaTarget = when (javafxPlatform) {
+        "win" -> "windows-x64"
+        "mac" -> "macos-x64"
+        "mac-aarch64" -> "macos-arm64"
+        "linux-aarch64" -> "linux-arm64"
+        else -> "linux-x64"
+    }
+    implementation("org.jetbrains.skiko:skiko-skottie-awt-runtime-$skiaTarget:0.156.1")
     implementation(libs.material3)
     implementation(libs.coroutines.swing)
     implementation(libs.material.color.utilities)
@@ -156,6 +165,13 @@ val nativePackageVersion: String = run {
 compose.desktop {
     application {
         mainClass = "com.pixelgram.desktop.MainKt"
+        providers.environmentVariable("PIXELGRAM_AOT_JDK").orNull?.let { runtime ->
+            javaHome = runtime
+            buildTypes.release {
+                proguard.isEnabled.set(false)
+                aot { mode = AotMode.AotPrebuild }
+            }
+        }
         jvmArgs += listOf(
             "-Xmx1g",
             "--add-exports=java.desktop/sun.awt=ALL-UNNAMED",
@@ -207,10 +223,11 @@ tasks.withType<JavaExec>().configureEach {
 // jpackage has no option for usage descriptions or URL types, so the macOS app
 // bundle metadata is patched after imaging and signed ad hoc afterwards.
 if (System.getProperty("os.name").lowercase().contains("mac")) {
-    tasks.matching { it.name == "createDistributable" }.configureEach {
+    tasks.matching { it.name == "createDistributable" || it.name == "createReleaseDistributable" }.configureEach {
+        val variant = if (name == "createReleaseDistributable") "main-release" else "main"
         inputs.property("pixelgram.macSigningIdentity", macSigningIdentity ?: "-")
         doLast {
-            val app = layout.buildDirectory.dir("compose/binaries/main/app/pixelGram.app").get().asFile
+            val app = layout.buildDirectory.dir("compose/binaries/$variant/app/pixelGram.app").get().asFile
             check(app.isDirectory) { "Missing macOS app image at ${app.absolutePath}" }
             val plist = File(app, "Contents/Info.plist")
             check(plist.isFile) { "Missing Info.plist at ${plist.absolutePath}" }

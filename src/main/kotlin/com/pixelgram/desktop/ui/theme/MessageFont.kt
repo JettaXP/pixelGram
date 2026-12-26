@@ -54,7 +54,7 @@ object MessageFonts {
     }.getOrNull()
 
     private fun weightOf(file: File): Int = runCatching {
-        FontMgr.default.makeFromFile(file.absolutePath)!!.fontStyle.weight
+        FontMgr.default.makeFromFile(file.absolutePath)!!.fontStyle.weight.value
     }.getOrDefault(FontWeight.Normal.weight).coerceIn(1, 1000)
 
     private val AllWeights = (1..9).map { FontWeight(it * 100) }

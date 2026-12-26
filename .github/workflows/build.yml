@@ -96,20 +96,28 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Prepare JetBrains Runtime 25 for AOT
+        shell: bash
+        run: python3 packaging/aot-runtime.py
+
       - name: Build.
-        run: ./gradlew --no-daemon :createDistributable
+        run: xvfb-run -a ./gradlew --no-daemon :test :createReleaseDistributable
 
       - name: Script launcher.
         run: |
-          app=build/compose/binaries/main/app/pixelGram
+          app=build/compose/binaries/main-release/app/pixelGram
           mv "$app/bin/pixelGram" "$app/bin/pixelGram-native"
           install -m755 packaging/linux/pixelGram "$app/bin/pixelGram"
-          install -Dm755 "$JAVA_HOME/bin/java" "$app/lib/runtime/bin/java"
-          test "$(sed -n 's/^JAVA_VERSION=//p' "$app/lib/runtime/release")" = "$(sed -n 's/^JAVA_VERSION=//p' "$JAVA_HOME/release")"
+          test -x "$app/lib/runtime/bin/java"
+          test "$(sed -n 's/^JAVA_VERSION=//p' "$app/lib/runtime/release")" = "$(sed -n 's/^JAVA_VERSION=//p' "$PIXELGRAM_AOT_JDK/release")"
+
+      - name: Verify AOT startup after moving the app
+        shell: bash
+        run: xvfb-run -a python3 packaging/verify-aot.py
 
       - name: Portable archive.
         run: |
-          cp -a build/compose/binaries/main/app/pixelGram portable
+          cp -a build/compose/binaries/main-release/app/pixelGram portable
           mkdir -p portable/pixelgram-data
           tar czf "pixelGram-$APP_VERSION-linux-x86_64.tar.gz" --transform 's,^portable,pixelGram,' portable
 
@@ -119,7 +127,7 @@ jobs:
           mkdir -p pkg
           cp packaging/arch/* LICENSE pkg/
           cp -r packaging/icons/hicolor pkg/icons
-          cp -a build/compose/binaries/main/app pkg/app
+          cp -a build/compose/binaries/main-release/app pkg/app
           sed -i "s/^pkgver=.*/pkgver=$VERSION/" pkg/PKGBUILD
           docker run --rm -v "$PWD/pkg:/pkg" ghcr.io/archlinux/archlinux:base-devel bash -c '
             set -e
@@ -140,7 +148,7 @@ jobs:
         run: |
           appdir=pixelGram.AppDir
           mkdir -p "$appdir/usr/lib" "$appdir/usr/share/applications"
-          cp -a build/compose/binaries/main/app/pixelGram "$appdir/usr/lib/pixelGram"
+          cp -a build/compose/binaries/main-release/app/pixelGram "$appdir/usr/lib/pixelGram"
           for size in 16 24 32 48 64 128 256 512; do
             install -Dm644 "packaging/icons/hicolor/$size.png" "$appdir/usr/share/icons/hicolor/${size}x${size}/apps/com.pixelgram.desktop.png"
           done
@@ -184,6 +192,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Prepare JetBrains Runtime 25 for AOT
+        shell: bash
+        run: python packaging/aot-runtime.py
+
       - name: Bundle Visual C++ runtime.
         shell: bash
         run: |
@@ -195,23 +207,27 @@ jobs:
 
       - name: Build.
         shell: bash
-        run: ./gradlew --no-daemon :packageMsi :createDistributable :setup:createDistributable
+        run: ./gradlew --no-daemon :packageReleaseMsi :createReleaseDistributable :setup:createDistributable
+
+      - name: Verify AOT startup after moving the app
+        shell: bash
+        run: python packaging/verify-aot.py
 
       - name: Collect files.
         if: inputs.build_target != 'windows-arm64'
         shell: bash
         run: |
           mkdir dist
-          mkdir -p build/compose/binaries/main/app/pixelGram/pixelgram-data
-          7z a "dist/pixelGram-$APP_VERSION-windows-x64-portable.zip" ./build/compose/binaries/main/app/pixelGram
-          rmdir build/compose/binaries/main/app/pixelGram/pixelgram-data
+          mkdir -p build/compose/binaries/main-release/app/pixelGram/pixelgram-data
+          7z a "dist/pixelGram-$APP_VERSION-windows-x64-portable.zip" ./build/compose/binaries/main-release/app/pixelGram
+          rmdir build/compose/binaries/main-release/app/pixelGram/pixelgram-data
 
       - name: Setup.exe.
         if: inputs.build_target != 'windows-arm64'
         shell: pwsh
         run: |
           $app = Resolve-Path 'setup/build/compose/binaries/main/app/pixelGram Setup'
-          $msi = Get-ChildItem build/compose/binaries/main/msi/*.msi | Select-Object -First 1
+          $msi = Get-ChildItem build/compose/binaries/main-release/msi/*.msi | Select-Object -First 1
           Copy-Item $msi.FullName (Join-Path $app 'pixelGram.msi')
           $work = Join-Path $env:RUNNER_TEMP 'setup-sfx'
           New-Item -ItemType Directory -Force $work | Out-Null
@@ -284,13 +300,21 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Prepare JetBrains Runtime 25 for AOT
+        shell: bash
+        run: python3 packaging/aot-runtime.py
+
       - name: Build.
-        run: ./gradlew --no-daemon :packageDmg
+        run: ./gradlew --no-daemon :packageReleaseDmg
+
+      - name: Verify AOT startup after moving the app
+        shell: bash
+        run: python3 packaging/verify-aot.py
 
       - name: Collect files.
         run: |
           mkdir dist
-          dmg=$(find build/compose/binaries/main/dmg -name '*.dmg' | head -1)
+          dmg=$(find build/compose/binaries/main-release/dmg -name '*.dmg' | head -1)
           test -n "$dmg"
           cp "$dmg" "dist/pixelGram-$APP_VERSION-macos-arm64.dmg"
           ls -la dist

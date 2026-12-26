@@ -123,9 +123,18 @@ import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 import kotlinx.coroutines.MainScope
 
+private val trainingRun = java.lang.Boolean.getBoolean("compose.aot.training-run")
+
 @OptIn(ExperimentalComposeUiApi::class)
 fun main(args: Array<String>) {
-    if ("--test" in args) {
+    if (trainingRun) {
+        kotlin.concurrent.thread(isDaemon = true, name = "aot-timeout") {
+            Thread.sleep(90_000)
+            System.err.println("AOT training did not finish in 90 seconds")
+            kotlin.system.exitProcess(1)
+        }
+    }
+    if (trainingRun || "--test" in args) {
         System.setProperty("pixelgram.demo", "true")
         System.setProperty(AppPaths.DataDirProperty, java.nio.file.Files.createTempDirectory("pixelgram-demo-").toString())
     }
@@ -161,7 +170,7 @@ fun main(args: Array<String>) {
     Updater.cleanUp()
     link?.takeIf(Links::isTelegram)?.let { Links.pending = it }
     SingleInstance.onOpen = { if (Links.isTelegram(it)) Links.pending = it }
-    UrlScheme.register()
+    if (!trainingRun) UrlScheme.register()
     if (AppPaths.isMac) {
         MacSystem.openLink = { url ->
             SingleInstance.onOpen?.invoke(url)
@@ -607,7 +616,7 @@ private fun ApplicationScope.PixelApp() {
                     }
                     key(accounts.active) {
                         com.pixelgram.desktop.ui.components.ChatRatesHost(accounts.active, settings) {
-                            com.pixelgram.desktop.ui.main.ModalBlurHost { App(accounts, accounts.active, settings) }
+                            com.pixelgram.desktop.ui.main.ModalBlurHost { App(accounts, accounts.active, settings, ::exitApplication) }
                         }
                     }
                 }
@@ -698,7 +707,7 @@ private const val ScreenScaleFrom = 0.94f
 private const val ScreenScaleTo = 1.03f
 
 @Composable
-private fun App(accounts: Accounts, telegram: Telegram, settings: AppSettings) {
+private fun App(accounts: Accounts, telegram: Telegram, settings: AppSettings, finishTraining: () -> Unit) {
     var screen by remember {
         mutableStateOf<Screen>(if (devScreen == "settings") Screen.Settings() else Screen.Chats)
     }
@@ -758,6 +767,19 @@ private fun App(accounts: Accounts, telegram: Telegram, settings: AppSettings) {
         }
     }
     val ready = telegram.authState == AuthState.Ready || devScreen != null
+    if (trainingRun && ready) {
+        LaunchedEffect(telegram) {
+            suspend fun awaitContent() {
+                repeat(3) { androidx.compose.runtime.withFrameNanos { } }
+            }
+            awaitContent()
+            openChat(telegram.chats.keys.first())
+            awaitContent()
+            navigate(Screen.Settings())
+            awaitContent()
+            finishTraining()
+        }
+    }
     DisposableEffect(ready) {
         MacSystem.openSettings = if (ready) {
             { if (screen !is Screen.Settings) navigate(Screen.Settings()) }

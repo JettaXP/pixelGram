@@ -3,7 +3,7 @@ $PSNativeCommandUseErrorActionPreference = $true
 $version = $env:APP_VERSION
 $root = 'arm\pixelGram'
 New-Item -ItemType Directory -Force arm, arm-dist | Out-Null
-Copy-Item 'build\compose\binaries\main\app\pixelGram' $root -Recurse
+Copy-Item 'build\compose\binaries\main-release\app\pixelGram' $root -Recurse
 Rename-Item "$root\pixelGram.exe" 'pixelGram-runtime.exe'
 Rename-Item "$root\app\pixelGram.cfg" 'pixelGram-runtime.cfg'
 'ziglang==0.13.0 --hash=sha256:b64b2aa936ebbfeecfbb2611df331a5474edebe1246b98c2f56d6ae4d58b71fc' | Set-Content arm\compiler.txt -Encoding ascii
