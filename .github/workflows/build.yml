@@ -204,6 +204,7 @@ jobs:
           mkdir dist
           mkdir -p build/compose/binaries/main/app/pixelGram/pixelgram-data
           7z a "dist/pixelGram-$APP_VERSION-windows-x64-portable.zip" ./build/compose/binaries/main/app/pixelGram
+          rmdir build/compose/binaries/main/app/pixelGram/pixelgram-data
 
       - name: Setup.exe.
         if: inputs.build_target != 'windows-arm64'
