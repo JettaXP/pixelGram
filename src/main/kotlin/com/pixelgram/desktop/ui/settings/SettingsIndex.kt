@@ -147,6 +147,8 @@ internal val SettingsIndex = listOf(
     "General" to "Hide my phone number",
     "General" to "Messages",
     "General" to "Seconds in message time",
+    "Appearance" to "Music player",
+    "Appearance" to "Samsung TouchWiz Artworks",
     "Appearance" to "Emoji",
     "ChatSettings" to "Your colors",
     "ChatSettings" to "Select a color",

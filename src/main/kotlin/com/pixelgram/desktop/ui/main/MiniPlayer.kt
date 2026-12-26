@@ -660,6 +660,7 @@ private fun MiniCover(telegram: Telegram, modifier: Modifier = Modifier) {
     ) {
         Icon(Icons.Rounded.TrackNote, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(18.dp))
         if (hasImage) ThumbImage(file, mini, telegram, Modifier.fillMaxSize(), localPath = found)
+        else if (audio != null && touchWizEnabled(audio)) TouchWizArtwork(audio, telegram, Modifier.fillMaxSize())
     }
 }
 

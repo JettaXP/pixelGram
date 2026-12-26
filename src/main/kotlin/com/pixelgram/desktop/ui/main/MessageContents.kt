@@ -884,7 +884,8 @@ fun PlayButton(key: Long, chatId: Long, title: String, file: TdApi.File?, telegr
     val (busy, start) = rememberStreamOpener(file, telegram) { path -> AudioPlayer.toggle(key, path, title, chatId, audio) { telegram.isDownloaded(file) } }
     val active = AudioPlayer.current == key
     val downloaded = telegram.localPath(file) != null
-    val hasCover = cover != null || coverPath != null
+    val fallback = cover == null && coverPath == null && audio?.albumCoverMinithumbnail == null && touchWizEnabled(audio)
+    val hasCover = cover != null || coverPath != null || fallback || audio?.albumCoverMinithumbnail != null
     val size = if (hasCover) CoverButton else PlayerButton
     Box(Modifier.size(size)) {
         Box(
@@ -892,7 +893,8 @@ fun PlayButton(key: Long, chatId: Long, title: String, file: TdApi.File?, telegr
             contentAlignment = Alignment.Center,
         ) {
             if (hasCover) {
-                com.pixelgram.desktop.ui.components.AvatarImage(title, cover, telegram, androidx.compose.ui.graphics.RectangleShape, size, localPath = coverPath)
+                if (fallback && audio != null) TouchWizArtwork(audio, telegram, Modifier.fillMaxSize())
+                else ThumbImage(cover, audio?.albumCoverMinithumbnail, telegram, Modifier.fillMaxSize(), localPath = coverPath)
                 Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = CoverScrim)))
             }
             val tint = if (hasCover) androidx.compose.ui.graphics.Color.White else scheme.onPrimary

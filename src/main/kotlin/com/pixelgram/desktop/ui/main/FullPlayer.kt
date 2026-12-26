@@ -559,13 +559,16 @@ private fun coverFile(audio: TdApi.Audio?): Pair<TdApi.File?, TdApi.Minithumbnai
 private fun SmallCover(audio: TdApi.Audio?, telegram: Telegram, size: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
     val (file, mini) = coverFile(audio)
     val found = com.pixelgram.desktop.core.CoverArt.path(audio)
-        val hasImage = found != null || mini != null || (file != null && telegram.localPath(file) != null)
-    val shape = if (hasImage) RoundedCornerShape(16.dp) else MaterialShapes.Cookie12Sided.toShape()
+    LaunchedEffect(file?.id) { telegram.download(file) }
+    val hasImage = found != null || mini != null || (file != null && telegram.localPath(file) != null)
+    val fallback = !hasImage && touchWizEnabled(audio)
+    val shape = if (hasImage || fallback) RoundedCornerShape(16.dp) else MaterialShapes.Cookie12Sided.toShape()
     Box(
         modifier.size(size).clip(shape).then(if (hasImage) Modifier else Modifier.background(MaterialTheme.colorScheme.primaryContainer)),
         contentAlignment = Alignment.Center,
     ) {
         if (hasImage) ThumbImage(file, mini, telegram, Modifier.fillMaxSize(), localPath = found)
+        else if (fallback && audio != null) TouchWizArtwork(audio, telegram, Modifier.fillMaxSize())
         else Icon(Icons.Rounded.TrackNote, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(size / 2.4f))
     }
 }
@@ -574,8 +577,13 @@ private fun SmallCover(audio: TdApi.Audio?, telegram: Telegram, size: androidx.c
 private fun BigCover(audio: TdApi.Audio?, telegram: Telegram, modifier: Modifier = Modifier) {
     val (file, mini) = coverFile(audio)
     val breathe by animateFloatAsState(if (AudioPlayer.playing) 1f else 0.9f, spring(dampingRatio = 0.6f, stiffness = 220f))
+    LaunchedEffect(file?.id) { telegram.download(file) }
+    val found = com.pixelgram.desktop.core.CoverArt.path(audio, large = true)
+    val hasImage = found != null || mini != null || (file != null && telegram.localPath(file) != null)
+    val showArtwork = hasImage || touchWizEnabled(audio)
     val spin = remember { androidx.compose.animation.core.Animatable(0f) }
-    LaunchedEffect(AudioPlayer.playing) {
+    LaunchedEffect(AudioPlayer.playing, showArtwork) {
+        if (showArtwork) return@LaunchedEffect
         if (AudioPlayer.playing) {
             while (true) {
                 spin.animateTo(spin.value + 360f, tween(SpinMs, easing = LinearEasing))
@@ -587,12 +595,8 @@ private fun BigCover(audio: TdApi.Audio?, telegram: Telegram, modifier: Modifier
             spin.snapTo(spin.value % 360f)
         }
     }
-    val angle = spin.value
     Box(Modifier.aspectRatio(1f).then(modifier), contentAlignment = Alignment.Center) {
-        LaunchedEffect(file?.id) { telegram.download(file) }
-        val found = com.pixelgram.desktop.core.CoverArt.path(audio, large = true)
-        val hasImage = found != null || mini != null || (file != null && telegram.localPath(file) != null)
-        if (hasImage) {
+        if (showArtwork) {
             Box(
                 Modifier
                     .fillMaxSize()
@@ -602,7 +606,8 @@ private fun BigCover(audio: TdApi.Audio?, telegram: Telegram, modifier: Modifier
                     }
                     .clip(RoundedCornerShape(32.dp)),
             ) {
-                ThumbImage(file, mini, telegram, Modifier.fillMaxSize(), localPath = found)
+                if (hasImage) ThumbImage(file, mini, telegram, Modifier.fillMaxSize(), localPath = found)
+                else if (audio != null) TouchWizArtwork(audio, telegram, Modifier.fillMaxSize(), large = true)
             }
         } else {
             Box(
@@ -611,12 +616,12 @@ private fun BigCover(audio: TdApi.Audio?, telegram: Telegram, modifier: Modifier
                     .graphicsLayer {
                         scaleX = breathe
                         scaleY = breathe
-                        rotationZ = angle
+                        rotationZ = spin.value
                     }
                     .clip(MaterialShapes.Cookie12Sided.toShape())
                     .background(MaterialTheme.colorScheme.primaryContainer),
             )
-            Icon(Icons.Rounded.TrackNote, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(96.dp))
+            Icon(Icons.Rounded.TrackNote, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(96.dp).graphicsLayer { rotationZ = spin.value })
         }
     }
 }

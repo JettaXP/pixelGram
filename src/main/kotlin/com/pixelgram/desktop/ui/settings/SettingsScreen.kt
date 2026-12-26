@@ -1015,6 +1015,12 @@ private fun AppearanceSection(settings: AppSettings, onOpen: (Section) -> Unit) 
             SwitchRow(2, 3, "Snow behind chat messages only", null, settings.backgroundSnow.value) { settings.backgroundSnow.value = it }
         }
     }
+    Header("Music player")
+    SegmentedGroup {
+        SwitchRow(0, 1, "Samsung TouchWiz Artworks", "Use Samsung artwork for tracks without a cover", settings.touchWizArtworks.value) {
+            settings.touchWizArtworks.value = it
+        }
+    }
     Header("Emoji")
     EmojiStyleChoice(settings)
     Header("Chat list title")

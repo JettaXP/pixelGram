@@ -201,7 +201,7 @@ private fun MusicSection(title: String) {
 private fun MusicItem(telegram: Telegram, audio: TdApi.Audio, selected: Boolean, select: (TdApi.Audio) -> Unit) {
     Row(Modifier.fillMaxWidth().clickable { select(audio) }.padding(vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        val cover = audio.albumCoverThumbnail?.file
+        val cover = audio.albumCoverThumbnail?.file ?: audio.externalAlbumCovers?.minByOrNull { it.width }?.file
         LaunchedEffect(cover?.id) { if (cover != null && !telegram.isDownloaded(cover)) telegram.download(cover) }
         PlayButton(audio.audio.id.toLong(), 0L, AudioQueue.trackTitle(audio), audio.audio, telegram, audio, cover?.takeIf { telegram.isDownloaded(it) })
         Column(Modifier.weight(1f)) {

@@ -209,9 +209,11 @@ private fun TrackRow(
         ) {
             val coverSize = if (featured) 56.dp else 44.dp
             Box(Modifier.size(coverSize).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-                val cover = track.albumCoverThumbnail
-                if (cover != null) {
-                    ThumbImage(cover.file, track.albumCoverMinithumbnail, telegram, Modifier.size(coverSize))
+                val cover = track.albumCoverThumbnail ?: track.externalAlbumCovers?.minByOrNull { it.width }
+                if (cover != null || track.albumCoverMinithumbnail != null) {
+                    ThumbImage(cover?.file, track.albumCoverMinithumbnail, telegram, Modifier.size(coverSize))
+                } else if (com.pixelgram.desktop.ui.main.touchWizEnabled(track)) {
+                    com.pixelgram.desktop.ui.main.TouchWizArtwork(track, telegram, Modifier.size(coverSize))
                 } else {
                     Icon(Icons.Outlined.MusicNote, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
