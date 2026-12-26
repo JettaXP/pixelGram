@@ -13,7 +13,7 @@ python -m ziglang cc -target aarch64-windows-gnu -O2 -municode -mwindows packagi
 $bytes = [IO.File]::ReadAllBytes("$root\pixelGram.exe")
 if ([BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 60) + 4) -ne 0xAA64) { throw 'Expected an ARM64 launcher' }
 dotnet tool install wix --version 5.0.2 --tool-path arm\tools
-.\arm\tools\wix.exe build -arch arm64 -d "Version=$version" -sval -o "arm-dist\pixelGram-$version-windows-arm64.msi" packaging\windows\arm64.wxs
+.\arm\tools\wix.exe build -arch arm64 -d "Version=$version" -o "arm-dist\pixelGram-$version-windows-arm64.msi" packaging\windows\arm64.wxs
 Remove-Item arm-dist\*.wixpdb -ErrorAction SilentlyContinue
 New-Item -ItemType Directory "$root\pixelgram-data" | Out-Null
 7z a "arm-dist\pixelGram-$version-windows-portable-arm64.zip" $root
