@@ -2597,11 +2597,23 @@ class Telegram(
         if (waitsForTopic) return
         val latestId = chat?.lastMessage?.id ?: 0L
         val cachedNewestId = list.firstOrNull()?.id ?: 0L
+        val firstPage = if (unreadNow(chatId) > 0) HistoryPageSize else 50
         if (list.isEmpty()) {
-            loadMoreMessages(chatId)
-        } else if (detached[chatId] != true && latestId > cachedNewestId) {
-            resetHistory(chatId)
-            loadMoreMessages(chatId)
+            loadMoreMessages(chatId, firstPage)
+        } else if (detached[chatId] != true && latestId > cachedNewestId && chatTopics[chatId] == null) {
+            val requested = generation(chatId)
+            send(history(chatId, 0L, 0, firstPage)) { result ->
+                if (requested != generation(chatId) || result !is TdApi.Messages) return@send
+                val page = result.messages?.filterNotNull().orEmpty().sortedByDescending { it.id }
+                if (page.isEmpty() || page.first().id < latestId) return@send
+                val newest = list.firstOrNull()?.id ?: return@send
+                if (newest >= page.first().id) return@send
+                val updates = page.takeWhile { it.id > newest }.map { it.toUi() }
+                androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot {
+                    if (page.none { it.id == newest }) list.clear()
+                    list.addAll(0, updates)
+                }
+            }
         }
     }
 

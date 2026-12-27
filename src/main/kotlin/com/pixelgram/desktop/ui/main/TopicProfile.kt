@@ -83,11 +83,8 @@ internal fun TopicGreeting(info: TdApi.ForumTopicInfo, modifier: Modifier) {
 }
 
 @Composable
-internal fun TopicProfile(chat: ChatState, telegram: Telegram, settings: AppSettings, topic: TopicDetails, openChat: (Long) -> Unit, parent: () -> Unit, close: () -> Unit) {
+internal fun TopicProfile(chat: ChatState, telegram: Telegram, settings: AppSettings, topic: TopicDetails, openChat: (Long) -> Unit, close: () -> Unit) {
     val id = topic.info.forumTopicId
-    val community = telegram.communityOf(chat)
-    var showCommunity by remember { mutableStateOf(false) }
-    if (showCommunity && community != null) CommunityDialog(community, telegram, settings, { close(); openChat(it) }) { showCommunity = false }
     var link by remember(chat.id, id) { mutableStateOf("") }
     var index by remember(chat.id, id) { mutableIntStateOf(0) }
     val totals = remember(chat.id, id) { mutableStateMapOf<MediaTab, Int>() }
@@ -110,8 +107,6 @@ internal fun TopicProfile(chat: ChatState, telegram: Telegram, settings: AppSett
         }
     }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            TextButton(onClick = { close(); parent() }) { Text(telegram.chatTitle(chat)) }
-            if (community != null) TextButton(onClick = { showCommunity = true }) { Text(community.name) }
             if (link.isNotEmpty()) {
                 val clipboard = LocalClipboardManager.current
                 Row(verticalAlignment = Alignment.CenterVertically) {

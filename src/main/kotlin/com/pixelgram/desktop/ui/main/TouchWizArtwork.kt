@@ -53,7 +53,7 @@ internal fun touchWizEnabled(audio: TdApi.Audio?) =
     audio != null && LocalAppSettings.current?.touchWizArtworks?.value != false
 
 @Composable
-internal fun TouchWizArtwork(audio: TdApi.Audio, telegram: Telegram, modifier: Modifier, large: Boolean = false) {
+internal fun touchWizBitmap(audio: TdApi.Audio, telegram: Telegram, large: Boolean): ImageBitmap? {
     val index = rememberArtworkIndex(audio, telegram.localPath(audio.audio))
     val prefix = if (large) "player" else "play_grid"
     val name = "/touchwiz/music_${prefix}_thumb_0${index + 1}.png"
@@ -68,5 +68,10 @@ internal fun TouchWizArtwork(audio: TdApi.Audio, telegram: Telegram, modifier: M
         }
         bitmap
     }
-    if (image != null) Image(image, null, modifier, contentScale = ContentScale.Crop)
+    return image
+}
+
+@Composable
+internal fun TouchWizArtwork(audio: TdApi.Audio, telegram: Telegram, modifier: Modifier, large: Boolean = false) {
+    touchWizBitmap(audio, telegram, large)?.let { Image(it, null, modifier, contentScale = ContentScale.Crop) }
 }

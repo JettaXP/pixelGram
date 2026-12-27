@@ -109,7 +109,7 @@ private const val TopicBubbleScale = 0.86f
 private const val TopicHighlight = 0.3f
 
 @Composable
-fun ForumSidebar(chat: ChatState, telegram: Telegram, modifier: Modifier = Modifier, onClose: (() -> Unit)? = null) {
+fun ForumSidebar(chat: ChatState, telegram: Telegram, settings: com.pixelgram.desktop.core.AppSettings, modifier: Modifier = Modifier, onClose: (() -> Unit)? = null) {
     var topics by remember(chat.id) { mutableStateOf<List<TdApi.ForumTopic>?>(null) }
     var reload by remember(chat.id) { mutableIntStateOf(0) }
     var creating by remember(chat.id) { mutableStateOf(false) }
@@ -139,10 +139,16 @@ fun ForumSidebar(chat: ChatState, telegram: Telegram, modifier: Modifier = Modif
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
             ) {
                 IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
-                Column(Modifier.weight(1f).padding(start = 4.dp)) {
-                    EmojiText(telegram.chatTitle(chat), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.streamerBlur())
-                    telegram.presence(chat)?.label?.let { label ->
-                        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                Row(
+                    Modifier.weight(1f).clickable { SidePanel.toggle(SideContent.Profile) }.padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    com.pixelgram.desktop.ui.components.ChatAvatar(chat, telegram, settings, size = 40.dp)
+                    Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                        EmojiText(telegram.chatTitle(chat), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.streamerBlur())
+                        telegram.presence(chat)?.label?.let { label ->
+                            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        }
                     }
                 }
             }

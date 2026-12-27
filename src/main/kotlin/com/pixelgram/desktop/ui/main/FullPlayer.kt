@@ -139,8 +139,9 @@ fun FullPlayerPanel(telegram: Telegram, modifier: Modifier = Modifier) {
     LaunchedEffect(cover?.id) { telegram.download(cover) }
     val coverPath = com.pixelgram.desktop.core.CoverArt.path(audio, large = true) ?: telegram.localPath(cover)
     val base = MaterialTheme.colorScheme
-    val palette by produceState<List<androidx.compose.ui.graphics.Color>?>(null, coverPath) {
-        value = coverPath?.let { withContext(Dispatchers.IO) { coverPalette(it) } }
+    val fallback = if (audio != null && coverPath == null && audio.albumCoverMinithumbnail == null && touchWizEnabled(audio)) touchWizBitmap(audio, telegram, true) else null
+    val palette by produceState<List<androidx.compose.ui.graphics.Color>?>(null, coverPath, fallback) {
+        value = withContext(Dispatchers.IO) { coverPalette(coverPath, fallback) }
     }
     val dark = base.surface.luminance() < 0.5f
     val style = com.pixelgram.desktop.ui.theme.LocalAppSettings.current?.colorStyle?.value ?: com.pixelgram.desktop.ui.theme.ColorStyle.TonalSpot
@@ -495,8 +496,8 @@ private val BlobSpots = listOf(
 
 private const val DriftMs = 42_000
 
-private suspend fun coverPalette(path: String): List<androidx.compose.ui.graphics.Color>? {
-    val image = com.pixelgram.desktop.ui.components.loadImage(path, PaletteSize) ?: return null
+private suspend fun coverPalette(path: String?, fallback: androidx.compose.ui.graphics.ImageBitmap?): List<androidx.compose.ui.graphics.Color>? {
+    val image = path?.let { com.pixelgram.desktop.ui.components.loadImage(it, PaletteSize) } ?: fallback ?: return null
     val width = image.width
     val height = image.height
     if (width == 0 || height == 0) return null

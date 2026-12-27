@@ -462,7 +462,7 @@ fun MainScreen(
                     var shownForum by remember { mutableStateOf(forum) }
                     if (forum != null) shownForum = forum
                     shownForum?.let { chat ->
-                        androidx.compose.runtime.key(chat.id) { ForumSidebar(chat, telegram, Modifier.fillMaxHeight().padding(end = 8.dp), onClose = onCloseChat) }
+                        androidx.compose.runtime.key(chat.id) { ForumSidebar(chat, telegram, settings, Modifier.fillMaxHeight().padding(end = 8.dp), onClose = onCloseChat) }
                     }
                 }
                 var archiveOnTop by remember { mutableStateOf(false) }
@@ -497,11 +497,8 @@ fun MainScreen(
                     color = MaterialTheme.colorScheme.surface,
                 ) {
                     val chat = openChatId?.let { telegram.chats[it] }
-                    AnimatedContent(
-                        targetState = chat,
-                        transitionSpec = { fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()) togetherWith fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()) },
-                        contentKey = { it?.id },
-                    ) { shown ->
+                    androidx.compose.runtime.key(chat?.id) {
+                        val shown = chat
                         if (shown != null) {
                             ChatView(shown, telegram, settings, onOpenChatInside, onChatBack, forumSidebar = false)
                         } else {

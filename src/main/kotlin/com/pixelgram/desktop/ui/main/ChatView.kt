@@ -480,7 +480,7 @@ private fun ChatViewContent(
     var forwarding by remember(chat.id) { mutableStateOf<UiMessage?>(null) }
     var profileChat by remember(chat.id) { mutableStateOf<ChatState?>(null) }
     if (topicProfile && topic != null) {
-        TopicProfile(chat, telegram, settings, topic, onOpenChat, { profileChat = chat }) { topicProfile = false }
+        TopicProfile(chat, telegram, settings, topic, onOpenChat) { topicProfile = false }
     }
     val openSender = { message: UiMessage ->
         if (message.senderUserId != 0L) {
@@ -807,7 +807,7 @@ private fun ChatViewContent(
     androidx.compose.runtime.CompositionLocalProvider(LocalProtectedContent provides chat.protectedContent) {
     Box(Modifier.fillMaxSize()) {
     Row(Modifier.fillMaxSize()) {
-    if (forumSidebar && telegram.isForum(chat)) ForumSidebar(chat, telegram, Modifier.fillMaxHeight())
+    if (forumSidebar && telegram.isForum(chat)) ForumSidebar(chat, telegram, settings, Modifier.fillMaxHeight())
     var paneWidth by remember { mutableIntStateOf(0) }
     val compactComposer = paneWidth in 1 until with(LocalDensity.current) { (if (chat.isGroup || telegram.isBot(chat)) 360.dp else 320.dp).roundToPx() }
     val scheduleInMenu = chat.hasScheduled && compactComposer
@@ -1112,10 +1112,6 @@ private fun ChatViewContent(
             val wideSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
             LaunchedEffect(wide) { wideAnim.animateTo(if (wide) 1f else 0f, wideSpec) }
             val wideProgress = remember(wideAnim) { { wideAnim.value } }
-            val entrance = remember(chat.id) { Animatable(if (PowerSaving.messageAnimations) 0f else 1f) }
-            LaunchedEffect(chat.id) {
-                if (entrance.value == 0f) entrance.animateTo(1f, tween(MessageEntranceMs, easing = androidx.compose.animation.core.FastOutSlowInEasing))
-            }
             androidx.compose.runtime.CompositionLocalProvider(LocalWideChat provides wide, LocalWideProgress provides wideProgress) {
             LazyColumn(
                 state = listState,
@@ -1200,10 +1196,7 @@ private fun ChatViewContent(
                     }
                     androidx.compose.runtime.CompositionLocalProvider(LocalBubblePulse provides { flash.value }, LocalBubbleGroup provides BubbleGroup(top = firstInRun || newDay, bottom = lastInRun || (index > 0 && !sameDay(message.date, shown[index - 1].date)))) {
                     Column(
-                        Modifier.graphicsLayer {
-                            alpha = entrance.value
-                            translationX = (if (message.isOutgoing && !wide) 1f else -1f) * MessageEntranceShift.toPx() * (1f - entrance.value)
-                        }.then(
+                        Modifier.then(
                             if (settings.messageAnimations.value && !com.pixelgram.desktop.core.BatterySaver.saving) {
                                 Modifier.animateItem(fadeInSpec = if (message.fresh || jumping) null else fade, placementSpec = if (listState.isScrollInProgress || jumping) null else placement, fadeOutSpec = if (jumping) null else fade)
                             } else {
@@ -2898,7 +2891,6 @@ private fun Modifier.wideSlot(progress: () -> Float): Modifier = graphicsLayer {
 }
 private val WideChatWidth = 700.dp
 private val MessageEntranceShift = 14.dp
-private const val MessageEntranceMs = 220
 
 private fun messageMaxId(message: UiMessage): Long =
     if (message.album.isEmpty()) message.id else maxOf(message.id, message.album.maxOf { it.id })
@@ -3855,7 +3847,11 @@ private fun Composer(
                                     when (kind) {
                                         1 -> Icon(Icons.Filled.Check, contentDescription = "Save")
                                         2 -> Icon(Icons.Outlined.Schedule, contentDescription = "Schedule")
-                                        else -> Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send")
+                                        else -> {
+                                            val logo = com.pixelgram.desktop.ui.components.rememberPixelgramLogo()
+                                            if (logo != null) Icon(logo, contentDescription = "Send", modifier = Modifier.size(26.dp))
+                                            else Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send")
+                                        }
                                     }
                                 }
                             }

@@ -1008,12 +1008,7 @@ private fun AppearanceSection(settings: AppSettings, onOpen: (Section) -> Unit) 
         },
     )
     SegmentedGroup {
-        val count = if (settings.snow.value) 3 else 2
-        SwitchRow(0, count, "Scrollbars", "Thin scrollbars in the chat list and the player", settings.scrollbars.value) { settings.scrollbars.value = it }
-        SwitchRow(1, count, "Snow", if (settings.backgroundSnow.value) null else "Snowflakes slowly drift down across the window.", settings.snow.value) { settings.snow.value = it }
-        Reveal(settings.snow.value) {
-            SwitchRow(2, 3, "Snow behind chat messages only", null, settings.backgroundSnow.value) { settings.backgroundSnow.value = it }
-        }
+        SwitchRow(0, 1, "Scrollbars", "Thin scrollbars in the chat list and the player", settings.scrollbars.value) { settings.scrollbars.value = it }
     }
     Header("Music player")
     SegmentedGroup {
@@ -1078,6 +1073,13 @@ private fun AppearanceSection(settings: AppSettings, onOpen: (Section) -> Unit) 
             },
             dismissButton = { OutlinedButton(onClick = { editing = false }) { Text("Cancel") } },
         )
+    }
+    SegmentedGroup {
+        val count = if (settings.snow.value) 2 else 1
+        SwitchRow(0, count, "Snow", if (settings.backgroundSnow.value) null else "Snowflakes slowly drift down across the window.", settings.snow.value) { settings.snow.value = it }
+        Reveal(settings.snow.value) {
+            SwitchRow(1, 2, "Snow behind chat messages only", null, settings.backgroundSnow.value) { settings.backgroundSnow.value = it }
+        }
     }
     SubsectionLinks(Section.Appearance, onOpen)
     InlineSection(Section.Bubbles) { BubblesSection(settings) }
