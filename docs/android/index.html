@@ -52,7 +52,7 @@
     html { scroll-behavior: smooth; }
     body { margin: 0; background: var(--surface); color: var(--on-surface); font-family: "Google Sans Flex", "Google Sans", Roboto, system-ui, sans-serif; line-height: 1.5; -webkit-font-smoothing: antialiased; }
     a { color: var(--primary); }
-    .icon { font-family: "Material Symbols Rounded"; font-weight: normal; font-style: normal; font-size: 22px; line-height: 1; display: inline-block; font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; }
+    .icon { width: 1em; overflow: hidden; white-space: nowrap; flex-shrink: 0; font-family: "Material Symbols Rounded"; font-weight: normal; font-style: normal; font-size: 22px; line-height: 1; display: inline-block; font-feature-settings: "liga"; -webkit-font-smoothing: antialiased; }
     .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
     header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(16px); }
     header .wrap { display: flex; align-items: center; gap: 12px; height: 64px; }
@@ -118,6 +118,14 @@
     .wallet .icon { margin-left: auto; color: var(--on-surface-variant); }
     footer { padding: 32px 0 48px; color: var(--on-surface-variant); font-size: 14px; }
     footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
+    @media (max-width: 600px) {
+      header .wrap { height: auto; min-height: 64px; flex-wrap: wrap; gap: 4px; padding-block: 8px; }
+      nav a { white-space: nowrap; padding-inline: 5px; font-size: 13px; }
+      nav .icon-btn { width: 36px; }
+    }
+    @media (max-width: 420px) {
+      nav { justify-content: space-between; width: 100%; }
+    }
     @media (max-width: 860px) {
       .hero { grid-template-columns: 1fr; padding-top: 32px; }
       .phones { order: -1; }
@@ -224,10 +232,9 @@
 
   <footer>
     <div class="wrap">
-      <span data-ru="Сделал jettax. Свободное ПО под GPLv3. Не связано с Telegram и Google.">Made by jettax. Free software under the GPLv3. Not affiliated with Telegram or Google.</span>
-      <span><a href="../">pixelGram Desktop</a> · <a href="https://github.com/JettaXP/pixelGram-android">GitHub</a> · <a href="https://t.me/pixelgramclient">@pixelgramclient</a></span>
+      <span data-ru="Свободное ПО под GPLv3. Не связано с Telegram и Google.">Free software under the GPLv3. Not affiliated with Telegram or Google.</span>
+      <span><a href="/">Desktop</a> · <a href="/android/">Android</a> · <a href="/wear/">Wear OS</a> · <a href="guide/" data-ru="Руководство и благодарности">Guide &amp; credits</a> · <a href="https://github.com/JettaXP/pixelGram-android">GitHub</a> · <a href="https://t.me/pixelgramclient">@pixelgramclient</a></span>
     </div>
-  <p><a href="guide/">Guide &amp; acknowledgements</a></p>
   </footer>
 
   <script>
