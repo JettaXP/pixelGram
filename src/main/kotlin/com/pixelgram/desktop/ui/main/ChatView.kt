@@ -1,6 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
 import com.pixelgram.desktop.telegram.can
+import com.pixelgram.desktop.telegram.needsMessageSplit
 import com.pixelgram.desktop.ui.icons.outlined.Lock
 
 import com.pixelgram.desktop.ui.components.streamerBlur
@@ -109,6 +110,7 @@ import com.pixelgram.desktop.ui.icons.outlined.Lock
 import com.pixelgram.desktop.ui.icons.outlined.Translate
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -1576,7 +1578,7 @@ private fun ChatViewContent(
             },
             onOpenScheduled = if (scheduleInMenu) null else ({ scheduledView = true }),
             askSchedule = if (scheduledView) ({ pick -> schedulePick = pick }) else null,
-            onSend = { text, entities ->
+            onSend = { text, entities, asTextFile ->
                 val edited = editing
                 val replyId = replyTo?.id ?: 0L
                 val selectedQuote = replyTo?.selectedQuote
@@ -1613,7 +1615,7 @@ private fun ChatViewContent(
                     asFiles = false
                     spoiler = false
                 } else if (text.isNotBlank()) {
-                    val code = if (com.pixelgram.desktop.core.Tweaks.settings?.pythonMessages?.value == true) com.pixelgram.desktop.core.PythonRunner.code(text) else null
+                    val code = if (!asTextFile && com.pixelgram.desktop.core.Tweaks.settings?.pythonMessages?.value == true) com.pixelgram.desktop.core.PythonRunner.code(text) else null
                     if (code != null) {
                         val chatId = chat.id
                         val author = profile
@@ -1623,7 +1625,7 @@ private fun ChatViewContent(
                         }.apply { isDaemon = true }.start()
                     } else {
                         val how = sendWith ?: AttachmentSend()
-                        telegram.sendText(chat.id, text, replyId, entities, how.silent, how.schedule, profile = profile, selectedQuote = selectedQuote)
+                        telegram.sendText(chat.id, text, replyId, entities, how.silent, how.schedule, profile = profile, selectedQuote = selectedQuote, asTextFile = asTextFile)
                     }
                 }
                 sendWith = null
@@ -3017,7 +3019,7 @@ private fun Composer(
     onCancelEdit: () -> Unit,
     onAttach: (List<File>) -> Unit,
     onAttachDocuments: (List<File>) -> Unit,
-    onSend: (String, Array<TdApi.TextEntity>) -> Unit,
+    onSend: (String, Array<TdApi.TextEntity>, Boolean) -> Unit,
     onDeleteEditing: () -> Unit,
     onOpenChat: (Long) -> Unit = {},
     onScrollBottom: () -> Unit = {},
@@ -3212,6 +3214,8 @@ private fun Composer(
     }
     val hasForward = editing == null && PendingForward.drafts[chatId] != null
     val canSend = if (hasForward && profile != null) false else if (editing?.photo != null) hasAttachments else text.text.isNotBlank() || hasAttachments || hasForward
+    val longText = editing == null && !hasAttachments && remember(text.text) { text.text.needsMessageSplit() }
+    var asTextFile by remember(chatId, longText) { mutableStateOf(false) }
     val scheduleArmed = remember(chatId) { booleanArrayOf(false) }
     val send = send@{
         if (askSchedule != null && editing == null && canSend && !scheduleArmed[0]) {
@@ -3232,7 +3236,9 @@ private fun Composer(
             val raw = text.text
             val lead = raw.length - raw.trimStart().length
             val trimmed = raw.trim()
-            onSend(trimmed, toEntities(spans, lead, trimmed.length))
+            if (longText) onSend(raw, toEntities(spans, 0, raw.length), asTextFile)
+            else onSend(trimmed, toEntities(spans, lead, trimmed.length), false)
+            asTextFile = false
             text = TextFieldValue("")
             spans = emptyList()
         }
@@ -3259,6 +3265,13 @@ private fun Composer(
         spans = emptyList()
     }
     ForwardBar(chatId, telegram, settings, onOpenChat)
+    AnimatedVisibility(longText, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+        Row(Modifier.fillMaxWidth().toggleable(asTextFile, role = androidx.compose.ui.semantics.Role.Checkbox) { asTextFile = it }.heightIn(min = 48.dp).padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.material3.Checkbox(checked = asTextFile, onCheckedChange = null, modifier = Modifier.padding(end = 12.dp))
+            Text(com.pixelgram.desktop.core.tr("Send as file") + " · message.txt", translate = false)
+        }
+    }
     val shown = remember { MutableTransitionState(false) }
     shown.targetState = editing != null || replyTo != null
     var banner by remember { mutableStateOf<Pair<Boolean, UiMessage>?>(null) }

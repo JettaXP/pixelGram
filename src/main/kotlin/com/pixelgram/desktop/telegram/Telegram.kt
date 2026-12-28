@@ -3036,25 +3036,48 @@ class Telegram(
         schedule: TdApi.MessageSchedulingState? = null,
         profile: PostingProfile? = null,
         selectedQuote: TdApi.InputTextQuote? = null,
+        asTextFile: Boolean = false,
     ) {
         if (text.isBlank()) return
         if (schedule == null) snapToLatestIfDetached(chatId)
-        sendPost(profile, chatId, replyToId, TdApi.SendMessage().apply {
-            this.chatId = chatId
-            topicId = topicOf(chatId)
-            replyTo = replyInput(replyToId, selectedQuote)
-            options = TdApi.MessageSendOptions().apply {
-                disableNotification = silent
-                schedulingState = schedule
+        val topic = topicOf(chatId)
+        fun submit(content: TdApi.InputMessageContent, first: Boolean, done: (TdApi.Object) -> Unit = {}) {
+            val reply = if (first) replyToId else 0L
+            sendPost(profile, chatId, reply, TdApi.SendMessage().apply {
+                this.chatId = chatId
+                topicId = topic
+                if (first) replyTo = replyInput(reply, selectedQuote)
+                options = TdApi.MessageSendOptions().apply {
+                    disableNotification = silent
+                    schedulingState = schedule
+                }
+                inputMessageContent = content
+            }, done)
+        }
+        if (asTextFile) {
+            scope.launch(Dispatchers.Main) {
+                val document = try {
+                    withContext(Dispatchers.IO) { messageDocument(com.pixelgram.desktop.core.AppPaths.tempDir, text) }
+                } catch (_: java.io.IOException) {
+                    rejectPost()
+                    return@launch
+                }
+                submit(document, true)
             }
-            inputMessageContent = if (entities.isEmpty() && text.trim() in DiceEmoji) {
-                TdApi.InputMessageDice(text.trim(), true)
-            } else {
-                TdApi.InputMessageText().apply {
-                    this.text = TdApi.FormattedText(text, if (profile == null) outgoingEntities(chatId, entities) else com.pixelgram.desktop.core.LocalPremiumEmoji.outgoing(entities, profile.premium))
+        } else if (entities.isEmpty() && text.trim() in DiceEmoji) {
+            submit(TdApi.InputMessageDice(text.trim(), true), true)
+        } else {
+            val outgoing = if (profile == null) outgoingEntities(chatId, entities)
+                else com.pixelgram.desktop.core.LocalPremiumEmoji.outgoing(entities, profile.premium)
+            val parts = TdApi.FormattedText(text, outgoing).messageParts().iterator()
+            fun next(first: Boolean) {
+                val part = parts.next()
+                submit(TdApi.InputMessageText().apply { this.text = part }, first) { result ->
+                    if (result is TdApi.Error) rejectPost() else if (parts.hasNext()) next(false)
                 }
             }
-        })
+            next(true)
+        }
     }
 
     fun stopPoll(message: UiMessage) {
