@@ -907,6 +907,18 @@ internal fun Description(text: String) {
 }
 
 @Composable
+internal fun PlayerSettings(settings: AppSettings) {
+    SegmentedGroup {
+        SwitchRow(0, 2, "Blur lyrics", "Soften inactive lines and add a glow to the current words", settings.lyricsBlur.value) {
+            settings.lyricsBlur.value = it
+        }
+        SwitchRow(1, 2, "Samsung TouchWiz Artworks", "Use Samsung artwork for tracks without a cover", settings.touchWizArtworks.value) {
+            settings.touchWizArtworks.value = it
+        }
+    }
+}
+
+@Composable
 internal fun SwitchRow(
     index: Int,
     count: Int,
@@ -1011,11 +1023,7 @@ private fun AppearanceSection(settings: AppSettings, onOpen: (Section) -> Unit) 
         SwitchRow(0, 1, "Scrollbars", "Thin scrollbars in the chat list and the player", settings.scrollbars.value) { settings.scrollbars.value = it }
     }
     Header("Music player")
-    SegmentedGroup {
-        SwitchRow(0, 1, "Samsung TouchWiz Artworks", "Use Samsung artwork for tracks without a cover", settings.touchWizArtworks.value) {
-            settings.touchWizArtworks.value = it
-        }
-    }
+    PlayerSettings(settings)
     Header("Emoji")
     EmojiStyleChoice(settings)
     Header("Chat list title")

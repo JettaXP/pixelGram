@@ -95,6 +95,10 @@ import com.pixelgram.desktop.ui.components.expressive.IconButton
 import com.pixelgram.desktop.ui.components.expressive.IconToggleButton
 import com.pixelgram.desktop.ui.icons.FormatQuote
 import com.pixelgram.desktop.ui.icons.Icons
+import com.pixelgram.desktop.ui.icons.outlined.Settings
+import com.pixelgram.desktop.ui.components.expressive.AlertDialog
+import com.pixelgram.desktop.ui.components.expressive.TextButton
+import com.pixelgram.desktop.ui.settings.PlayerSettings
 import kotlinx.coroutines.launch
 import com.pixelgram.desktop.ui.icons.automirrored.outlined.Forward
 import com.pixelgram.desktop.ui.icons.outlined.Info
@@ -688,6 +692,7 @@ private fun lyricItems(lines: List<LyricLine>): List<LyricItem> {
 
 @Composable
 private fun SyncedLyrics(lines: List<LyricLine>) {
+    val blurEnabled = com.pixelgram.desktop.ui.theme.LocalAppSettings.current?.lyricsBlur?.value != false
     val now = rememberSmoothPosition()
     val items = remember(lines) { lyricItems(lines) }
     val current = items.indexOfLast { it.start <= now + 0.15f }
@@ -751,7 +756,10 @@ private fun SyncedLyrics(lines: List<LyricLine>) {
             val lineEnd = items.getOrNull(position + 1)?.start ?: (line.time + 5f)
             val done = distance == 0 && now >= lineEnd - LineSettle
             val alpha by animateFloatAsState(if (distance == 0) 1f else if (upcoming) 0.5f else 0.4f, tween(LineFadeMs, easing = ease))
-            val blur by animateFloatAsState(if (distance == 0) 0f else (distance * 1.3f).coerceAtMost(5f), tween(LineFadeMs, easing = ease))
+            val blur = if (blurEnabled) animateFloatAsState(
+                if (distance == 0) 0f else (distance * 1.3f).coerceAtMost(5f),
+                tween(LineFadeMs, easing = ease),
+            ).value else 0f
             val scale by animateFloatAsState(
                 when {
                     done -> 0.97f
@@ -771,7 +779,7 @@ private fun SyncedLyrics(lines: List<LyricLine>) {
                         scaleY = scale
                         transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
                     }
-                    .blur(blur.dp, androidx.compose.ui.draw.BlurredEdgeTreatment.Unbounded)
+                    .then(if (blur > 0f) Modifier.blur(blur.dp, androidx.compose.ui.draw.BlurredEdgeTreatment.Unbounded) else Modifier)
                     .clip(RoundedCornerShape(16.dp))
                     .clickable {
                         pausedUntil = 0L
@@ -780,7 +788,7 @@ private fun SyncedLyrics(lines: List<LyricLine>) {
                     .padding(horizontal = LinePad, vertical = LinePad * 0.75f),
             ) {
                 if (distance == 0) {
-                    KaraokeLine(line.text, sungChars(line, now, lineEnd), style, color, MaterialTheme.colorScheme.primary)
+                    KaraokeLine(line.text, sungChars(line, now, lineEnd), style, color, MaterialTheme.colorScheme.primary.takeIf { blurEnabled })
                 } else {
                     Text(line.text, style = style, color = color)
                 }
@@ -864,7 +872,7 @@ private fun KaraokeLine(
     sung: Float,
     style: androidx.compose.ui.text.TextStyle,
     color: androidx.compose.ui.graphics.Color,
-    glow: androidx.compose.ui.graphics.Color,
+    glow: androidx.compose.ui.graphics.Color?,
 ) {
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -906,7 +914,7 @@ private fun KaraokeLine(
                                 drawText(
                                     letter,
                                     color = color.copy(alpha = DimAlpha),
-                                    shadow = if (fade > 0.01f) androidx.compose.ui.graphics.Shadow(glow.copy(alpha = GlowAlpha * fade), blurRadius = glowRadius * fade) else null,
+                                    shadow = if (glow != null && fade > 0.01f) androidx.compose.ui.graphics.Shadow(glow.copy(alpha = GlowAlpha * fade), blurRadius = glowRadius * fade) else null,
                                 )
                                 val filled = w * lit
                                 val edge = (w * EdgeShare).coerceAtLeast(1f)
@@ -1093,6 +1101,7 @@ private fun PlayerMenu(telegram: Telegram) {
     }
     val settings = com.pixelgram.desktop.ui.theme.LocalAppSettings.current
     var open by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
     var details by remember { mutableStateOf(false) }
     var forwarding by remember { mutableStateOf(false) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -1136,7 +1145,13 @@ private fun PlayerMenu(telegram: Telegram) {
                                     }
                                 },
                             ),
-                            listOf(com.pixelgram.desktop.ui.components.MenuEntry(Icons.Outlined.Info, "Details") { details = true }),
+                            buildList {
+                                add(com.pixelgram.desktop.ui.components.MenuEntry(Icons.Outlined.Info, "Details") { details = true })
+                                if (settings != null) add(com.pixelgram.desktop.ui.components.MenuEntry(Icons.Outlined.Settings, "Player settings") {
+                                    open = false
+                                    showSettings = true
+                                })
+                            },
                         ),
                         width = MenuWidth - 4.dp,
                     )
@@ -1147,6 +1162,14 @@ private fun PlayerMenu(telegram: Telegram) {
                 }
             }
         }
+    }
+    if (showSettings && settings != null) {
+        AlertDialog(
+            onDismissRequest = { showSettings = false },
+            title = { Text("Player settings") },
+            text = { PlayerSettings(settings) },
+            confirmButton = { TextButton(onClick = { showSettings = false }) { Text("Close") } },
+        )
     }
     if (forwarding && settings != null) {
         ForwardDialog(telegram, settings, onDismiss = { forwarding = false }) { chatId ->
