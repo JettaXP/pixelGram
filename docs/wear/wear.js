@@ -26,7 +26,7 @@
       document.querySelector('meta[name="theme-color"]').content = dark ? '#141218' : '#fef7ff'
     }
     function updateChat() {
-      screen.src = chat ? 'wear-chat.png' : 'wear-chats.png'
+      screen.src = chat ? 'wear-chat.png?v=oled1' : 'wear-chats.png?v=oled1'
       screen.alt = chat ? label('Saved Messages demo conversation', 'Демочат «Избранное»') : label('Demo chat list', 'Список демочатов')
       swap.textContent = chat ? label('Back to chats', 'К списку чатов') : label('Open demo chat', 'Открыть демочат')
     }
