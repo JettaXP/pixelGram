@@ -12,11 +12,8 @@
   document.addEventListener('DOMContentLoaded', () => {
     const language = document.querySelector('#language')
     const theme = document.querySelector('#theme')
-    const swap = document.querySelector('#swap')
-    const screen = document.querySelector('#watch-screen')
     const labels = [...document.querySelectorAll('[data-ru]')].map(node => [node, node.textContent])
     const englishTitle = document.title
-    let chat = false
     const label = (en, ru) => root.lang === 'ru' ? ru : en
 
     function updateTheme() {
@@ -24,11 +21,6 @@
       theme.title = dark ? label('Light theme', 'Светлая тема') : label('Dark theme', 'Тёмная тема')
       theme.setAttribute('aria-label', theme.title)
       document.querySelector('meta[name="theme-color"]').content = dark ? '#12140e' : '#f9faef'
-    }
-    function updateChat() {
-      screen.src = chat ? 'wear-chat.png?v=oled1' : 'wear-chats.png?v=oled1'
-      screen.alt = chat ? label('Saved Messages demo conversation', 'Демочат «Избранное»') : label('Demo chat list', 'Список демочатов')
-      swap.textContent = chat ? label('Back to chats', 'К списку чатов') : label('Open demo chat', 'Открыть демочат')
     }
     function updateLanguage() {
       document.title = label(englishTitle, 'pixelGram · Чаты на запястье')
@@ -39,7 +31,6 @@
       document.querySelector('.tiles').setAttribute('aria-label', label('Designed for your watch', 'Для ваших часов'))
       document.querySelector('.watch img').alt = label('Pixel Watch with an obsidian Active Band', 'Pixel Watch с чёрным ремешком Active Band')
       for (const [node, en] of labels) node.textContent = label(en, node.dataset.ru)
-      updateChat()
       updateTheme()
     }
     language.onclick = () => {
@@ -52,7 +43,6 @@
       save('theme', root.dataset.theme)
       updateTheme()
     }
-    swap.onclick = () => { chat = !chat; updateChat() }
     updateLanguage()
   })
 })()
