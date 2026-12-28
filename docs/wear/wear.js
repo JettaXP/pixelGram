@@ -23,7 +23,7 @@
       const dark = root.dataset.theme === 'dark'
       theme.title = dark ? label('Light theme', 'Светлая тема') : label('Dark theme', 'Тёмная тема')
       theme.setAttribute('aria-label', theme.title)
-      document.querySelector('meta[name="theme-color"]').content = dark ? '#141218' : '#fef7ff'
+      document.querySelector('meta[name="theme-color"]').content = dark ? '#12140e' : '#f9faef'
     }
     function updateChat() {
       screen.src = chat ? 'wear-chat.png?v=oled1' : 'wear-chats.png?v=oled1'

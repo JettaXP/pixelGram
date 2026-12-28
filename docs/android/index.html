@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>pixelGram for Android</title>
   <meta name="description" content="pixelGram for Android is a Telegram client in Material 3 Expressive, built with Kotlin, Jetpack Compose and TDLib. Free and open source, now in alpha.">
-  <meta name="theme-color" content="#141218" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#fef7ff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12140e" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f9faef" media="(prefers-color-scheme: light)">
   <meta property="og:title" content="pixelGram for Android">
   <meta property="og:description" content="Telegram for Android in Material 3 Expressive. Free and open source, now in alpha.">
   <meta property="og:image" content="https://pixelgram.jettax.xyz/assets/img/og.png">
@@ -16,36 +16,36 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://pixelgram.jettax.xyz/android/">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"pixelGram for Android","applicationCategory":"CommunicationApplication","operatingSystem":"Android 8.0+","description":"A Telegram client for Android in Material 3 Expressive, built with Kotlin, Jetpack Compose and TDLib.","url":"https://pixelgram.jettax.xyz/android/","downloadUrl":"https://github.com/JettaXP/pixelGram-android/releases/download/alpha/pixelGram-android-arm64.apk","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"sameAs":["https://github.com/JettaXP/pixelGram-android","https://t.me/pixelgramclient"]}</script>
-  <link rel="icon" type="image/png" sizes="256x256" href="../assets/img/icon.png">
+  <link rel="icon" type="image/png" href="../assets/img/lime-light.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..800&display=swap">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block">
   <style>
     :root {
-      --primary: #6750a4; --on-primary: #ffffff; --primary-container: #eaddff; --on-primary-container: #21005d;
-      --secondary-container: #e8def8; --on-secondary-container: #1d192b;
-      --tertiary-container: #ffd8e4; --on-tertiary-container: #31111d;
-      --surface: #fef7ff; --on-surface: #1d1b20; --on-surface-variant: #49454f;
-      --surface-low: #f7f2fa; --surface-high: #ece6f0; --surface-highest: #e6e0e9; --outline: #79747e;
+      color-scheme: light; --primary: #4c662b; --on-primary: #ffffff; --primary-container: #cdeda3; --on-primary-container: #072100;
+      --secondary-container: #dce7c7; --on-secondary-container: #131f0d;
+      --tertiary-container: #bcece7; --on-tertiary-container: #002020;
+      --surface: #f9faef; --on-surface: #1a1c16; --on-surface-variant: #44483d;
+      --surface-low: #f3f4e9; --surface-high: #e8e9de; --surface-highest: #e2e3d8; --outline: #75796c;
       --error-container: #f9dedc; --on-error-container: #410e0b;
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --primary: #d0bcff; --on-primary: #381e72; --primary-container: #4f378b; --on-primary-container: #eaddff;
-        --secondary-container: #4a4458; --on-secondary-container: #e8def8;
-        --tertiary-container: #633b48; --on-tertiary-container: #ffd8e4;
-        --surface: #141218; --on-surface: #e6e0e9; --on-surface-variant: #cac4d0;
-        --surface-low: #1d1b20; --surface-high: #2b2930; --surface-highest: #36343b; --outline: #938f99;
+        color-scheme: dark; --primary: #b2d189; --on-primary: #203701; --primary-container: #354e15; --on-primary-container: #cdeda3;
+        --secondary-container: #404a33; --on-secondary-container: #dce7c7;
+        --tertiary-container: #1f4e4b; --on-tertiary-container: #bcece7;
+        --surface: #12140e; --on-surface: #e2e3d8; --on-surface-variant: #c5c8ba;
+        --surface-low: #1a1c16; --surface-high: #282b24; --surface-highest: #33362e; --outline: #8f9285;
         --error-container: #8c1d18; --on-error-container: #f9dedc;
       }
     }
     :root[data-theme="dark"] {
-      --primary: #d0bcff; --on-primary: #381e72; --primary-container: #4f378b; --on-primary-container: #eaddff;
-      --secondary-container: #4a4458; --on-secondary-container: #e8def8;
-      --tertiary-container: #633b48; --on-tertiary-container: #ffd8e4;
-      --surface: #141218; --on-surface: #e6e0e9; --on-surface-variant: #cac4d0;
-      --surface-low: #1d1b20; --surface-high: #2b2930; --surface-highest: #36343b; --outline: #938f99;
+      color-scheme: dark; --primary: #b2d189; --on-primary: #203701; --primary-container: #354e15; --on-primary-container: #cdeda3;
+      --secondary-container: #404a33; --on-secondary-container: #dce7c7;
+      --tertiary-container: #1f4e4b; --on-tertiary-container: #bcece7;
+      --surface: #12140e; --on-surface: #e2e3d8; --on-surface-variant: #c5c8ba;
+      --surface-low: #1a1c16; --surface-high: #282b24; --surface-highest: #33362e; --outline: #8f9285;
       --error-container: #8c1d18; --on-error-container: #f9dedc;
     }
     * { box-sizing: border-box; }
@@ -57,7 +57,11 @@
     header { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(16px); }
     header .wrap { display: flex; align-items: center; gap: 12px; height: 64px; }
     .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--on-surface); font-weight: 600; font-size: 20px; }
-    .brand img { width: 36px; height: 36px; border-radius: 12px; }
+    .brand img { width: 36px; height: 36px; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .brand img { content: url(../assets/img/lime-dark.png); }
+    }
+    :root[data-theme="dark"] .brand img { content: url(../assets/img/lime-dark.png); }
     nav { margin-left: auto; display: flex; gap: 4px; align-items: center; }
     nav a { text-decoration: none; color: var(--on-surface-variant); padding: 8px 12px; border-radius: 20px; font-weight: 500; font-size: 15px; }
     nav a:hover { background: var(--surface-high); color: var(--on-surface); }
@@ -140,7 +144,7 @@
 <body>
   <header>
     <div class="wrap">
-      <a class="brand" href="#top"><img src="../assets/img/icon.png" alt="" width="36" height="36">pixelGram</a>
+      <a class="brand" href="#top"><img src="../assets/img/lime-light.png" alt="" width="36" height="36">pixelGram</a>
       <nav aria-label="Sections">
         <a class="hide-sm" href="#features" data-ru="Возможности">Features</a>
         <a class="hide-sm" href="#download" data-ru="Скачать">Download</a>

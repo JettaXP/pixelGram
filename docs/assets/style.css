@@ -4,22 +4,22 @@
 @font-face { font-family: 'Google Sans'; src: url(fonts/GoogleSans-Bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
 
 :root {
-  --md-sys-color-primary: #d0bcff;
-  --md-sys-color-on-primary: #381e72;
-  --md-sys-color-primary-container: #4f378b;
-  --md-sys-color-on-primary-container: #eaddff;
-  --md-sys-color-secondary-container: #4a4458;
-  --md-sys-color-on-secondary-container: #e8def8;
-  --md-sys-color-tertiary-container: #633b48;
-  --md-sys-color-on-tertiary-container: #ffd8e4;
-  --md-sys-color-surface: #141218;
-  --md-sys-color-on-surface: #e6e0e9;
-  --md-sys-color-on-surface-variant: #cac4d0;
-  --md-sys-color-surface-container-low: #1d1b20;
-  --md-sys-color-surface-container: #211f26;
-  --md-sys-color-surface-container-high: #2b2930;
-  --md-sys-color-surface-container-highest: #36343b;
-  --md-sys-color-outline-variant: #49454f;
+  --md-sys-color-primary: #b2d189;
+  --md-sys-color-on-primary: #203701;
+  --md-sys-color-primary-container: #354e15;
+  --md-sys-color-on-primary-container: #cdeda3;
+  --md-sys-color-secondary-container: #404a33;
+  --md-sys-color-on-secondary-container: #dce7c7;
+  --md-sys-color-tertiary-container: #1f4e4b;
+  --md-sys-color-on-tertiary-container: #bcece7;
+  --md-sys-color-surface: #12140e;
+  --md-sys-color-on-surface: #e2e3d8;
+  --md-sys-color-on-surface-variant: #c5c8ba;
+  --md-sys-color-surface-container-low: #1a1c16;
+  --md-sys-color-surface-container: #1e201a;
+  --md-sys-color-surface-container-high: #282b24;
+  --md-sys-color-surface-container-highest: #33362e;
+  --md-sys-color-outline-variant: #44483d;
 
   --md-ref-typeface-brand: 'Google Sans', system-ui, sans-serif;
   --md-ref-typeface-plain: 'Google Sans', system-ui, sans-serif;
@@ -91,6 +91,14 @@ p { text-wrap: pretty; }
   transition: transform .5s var(--spring);
 }
 .brand-mark .plane { width: 56%; color: var(--md-sys-color-on-primary-container); }
+/* Use the packaged Desktop icons for Lime. Other palettes retain the tintable artwork. */
+[data-lime] :is(.brand-mark, .hero-logo, .qr-avatar) {
+  background: url(img/lime-light.png) center / contain no-repeat;
+}
+[data-lime][data-dark="true"] :is(.brand-mark, .hero-logo, .qr-avatar) {
+  background-image: url(img/lime-dark.png);
+}
+[data-lime] :is(.brand-mark, .hero-logo, .qr-avatar) > svg { visibility: hidden; }
 .brand:hover .brand-mark { transform: rotate(30deg) scale(1.06); }
 
 .nav { display: flex; gap: 4px; margin-inline: auto; }
