@@ -75,8 +75,24 @@
     list.inert = true
     chat = el(watch,'div','pane chat')
     chatScroll = el(chat,'div','scroller')
-    const cap = el(chat,'div','cap')
-    button(cap,'',lang(...rooms[id]),back).setAttribute('aria-label',lang('Back to chats','Назад к чатам'))
+    const pill = el(chat,'div','chat-pill')
+    const face = el(pill,'span','face')
+    face.style.background = rooms[id][2]
+    symbol(face,rooms[id][3])
+    el(pill,'b','',lang(...rooms[id]))
+    const scroll = chatScroll
+    let previous = 0, timer
+    function reveal() {
+      pill.classList.add('visible')
+      clearTimeout(timer)
+      timer = setTimeout(()=>pill.classList.remove('visible'),1000)
+    }
+    scroll.addEventListener('scroll',()=>{
+      if (scroll.scrollTop < previous || pill.classList.contains('visible')) reveal()
+      previous = scroll.scrollTop
+    })
+    scroll.addEventListener('wheel',e=>{ if (e.deltaY < 0) reveal() },{passive:true})
+    scroll.showTitle = reveal
     const bar = el(chat,'div','bar')
     button(bar,'','Aa',compose).setAttribute('aria-label',lang('Write message','Написать сообщение'))
     const mic = button(bar,'','',null)
@@ -84,6 +100,7 @@
     mic.setAttribute('aria-label',lang('Recording unavailable','Запись недоступна'))
     symbol(mic,'mic')
     renderMessages()
+    previous = scroll.scrollTop
     if (animate) slide(chat,{transform:'translateX(65%) scale(.75)',opacity:0},{transform:'none',opacity:1})
   }
   function compose() {
@@ -149,7 +166,10 @@
       watch.setPointerCapture(e.pointerId)
       blockClick=true
     }
-    if(drag.axis==='y' && !editor)drag.scroller.scrollTop=drag.top-y
+    if(drag.axis==='y' && !editor) {
+      if(chat && y>6 && drag.top===0)drag.scroller.showTitle()
+      drag.scroller.scrollTop=drag.top-y
+    }
     if(drag.axis==='x' && (chat || editor)) {
       const p=drag.progress=Math.max(0,Math.min(1,x/watch.clientWidth))
       const layer=editor||chat

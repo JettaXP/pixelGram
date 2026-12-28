@@ -4,13 +4,11 @@
 .screen button,.screen input{font:inherit;color:inherit;border:none}
 .screen button{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:2cqw;background:#252629;padding:0}
 .screen button:focus-visible,.screen input:focus-visible{outline:2px solid #78c5ff;outline-offset:-2px}
-.screen .pane{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#000;font:500 5.2cqw/1.2 'Google Sans Flex',system-ui,sans-serif}
+.screen .pane{isolation:isolate;position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#000;font:500 5.2cqw/1.2 'Google Sans Flex',system-ui,sans-serif}
 .screen .scroller{height:100%;overflow:auto;scrollbar-width:none;overscroll-behavior:contain;padding:22cqw 4cqw 23cqw;scroll-padding-block:23cqw}
 .screen .scroller::-webkit-scrollbar{display:none}
 .screen .cap,.screen .bar{position:absolute;left:0;right:0;display:grid;place-items:center;z-index:1;pointer-events:none}
 .screen .cap{top:0;padding:7cqw 0 4cqw;background:linear-gradient(black 74%,transparent);font-size:6cqw;font-weight:650}
-.screen .cap button{pointer-events:auto;font-weight:600;max-width:65%;border-radius:8cqw;padding:2cqw 5cqw;font-size:5.2cqw}
-.screen .cap button:before{content:'‹';font-size:7cqw;line-height:.7}
 .screen .row{width:100%;border-radius:14cqw;justify-content:start;padding:2.6cqw 4.5cqw;gap:3cqw;margin-bottom:1.9cqw;text-align:left;background:#202124}
 .screen button:hover{filter:brightness(1.24)}
 .screen button:active{transform:scale(.97)}
@@ -35,3 +33,8 @@
 .screen .editor button{border-radius:10cqw;padding:3cqw 6cqw}
 .screen .editor button:disabled{opacity:.5}
 .screen .editor label{font-size:6cqw}
+.screen .chat-pill{position:absolute;top:8cqw;left:50%;transform:translate(-50%,-3cqw);display:flex;align-items:center;gap:2cqw;max-width:62cqw;background:#282c32;border-radius:12cqw;padding:1.5cqw 4cqw 1.5cqw 1.5cqw;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.screen .chat-pill.visible{transform:translate(-50%,0);opacity:1}
+.screen .chat-pill .face{width:10cqw;font-size:5cqw}
+.screen .chat-pill b{font-size:5.5cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(prefers-reduced-motion:reduce){.screen .chat-pill{transition:none}}
