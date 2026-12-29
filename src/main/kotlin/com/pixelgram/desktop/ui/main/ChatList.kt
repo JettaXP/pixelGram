@@ -67,6 +67,9 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.widthIn
+import com.pixelgram.desktop.telegram.request
+import com.pixelgram.desktop.ui.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import com.pixelgram.desktop.ui.icons.filled.PlayArrow
@@ -518,6 +521,134 @@ object ChatListScroll {
     var request by mutableIntStateOf(0)
 }
 
+internal fun unreadForumPreview(message: TdApi.Message, topic: TdApi.ForumTopic): Boolean =
+    !message.isOutgoing && topic.unreadCount > 0 && message.id > topic.lastReadInboxMessageId &&
+        (message.topicId as? TdApi.MessageTopicForum)?.forumTopicId == topic.info.forumTopicId
+
+@Composable
+private fun ChatPreviewLine(
+    telegram: Telegram,
+    chat: ChatState,
+    selected: Boolean,
+    onOpen: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val message = chat.lastMessage
+    val id = (message?.topicId as? TdApi.MessageTopicForum)?.forumTopicId
+    if (message == null || id == null || !telegram.isForum(chat)) {
+        content()
+        return
+    }
+    var loaded by remember(telegram, chat.id, id) { mutableStateOf<TdApi.ForumTopic?>(null) }
+    LaunchedEffect(telegram, chat.id, id, message.id, telegram.topicsVersion(chat.id)) {
+        loaded = if (System.getProperty("pixelgram.demo") == "true") {
+            com.pixelgram.desktop.telegram.demoTopics(chat.id).firstOrNull { it.info.forumTopicId == id }
+        } else runCatching { telegram.request(TdApi.GetForumTopic(chat.id, id)) }.getOrNull()
+    }
+    val topic = loaded
+    if (topic == null) {
+        content()
+        return
+    }
+    val jump = !selected && chat.unreadCount > 0 && unreadForumPreview(message, topic)
+    val highlight = if (jump) Modifier.clip(RoundedCornerShape(10.dp))
+        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+        .clickable {
+            telegram.selectTopic(chat.id, id, topic.info.name, topic.unreadCount, topic.lastReadInboxMessageId, reopen = true)
+            onOpen()
+        }.padding(horizontal = 6.dp, vertical = 2.dp)
+    else Modifier
+    Row(highlight, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(Modifier.weight(1f, fill = false), verticalAlignment = Alignment.CenterVertically) {
+            EmojiText(topic.info.name + " · ", maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 90.dp))
+            Box(Modifier.weight(1f, fill = false)) { content() }
+        }
+        if (jump) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(14.dp))
+    }
+}
+
+@Composable
+private fun ChatMessagePreview(chat: ChatState, telegram: Telegram, last: TdApi.Message?) {
+    val colors = MaterialTheme.colorScheme
+    val sender = last?.takeIf { (chat.isGroup && !chat.isChannel || it.guestBotCallerId != null) && !isService(it.content) }?.let { message ->
+        val id = (message.senderId as? TdApi.MessageSenderUser)?.userId
+        if (message.isOutgoing) com.pixelgram.desktop.core.tr("You") else id?.let { telegram.users[it]?.firstName?.ifBlank { null } } ?: telegram.senderTitle(message.senderId)
+    }
+        ?: last?.takeIf { chat.isChannel && !isService(it.content) }?.let { message ->
+            val id = (message.senderId as? TdApi.MessageSenderUser)?.userId
+            val name = id?.let { telegram.users[it]?.firstName?.ifBlank { null } ?: telegram.userName(it) } ?: message.authorSignature
+            name.trim().split(Regex("\\s+")).firstOrNull()?.takeIf { it.isNotBlank() }
+        }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (!sender.isNullOrBlank()) EmojiText("$sender: ", color = colors.primary, maxLines = 1, modifier = Modifier.streamerBlur(clickable = false))
+        val album = last?.mediaAlbumId?.takeIf { it != 0L }
+        if (album != null && last != null) androidx.compose.runtime.LaunchedEffect(last.id) { telegram.loadAlbum(last) }
+        val group = album?.let { telegram.albums[it] }?.takeIf { it.size > 1 }
+        if (group != null) {
+            group.take(AlbumThumbs).forEach { part ->
+                val (partThumb, partVideo) = mediaThumb(part.content)
+                if (partThumb != null) {
+                    Box(Modifier.padding(end = 3.dp), contentAlignment = Alignment.Center) {
+                        ThumbImage(partThumb, null, telegram, Modifier.size(PreviewThumb).clip(RoundedCornerShape(4.dp)))
+                        if (partVideo) Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(PreviewThumb * 0.7f))
+                    }
+                }
+            }
+            val caption = group.firstNotNullOfOrNull { part -> previewFormatted(part.content) }
+            com.pixelgram.desktop.ui.theme.CustomEmojiLine(
+                (caption?.text ?: albumLabel(group)).replace('\n', ' '),
+                caption?.entities?.toList().orEmpty(),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 1.dp),
+            )
+            return@Row
+        }
+        val (thumb, video) = when (val content = last?.content) {
+            is TdApi.MessagePhoto -> content.photo.sizes.minByOrNull { it.width }?.photo to false
+            is TdApi.MessageVideo -> content.video.thumbnail?.file to true
+            is TdApi.MessageAnimation -> content.animation.thumbnail?.file to false
+            is TdApi.MessageRichMessage -> richThumb(content.message) ?: (null to false)
+            else -> null to false
+        }
+        if (thumb != null) {
+            Box(Modifier.padding(end = 4.dp), contentAlignment = Alignment.Center) {
+                ThumbImage(thumb, null, telegram, Modifier.size(PreviewThumb).clip(RoundedCornerShape(4.dp)))
+                if (video) {
+                    Icon(
+                        Icons.Filled.PlayArrow,
+                        contentDescription = null,
+                        tint = androidx.compose.ui.graphics.Color.White,
+                        modifier = Modifier.size(PreviewThumb * 0.7f),
+                    )
+                }
+            }
+        }
+        val formatted = previewFormatted(last?.content)
+        if (formatted != null) {
+            com.pixelgram.desktop.ui.theme.CustomEmojiLine(
+                formatted.text.replace('\n', ' '),
+                formatted.entities.toList(),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        } else {
+            if (thumb == null) previewIcon(last?.content)?.let { icon ->
+                Icon(icon, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.padding(end = 4.dp).size(16.dp))
+            }
+            val showMediaText = when (last?.content) {
+                is TdApi.MessagePhoto, is TdApi.MessageVideo, is TdApi.MessageAnimation -> thumb == null
+                else -> true
+            }
+            if (showMediaText) EmojiText(
+                last?.let { message -> telegram.membershipText(message) ?: contentText(message.content, message.isOutgoing).replace('\n', ' ') } ?: "",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
 @Composable
 private fun ChatRow(
     chat: ChatState,
@@ -575,118 +706,29 @@ private fun ChatRow(
             leadingContent = {
                 OnlineAvatar(chat, telegram, settings, settings.listAvatarSize.value.dp)
             },
+            modifier = Modifier.height(maxOf(72.dp, settings.listAvatarSize.value.dp + 16.dp)),
             supportingContent = {
-                androidx.compose.foundation.layout.Box(Modifier.streamerBlur(clickable = false, enabled = com.pixelgram.desktop.core.StreamerMode.hidePreviews)) {
-                val draft = chat.draft.takeIf { it.isNotBlank() && !selected }
-                val activity = telegram.activity(chat)
-                androidx.compose.animation.Crossfade(activity, animationSpec = com.pixelgram.desktop.ui.components.Motion.effects()) { typing ->
-                if (typing != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        TypingDots(colors.primary, Modifier)
-                        EmojiText(typing.label.removeSuffix("…"), color = colors.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                } else if (draft != null) {
-                    Row {
-                        Text("Draft: ", color = colors.error, maxLines = 1)
-                        EmojiText(draft.replace('\n', ' '), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                } else {
-                    val sender = last?.takeIf { (chat.isGroup && !chat.isChannel || it.guestBotCallerId != null) && !isService(it.content) }?.let { message ->
-                        val id = (message.senderId as? TdApi.MessageSenderUser)?.userId
-                        if (message.isOutgoing) com.pixelgram.desktop.core.tr("You") else id?.let { telegram.users[it]?.firstName?.ifBlank { null } } ?: telegram.senderTitle(message.senderId)
-                    }
-                        ?: last?.takeIf { chat.isChannel && !isService(it.content) }?.let { message ->
-                            val id = (message.senderId as? TdApi.MessageSenderUser)?.userId
-                            val name = id?.let { telegram.users[it]?.firstName?.ifBlank { null } ?: telegram.userName(it) } ?: message.authorSignature
-                            name.trim().split(Regex("\\s+")).firstOrNull()?.takeIf { it.isNotBlank() }
-                        }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (!sender.isNullOrBlank()) EmojiText("$sender: ", color = colors.primary, maxLines = 1, modifier = Modifier.streamerBlur(clickable = false))
-                        val album = last?.mediaAlbumId?.takeIf { it != 0L }
-                        if (album != null && last != null) androidx.compose.runtime.LaunchedEffect(last.id) { telegram.loadAlbum(last) }
-                        val group = album?.let { telegram.albums[it] }?.takeIf { it.size > 1 }
-                        if (group != null) {
-                            group.take(AlbumThumbs).forEach { part ->
-                                val (partThumb, partVideo) = mediaThumb(part.content)
-                                if (partThumb != null) {
-                                    Box(Modifier.padding(end = 3.dp), contentAlignment = Alignment.Center) {
-                                        ThumbImage(partThumb, null, telegram, Modifier.size(PreviewThumb).clip(RoundedCornerShape(4.dp)))
-                                        if (partVideo) Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(PreviewThumb * 0.7f))
-                                    }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Box(Modifier.weight(1f).streamerBlur(clickable = false, enabled = com.pixelgram.desktop.core.StreamerMode.hidePreviews)) {
+                        val draft = chat.draft.takeIf { it.isNotBlank() && !selected }
+                        val activity = telegram.activity(chat)
+                        androidx.compose.animation.Crossfade(activity, animationSpec = com.pixelgram.desktop.ui.components.Motion.effects()) { typing ->
+                            if (typing != null) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    TypingDots(colors.primary, Modifier)
+                                    EmojiText(typing.label.removeSuffix("…"), color = colors.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
-                            }
-                            val caption = group.firstNotNullOfOrNull { part -> previewFormatted(part.content) }
-                            com.pixelgram.desktop.ui.theme.CustomEmojiLine(
-                                (caption?.text ?: albumLabel(group)).replace('\n', ' '),
-                                caption?.entities?.toList().orEmpty(),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(start = 1.dp),
-                            )
-                            return@Row
-                        }
-                        val (thumb, video) = when (val content = last?.content) {
-                            is TdApi.MessagePhoto -> content.photo.sizes.minByOrNull { it.width }?.photo to false
-                            is TdApi.MessageVideo -> content.video.thumbnail?.file to true
-                            is TdApi.MessageAnimation -> content.animation.thumbnail?.file to false
-                            is TdApi.MessageRichMessage -> richThumb(content.message) ?: (null to false)
-                            else -> null to false
-                        }
-                        if (thumb != null) {
-                            Box(Modifier.padding(end = 4.dp), contentAlignment = Alignment.Center) {
-                                ThumbImage(thumb, null, telegram, Modifier.size(PreviewThumb).clip(RoundedCornerShape(4.dp)))
-                                if (video) {
-                                    Icon(
-                                        Icons.Filled.PlayArrow,
-                                        contentDescription = null,
-                                        tint = androidx.compose.ui.graphics.Color.White,
-                                        modifier = Modifier.size(PreviewThumb * 0.7f),
-                                    )
+                            } else if (draft != null) {
+                                Row {
+                                    Text("Draft: ", color = colors.error, maxLines = 1)
+                                    EmojiText(draft.replace('\n', ' '), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
+                            } else {
+                                ChatPreviewLine(telegram, chat, selected, onClick) {
+                                    ChatMessagePreview(chat, telegram, last)
                                 }
                             }
                         }
-                        val formatted = previewFormatted(last?.content)
-                        if (formatted != null) {
-                            com.pixelgram.desktop.ui.theme.CustomEmojiLine(
-                                formatted.text.replace('\n', ' '),
-                                formatted.entities.toList(),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        } else {
-                            if (thumb == null) previewIcon(last?.content)?.let { icon ->
-                                Icon(icon, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.padding(end = 4.dp).size(16.dp))
-                            }
-                            val showMediaText = when (last?.content) {
-                                is TdApi.MessagePhoto, is TdApi.MessageVideo, is TdApi.MessageAnimation -> thumb == null
-                                else -> true
-                            }
-                            if (showMediaText) EmojiText(
-                                last?.let { message -> telegram.membershipText(message) ?: contentText(message.content, message.isOutgoing).replace('\n', ' ') } ?: "",
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                }
-                }
-                }
-            },
-            trailingContent = {
-                Column(horizontalAlignment = Alignment.End) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                        if (last != null && last.isOutgoing && !chat.isChannel) {
-                            val status = telegram.status(chat, last)
-                            MessageStatusIcon(
-                                status,
-                                color = if (status == MessageStatus.Read) colors.primary else colors.onSurfaceVariant,
-                                size = 16.dp,
-                            )
-                        }
-                        Text(
-                            text = last?.let { message -> remember(message.date, today) { formatChatDate(message.date) } } ?: "",
-                            style = MaterialTheme.typography.labelSmall,
-                        )
                     }
                     val muted = telegram.isMuted(chat)
                     val accent = if (muted) colors.outline else if (settings.secondaryBadges.value) colors.secondary else colors.primary
@@ -694,7 +736,6 @@ private fun ChatRow(
                     if (chat.unreadReactions > 0 || chat.unreadMentions > 0 || chat.unreadCount > 0) Row(
                         horizontalArrangement = Arrangement.spacedBy(3.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(top = 6.dp),
                     ) {
                         if (chat.unreadMentions > 0) {
                             Box(Modifier.size(MarkBadge).clip(CircleShape).background(accent), contentAlignment = Alignment.Center) {
@@ -706,23 +747,39 @@ private fun ChatRow(
                                 Icon(Icons.Filled.Favorite, contentDescription = "Reaction", tint = colors.onError, modifier = Modifier.size(11.dp))
                             }
                         }
-                    if (chat.unreadCount > 0) {
-                        Badge(
-                            modifier = Modifier,
-                            containerColor = accent,
-                            contentColor = onAccent,
-                        ) {
-                            Text(if (chat.unreadCount > 999) "999+" else chat.unreadCount.toString())
+                        if (chat.unreadCount > 0) {
+                            Badge(
+                                modifier = Modifier,
+                                containerColor = accent,
+                                contentColor = onAccent,
+                            ) {
+                                Text(if (chat.unreadCount > 999) "999+" else chat.unreadCount.toString(), maxLines = 1)
+                            }
                         }
-                    }
                     }
                 }
             },
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                SecretLock(chat, telegram, 16.dp)
-                EmojiText(telegram.chatTitle(chat), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).streamerBlur(clickable = false))
-                if (!telegram.isSavedMessages(chat.id)) com.pixelgram.desktop.ui.components.ChatBadges(chat, telegram, 18.dp)
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    SecretLock(chat, telegram, 16.dp)
+                    EmojiText(telegram.chatTitle(chat), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).streamerBlur(clickable = false))
+                    if (!telegram.isSavedMessages(chat.id)) com.pixelgram.desktop.ui.components.ChatBadges(chat, telegram, 18.dp)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    if (last != null && last.isOutgoing && !chat.isChannel) {
+                        val status = telegram.status(chat, last)
+                        MessageStatusIcon(
+                            status,
+                            color = if (status == MessageStatus.Read) colors.primary else colors.onSurfaceVariant,
+                            size = 16.dp,
+                        )
+                    }
+                    Text(
+                        text = last?.let { message -> remember(message.date, today) { formatChatDate(message.date) } } ?: "",
+                        style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false,
+                    )
+                }
             }
         }
     }
