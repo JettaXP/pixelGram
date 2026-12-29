@@ -1372,12 +1372,16 @@ private fun ChatViewContent(
                         listState.layoutInfo.visibleItemsInfo.flatMap { item ->
                             val key = item.key as? Long ?: return@flatMap emptyList()
                             val msg = shown.firstOrNull { m -> m.key == key } ?: return@flatMap emptyList()
-                            if (msg.album.isNotEmpty()) msg.album.map { it.id } else listOf(msg.id)
+                            if (openTopic == null) {
+                                if (msg.album.isNotEmpty()) msg.album.map { it.id } else listOf(msg.id)
+                            } else {
+                                msg.album.ifEmpty { listOf(msg) }.filterNot { it.sending || it.failed }.map { it.id }
+                            }
                         }
                     }.collectLatest { ids ->
                         if (ids.isEmpty()) return@collectLatest
                         kotlinx.coroutines.delay(SeenDelayMs)
-                        telegram.sawMessages(chat.id, ids)
+                        telegram.sawMessages(chat.id, ids, openTopic)
                     }
                 }
                 val live = telegram.liveReactions[chat.id]?.size ?: 0

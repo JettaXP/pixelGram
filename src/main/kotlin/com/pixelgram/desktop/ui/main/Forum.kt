@@ -126,7 +126,7 @@ fun ForumSidebar(chat: ChatState, telegram: Telegram, settings: com.pixelgram.de
             val current = telegram.selectedTopic(chat.id)
             val chosen = list.firstOrNull { it.info.forumTopicId == current } ?: list.firstOrNull()
             if (chosen != null && (current == null || initial)) {
-                open(chosen, initial && chosen.unreadCount > 0)
+                open(chosen, initial && telegram.topicUnreadCount(chat.id, chosen) > 0)
             }
         }
     }
@@ -168,7 +168,7 @@ fun ForumSidebar(chat: ChatState, telegram: Telegram, settings: com.pixelgram.de
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.fillMaxSize()) {
                 items(shown, key = { it.info.forumTopicId }) { topic ->
-                    TopicRow(topic, topic.info.forumTopicId == selected, telegram) { open(topic, false) }
+                    TopicRow(topic, telegram.topicUnreadCount(chat.id, topic), topic.info.forumTopicId == selected, telegram) { open(topic, false) }
                 }
             }
         }
@@ -184,7 +184,7 @@ fun ForumSidebar(chat: ChatState, telegram: Telegram, settings: com.pixelgram.de
 }
 
 @Composable
-private fun TopicRow(topic: TdApi.ForumTopic, selected: Boolean, telegram: Telegram, onClick: () -> Unit) {
+private fun TopicRow(topic: TdApi.ForumTopic, unread: Int, selected: Boolean, telegram: Telegram, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val background by animateColorAsState(if (selected) colors.secondaryContainer else Color.Transparent, animationSpec = com.pixelgram.desktop.ui.components.Motion.effects())
     val preview = topic.lastMessage?.let { last ->
@@ -226,7 +226,7 @@ private fun TopicRow(topic: TdApi.ForumTopic, selected: Boolean, telegram: Teleg
                 )
             }
         }
-        if (topic.unreadCount > 0) Badge { Text(topic.unreadCount.toString()) }
+        if (unread > 0) Badge { Text(unread.toString()) }
     }
 }
 

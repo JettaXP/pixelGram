@@ -1401,13 +1401,8 @@ class Telegram(
             is TdApi.UpdateChatMember -> chats[update.chatId]?.takeIf { chatRoles[it.id] != null }?.let(::refreshRoles)
             is TdApi.UpdateForumTopic -> {
                 topicsVersion[update.chatId] = (topicsVersion[update.chatId] ?: 0) + 1
-                topicReadInbox[update.chatId to update.forumTopicId] = update.lastReadInboxMessageId
-                if (chatTopics[update.chatId] == update.forumTopicId) {
-                    val newestTopicMsg = messages[update.chatId]?.firstOrNull()?.id ?: 0L
-                    if (newestTopicMsg in 1L..update.lastReadInboxMessageId) {
-                        topicUnread[update.chatId to update.forumTopicId] = 0
-                    }
-                }
+                val key = update.chatId to update.forumTopicId
+                topicReads[key] = topicState(key).readThrough(update.lastReadInboxMessageId)
             }
             is TdApi.UpdateForumTopicInfo -> topicsVersion[update.info.chatId] = (topicsVersion[update.info.chatId] ?: 0) + 1
             is TdApi.UpdateSavedMessagesTopic -> savedTopics[update.topic.id] = update.topic
@@ -1535,7 +1530,7 @@ class Telegram(
                 val forumTopicId = (update.message.topicId as? TdApi.MessageTopicForum)?.forumTopicId
                 if (!update.message.isOutgoing && forumTopicId != null) {
                     val key = update.message.chatId to forumTopicId
-                    topicUnread[key] = (topicUnread[key] ?: 0) + 1
+                    topicReads[key] = topicState(key).incoming(update.message.id)
                 }
                 if (shouldNotify(update.message)) {
                     Notifications.onMessage?.invoke(this, update.message)
@@ -1750,6 +1745,7 @@ class Telegram(
         groupCallRequests.clear()
         chatTopics.clear()
         topicsVersion.clear()
+        topicReads.clear()
         topicNames.clear()
         contactIds = null
     }
@@ -2129,8 +2125,11 @@ class Telegram(
 
     private val topicNames = KeyedState<Long, String>()
 
-    private val topicReadInbox = androidx.compose.runtime.snapshots.SnapshotStateMap<Pair<Long, Int>, Long>()
-    private val topicUnread = androidx.compose.runtime.snapshots.SnapshotStateMap<Pair<Long, Int>, Int>()
+    private val topicReads = androidx.compose.runtime.mutableStateMapOf<Pair<Long, Int>, ForumReadState>()
+    private fun topicState(key: Pair<Long, Int>) = topicReads[key] ?: ForumReadState()
+    fun topicUnreadCount(chatId: Long, topic: TdApi.ForumTopic): Int =
+        topicReads[chatId to topic.info.forumTopicId]?.unread ?: topic.unreadCount
+
     private val topicOpenVersion = KeyedState<Long, Int>()
 
     fun selectedTopic(chatId: Long): Int? = chatTopics[chatId]
@@ -2143,26 +2142,25 @@ class Telegram(
 
     fun readMarker(chatId: Long): Long {
         val topic = chatTopics[chatId] ?: return chats[chatId]?.lastReadInbox ?: 0L
-        return topicReadInbox[chatId to topic] ?: 0L
+        return topicState(chatId to topic).marker
     }
 
     fun unreadNow(chatId: Long): Int {
         val topic = chatTopics[chatId] ?: return chats[chatId]?.unreadCount ?: 0
-        return topicUnread[chatId to topic] ?: 0
+        return topicState(chatId to topic).unread
     }
 
     fun syncTopics(chatId: Long, list: List<TdApi.ForumTopic>) {
         list.forEach { topic ->
             val key = chatId to topic.info.forumTopicId
-            topicUnread[key] = topic.unreadCount
-            if (topic.lastReadInboxMessageId > 0L) topicReadInbox[key] = topic.lastReadInboxMessageId
+            topicReads[key] = topicState(key).snapshot(topic.lastMessage?.id ?: 0L, topic.lastReadInboxMessageId, topic.unreadCount)
         }
     }
 
     fun selectTopic(chatId: Long, topicId: Int, name: String, unread: Int = -1, marker: Long = 0L, reopen: Boolean = false) {
         topicNames[chatId] = name
-        if (unread >= 0) topicUnread[chatId to topicId] = unread
-        if (marker > 0L) topicReadInbox[chatId to topicId] = marker
+        val key = chatId to topicId
+        topicReads[key] = (topicReads[key] ?: ForumReadState(unread = unread.coerceAtLeast(0))).readThrough(marker)
         val same = chatTopics[chatId] == topicId && messages(chatId).isNotEmpty()
         if (same && !reopen) return
         topicOpenVersion[chatId] = (topicOpenVersion[chatId] ?: 0) + 1
@@ -2775,18 +2773,19 @@ class Telegram(
 
     val liveReactions = androidx.compose.runtime.snapshots.SnapshotStateMap<Long, androidx.compose.runtime.snapshots.SnapshotStateList<Long>>()
 
-    fun sawMessages(chatId: Long, ids: List<Long>) {
+    fun sawMessages(chatId: Long, ids: List<Long>, visibleTopic: Int?) {
+        if (visibleTopic != chatTopics[chatId]) return
         if (ids.isEmpty() || !windowFocused) return
         liveReactions[chatId]?.let { list -> if (list.any { it in ids }) list.removeAll { it in ids } }
         val chat = chats[chatId] ?: return
         val topicId = if (isForum(chat)) chatTopics[chatId] else null
-        val topicUnreadCount = topicId?.let { topicUnread[chatId to it] ?: 0 } ?: 0
+        val topicUnreadCount = topicId?.let { topicState(chatId to it).unread } ?: 0
         val marker = readMarker(chatId)
         val hasUnreadVisible = marker > 0L && ids.any { id ->
             id > marker && messages[chatId]?.firstOrNull { it.id == id || it.album.any { m -> m.id == id } }?.isOutgoing == false
         }
         if (chat.unreadCount > 0 || topicUnreadCount > 0 || hasUnreadVisible || chat.unreadReactions > 0 || chat.unreadMentions > 0 || chat.markedUnread) {
-            markRead(chatId, ids)
+            markRead(chatId, ids, topicId)
             if (topicId != null && chat.unreadReactions > 0) {
                 send(TdApi.ReadAllForumTopicReactions(chatId, topicId))
             }
@@ -2966,6 +2965,7 @@ class Telegram(
                         forceRead = true
                     }) { result ->
                         if (result is TdApi.Error) AppLog.write("Forum markChatRead failed ${result.code}: ${result.message}")
+                        else if (result is TdApi.Ok) confirmTopicRead(chat.id, topic.info.forumTopicId, lastId)
                     }
                     if (topic.unreadMentionCount > 0) send(TdApi.ReadAllForumTopicMentions(chat.id, topic.info.forumTopicId))
                     if (topic.unreadReactionCount > 0) send(TdApi.ReadAllForumTopicReactions(chat.id, topic.info.forumTopicId))
@@ -2982,7 +2982,15 @@ class Telegram(
         if (chat.markedUnread) send(TdApi.ToggleChatIsMarkedAsUnread(chat.id, false))
     }
 
-    private fun markRead(chatId: Long, ids: List<Long>) {
+    private fun confirmTopicRead(chatId: Long, topicId: Int, id: Long) {
+        val key = chatId to topicId
+        val before = topicState(key)
+        if (id <= before.marker) return
+        topicReads[key] = before.readThrough(id)
+        topicsVersion[chatId] = topicsVersion(chatId) + 1
+    }
+
+    private fun markRead(chatId: Long, ids: List<Long>, visibleTopic: Int? = null) {
         if (ids.isEmpty()) return
         val forumTopic = chats[chatId]?.let(::isForum) == true && chatTopics[chatId] != null
         send(TdApi.ViewMessages().apply {
@@ -2992,6 +3000,7 @@ class Telegram(
             forceRead = true
         }) { result ->
             if (result is TdApi.Error) AppLog.write("ViewMessages failed ${result.code}: ${result.message}")
+            else if (result is TdApi.Ok && visibleTopic != null) confirmTopicRead(chatId, visibleTopic, ids.max())
         }
     }
 
