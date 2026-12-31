@@ -319,6 +319,14 @@ jobs:
           cp "$dmg" "dist/pixelGram-$APP_VERSION-macos-arm64.dmg"
           ls -la dist
 
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && env.PUBLISH != 'true'
+        with:
+          name: pixelGram-macos-arm64
+          path: dist/*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Upload to release.
         if: env.PUBLISH == 'true'
         env:
