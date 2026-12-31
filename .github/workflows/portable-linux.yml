@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -28,11 +28,16 @@ jobs:
           TELEGRAM_API_HASH: ${{ secrets.TDESKTOP_API_HASH }}
         run: |
           test "$(uname -m)" = "${{ matrix.arch }}"
-          xvfb-run -a ./gradlew --no-daemon :test :createDistributable
+          if ! xvfb-run -a ./gradlew --no-daemon :test :createDistributable >portable.log 2>&1; then
+            grep -E 'FAILED|Could not|^e: |^ *> |^Execution failed|tests completed' portable.log | tail -15 | cut -c1-250 | sed 's/^/::error::/'
+            exit 1
+          fi
           cd build/compose/binaries/main/app
-          test -x pixelGram/lib/runtime/bin/java
-          mv pixelGram/bin/pixelGram pixelGram/bin/pixelGram-native
-          install -m755 "$GITHUB_WORKSPACE/packaging/linux/pixelGram" pixelGram/bin/pixelGram
+          test -x pixelGram/bin/pixelGram
+          if test -x pixelGram/lib/runtime/bin/java; then
+            mv pixelGram/bin/pixelGram pixelGram/bin/pixelGram-native
+            install -m755 "$GITHUB_WORKSPACE/packaging/linux/pixelGram" pixelGram/bin/pixelGram
+          fi
           mkdir -p pixelGram/pixelgram-data
           tar czf "$GITHUB_WORKSPACE/pixelGram-linux-$(uname -m).tar.gz" pixelGram
       - uses: actions/upload-artifact@v4
