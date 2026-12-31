@@ -135,7 +135,7 @@ internal fun NotificationsSection(telegram: Telegram, settings: AppSettings) {
     SwitchRow(2, 3, "Count unread messages", null, settings.badgeCountMessages.value) { settings.badgeCountMessages.value = it }
 
     val systemRows = buildList {
-        if (SystemNotifications.available) add("system")
+        if (SystemNotifications.available || com.pixelgram.desktop.core.AppPaths.isMac) add("system")
         if (FocusMode.supported) add("focus")
     }
     if (systemRows.isNotEmpty()) {
@@ -146,9 +146,18 @@ internal fun NotificationsSection(telegram: Telegram, settings: AppSettings) {
                     index,
                     systemRows.size,
                     "Use system notifications",
-                    "Shown by your desktop's notification daemon instead of pixelGram's own Material 3 cards.",
+                    when {
+                        !com.pixelgram.desktop.core.AppPaths.isMac -> "Shown by your desktop's notification daemon instead of pixelGram's own Material 3 cards."
+                        !com.pixelgram.desktop.core.MacNotifications.supported -> "Open the installed pixelGram.app to use Notification Center."
+                        !SystemNotifications.available -> "Allow pixelGram in System Settings → Notifications, then try again."
+                        else -> "Notification Center"
+                    },
                     SystemNotifications.enabled(settings),
                 ) {
+                    if (it && com.pixelgram.desktop.core.AppPaths.isMac && !SystemNotifications.available) {
+                        com.pixelgram.desktop.core.MacNotifications.openSettings()
+                        com.pixelgram.desktop.core.MacNotifications.retry()
+                    }
                     settings.notificationStyle.value = if (it) NotificationStyle.System else NotificationStyle.PixelGram
                     if (com.pixelgram.desktop.core.AppPaths.isWindows) settings.windowsToasts.value = it
                 }

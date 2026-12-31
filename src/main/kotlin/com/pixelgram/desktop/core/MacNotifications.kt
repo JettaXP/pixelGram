@@ -1,5 +1,8 @@
 package com.pixelgram.desktop.core
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import com.sun.jna.Callback
 import com.sun.jna.Memory
 import com.sun.jna.Pointer
@@ -23,8 +26,8 @@ object MacNotifications {
     private val pending = ArrayDeque<Delivery>()
     private var center: Pointer? = null
     private var authorizationStarted = false
-    private var authorized: Boolean? = null
-    private var failed = false
+    private var authorized by mutableStateOf<Boolean?>(null)
+    private var failed by mutableStateOf(false)
     private var prepared = false
 
     val supported: Boolean by lazy {
@@ -36,6 +39,23 @@ object MacNotifications {
     }
 
     val available: Boolean get() = supported && !failed && authorized != false
+
+    fun retry() {
+        if (!supported) return
+        EventQueue.invokeLater {
+            runCatching {
+                failed = false
+                install()
+                requestAuthorization()
+            }.onFailure { fail("Notification setup failed", it) }
+        }
+    }
+
+    fun openSettings() {
+        runCatching {
+            ProcessBuilder("/usr/bin/open", "x-apple.systempreferences:com.apple.Notifications-Settings.extension").start()
+        }.onFailure { AppLog.write("Cannot open notification settings on macOS") }
+    }
 
     fun prepare() {
         if (!supported || prepared) return

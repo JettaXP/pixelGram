@@ -13,6 +13,8 @@ object AppPaths {
 
     val appDir: File? by lazy {
         val launcher = System.getProperty("jpackage.app-path")?.let { File(it).absoluteFile }
+            ?: if (isMac) ProcessHandle.current().info().command().orElse(null)?.let { File(it).absoluteFile }
+                ?.takeIf { it.parentFile?.name == "MacOS" && it.parentFile?.parentFile?.name == "Contents" } else null
         when {
             launcher == null -> null
             isWindows -> launcher.parentFile

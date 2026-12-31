@@ -1,0 +1,42 @@
+name: Chromebook and Linux tablet experiment
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test and package for Linux
+        env:
+          TELEGRAM_API_ID: ${{ secrets.TDESKTOP_API_ID }}
+          TELEGRAM_API_HASH: ${{ secrets.TDESKTOP_API_HASH }}
+        run: |
+          test "$(uname -m)" = "${{ matrix.arch }}"
+          xvfb-run -a ./gradlew --no-daemon :test :createDistributable
+          cd build/compose/binaries/main/app
+          test -x pixelGram/lib/runtime/bin/java
+          mv pixelGram/bin/pixelGram pixelGram/bin/pixelGram-native
+          install -m755 "$GITHUB_WORKSPACE/packaging/linux/pixelGram" pixelGram/bin/pixelGram
+          mkdir -p pixelGram/pixelgram-data
+          tar czf "$GITHUB_WORKSPACE/pixelGram-linux-$(uname -m).tar.gz" pixelGram
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pixelGram-linux-${{ matrix.arch }}
+          path: pixelGram-linux-*.tar.gz
+          if-no-files-found: error

@@ -2575,12 +2575,20 @@ class Telegram(
         send(TdApi.ReorderChatFolders(ids.toIntArray(), 0))
     }
 
-    fun addToFolder(chat: ChatState, folderId: Int) {
+    fun addToFolder(chat: ChatState, folderId: Int, remove: Boolean = false) {
         send(TdApi.GetChatFolder(folderId)) { result ->
             val folder = result as? TdApi.ChatFolder ?: return@send
-            if (chat.id in folder.includedChatIds) return@send
-            folder.includedChatIds = folder.includedChatIds + chat.id
-            folder.excludedChatIds = folder.excludedChatIds.filter { it != chat.id }.toLongArray()
+            if (remove) {
+                folder.pinnedChatIds = folder.pinnedChatIds.filterNot { it == chat.id }.toLongArray()
+                folder.includedChatIds = folder.includedChatIds.filterNot { it == chat.id }.toLongArray()
+                if (!folder.isShareable && chat.id !in folder.excludedChatIds &&
+                    (folder.includeContacts || folder.includeNonContacts || folder.includeGroups || folder.includeChannels || folder.includeBots)
+                ) folder.excludedChatIds += chat.id
+            } else {
+                if (chat.id in folder.includedChatIds || chat.id in folder.pinnedChatIds) return@send
+                folder.includedChatIds += chat.id
+                folder.excludedChatIds = folder.excludedChatIds.filterNot { it == chat.id }.toLongArray()
+            }
             send(TdApi.EditChatFolder(folderId, folder))
         }
     }

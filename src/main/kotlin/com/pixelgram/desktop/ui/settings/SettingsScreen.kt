@@ -92,6 +92,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -576,6 +577,8 @@ fun SettingsScreen(
                 val sectionOut = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
                 AnimatedContent(
                     targetState = section.shownAs,
+                    contentAlignment = Alignment.TopCenter,
+                    modifier = Modifier.fillMaxSize(),
                     transitionSpec = {
                         val direction = if (targetState.ordinal >= initialState.ordinal) 1 else -1
                         (slideInVertically(sectionSpatial) { it / 12 * direction } + fadeIn(sectionIn)) togetherWith
@@ -584,9 +587,10 @@ fun SettingsScreen(
                 ) { shown ->
                 Column(
                     Modifier
+                        .then(if (AppPaths.isMac) Modifier.widthIn(max = 680.dp) else Modifier)
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
-                        .padding(24.dp)
+                        .padding(if (AppPaths.isMac) 16.dp else 24.dp)
                         .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -624,7 +628,7 @@ fun SettingsScreen(
                         Section.Conversions -> ConversionSettings(settings)
                         Section.Cursor -> CursorSection(settings)
                         Section.Privacy -> PrivacySection(telegram, settings)
-                        Section.ChatSettings -> ChatSettingsSection(settings)
+                        Section.ChatSettings -> ChatSettingsSection(settings, telegram)
                         Section.Folders -> FoldersSection(telegram, settings)
                         Section.Advanced -> AdvancedSection(telegram, settings)
                         Section.Proxy -> ProxySection(telegram, settings)
@@ -720,7 +724,7 @@ private fun PreferencesHeader(telegram: Telegram, settings: AppSettings) {
 
 @Composable
 internal fun SegmentedGroup(content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+    Column(verticalArrangement = Arrangement.spacedBy(if (AppPaths.isMac) 1.dp else ListItemDefaults.SegmentedGap)) {
         content()
     }
 }
@@ -1230,7 +1234,7 @@ private fun ColorsSection(settings: AppSettings) {
                         }
                     )
                     .graphicsLayer { alpha = if (settings.israelLogo.value) DisabledAlpha else 1f }
-                    .clickable(enabled = !settings.israelLogo.value) { settings.seedColor.value = seed },
+                    .clickable(enabled = !settings.israelLogo.value) { settings.cloudTheme.value = ""; settings.seedColor.value = seed },
             )
         }
     }
@@ -1720,11 +1724,28 @@ private fun CursorSection(settings: AppSettings) {
 }
 
 @Composable
-private fun ChatSettingsSection(settings: AppSettings) {
+private fun ChatSettingsSection(settings: AppSettings, telegram: Telegram) {
     WallpaperSettings(settings)
     Header("Theme")
     ThemeModeButtons(settings)
     ColorsSection(settings)
+    if (telegram.emojiThemes.isNotEmpty()) {
+        Header("Telegram")
+        val dark = com.pixelgram.desktop.ui.theme.isDarkTheme(settings)
+        val active = settings.activeTheme
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            com.pixelgram.desktop.ui.main.ThemeCard(null, null, active.isEmpty()) { settings.cloudTheme.value = "" }
+            telegram.emojiThemes.forEach { theme ->
+                val palette = if (dark) theme.darkSettings else theme.lightSettings
+                com.pixelgram.desktop.ui.main.ThemeCard(theme.name, palette, active == theme.name) {
+                    settings.cloudLight.value = theme.lightSettings.accentColor or 0xff000000.toInt()
+                    settings.cloudDark.value = theme.darkSettings.accentColor or 0xff000000.toInt()
+                    settings.cloudSeed.value = settings.seedColor.value
+                    settings.cloudTheme.value = theme.name
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -2130,7 +2151,7 @@ private fun CursorSettings(settings: AppSettings) {
         }
     }
     Reveal(custom && !kitty) {
-        Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+        Column(verticalArrangement = Arrangement.spacedBy(if (AppPaths.isMac) 1.dp else ListItemDefaults.SegmentedGap)) {
             SwitchRow(0, 2, "Smooth cursor", "The cursor glides to its new place instead of jumping.", settings.smoothCursor.value) { settings.smoothCursor.value = it }
             SwitchRow(1, 2, "Cursor blinking", null, settings.cursorBlink.value) { settings.cursorBlink.value = it }
         }
@@ -2260,7 +2281,11 @@ private fun WindowSection(settings: AppSettings) {
         enabled = { it != "DirectX" || com.pixelgram.desktop.core.AppPaths.isWindows },
     )
     Header("Window")
-    SwitchRow(0, 1, "Full screen with F11", "Press F11 to switch the window to full screen and back.", settings.fullscreen.value) { settings.fullscreen.value = it }
+    if (AppPaths.isMac) {
+        Description(if (com.pixelgram.desktop.core.I18n.code == "ru")
+            "Fn F или ⌃⌘F — полный экран\nFn ⌃↩ или ⌃⌥↩ — развернуть на рабочем столе\nFn ⌃C или ⌃⌥C — по центру"
+        else "Fn F or ⌃⌘F — Full screen\nFn ⌃↩ or ⌃⌥↩ — Fill desktop\nFn ⌃C or ⌃⌥C — Center window")
+    } else SwitchRow(0, 1, "Full screen with F11", "Press F11 to switch the window to full screen and back.", settings.fullscreen.value) { settings.fullscreen.value = it }
     Header("Window title bar")
     val titleRows = buildList {
         add(Triple("Show chat name", settings.titleChatName.value) { value: Boolean -> settings.titleChatName.value = value })

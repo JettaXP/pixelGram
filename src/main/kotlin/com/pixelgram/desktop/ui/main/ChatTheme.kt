@@ -115,7 +115,7 @@ fun ChatThemeDialog(chat: ChatState, telegram: Telegram, settings: AppSettings, 
 }
 
 @Composable
-private fun ThemeCard(emoji: String?, theme: TdApi.ThemeSettings?, selected: Boolean, onClick: () -> Unit) {
+internal fun ThemeCard(emoji: String?, theme: TdApi.ThemeSettings?, selected: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val fill = (theme?.background?.type as? TdApi.BackgroundTypeFill)?.fill ?: (theme?.background?.type as? TdApi.BackgroundTypePattern)?.fill
     val backdrop = fill?.let(::fillBrush) ?: Brush.linearGradient(listOf(colors.surfaceContainerHighest, colors.surfaceContainerHighest))

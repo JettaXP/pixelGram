@@ -256,7 +256,7 @@ fun MessageGestures(
                         } else if (event.type == PointerEventType.Move && swipe.horizontal) {
                             if (abs(change.position.y - swipe.startY) > slop) {
                                 settle?.cancel()
-                                finish(swipe.pull, true)
+                                finish(swipe.pull, false)
                             }
                         } else if (event.type == PointerEventType.Scroll) {
                             val delta = change.scrollDelta
@@ -665,12 +665,9 @@ private class ReplySwipe {
     fun add(dx: Float, dy: Float) {
         if (orientation == Vertical) return
         x += dx
-        y += dy
-        if (orientation == 0) {
-            val diff = abs(x) - abs(y)
-            if (diff > OrientationThreshold) orientation = Horizontal
-            else if (diff < -OrientationThreshold) orientation = Vertical
-        }
+        y += abs(dy)
+        if (y > OrientationThreshold && y * 1.6f >= abs(x)) orientation = Vertical
+        else if (orientation == 0 && abs(x) > OrientationThreshold && abs(x) > y * 2.4f) orientation = Horizontal
     }
 
     val pull: Float get() = x
@@ -692,7 +689,7 @@ private val SwipeThreshold = 50.dp
 private val ScrollUnit = 64.dp
 private const val SwipeSlow = 0.2f
 private const val SettleMs = 180L
-private const val OrientationThreshold = 1f
+private const val OrientationThreshold = 5f
 private const val MaxSwipeRatio = 1.5f
 private const val ResetReachedOn = 0.95f
 private const val ReachBounceMs = 500

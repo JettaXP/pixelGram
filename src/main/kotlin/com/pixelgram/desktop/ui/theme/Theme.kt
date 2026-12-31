@@ -56,7 +56,11 @@ fun isDarkTheme(settings: AppSettings): Boolean = if (settings.israelLogo.value)
 fun appColorScheme(settings: AppSettings): ColorScheme {
     if (settings.israelLogo.value) return remember { israelScheme() }
     val dark = isDarkTheme(settings)
-    val seed = settings.seedColor.value
+    val seed = when {
+        settings.activeTheme.isEmpty() -> settings.seedColor.value
+        dark -> settings.cloudDark.value
+        else -> settings.cloudLight.value
+    }
     val style = settings.colorStyle.value
     val seedScheme = remember(seed, dark, style) { schemeFromSeed(seed, dark, style) }
     val matugenScheme = if (AppPaths.isLinux && settings.matugen.value) {

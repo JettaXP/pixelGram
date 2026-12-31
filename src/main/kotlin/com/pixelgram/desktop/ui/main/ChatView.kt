@@ -814,7 +814,7 @@ private fun ChatViewContent(
     val compactComposer = paneWidth in 1 until with(LocalDensity.current) { (if (chat.isGroup || telegram.isBot(chat)) 360.dp else 320.dp).roundToPx() }
     val scheduleInMenu = chat.hasScheduled && compactComposer
     Column(Modifier.weight(1f).fillMaxHeight().onSizeChanged { paneWidth = it.width }) {
-        MiniPlayer(telegram)
+        if (!com.pixelgram.desktop.core.AppPaths.isMac) MiniPlayer(telegram)
         if (scheduledView) {
             ScheduledPane(chat, telegram, settings, Modifier.weight(1f).fillMaxWidth()) { scheduledView = false }
         } else {
@@ -830,7 +830,7 @@ private fun ChatViewContent(
                 .onSizeChanged { headerWidth = it.width }
                 .padding(start = 8.dp, end = if (searchInMenu) 4.dp else 16.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(if (searchInMenu) 0.dp else 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (searchInMenu) 0.dp else 2.dp),
         ) {
             AnimatedVisibility(
                 visible = onBack != null,
@@ -902,7 +902,7 @@ private fun ChatViewContent(
                 checked = SidePanel.showing(SideContent.Profile),
                 onCheckedChange = { SidePanel.toggle(SideContent.Profile) },
             ) {
-                Icon(Icons.Outlined.SideSheet, contentDescription = "Profile panel")
+                Icon(Icons.Outlined.SideSheet, contentDescription = "Profile panel", modifier = Modifier.size(26.dp))
             }
             Box {
                 var headerMenu by remember(chat.id) { mutableStateOf<DpOffset?>(null) }

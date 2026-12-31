@@ -41,6 +41,7 @@ val bytedecoPlatform: String = run {
     when {
         os.contains("win") -> "windows-x86_64"
         os.contains("mac") -> "macosx-arm64"
+        System.getProperty("os.arch") in setOf("aarch64", "arm64") -> "linux-arm64"
         else -> "linux-x86_64"
     }
 }

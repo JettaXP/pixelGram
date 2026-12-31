@@ -77,7 +77,7 @@ fun ColorStyleRow(settings: AppSettings) {
                         .then(if (ring > 0.dp) Modifier.border(ring, MaterialTheme.colorScheme.primary, RoundedCornerShape(corner + 4.dp)) else Modifier)
                         .padding(6.dp)
                         .clip(RoundedCornerShape(corner))
-                        .clickable(enabled = !settings.israelLogo.value) { settings.colorStyle.value = style },
+                        .clickable(enabled = !settings.israelLogo.value) { settings.cloudTheme.value = ""; settings.colorStyle.value = style },
                 ) {
                     Canvas(Modifier.fillMaxSize()) {
                         val half = Size(size.width / 2, size.height / 2)
@@ -116,6 +116,7 @@ fun HueSlider(settings: AppSettings) {
         commit?.cancel()
         commit = scope.launch {
             kotlinx.coroutines.delay(CommitDelayMs)
+            settings.cloudTheme.value = ""
             settings.seedColor.value = Hct.from(value.toDouble(), SeedChroma, SeedTone).toInt()
         }
     }
@@ -145,6 +146,7 @@ fun HueSlider(settings: AppSettings) {
                         }
                         dragging?.let { last ->
                             commit?.cancel()
+                            settings.cloudTheme.value = ""
                             settings.seedColor.value = Hct.from(last.toDouble(), SeedChroma, SeedTone).toInt()
                         }
                         dragging = null

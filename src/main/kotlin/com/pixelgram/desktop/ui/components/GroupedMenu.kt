@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.width
+import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Box
@@ -57,12 +58,13 @@ fun GroupedMenu(
     DropdownMenuPopup(expanded = expanded, onDismissRequest = onDismiss, offset = offset, content = content)
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
 @Composable
 fun MenuGroups(
     groups: List<List<MenuEntry>>,
     width: androidx.compose.ui.unit.Dp = MenuWidth,
     compact: Boolean = false,
+    onHover: ((MenuEntry) -> Unit)? = null,
     leading: (@Composable ColumnScope.() -> Unit)? = null,
     trailing: (@Composable ColumnScope.() -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
@@ -89,7 +91,9 @@ fun MenuGroups(
                     DropdownMenuItem(
                         onClick = entry.onClick,
                         enabled = entry.enabled,
-                        modifier = if (compact) Modifier.fillMaxWidth().height(40.dp) else Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth()
+                            .then(if (compact) Modifier.height(40.dp) else Modifier)
+                            .then(if (onHover == null) Modifier else Modifier.onPointerEvent(androidx.compose.ui.input.pointer.PointerEventType.Enter) { onHover(entry) }),
                         text = { Text(entry.label, maxLines = if (compact) 1 else Int.MAX_VALUE, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                         leadingIcon = entry.icon?.let { icon -> { Icon(icon, contentDescription = null, modifier = if (compact) Modifier.size(20.dp) else Modifier) } },
                         trailingIcon = entry.trailing?.let { icon -> { Icon(icon, contentDescription = null) } },

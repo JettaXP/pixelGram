@@ -374,8 +374,8 @@ private fun TopUpDialog(telegram: Telegram, onDismiss: () -> Unit) {
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).clickable { chosen = option }.padding(14.dp),
                     ) {
-                        Icon(Icons.Filled.Star, contentDescription = null, tint = StarGold[0])
-                        Text(com.pixelgram.desktop.core.tr("{n} Stars").replace("{n}", option.starCount.toString()), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Icon(com.pixelgram.desktop.ui.icons.TelegramStar, contentDescription = null, tint = Color.Unspecified)
+                        Text(com.pixelgram.desktop.core.tr("${option.starCount} Stars"), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         Text(price(option.amount, option.currency), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -388,7 +388,7 @@ private fun TopUpDialog(telegram: Telegram, onDismiss: () -> Unit) {
         val username = telegram.me?.usernames?.activeUsernames?.firstOrNull()
         PayMethodDialog(
             telegram = telegram,
-            title = com.pixelgram.desktop.core.tr("{n} Stars").replace("{n}", option.starCount.toString()),
+            title = com.pixelgram.desktop.core.tr("${option.starCount} Stars"),
             link = null,
             invoice = TdApi.InputInvoiceTelegram(TdApi.TelegramPaymentPurposeStars(option.currency, option.amount, option.starCount, 0)),
             fragment = "https://fragment.com/stars/buy" + (username?.let { "?recipient=$it&quantity=${option.starCount}" } ?: ""),

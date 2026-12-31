@@ -94,7 +94,12 @@ class AppSettings private constructor(private val props: Properties, private val
         } ?: default, default)
 
     val themeMode = enum("themeMode", ThemeMode.System)
+    val cloudTheme = string("cloudTheme", "")
+    val cloudLight = int("cloudLight", 0)
+    val cloudDark = int("cloudDark", 0)
     val seedColor = int("seedColor", 0xFF6750A4.toInt())
+    val cloudSeed = int("cloudSeed", 0)
+    val activeTheme: String get() = if (cloudSeed.value == seedColor.value) cloudTheme.value else ""
     val colorStyle = enum("colorStyle", com.pixelgram.desktop.ui.theme.ColorStyle.TonalSpot)
     val matugen = bool("matugen", false)
 
@@ -289,6 +294,7 @@ class AppSettings private constructor(private val props: Properties, private val
     val activeAccount = int("activeAccount", 0)
 
     private val all: List<Setting<*>> = listOf(
+        cloudTheme, cloudLight, cloudDark, cloudSeed,
         themeMode, seedColor, colorStyle, matugen, systemAccent, tsfInput, emojiStyle, notificationSound, notificationsMuted,
         notificationPopups, notificationSide, notificationStyle, notificationScreen, notificationCount, notificationVolume,
         notifyAllAccounts, flashTaskbar, notifyShowName, notifyShowText, badgeIncludeMuted, folderIncludeMuted, badgeCountMessages, respectFocus,

@@ -40,18 +40,21 @@ fun Button(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = androidx.compose.material3.Button(
+) {
+    val feedback = com.pixelgram.desktop.ui.components.rememberImmediatePress(interactionSource)
+    androidx.compose.material3.Button(
     onClick = onClick,
     shapes = shapes ?: shape?.let { ButtonDefaults.shapes(it, ButtonDefaults.pressedShape) } ?: ButtonDefaults.shapes(),
-    modifier = modifier,
+    modifier = feedback.track(modifier, enabled),
     enabled = enabled,
     colors = colors,
     elevation = elevation,
     border = border,
     contentPadding = contentPadding,
-    interactionSource = interactionSource,
+    interactionSource = feedback,
     content = content,
-)
+    )
+}
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -67,18 +70,21 @@ fun FilledTonalButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = androidx.compose.material3.FilledTonalButton(
+) {
+    val feedback = com.pixelgram.desktop.ui.components.rememberImmediatePress(interactionSource)
+    androidx.compose.material3.FilledTonalButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { ButtonDefaults.shapes(it, ButtonDefaults.pressedShape) } ?: ButtonDefaults.shapes(),
-    modifier = modifier,
+    modifier = feedback.track(modifier, enabled),
     enabled = enabled,
     colors = colors,
     elevation = elevation,
     border = border,
     contentPadding = contentPadding,
-    interactionSource = interactionSource,
+    interactionSource = feedback,
     content = content,
-)
+    )
+}
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -94,18 +100,21 @@ fun OutlinedButton(
     contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
     interactionSource: MutableInteractionSource? = null,
     content: @Composable RowScope.() -> Unit,
-) = androidx.compose.material3.OutlinedButton(
+) {
+    val feedback = com.pixelgram.desktop.ui.components.rememberImmediatePress(interactionSource)
+    androidx.compose.material3.OutlinedButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { ButtonDefaults.shapes(it, ButtonDefaults.pressedShape) } ?: ButtonDefaults.shapes(),
-    modifier = modifier,
+    modifier = feedback.track(modifier, enabled),
     enabled = enabled,
     colors = colors,
     elevation = elevation,
     border = border,
     contentPadding = contentPadding,
-    interactionSource = interactionSource,
+    interactionSource = feedback,
     content = content,
-)
+    )
+}
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -157,16 +166,17 @@ fun TextButton(
         }
         DialogSlot.None -> Unit
     }
+    val feedback = com.pixelgram.desktop.ui.components.rememberImmediatePress(interactionSource)
     androidx.compose.material3.TextButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { ButtonDefaults.shapes(it, ButtonDefaults.pressedShape) } ?: ButtonDefaults.shapes(),
-    modifier = modifier,
+    modifier = feedback.track(modifier, enabled),
     enabled = enabled,
     colors = colors,
     elevation = elevation,
     border = border,
     contentPadding = contentPadding,
-    interactionSource = interactionSource,
+    interactionSource = feedback,
     content = content,
 )
 }
@@ -182,15 +192,18 @@ fun IconButton(
     colors: IconButtonColors = IconButtonDefaults.iconButtonColors(),
     interactionSource: MutableInteractionSource? = null,
     content: @Composable () -> Unit,
-) = androidx.compose.material3.IconButton(
+) {
+    val feedback = com.pixelgram.desktop.ui.components.rememberImmediatePress(interactionSource)
+    androidx.compose.material3.IconButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { IconButtonDefaults.shapes(it, IconButtonDefaults.mediumPressedShape) } ?: IconButtonDefaults.shapes(),
-    modifier = modifier,
+    modifier = feedback.track(modifier, enabled),
     enabled = enabled,
     colors = colors,
-    interactionSource = interactionSource,
+    interactionSource = feedback,
     content = content,
-)
+    )
+}
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -203,15 +216,18 @@ fun FilledIconButton(
     colors: IconButtonColors = IconButtonDefaults.filledIconButtonColors(),
     interactionSource: MutableInteractionSource? = null,
     content: @Composable () -> Unit,
-) = androidx.compose.material3.FilledIconButton(
+) {
+    val feedback = com.pixelgram.desktop.ui.components.rememberImmediatePress(interactionSource)
+    androidx.compose.material3.FilledIconButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { IconButtonDefaults.shapes(it, IconButtonDefaults.mediumPressedShape) } ?: IconButtonDefaults.shapes(),
-    modifier = modifier,
+    modifier = feedback.track(modifier, enabled),
     enabled = enabled,
     colors = colors,
-    interactionSource = interactionSource,
+    interactionSource = feedback,
     content = content,
-)
+    )
+}
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -224,15 +240,18 @@ fun FilledTonalIconButton(
     colors: IconButtonColors = IconButtonDefaults.filledTonalIconButtonColors(),
     interactionSource: MutableInteractionSource? = null,
     content: @Composable () -> Unit,
-) = androidx.compose.material3.FilledTonalIconButton(
+) {
+    val feedback = com.pixelgram.desktop.ui.components.rememberImmediatePress(interactionSource)
+    androidx.compose.material3.FilledTonalIconButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { IconButtonDefaults.shapes(it, IconButtonDefaults.mediumPressedShape) } ?: IconButtonDefaults.shapes(),
-    modifier = modifier,
+    modifier = feedback.track(modifier, enabled),
     enabled = enabled,
     colors = colors,
-    interactionSource = interactionSource,
+    interactionSource = feedback,
     content = content,
-)
+    )
+}
 
 @Composable
 fun IconToggleButton(

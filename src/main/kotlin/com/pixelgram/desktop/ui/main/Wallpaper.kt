@@ -162,7 +162,10 @@ object Wallpapers {
 
 @Composable
 fun ChatWallpaper(chat: ChatState, telegram: Telegram, settings: AppSettings, dark: Boolean, modifier: Modifier = Modifier) {
-    val chatBackground = telegram.chatBackground(chat, dark)
+    val chatBackground = telegram.chatBackground(chat, dark) ?: telegram.emojiThemes
+        .firstOrNull { it.name == settings.activeTheme }
+        ?.let { if (dark) it.darkSettings else it.lightSettings }
+        ?.background?.let { TdApi.ChatBackground(it, 0) }
     val own = chatBackground?.background
     val dim = (settings.wallpaperDim.value / 100f).coerceIn(0f, 0.9f)
     Box(modifier.fillMaxSize().graphicsLayer()) {

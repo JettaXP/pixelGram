@@ -19,11 +19,16 @@ import androidx.compose.ui.graphics.addOutline
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlin.math.abs
-import kotlin.math.exp
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.runtime.withFrameNanos
 
 private class WheelGlide {
+    var preciseUntil = 0L
     var remaining = 0f
+    fun stop() {
+        job?.cancel()
+        remaining = 0f
+    }
     var job: Job? = null
 }
 
@@ -34,6 +39,7 @@ fun Modifier.smoothWheel(state: ScrollableState, reverse: Boolean = false, horiz
     pointerInput(state, reverse, horizontal) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            glide.stop()
             if (!currentEvent.isTouchDrag(down)) return@awaitEachGesture
             glide.job?.cancel()
             glide.remaining = 0f
@@ -63,25 +69,32 @@ fun Modifier.smoothWheel(state: ScrollableState, reverse: Boolean = false, horiz
                 val change = event.changes.firstOrNull() ?: continue
                 if (change.isConsumed) continue
                 val delta = change.scrollDelta
+                if (delta.x != 0f || abs(delta.y - kotlin.math.round(delta.y)) >= NotchTolerance) {
+                    glide.preciseUntil = change.uptimeMillis + 180
+                    glide.stop()
+                }
+                if (change.uptimeMillis < glide.preciseUntil) continue
                 if (delta.y == 0f || abs(delta.x) > abs(delta.y)) continue
                 if (horizontal && !(if (delta.y > 0) state.canScrollForward else state.canScrollBackward)) continue
                 val sign = if (reverse) -1f else 1f
                 val notch = abs(delta.y - kotlin.math.round(delta.y)) < NotchTolerance && abs(delta.y) >= 1f
                 if (!notch) continue
                 change.consume()
-                glide.remaining += delta.y * step * sign
-                if (glide.job?.isActive == true) continue
+                val impulse = delta.y * step * sign
+                val continuing = glide.remaining * impulse > 0f
+                val distance = impulse + if (continuing) glide.remaining else 0f
+                glide.job?.cancel()
+                glide.remaining = distance
                 glide.job = scope.launch {
-                    var last = withFrameNanos { it }
+                    val curve = CubicBezierEasing(0.25f, if (continuing) 0.6f else 0f, 0f, 1f)
+                    val duration = (abs(distance) * 1.5f).coerceIn(200f, 500f)
+                    val start = withFrameNanos { it }
                     while (abs(glide.remaining) >= MinPiece) {
-                        val now = withFrameNanos { it }
-                        val elapsed = ((now - last) / 1_000_000f).coerceIn(0f, MaxFrameMs)
-                        last = now
-                        val piece = glide.remaining * (1f - exp(-elapsed / GlideTauMs))
-                        if (piece == 0f) continue
-                        glide.remaining -= piece
-                        val used = state.dispatchRawDelta(piece)
-                        if (abs(used) < abs(piece) * 0.5f) glide.remaining = 0f
+                        val elapsed = (withFrameNanos { it } - start) / 1_000_000f
+                        val left = distance * (1f - curve.transform((elapsed / duration).coerceIn(0f, 1f)))
+                        val piece = glide.remaining - left
+                        glide.remaining = left
+                        if (abs(state.dispatchRawDelta(piece)) < abs(piece) * 0.5f) glide.remaining = 0f
                     }
                     if (glide.remaining != 0f) state.dispatchRawDelta(glide.remaining)
                     glide.remaining = 0f
@@ -96,8 +109,6 @@ object SmoothWheelScope {
 }
 
 private val WheelStep = 72.dp
-private const val GlideTauMs = 55f
-private const val MaxFrameMs = 50f
 private const val MinPiece = 0.5f
 private const val NotchTolerance = 0.001f
 

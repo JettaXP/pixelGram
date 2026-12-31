@@ -378,6 +378,7 @@ private fun ZoomablePhoto(photo: ViewedPhoto, modifier: Modifier) {
                 contentScale = ContentScale.Fit,
                 filterQuality = FilterQuality.High,
                 modifier = Modifier
+                    .then(if (photo.subtitle != null && photo.messageId == 0L) Modifier.fillMaxSize() else Modifier)
                     .graphicsLayer {
                         scaleX = shownZoom
                         scaleY = shownZoom

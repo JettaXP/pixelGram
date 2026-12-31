@@ -255,7 +255,11 @@ fun MiniPlayer(telegram: Telegram) {
                 val compact = with(LocalDensity.current) { barWidth < MiniCompactWidth.roundToPx() }
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().onSizeChanged { barWidth = it.width }.padding(horizontal = 8.dp).height(BarHeight)) {
                     MiniCover(telegram, Modifier.padding(end = 8.dp))
-                    MorphControls(
+                    if (com.pixelgram.desktop.core.AppPaths.isMac) {
+                        IconButton(onClick = AudioPlayer::pauseOrResume) {
+                            PlayPauseMorph(AudioPlayer.playing, 24.dp)
+                        }
+                    } else MorphControls(
                         playing = AudioPlayer.playing,
                         onPrevious = { key?.let { AudioQueue.move(telegram, it, -1) } },
                         onPlay = AudioPlayer::pauseOrResume,
@@ -269,7 +273,7 @@ fun MiniPlayer(telegram: Telegram) {
                         modifier = Modifier.weight(1f).padding(horizontal = 8.dp).clip(RoundedCornerShape(8.dp)).clickable { FullPlayer.open = !FullPlayer.open },
                     )
                     AnimatedVisibility(
-                        visible = hovered,
+                        visible = hovered && !com.pixelgram.desktop.core.AppPaths.isMac,
                         enter = expandHorizontally(expandFrom = Alignment.End) + fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()),
                         exit = shrinkHorizontally(shrinkTowards = Alignment.End) + fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()),
                     ) {
@@ -321,7 +325,12 @@ fun MiniPlayer(telegram: Telegram) {
                             }
                         }
                     }
-                    if (compact) {
+                    if (com.pixelgram.desktop.core.AppPaths.isMac) {
+                        IconButton(onClick = { key?.let { AudioQueue.move(telegram, it, 1) } }) {
+                            Icon(Icons.Rounded.SkipNext, contentDescription = "Next track")
+                        }
+                        MiniOverflow(telegram)
+                    } else if (compact) {
                         MiniOverflow(telegram)
                     } else {
                     AudioPlayer.audio?.let { track ->
@@ -355,7 +364,8 @@ fun MiniPlayer(telegram: Telegram) {
                 WavySeekBar(
                     fraction = if (AudioPlayer.duration > 0f) AudioPlayer.position / AudioPlayer.duration else 0f,
                     onSeek = AudioPlayer::seekCurrent,
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                    modifier = if (com.pixelgram.desktop.core.AppPaths.isMac) Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(14.dp)
+                        else Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
                     playing = AudioPlayer.playing,
                     duration = AudioPlayer.duration,
                 )
@@ -371,7 +381,7 @@ private fun speedLabel(speed: Float) = when (speed) {
 }
 
 private val SeekHeight = 8.dp
-private val BarHeight = 56.dp
+private val BarHeight = if (com.pixelgram.desktop.core.AppPaths.isMac) 46.dp else 56.dp
 
 private enum class Control { Previous, Play, Next }
 

@@ -23,6 +23,7 @@ internal object MacObjC {
     }
 
     interface Messages : Library {
+        fun flags(receiver: Pointer, selector: Pointer): Long
         fun send0(receiver: Pointer, selector: Pointer): Pointer
         fun send1(receiver: Pointer, selector: Pointer, arg: Pointer): Pointer
         fun send2(receiver: Pointer, selector: Pointer, arg1: Pointer, arg2: Pointer): Pointer
@@ -45,6 +46,10 @@ internal object MacObjC {
     private val classes = ConcurrentHashMap<String, Pointer>()
     private val selectors = ConcurrentHashMap<String, Pointer>()
     private val alive = CopyOnWriteArrayList<Any>()
+
+    fun globePressed(): Boolean = runCatching {
+        messages.flags(cls("NSEvent"), sel("modifierFlags")) and (1L shl 23) != 0L
+    }.getOrDefault(false)
 
     fun cls(name: String): Pointer = classes.getOrPut(name) {
         runtime.objc_getClass(name) ?: error("Objective-C class $name is unavailable")

@@ -156,7 +156,7 @@ fun FullPlayerPanel(telegram: Telegram, modifier: Modifier = Modifier) {
     val index = tracks.indexOfFirst { it.key == AudioPlayer.current }
     val colors = MaterialTheme.colorScheme
     Surface(
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = RoundedCornerShape(if (com.pixelgram.desktop.core.AppPaths.isMac) 16.dp else 28.dp),
         color = colors.surfaceContainerLow,
         modifier = modifier.pointerInput(Unit) {
             awaitPointerEventScope {
@@ -349,7 +349,9 @@ fun FullPlayerPanel(telegram: Telegram, modifier: Modifier = Modifier) {
                 }
             }
             val groupColors = androidx.compose.material3.ToggleButtonDefaults.toggleButtonColors(
-                containerColor = colors.secondaryContainer.copy(alpha = GroupIdleAlpha),
+                containerColor = colors.surfaceContainerHigh,
+                checkedContainerColor = colors.primaryContainer,
+                checkedContentColor = colors.onPrimaryContainer,
                 contentColor = colors.onSecondaryContainer,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {

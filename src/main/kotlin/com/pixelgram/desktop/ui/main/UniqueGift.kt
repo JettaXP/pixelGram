@@ -174,7 +174,7 @@ fun NftDialog(telegram: Telegram, name: String, received: TdApi.ReceivedGift? = 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
+                modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 14.dp),
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Spacer(Modifier.weight(1f))
@@ -203,8 +203,8 @@ fun NftDialog(telegram: Telegram, name: String, received: TdApi.ReceivedGift? = 
 
 @Composable
 private fun NftContent(gift: TdApi.UpgradedGift, telegram: Telegram) {
-    UniqueGiftArt(gift, telegram, Modifier.fillMaxWidth().heightIn(max = 220.dp), shape = MaterialTheme.shapes.extraLarge)
-    EmojiText(gift.title, style = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center))
+    UniqueGiftArt(gift, telegram, Modifier.fillMaxWidth().aspectRatio(1f), shape = MaterialTheme.shapes.extraLarge)
+    EmojiText(gift.title, style = MaterialTheme.typography.headlineSmall.copy(textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurface))
     Text(
         "Collectible #%,d".format(gift.number),
         style = MaterialTheme.typography.titleSmall,

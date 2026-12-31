@@ -84,6 +84,7 @@ import com.pixelgram.desktop.ui.icons.outlined.Archive
 import com.pixelgram.desktop.ui.icons.outlined.Block
 import com.pixelgram.desktop.ui.icons.outlined.LockOpen
 import com.pixelgram.desktop.ui.icons.outlined.CleaningServices
+import com.pixelgram.desktop.ui.icons.filled.Check
 import com.pixelgram.desktop.ui.icons.outlined.CreateNewFolder
 import com.pixelgram.desktop.ui.icons.outlined.Delete
 import com.pixelgram.desktop.ui.icons.outlined.History
@@ -203,30 +204,11 @@ fun ChatActions(
         var page by remember(shownAt) { mutableStateOf(MenuPage.Main) }
         Box(Modifier.offset(shownAt.x, shownAt.y)) {
             GroupedMenu(expanded = at != null, onDismiss = onDismiss) {
-                AnimatedContent(
-                    targetState = page,
-                    transitionSpec = {
-                        val direction = if (targetState != MenuPage.Main) 1 else -1
-                        (slideInHorizontally { it / 3 * direction } + fadeIn(com.pixelgram.desktop.ui.components.Motion.effects())) togetherWith
-                            (slideOutHorizontally { -it / 3 * direction } + fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()))
-                    },
-                ) { current ->
+                Row {
+                    var anchor by remember(shownAt) { mutableStateOf(0) }
+                    var rows by remember(shownAt) { mutableStateOf(0) }
                     Column {
                         val act = { action: () -> Unit -> { onDismiss(); action() } }
-                        if (current == MenuPage.Folders) {
-                            MenuGroups(listOf(
-                                listOf(MenuEntry(Icons.AutoMirrored.Filled.ArrowBack, "Add to folder") { page = MenuPage.Main }),
-                                telegram.folders.map { folder -> MenuEntry(Icons.Outlined.Folder, folder.title, onClick = act { telegram.addToFolder(chat, folder.id) }) },
-                            ))
-                            return@Column
-                        }
-                        if (current == MenuPage.Mute) {
-                            MenuGroups(listOf(
-                                listOf(MenuEntry(Icons.AutoMirrored.Filled.ArrowBack, "Mute notifications") { page = MenuPage.Main }),
-                                MuteChoices.map { (label, seconds) -> MenuEntry(Icons.Outlined.NotificationsOff, label, onClick = act { telegram.setMutedFor(chat, seconds) }) },
-                            ))
-                            return@Column
-                        }
                         val inChat = onSearch != null
                         val inList = !inChat && showProfile
                         val inProfile = !inChat && !showProfile
@@ -346,7 +328,40 @@ fun ChatActions(
                             )
                         }
                         val hidden = overflow.map { entry -> MenuEntry(entry.icon, entry.label, entry.color, entry.trailing, entry.enabled, act(entry.onClick)) }
-                        MenuGroups(if (hidden.isEmpty()) groups else listOf(hidden) + groups, compact = inChat)
+                        val primary = if (hidden.isEmpty()) groups else listOf(hidden) + groups
+                        MenuGroups(primary, compact = true, onHover = { entry ->
+                            val entries = primary.flatten()
+                            rows = entries.size
+                            anchor = entries.indexOf(entry).coerceAtLeast(0)
+                            page = when {
+                                entry.trailing == null -> MenuPage.Main
+                                entry.label == "Add to folder" -> MenuPage.Folders
+                                entry.label == "Mute notifications" -> MenuPage.Mute
+                                else -> MenuPage.Main
+                            }
+                        })
+                    }
+                    val children = when (page) {
+                        MenuPage.Folders -> telegram.folders.map { folder ->
+                            val included = (chat.positions[com.pixelgram.desktop.telegram.ChatListKey.Folder(folder.id)] ?: 0L) > 0L
+                            MenuEntry(if (included) Icons.Filled.Check else Icons.Outlined.Folder, folder.title) {
+                                telegram.addToFolder(chat, folder.id, remove = included)
+                                onDismiss()
+                            }
+                        }
+                        MenuPage.Mute -> MuteChoices.map { (label, seconds) ->
+                            MenuEntry(Icons.Outlined.NotificationsOff, label) {
+                                telegram.setMutedFor(chat, seconds)
+                                onDismiss()
+                            }
+                        }
+                        MenuPage.Main -> emptyList()
+                    }
+                    if (children.isNotEmpty()) {
+                        val offset = minOf(anchor, (rows - children.size).coerceAtLeast(0))
+                        Column(Modifier.padding(top = (offset * 40).dp)) {
+                            MenuGroups(listOf(children), compact = true)
+                        }
                     }
                 }
             }
@@ -563,7 +578,7 @@ fun ChatInfoDialog(
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.widthIn(min = 360.dp, max = 460.dp).heightIn(max = DialogMaxHeight),
+            modifier = Modifier.widthIn(min = 360.dp, max = 560.dp).heightIn(max = DialogMaxHeight),
         ) {
             ChatInfoContent(chat, telegram, settings, onOpenChat, onDismiss, inline = false)
         }
@@ -613,11 +628,11 @@ fun ChatInfoContent(
             LaunchedEffect(chat.id) { if (chat.privateUserId != 0L) telegram.pinnedUpgradedGifts(chat.privateUserId) { orbit = it } }
             val look = profileLook(chat, telegram)
             if (Banners.banner(bannerId) == null) {
-                val center = 24.dp + if (orbit.isNotEmpty()) 72.dp else 48.dp
+                val center = 24.dp + if (orbit.isNotEmpty()) 90.dp else 60.dp
                 ProfileBackdrop(
                     look,
                     center,
-                    96.dp,
+                    120.dp,
                     center + 230.dp,
                     Modifier.clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).graphicsLayer { translationY = -scroll.value * BannerParallax },
                 )
@@ -643,12 +658,12 @@ fun ChatInfoContent(
                 modifier = Modifier.verticalScroll(scroll).padding(24.dp),
             ) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                PinnedGiftsOrbit(orbit, telegram, 96.dp)
+                PinnedGiftsOrbit(orbit, telegram, 120.dp)
                 ChatAvatar(
                     chat,
                     telegram,
                     settings,
-                    size = 96.dp,
+                    size = 120.dp,
                     onClick = when {
                         chat.privateUserId != 0L && chat.photo != null -> {
                             {
@@ -877,20 +892,19 @@ private fun ProfileAction(
     val colors = MaterialTheme.colorScheme
     val container by animateColorAsState(if (checked) colors.secondaryContainer else colors.surfaceContainerHighest, animationSpec = com.pixelgram.desktop.ui.components.Motion.effects())
     val interaction = remember { MutableInteractionSource() }
+    val feedback = com.pixelgram.desktop.ui.components.rememberImmediatePress(interaction)
     val pressed by interaction.collectIsPressedAsState()
-    var height by remember { mutableStateOf(ActionRestFallback) }
-    val density = LocalDensity.current
     val corner by animateDpAsState(
-        if (pressed) ActionPressedCorner else height / 2,
+        if (pressed) 10.dp else 18.dp,
         spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
     )
     Surface(
         onClick = onClick,
-        interactionSource = interaction,
+        interactionSource = feedback,
         shape = RoundedCornerShape(corner),
         color = container,
         contentColor = if (checked) colors.onSecondaryContainer else colors.onSurface,
-        modifier = modifier.onSizeChanged { size -> height = with(density) { size.height.toDp() } },
+        modifier = feedback.track(modifier, true),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -923,11 +937,11 @@ private fun ProfileAction(
 
 private val ActionMinLabel = 9.sp
 private val MenuWidth = 260.dp
-private val ActionPressedCorner = 12.dp
-private val ActionRestFallback = 64.dp
+
+
 
 private val DialogBannerHeight = 140.dp
-private val DialogMaxHeight = 640.dp
+private val DialogMaxHeight = 800.dp
 private const val BannerParallax = 0.6f
 
 @Composable

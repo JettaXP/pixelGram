@@ -20,6 +20,9 @@ import com.pixelgram.desktop.core.InstanceState
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.foundation.focusable
@@ -56,6 +59,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -473,13 +477,7 @@ private fun ApplicationScope.PixelApp() {
             Notifications.window = window
             onDispose { if (Notifications.window == window) Notifications.window = null }
         }
-        if (macNativeWindow) {
-            LaunchedEffect(Unit) {
-                window.rootPane.putClientProperty("apple.awt.fullWindowContent", true)
-                window.rootPane.putClientProperty("apple.awt.transparentTitleBar", true)
-                window.rootPane.putClientProperty("apple.awt.windowTitleVisible", false)
-            }
-        }
+
         LaunchedEffect(Unit) {
             delay(RenderApiLogDelayMs)
             com.pixelgram.desktop.core.AppLog.write("Render API: ${window.renderApi}")
@@ -601,7 +599,19 @@ private fun ApplicationScope.PixelApp() {
                     .onKeyEvent { event ->
                         when {
                             event.type != KeyEventType.KeyDown -> false
-                            event.key == Key.F11 && settings.fullscreen.value -> {
+                            macNativeWindow && event.key == Key.C && event.isCtrlPressed && (event.isAltPressed || com.pixelgram.desktop.core.MacObjC.globePressed()) -> {
+                                chrome.centerInWorkArea()
+                                true
+                            }
+                            macNativeWindow && event.key == Key.Enter && event.isCtrlPressed && (event.isAltPressed || com.pixelgram.desktop.core.MacObjC.globePressed()) -> {
+                                chrome.toggleMaximized()
+                                true
+                            }
+                            macNativeWindow && event.key == Key.F && ((event.isMetaPressed && event.isCtrlPressed) || com.pixelgram.desktop.core.MacObjC.globePressed()) -> {
+                                fullscreenNow = !fullscreenNow
+                                true
+                            }
+                            !macNativeWindow && event.key == Key.F11 && settings.fullscreen.value -> {
                                 fullscreenNow = !fullscreenNow
                                 true
                             }
@@ -611,7 +621,7 @@ private fun ApplicationScope.PixelApp() {
             ) {
                 Column {
                     when {
-                        macNativeWindow -> MacTitleBar()
+                        macNativeWindow -> Unit
                         ownTitleBar && !chrome.fullscreen -> TitleBar(chrome, onClose = close)
                     }
                     key(accounts.active) {
@@ -809,8 +819,12 @@ private fun App(accounts: Accounts, telegram: Telegram, settings: AppSettings, f
         val enter = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
         val exit = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
         val grow = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+        com.pixelgram.desktop.ui.auth.Welcome(
+            ready, accounts.list.size == 1 && (telegram.authState == AuthState.WaitPhone || telegram.authState == AuthState.NeedApiCredentials),
+            com.pixelgram.desktop.core.I18n.code == "ru",
+        ) {
         AnimatedContent(
-            targetState = Triple(ready, screen, telegram.authState),
+            targetState = Triple(ready, if (AppPaths.isMac && screen == Screen.Contacts) Screen.Chats else screen, telegram.authState),
             contentKey = { it.first to it.second },
             transitionSpec = {
                 (fadeIn(enter) + androidx.compose.animation.scaleIn(grow, initialScale = ScreenScaleFrom)) togetherWith
@@ -855,6 +869,18 @@ private fun App(accounts: Accounts, telegram: Telegram, settings: AppSettings, f
                         onChatBack = chatBack,
                     )
                 }
+            }
+        }
+        }
+        if (ready && AppPaths.isMac && screen == Screen.Contacts && !AppLock.locked) {
+            androidx.compose.ui.window.Dialog(
+                onDismissRequest = back,
+                properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+            ) {
+                Surface(
+                    modifier = Modifier.widthIn(max = 480.dp).heightIn(max = 660.dp).fillMaxSize(),
+                    shape = MaterialTheme.shapes.extraLarge,
+                ) { ContactsScreen(telegram, settings, openChat, onBack = back) }
             }
         }
         if (ready) com.pixelgram.desktop.ui.SupportOverlay { telegram.openPublicChat(com.pixelgram.desktop.ui.SupportProject.Contact, openChat) { com.pixelgram.desktop.ui.main.Links.openBrowser("https://t.me/" + com.pixelgram.desktop.ui.SupportProject.Contact) } }
