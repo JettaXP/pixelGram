@@ -64,6 +64,7 @@ fun AlertDialog(
     title: @Composable (() -> Unit)? = null,
     text: @Composable (() -> Unit)? = null,
     properties: DialogProperties = DialogProperties(),
+    containerColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.surfaceContainerHigh,
 ) {
     OnEscape(overlay = true) {
         onDismissRequest()
@@ -77,7 +78,7 @@ fun AlertDialog(
     val colors = MaterialTheme.colorScheme
     Surface(
         shape = RoundedCornerShape(DialogCorner),
-        color = colors.surfaceContainerHigh,
+        color = containerColor,
         modifier = Modifier.widthIn(min = MinWidth, max = MaxWidth),
     ) {
         CompositionLocalProvider(LocalDialogSlot provides DialogSlot.None) {

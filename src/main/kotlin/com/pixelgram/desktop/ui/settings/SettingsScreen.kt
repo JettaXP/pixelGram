@@ -254,8 +254,8 @@ private enum class Section(val title: String, val icon: ImageVector, val filled:
     SpeakersCamera("Speakers and Camera", Icons.Outlined.Headphones, Icons.Filled.Headphones),
     Battery("Battery and Animations", Icons.Outlined.BatterySaver, Icons.Filled.BatterySaver),
     Language("Language", Icons.Outlined.Translate, Icons.Filled.Translate),
-    Premium("Telegram Premium", com.pixelgram.desktop.ui.icons.TelegramPremium, null),
-    Stars("Telegram Stars", com.pixelgram.desktop.ui.icons.TelegramStar, null),
+    Premium("Premium", com.pixelgram.desktop.ui.icons.TelegramPremium, null),
+    Stars("Stars", com.pixelgram.desktop.ui.icons.TelegramStar, null),
     General("General", Icons.Outlined.Settings, Icons.Filled.Settings, pixel = true),
     Appearance("Appearance", Icons.Outlined.Palette, Icons.Filled.Palette, pixel = true),
     Chats("Chats", Icons.AutoMirrored.Outlined.Chat, Icons.AutoMirrored.Filled.Chat, pixel = true),
@@ -607,7 +607,7 @@ fun SettingsScreen(
                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                             }
                         }
-                        Text(shown.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
+                        Text(shown.title, translate = shown != Section.Stars && shown != Section.Premium, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
                         if (shown == Section.Profile) AccountMenuButton(telegram, onAddAccount)
                     }
                     Spacer(Modifier.height(8.dp))
@@ -780,7 +780,7 @@ private fun NavItem(
             shapes = groupShapes(index, count),
             leadingContent = { Icon(shown, contentDescription = null) },
         ) {
-            Text(title)
+            Text(title, translate = title != "Stars" && title != "Premium")
         }
         return
     }
@@ -802,7 +802,7 @@ private fun NavItem(
             .padding(horizontal = 16.dp),
     ) {
         Icon(shown, contentDescription = null, tint = if (selected) colors.onPrimary else colors.onSurfaceVariant)
-        Text(title, style = MaterialTheme.typography.titleMedium, color = content, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(title, translate = title != "Stars" && title != "Premium", style = MaterialTheme.typography.titleMedium, color = content, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 

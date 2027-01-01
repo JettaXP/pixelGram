@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.57.14 Pixel Triangle
+
+- Check for updates in the background and download the installer only when you click Download.
+- Use the mobile mini player in the chat list. Right-click for volume, playback speed and repeat.
+- Keep the regular timeline above playback controls. With the rotating button enabled, opening the queue moves progress to the button.
+- Improve press feedback, use filled playback icons, stabilize cover art and make the volume control easier to reopen.
+- Center the chat list scrollbar and show Close all from the second notification.
+- Recognize amounts like 2к грн and 2к гривен. Refresh Stars and Premium icons and separate the player settings rows.
+
 ## 0.57.13 Pixel Triangle
 
 - Find the mini player under the chat list title and search button. Drag around the play button to seek.

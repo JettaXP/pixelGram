@@ -5,6 +5,7 @@ import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.circle
 import androidx.graphics.shapes.pillStar
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
@@ -55,48 +56,21 @@ private fun PathMeasure.segment(path: Path, start: Float, distance: Float) {
 @Composable
 internal fun PlaybackOrbit(
     diameter: Dp,
+    width: Dp,
     shape: Shape,
     rotation: State<Float>,
     fraction: Float,
     onSeek: (Float) -> Unit,
+    ring: Float = 1f,
     content: @Composable () -> Unit,
 ) {
-    var preview by remember { mutableStateOf<Float?>(null) }
-    val seek by rememberUpdatedState(onSeek)
-    val value = preview ?: fraction.coerceIn(0f, 1f)
     val primary = MaterialTheme.colorScheme.primary
-    Box(
-        Modifier.size(diameter).semantics {
-            progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f)
-            setProgress { seek(it.coerceIn(0f, 1f)); true }
-        }.pointerInput(Unit) {
-            awaitEachGesture {
-                val down = awaitFirstDown(false, PointerEventPass.Initial)
-                val center = Offset(size.width / 2f, size.height / 2f)
-                val distance = (down.position - center).getDistance()
-                if (distance < size.width * .38f || distance > size.width * .54f) return@awaitEachGesture
-                down.consume()
-                preview = orbitFraction(down.position - center)
-                try {
-                    while (true) {
-                        val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
-                        if (change.isConsumed) break
-                        change.consume()
-                        val offset = change.position - center
-                        if (offset.getDistance() > size.width * .18f) preview = orbitFraction(offset)
-                        if (!change.pressed) {
-                            preview?.let(seek)
-                            break
-                        }
-                    }
-                } finally {
-                    preview = null
-                }
-            }
-        },
-        contentAlignment = Alignment.Center,
-    ) {
-        Spacer(Modifier.fillMaxSize().drawWithCache {
+    OrbitSeek(Modifier.size(width, diameter), fraction, onSeek, ring >= .5f) { value ->
+        if (ring > 0f) Spacer(Modifier.fillMaxSize().graphicsLayer {
+            alpha = ring
+            scaleX = .85f + .15f * ring
+            scaleY = scaleX
+        }.drawWithCache {
             val width = size.minDimension * .05f
             val stroke = Stroke(width, cap = StrokeCap.Round)
             val bounds = androidx.compose.ui.geometry.Size(size.width - width, size.height - width)
@@ -136,34 +110,94 @@ internal fun PlaybackOrbit(
 @Composable
 internal fun CookiePlayButton(
     playing: Boolean, scale: Float, source: MutableInteractionSource, onPlay: () -> Unit,
-    fraction: Float, onSeek: (Float) -> Unit,
+    fraction: Float, onSeek: (Float) -> Unit, sidePressed: Boolean, ring: Float,
 ) {
-    val face = remember { watchMorph(.82f, 8f) }
+    val insetFace = remember { watchMorph(.82f, 8f) }
     val rim = remember { watchMorph(.8f, 12f) }
+    val face = if (ring > .5f) insetFace else rim
     val pressed by source.collectIsPressedAsState()
-    val progress by animateFloatAsState(if (playing && !pressed) 1f else 0f, spring(dampingRatio = 1f, stiffness = 330f))
+    val width by animateFloatAsState(
+        when {
+            sidePressed -> 80f
+            pressed -> 116f
+            else -> 96f
+        },
+        spring(dampingRatio = 1f, stiffness = 700f),
+    )
+    val progress by animateFloatAsState(if (playing && !pressed && !sidePressed) 1f else 0f, spring(dampingRatio = 1f, stiffness = 330f))
     val rotation = remember { Animatable(0f) }
-    LaunchedEffect(playing, pressed) {
-        if (!playing || pressed) rotation.animateTo(0f, tween(220))
-        while (playing && !pressed) {
+    LaunchedEffect(playing, pressed, sidePressed) {
+        if (!playing || pressed || sidePressed) rotation.animateTo(0f, tween(135))
+        while (playing && !pressed && !sidePressed) {
             rotation.animateTo(-36f, tween(3000, easing = LinearEasing))
             rotation.snapTo(0f)
             withFrameNanos { }
         }
     }
-    val shape = remember(progress) { if (progress == 0f) CircleShape else MorphShape(face, progress) }
-    val orbit = remember(progress) { if (progress == 0f) CircleShape else MorphShape(rim, progress) }
+    val shape = remember(face, progress) { if (progress < .01f) CircleShape else MorphShape(face, progress) }
+    val orbit = remember(progress) { if (progress < .01f) CircleShape else MorphShape(rim, progress) }
     val diameter = (96 * scale).dp
-    PlaybackOrbit(diameter, orbit, rotation.asState(), fraction, onSeek) {
+    val buttonWidth = (width * scale).dp
+    val inset = diameter * (.05f + .15f * ring)
+    PlaybackOrbit(diameter, buttonWidth, orbit, rotation.asState(), fraction, onSeek, ring) {
         FilledIconButton(
             onClick = onPlay,
             shape = shape,
             interactionSource = source,
-            modifier = Modifier.size(diameter * .80f).graphicsLayer { rotationZ = rotation.value },
+            modifier = Modifier.size(buttonWidth - inset, diameter - inset)
+                .graphicsLayer { rotationZ = rotation.value }
+                .clip(shape)
+                .playerSparkles(source, MaterialTheme.colorScheme.onPrimary),
         ) {
             Box(Modifier.graphicsLayer { rotationZ = -rotation.value }) {
                 PlayPauseMorph(playing, (36 * scale).dp, turn = 0f)
             }
         }
     }
+}
+
+@Composable
+internal fun OrbitSeek(
+    modifier: Modifier,
+    fraction: Float,
+    onSeek: (Float) -> Unit,
+    enabled: Boolean,
+    content: @Composable BoxScope.(Float) -> Unit,
+) {
+    var preview by remember { mutableStateOf<Float?>(null) }
+    val seek by rememberUpdatedState(onSeek)
+    val value = preview ?: fraction.coerceIn(0f, 1f)
+    Box(
+        modifier.semantics {
+            if (!enabled) return@semantics
+            progressBarRangeInfo = ProgressBarRangeInfo(value, 0f..1f)
+            setProgress { seek(it.coerceIn(0f, 1f)); true }
+        }.pointerInput(enabled) {
+            if (!enabled) return@pointerInput
+            awaitEachGesture {
+                val down = awaitFirstDown(false, PointerEventPass.Initial)
+                val center = Offset(size.width / 2f, size.height / 2f)
+                val distance = (down.position - center).getDistance()
+                if (distance < minOf(size.width, size.height) * .38f || distance > maxOf(size.width, size.height) * .54f) return@awaitEachGesture
+                down.consume()
+                preview = orbitFraction(down.position - center)
+                try {
+                    while (true) {
+                        val change = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
+                        if (change.isConsumed) break
+                        change.consume()
+                        val offset = change.position - center
+                        if (offset.getDistance() > size.width * .18f) preview = orbitFraction(offset)
+                        if (!change.pressed) {
+                            preview?.let(seek)
+                            break
+                        }
+                    }
+                } finally {
+                    preview = null
+                }
+            }
+        },
+        contentAlignment = Alignment.Center,
+    ) { content(value) }
 }

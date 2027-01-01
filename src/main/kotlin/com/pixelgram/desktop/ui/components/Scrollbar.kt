@@ -44,7 +44,7 @@ private fun LazyListState.thumb(minHeight: Float, reverse: Boolean = false): Thu
 }
 
 @Composable
-fun Modifier.listScrollbar(state: LazyListState, edge: Float = 4f, reverse: Boolean = false): Modifier {
+fun Modifier.listScrollbar(state: LazyListState, edge: Float = 4f, reverse: Boolean = false, centerInset: androidx.compose.ui.unit.Dp? = null): Modifier {
     val settings = LocalAppSettings.current
     if (settings?.scrollbars?.value == false) return this
     val alpha = remember { Animatable(0f) }
@@ -116,7 +116,7 @@ fun Modifier.listScrollbar(state: LazyListState, edge: Float = 4f, reverse: Bool
             if (a <= 0f) return@drawWithContent
             val geometry = state.thumb(MinThumb.toPx(), reverse) ?: return@drawWithContent
             val w = width.toPx()
-            val x = size.width - w - edge.dp.toPx()
+            val x = size.width - (centerInset?.let { it.toPx() + w / 2 } ?: (w + edge.dp.toPx()))
             drawRoundRect(
                 color = lerp(idle, held, if (dragging) 1f else 0f).copy(alpha = (if (dragging) 1f else IdleAlpha) * a),
                 topLeft = Offset(x, geometry.top),

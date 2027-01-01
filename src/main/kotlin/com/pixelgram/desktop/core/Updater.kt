@@ -58,7 +58,6 @@ object Updater {
                 AppLog.write("Update check without the GitHub API failed", it)
                 UpdateState.Unavailable
             }
-            if (state is UpdateState.Available) download()
         }.apply { isDaemon = true }.start()
     }
 

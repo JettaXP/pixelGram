@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "com.pixelgram.desktop"
-version = "0.57.13"
+version = "0.57.14"
 description = "Material 3 Expressive Telegram desktop client"
 val codename = "Pixel Triangle"
 

@@ -96,7 +96,7 @@ fun ToastWindow(stack: ToastStack, settings: AppSettings, onOpen: (ToastData) ->
     val opaque = !com.pixelgram.desktop.core.AppPaths.translucentWindows
     val visibleCount = stack.shown.size.coerceAtLeast(1)
     val windowWidth = if (opaque) ToastCardWidth else ToastWindowWidth
-    val windowHeight = if (opaque) ToastCardHeight * visibleCount + (if (stack.shown.size >= stack.max && stack.max > 1) 48.dp else 0.dp) else height
+    val windowHeight = if (opaque) ToastCardHeight * visibleCount + (if (stack.canDismissAll) 48.dp else 0.dp) else height
     val state = rememberDialogState(position = OffScreen, size = DpSize(windowWidth, windowHeight))
     LaunchedEffect(showing, side, screen, windowHeight) {
         state.size = DpSize(windowWidth, windowHeight)

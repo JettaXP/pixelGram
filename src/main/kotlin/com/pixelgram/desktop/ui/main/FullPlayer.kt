@@ -141,7 +141,7 @@ fun FullPlayerPanel(telegram: Telegram, modifier: Modifier = Modifier) {
     val audio = AudioPlayer.audio
     val (cover, _) = coverFile(audio)
     LaunchedEffect(cover?.id) { telegram.download(cover) }
-    val coverPath = com.pixelgram.desktop.core.CoverArt.path(audio, large = true) ?: telegram.localPath(cover)
+    val coverPath = com.pixelgram.desktop.core.CoverArt.path(audio) ?: telegram.localPath(cover)
     val base = MaterialTheme.colorScheme
     val fallback = if (audio != null && coverPath == null && audio.albumCoverMinithumbnail == null && touchWizEnabled(audio)) touchWizBitmap(audio, telegram, true) else null
     val palette by produceState<List<androidx.compose.ui.graphics.Color>?>(null, coverPath, fallback) {
@@ -227,7 +227,7 @@ fun FullPlayerPanel(telegram: Telegram, modifier: Modifier = Modifier) {
             ) { view ->
                 when (view) {
                     PlayerView.Cover -> AnimatedContent(
-                        targetState = TrackSlot(audio, index),
+                        targetState = TrackSlot(audio),
                         contentKey = { it.audio?.audio?.id },
                         transitionSpec = {
                             val dir = AudioQueue.direction
@@ -303,18 +303,9 @@ fun FullPlayerPanel(telegram: Telegram, modifier: Modifier = Modifier) {
                 }
             }
             val cookie = com.pixelgram.desktop.ui.theme.LocalAppSettings.current?.cookiePlay?.value == true
-            if (!cookie) WavySeekBar(
-                fraction = if (AudioPlayer.duration > 0f) AudioPlayer.position / AudioPlayer.duration else 0f,
-                onSeek = AudioPlayer::seekCurrent,
-                modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
-                playing = AudioPlayer.playing,
-                duration = AudioPlayer.duration,
-            )
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                Text(formatDuration(AudioPlayer.position.toInt()), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-                Spacer(Modifier.weight(1f))
-                Text(formatDuration(AudioPlayer.duration.toInt()), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-            }
+            val queueRing = cookie && FullPlayer.view == PlayerView.Queue
+            val ring by animateFloatAsState(if (queueRing) 1f else 0f, tween(175), label = "queue-ring")
+            PlayerTimeline(queueRing, AudioPlayer.position, AudioPlayer.duration, AudioPlayer.playing, AudioPlayer::seekCurrent)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -325,6 +316,7 @@ fun FullPlayerPanel(telegram: Telegram, modifier: Modifier = Modifier) {
                 }
                 MorphControls(
                     cookie = cookie,
+                    ring = ring,
                     fraction = if (AudioPlayer.duration > 0f) AudioPlayer.position / AudioPlayer.duration else 0f,
                     onSeek = AudioPlayer::seekCurrent,
                     playing = AudioPlayer.playing,
@@ -506,7 +498,7 @@ private val BlobSpots = listOf(
 
 private const val DriftMs = 42_000
 
-private suspend fun coverPalette(path: String?, fallback: androidx.compose.ui.graphics.ImageBitmap?): List<androidx.compose.ui.graphics.Color>? {
+internal suspend fun coverPalette(path: String?, fallback: androidx.compose.ui.graphics.ImageBitmap?): List<androidx.compose.ui.graphics.Color>? {
     val image = path?.let { com.pixelgram.desktop.ui.components.loadImage(it, PaletteSize) } ?: fallback ?: return null
     val width = image.width
     val height = image.height
@@ -563,7 +555,7 @@ private const val MinVivid = 0.04f
 private const val MinShare = 0.002f
 private const val PaletteSize = 96
 
-private fun coverFile(audio: TdApi.Audio?): Pair<TdApi.File?, TdApi.Minithumbnail?> =
+internal fun coverFile(audio: TdApi.Audio?): Pair<TdApi.File?, TdApi.Minithumbnail?> =
     (audio?.albumCoverThumbnail?.file ?: audio?.externalAlbumCovers?.maxByOrNull { it.width }?.file) to audio?.albumCoverMinithumbnail
 
 @Composable
@@ -587,9 +579,9 @@ private fun SmallCover(audio: TdApi.Audio?, telegram: Telegram, size: androidx.c
 @Composable
 private fun BigCover(audio: TdApi.Audio?, telegram: Telegram, modifier: Modifier = Modifier) {
     val (file, mini) = coverFile(audio)
-    val breathe by animateFloatAsState(if (AudioPlayer.playing) 1f else 0.9f, spring(dampingRatio = 0.6f, stiffness = 220f))
+    val breathe by animateFloatAsState(if (AudioPlayer.playing) 1f else 0.9f, spring(dampingRatio = 1f, stiffness = 220f))
     LaunchedEffect(file?.id) { telegram.download(file) }
-    val found = com.pixelgram.desktop.core.CoverArt.path(audio, large = true)
+    val found = com.pixelgram.desktop.core.CoverArt.path(audio)
     val hasImage = found != null || mini != null || (file != null && telegram.localPath(file) != null)
     val showArtwork = hasImage || touchWizEnabled(audio)
     val spin = remember { androidx.compose.animation.core.Animatable(0f) }
@@ -606,7 +598,7 @@ private fun BigCover(audio: TdApi.Audio?, telegram: Telegram, modifier: Modifier
             spin.snapTo(spin.value % 360f)
         }
     }
-    Box(Modifier.aspectRatio(1f).then(modifier), contentAlignment = Alignment.Center) {
+    Box(modifier.padding(2.dp).aspectRatio(1f), contentAlignment = Alignment.Center) {
         if (showArtwork) {
             Box(
                 Modifier
@@ -617,7 +609,7 @@ private fun BigCover(audio: TdApi.Audio?, telegram: Telegram, modifier: Modifier
                     }
                     .clip(RoundedCornerShape(32.dp)),
             ) {
-                if (hasImage) ThumbImage(file, mini, telegram, Modifier.fillMaxSize(), localPath = found)
+                if (hasImage) ThumbImage(file, mini, telegram, Modifier.fillMaxSize(), scale = androidx.compose.ui.layout.ContentScale.Fit, localPath = found)
                 else if (audio != null) TouchWizArtwork(audio, telegram, Modifier.fillMaxSize(), large = true)
             }
         } else {
@@ -1174,6 +1166,7 @@ private fun PlayerMenu(telegram: Telegram) {
             onDismissRequest = { showSettings = false },
             title = { Text("Player settings") },
             text = { PlayerSettings(settings) },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             confirmButton = { TextButton(onClick = { showSettings = false }) { Text("Close") } },
         )
     }
@@ -1228,9 +1221,9 @@ object PlayerKeys {
     var armed by mutableStateOf(false)
 }
 
-private class TrackSlot(val audio: TdApi.Audio?, val index: Int)
+private data class TrackSlot(val audio: TdApi.Audio?)
 
-private class TrackText(val title: String, val performer: String?, val index: Int)
+private data class TrackText(val title: String, val performer: String?, val index: Int)
 
 private const val GroupIdleAlpha = 0.55f
 
@@ -1238,32 +1231,17 @@ private const val GroupIdleAlpha = 0.55f
 @Composable
 private fun VolumeButton(colors: androidx.compose.material3.ToggleButtonColors) {
     var open by remember { mutableStateOf(false) }
-    var closedAt by remember { mutableStateOf(0L) }
-    var pressedAt by remember { mutableStateOf(0L) }
     val shown = remember { androidx.compose.animation.core.MutableTransitionState(false) }
     shown.targetState = open
     val level = if (AudioPlayer.muted) 0f else AudioPlayer.volume
     Box {
         ToggleButton(
             checked = open,
-            onCheckedChange = {
-                if (open) {
-                    open = false
-                } else if (kotlin.math.abs(closedAt - pressedAt) > ReopenGuardMs) {
-                    open = true
-                }
-            },
+            onCheckedChange = { open = it },
             shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
             colors = colors,
             contentPadding = PaddingValues(horizontal = 16.dp),
-            modifier = Modifier.height(40.dp).pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val event = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                        if (event.type == androidx.compose.ui.input.pointer.PointerEventType.Press) pressedAt = System.currentTimeMillis()
-                    }
-                }
-            },
+            modifier = Modifier.height(40.dp),
         ) {
             Icon(
                 when {
@@ -1279,20 +1257,14 @@ private fun VolumeButton(colors: androidx.compose.material3.ToggleButtonColors) 
             androidx.compose.ui.window.Popup(
                 alignment = Alignment.BottomCenter,
                 offset = androidx.compose.ui.unit.IntOffset(0, -with(density) { (40.dp + 8.dp).roundToPx() }),
-                onDismissRequest = {
-                    open = false
-                    closedAt = System.currentTimeMillis()
-                },
-                properties = androidx.compose.ui.window.PopupProperties(focusable = false),
+                onDismissRequest = { open = false },
+                properties = androidx.compose.ui.window.PopupProperties(focusable = true),
             ) {
                 androidx.compose.animation.AnimatedVisibility(
                     visibleState = shown,
-                    enter = androidx.compose.animation.expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec(), expandFrom = Alignment.Bottom) +
-                        fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                        scaleIn(MaterialTheme.motionScheme.defaultSpatialSpec(), initialScale = 0.85f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)),
-                    exit = androidx.compose.animation.shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec(), shrinkTowards = Alignment.Bottom) +
-                        fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                        scaleOut(MaterialTheme.motionScheme.fastSpatialSpec(), targetScale = 0.85f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)),
+                    enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                        scaleIn(MaterialTheme.motionScheme.fastEffectsSpec(), initialScale = 0.9f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)),
+                    exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
                 ) {
                     val scheme = MaterialTheme.colorScheme
                     Surface(
@@ -1327,5 +1299,30 @@ private fun VolumeButton(colors: androidx.compose.material3.ToggleButtonColors) 
 }
 
 private val VolumeSliderHeight = 180.dp
-private const val ReopenGuardMs = 300L
 private val VolumeTrackWidth = 40.dp
+
+
+@Composable
+internal fun PlayerTimeline(queueRing: Boolean, position: Float, duration: Float, playing: Boolean, onSeek: (Float) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    androidx.compose.animation.AnimatedVisibility(
+        visible = !queueRing,
+        enter = androidx.compose.animation.expandVertically(tween(190), expandFrom = Alignment.Bottom) + fadeIn(tween(120, 55)),
+        exit = androidx.compose.animation.shrinkVertically(tween(190), shrinkTowards = Alignment.Bottom) + fadeOut(tween(85)),
+    ) {
+        Column {
+            WavySeekBar(
+                fraction = if (duration > 0f) position / duration else 0f,
+                onSeek = onSeek,
+                modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
+                playing = playing,
+                duration = duration,
+            )
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                Text(formatDuration(position.toInt()), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                Spacer(Modifier.weight(1f))
+                Text(formatDuration(duration.toInt()), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            }
+        }
+    }
+}

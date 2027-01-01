@@ -138,6 +138,7 @@ class ToastStack {
     var max = 3
 
     val shown: List<Entry> get() = entries.filter { it.visible.targetState }
+    val canDismissAll: Boolean get() = shown.size >= 2
 
     fun push(data: ToastData): Boolean {
         if (data.albumId != 0L) {
@@ -185,7 +186,7 @@ fun ToastStackContent(stack: ToastStack, settings: AppSettings, onOpen: (ToastDa
     val entries = if (newestFirst) stack.entries.reversed() else stack.entries.toList()
     val closeAll: @Composable () -> Unit = {
         AnimatedVisibility(
-            visible = stack.shown.size >= stack.max && stack.max > 1,
+            visible = stack.canDismissAll,
             enter = fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()) + expandVertically(com.pixelgram.desktop.ui.components.Motion.spatial()),
             exit = fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()) + shrinkVertically(com.pixelgram.desktop.ui.components.Motion.fastSpatial()),
         ) {

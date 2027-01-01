@@ -357,7 +357,7 @@ fun MainScreen(
                 }
                 Column(
                     Modifier
-                        .width(listWidth)
+                        .width(listWidth + if (compact) 0.dp else 4.dp)
                         .fillMaxHeight()
                         .clipToBounds()
                         .padding(vertical = if (AppPaths.isMac) 0.dp else 8.dp),
@@ -412,7 +412,7 @@ fun MainScreen(
                                     menuOpen = menuOpen,
                                     belowHeader = topFolders,
                                     compactWidth = compactWidth,
-                                    expandedWidth = expandedWidth,
+                                    expandedWidth = expandedWidth + 4.dp,
                                     archiveOn = if (tabs.any { it.key == ChatListKey.Main }) ChatListKey.Main else tabs.firstOrNull()?.key ?: ChatListKey.Main,
                                     onBack = if (selectedKey == ChatListKey.Archive) {
                                         { selectedKey = tabs.firstOrNull()?.key ?: ChatListKey.Main }
@@ -439,7 +439,7 @@ fun MainScreen(
                 }
                 Box(
                     Modifier
-                        .width(DividerWidth)
+                        .width(if (compact) DividerWidth else 4.dp)
                         .fillMaxHeight()
                         .pointerHoverIcon(PointerIcon(Cursor(Cursor.E_RESIZE_CURSOR)))
                         .draggable(

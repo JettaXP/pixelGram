@@ -269,8 +269,8 @@ private fun ChatListBody(
             }
             LazyColumn(
                 state = listState,
-                modifier = with(com.pixelgram.desktop.ui.components.SmoothWheelScope) { Modifier.glide(listState) }.listScrollbar(listState, edge = 1f),
-                contentPadding = PaddingValues(start = 8.dp, end = 8.dp, top = 4.dp, bottom = FabClearance),
+                modifier = with(com.pixelgram.desktop.ui.components.SmoothWheelScope) { Modifier.glide(listState) }.listScrollbar(listState, centerInset = 4.dp),
+                contentPadding = PaddingValues(start = 8.dp, end = 12.dp, top = 4.dp, bottom = FabClearance),
                 verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             ) {
                 if (archivedCount > 0 && key == archiveOn) {

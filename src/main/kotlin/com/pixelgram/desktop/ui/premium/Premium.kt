@@ -52,7 +52,7 @@ import com.pixelgram.desktop.ui.components.expressive.TextButton
 import com.pixelgram.desktop.ui.icons.Icons
 import com.pixelgram.desktop.ui.icons.filled.AddCircle
 import com.pixelgram.desktop.ui.icons.filled.CheckCircle
-import com.pixelgram.desktop.ui.icons.filled.Star
+import com.pixelgram.desktop.ui.icons.TelegramStar
 import com.pixelgram.desktop.ui.icons.outlined.AddReaction
 import com.pixelgram.desktop.ui.icons.outlined.Block
 import com.pixelgram.desktop.ui.icons.outlined.Celebration
@@ -158,9 +158,16 @@ fun PremiumSection(telegram: Telegram) {
             Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Brush.verticalGradient(listOf(PremiumGradient[1].copy(alpha = 0.35f), Color.Transparent))).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            GradientMark(Icons.Filled.Star, PremiumGradient, 96.dp)
+            val premiumMark = remember {
+                ImageVector.Builder("Premium", 96.dp, 96.dp, 72f, 72f)
+                    .addPath(
+                        androidx.compose.ui.graphics.vector.addPathNodes(com.pixelgram.desktop.ui.icons.PremiumPath),
+                        fill = Brush.linearGradient(PremiumGradient, end = androidx.compose.ui.geometry.Offset(72f, 72f)),
+                    ).build()
+            }
+            Icon(premiumMark, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(96.dp))
             Spacer(Modifier.height(16.dp))
-            Text("Telegram Premium", style = MaterialTheme.typography.headlineMediumEmphasized)
+            Text("Premium", translate = false, style = MaterialTheme.typography.headlineMediumEmphasized)
             Text(
                 if (premium) "You are subscribed to Telegram Premium. Thank you for supporting Telegram!" else "Go beyond the limits and unlock dozens of exclusive features by subscribing to Telegram Premium.",
                 style = MaterialTheme.typography.bodyLarge,
@@ -215,7 +222,7 @@ fun PremiumSection(telegram: Telegram) {
         val username = telegram.me?.usernames?.activeUsernames?.firstOrNull()
         PayMethodDialog(
             telegram = telegram,
-            title = "Telegram Premium",
+            title = "Premium",
             link = option?.paymentLink,
             invoice = null,
             fragment = "https://fragment.com/premium/gift" + (username?.let { "?recipient=$it&months=${option?.monthCount ?: 12}" } ?: ""),
@@ -288,13 +295,13 @@ fun StarsSection(telegram: Telegram) {
             Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Brush.verticalGradient(listOf(StarGold[0].copy(alpha = 0.3f), Color.Transparent))).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            GradientMark(Icons.Filled.Star, StarGold, 96.dp)
+            Icon(TelegramStar, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(96.dp))
             Spacer(Modifier.height(16.dp))
-            Text("Telegram Stars", style = MaterialTheme.typography.headlineMediumEmphasized)
+            Text("Stars", translate = false, style = MaterialTheme.typography.headlineMediumEmphasized)
             Text("Buy Stars to unlock content and services in bots and mini apps on Telegram.", style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Filled.Star, contentDescription = null, tint = StarGold[0], modifier = Modifier.size(32.dp))
+                Icon(TelegramStar, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(32.dp))
                 Text(stars(data?.starAmount), style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold))
             }
             Text("your balance", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -325,7 +332,7 @@ private fun TransactionRow(tx: TdApi.StarTransaction, telegram: Telegram) {
     val (title, subtitle) = describe(tx, telegram)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
         Box(Modifier.size(42.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Star, contentDescription = null, tint = StarGold[1])
+            Icon(TelegramStar, contentDescription = null, tint = Color.Unspecified)
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -333,7 +340,7 @@ private fun TransactionRow(tx: TdApi.StarTransaction, telegram: Telegram) {
             Text(java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(java.util.Date(tx.date * 1000L)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text((if (incoming) "+" else "") + stars(tx.starAmount), style = MaterialTheme.typography.titleMedium, color = if (incoming) Color(0xFF4CAF50) else MaterialTheme.colorScheme.error)
-        Icon(Icons.Filled.Star, contentDescription = null, tint = StarGold[0], modifier = Modifier.size(18.dp))
+        Icon(TelegramStar, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.size(18.dp))
     }
 }
 
@@ -433,7 +440,8 @@ fun PaymentOverlay() {
                     else -> {
                         val type = loaded.type
                         val starsForm = type is TdApi.PaymentFormTypeStars
-                        GradientMark(if (starsForm) Icons.Filled.Star else Icons.Outlined.Payments, if (starsForm) StarGold else PremiumGradient, 64.dp)
+                        if (starsForm) Icon(TelegramStar, null, Modifier.size(64.dp), tint = Color.Unspecified)
+                        else GradientMark(Icons.Outlined.Payments, PremiumGradient, 64.dp)
                         Text(loaded.productInfo.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                         if (loaded.productInfo.description.text.isNotBlank()) Text(loaded.productInfo.description.text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                         if (loaded.sellerBotUserId != 0L) Text(com.pixelgram.desktop.core.tr("Sold by {name}").replace("{name}", telegram.userName(loaded.sellerBotUserId)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

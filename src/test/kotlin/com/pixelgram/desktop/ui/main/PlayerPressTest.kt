@@ -1,0 +1,97 @@
+@file:OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+
+package com.pixelgram.desktop.ui.main
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerButton
+import androidx.compose.ui.input.pointer.PointerEventType
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.ByteArrayInputStream
+import javax.imageio.ImageIO
+
+class PlayerPressTest {
+    @Test fun playerRowsContrastWithTheDialog() {
+        val settings = com.pixelgram.desktop.core.AppSettings.load(readOnly = true)
+        val scene = ImageComposeScene(352, 390) {
+            MaterialTheme(colorScheme = androidx.compose.material3.darkColorScheme()) {
+                androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    com.pixelgram.desktop.ui.settings.PlayerSettings(settings)
+                }
+            }
+        }
+        try {
+            val bytes = scene.render(0L).use { image -> image.encodeToData()!!.use { it.bytes } }
+            System.getProperty("player.screens")?.let { java.io.File(it, "segments.png").writeBytes(bytes) }
+            val bitmap = ImageIO.read(ByteArrayInputStream(bytes))
+            val background = bitmap.getRGB(0, 0)
+            val rows = (1 until bitmap.height).count { y ->
+                bitmap.getRGB(6, y - 1) == background && bitmap.getRGB(6, y) != background && bitmap.getRGB(6, y) ushr 24 != 0
+            }
+            org.junit.Assert.assertEquals(3, rows)
+        } finally {
+            scene.close()
+        }
+    }
+
+    @Test fun eitherSideSqueezesTheCenterAndReleasesIt() {
+        var ring by androidx.compose.runtime.mutableFloatStateOf(0f)
+        val scene = ImageComposeScene(240, 180) {
+            MaterialTheme {
+                Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Bottom) {
+                    PlayerTimeline(ring == 1f, 35f, 143f, true) {}
+                    MorphControls(true, {}, {}, {}, scale = 1f, gap = androidx.compose.ui.unit.Dp(8f), cookie = true, ring = ring, fraction = 35f / 143f)
+                }
+            }
+        }
+        var time = 0L
+        fun frame(name: String, count: Int = 38): Int {
+            repeat(count) {
+                scene.render(time).close()
+                time += 16_000_000L
+            }
+            val bytes = scene.render(time).use { image -> image.encodeToData()!!.use { it.bytes } }
+            System.getProperty("player.screens")?.let { java.io.File(it, "$name.png").writeBytes(bytes) }
+            val bitmap = ImageIO.read(ByteArrayInputStream(bytes))
+            fun alpha(x: Int, y: Int) = bitmap.getRGB(x, y + 84) ushr 24
+            val left = (120 downTo 0).first { alpha(it, 48) < 160 } + 1
+            val right = (120..239).first { alpha(it, 48) < 160 } - 1
+            if ("held-" in name) {
+                val center = (left + right) / 2
+                assertTrue(name, alpha(left, 40) > 140 && alpha(left, 55) > 140)
+                val hasBar = (0..83).any { y -> bitmap.getRGB(15, y) ushr 24 > 0 }
+                assertTrue(name, hasBar == (ring == 0f))
+                if (ring == 1f) {
+                    assertTrue(name, alpha(center + 7, 3) > 160 && alpha(center + 7, 7) < 30)
+                    assertTrue(name, alpha(center - 9, 3) in 30..150)
+                } else assertTrue(name, alpha(center, 4) > 160)
+            }
+            return right - left
+        }
+        try {
+            for (mode in listOf("playing", "queue")) {
+                ring = if (mode == "queue") 1f else 0f
+                val normal = frame(mode)
+                for (x in listOf(32f, 208f)) {
+                    val point = Offset(x, 132f)
+                    scene.sendPointerEvent(PointerEventType.Move, point)
+                    scene.sendPointerEvent(PointerEventType.Press, point, button = PointerButton.Primary)
+                    frame("sparkles", 6)
+                    val held = frame("$mode-held-${x.toInt()}")
+                    scene.sendPointerEvent(PointerEventType.Release, point, button = PointerButton.Primary)
+                    val released = frame("released")
+                    assertTrue("normal=$normal held=$held released=$released", held < minOf(normal, released) - 3)
+                }
+            }
+        } finally {
+            scene.close()
+        }
+    }
+}
