@@ -904,7 +904,7 @@ private fun ProfileAction(
         shape = RoundedCornerShape(corner),
         color = container,
         contentColor = if (checked) colors.onSecondaryContainer else colors.onSurface,
-        modifier = feedback.track(modifier, true),
+        modifier = feedback.track(modifier, true, onClick),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,

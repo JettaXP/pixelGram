@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.57.16 Pixel Triangle
+
+- Stretch the chat list and conversation at the edges when scrolling with a trackpad.
+- Restore press feedback when the pointer returns before release and add sparkles to buttons and chat rows.
+- Use the macOS Window menu to center the window or fill the current desktop. Try Globe-Control-C to center and Globe-Control-F to fill.
+- Let macOS tint the monochrome menu bar icon after restarting pixelGram.
+
 ## 0.57.15 Pixel Triangle
 
 - Check that the installer for your platform has been published before offering a download when the GitHub API is unavailable.

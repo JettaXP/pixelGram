@@ -45,7 +45,7 @@ fun Button(
     androidx.compose.material3.Button(
     onClick = onClick,
     shapes = shapes ?: shape?.let { ButtonDefaults.shapes(it, ButtonDefaults.pressedShape) } ?: ButtonDefaults.shapes(),
-    modifier = feedback.track(modifier, enabled),
+    modifier = feedback.track(modifier, enabled, onClick),
     enabled = enabled,
     colors = colors,
     elevation = elevation,
@@ -75,7 +75,7 @@ fun FilledTonalButton(
     androidx.compose.material3.FilledTonalButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { ButtonDefaults.shapes(it, ButtonDefaults.pressedShape) } ?: ButtonDefaults.shapes(),
-    modifier = feedback.track(modifier, enabled),
+    modifier = feedback.track(modifier, enabled, onClick),
     enabled = enabled,
     colors = colors,
     elevation = elevation,
@@ -105,7 +105,7 @@ fun OutlinedButton(
     androidx.compose.material3.OutlinedButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { ButtonDefaults.shapes(it, ButtonDefaults.pressedShape) } ?: ButtonDefaults.shapes(),
-    modifier = feedback.track(modifier, enabled),
+    modifier = feedback.track(modifier, enabled, onClick),
     enabled = enabled,
     colors = colors,
     elevation = elevation,
@@ -170,7 +170,7 @@ fun TextButton(
     androidx.compose.material3.TextButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { ButtonDefaults.shapes(it, ButtonDefaults.pressedShape) } ?: ButtonDefaults.shapes(),
-    modifier = feedback.track(modifier, enabled),
+    modifier = feedback.track(modifier, enabled, onClick),
     enabled = enabled,
     colors = colors,
     elevation = elevation,
@@ -197,7 +197,7 @@ fun IconButton(
     androidx.compose.material3.IconButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { IconButtonDefaults.shapes(it, IconButtonDefaults.mediumPressedShape) } ?: IconButtonDefaults.shapes(),
-    modifier = feedback.track(modifier, enabled),
+    modifier = feedback.track(modifier, enabled, onClick),
     enabled = enabled,
     colors = colors,
     interactionSource = feedback,
@@ -221,7 +221,7 @@ fun FilledIconButton(
     androidx.compose.material3.FilledIconButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { IconButtonDefaults.shapes(it, IconButtonDefaults.mediumPressedShape) } ?: IconButtonDefaults.shapes(),
-    modifier = feedback.track(modifier, enabled),
+    modifier = feedback.track(modifier, enabled, onClick),
     enabled = enabled,
     colors = colors,
     interactionSource = feedback,
@@ -245,7 +245,7 @@ fun FilledTonalIconButton(
     androidx.compose.material3.FilledTonalIconButton(
     onClick = onClick,
     shapes = shapes ?: shape?.let { IconButtonDefaults.shapes(it, IconButtonDefaults.mediumPressedShape) } ?: IconButtonDefaults.shapes(),
-    modifier = feedback.track(modifier, enabled),
+    modifier = feedback.track(modifier, enabled, onClick),
     enabled = enabled,
     colors = colors,
     interactionSource = feedback,

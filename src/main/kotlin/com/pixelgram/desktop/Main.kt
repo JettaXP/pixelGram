@@ -1,5 +1,6 @@
 package com.pixelgram.desktop
 
+import androidx.compose.ui.window.MenuBar
 import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
 import com.pixelgram.desktop.ui.BackSwipeIndicator
 import com.pixelgram.desktop.core.AppLock
@@ -214,6 +215,7 @@ private fun ApplicationScope.PixelApp() {
         Sounds.warmUp()
         com.pixelgram.desktop.core.VideoNoteRecorder.warmUp()
         AppSettings.load().also {
+            if (AppPaths.isMac) System.setProperty("apple.awt.enableTemplateImages", it.trayMonochrome.value.toString())
             EmojiFonts.settings = it
             com.pixelgram.desktop.core.StreamerMode.start(it)
             com.pixelgram.desktop.core.Tweaks.settings = it
@@ -531,6 +533,15 @@ private fun ApplicationScope.PixelApp() {
             }
         }
         var fullscreenNow by remember { mutableStateOf(false) }
+        if (macNativeWindow) {
+            MenuBar {
+                Menu(com.pixelgram.desktop.core.tr("Window")) {
+                    Item(com.pixelgram.desktop.core.tr("Fill"), enabled = !fullscreenNow, onClick = chrome::toggleMaximized)
+                    Item(com.pixelgram.desktop.core.tr("Center"), enabled = !fullscreenNow, onClick = chrome::centerInWorkArea)
+                    Item(com.pixelgram.desktop.core.tr("Full screen"), onClick = { fullscreenNow = !fullscreenNow })
+                }
+            }
+        }
         LaunchedEffect(settings.fullscreen.value) { if (!settings.fullscreen.value) fullscreenNow = false }
         LaunchedEffect(fullscreenNow) {
             val want = fullscreenNow
@@ -578,6 +589,18 @@ private fun ApplicationScope.PixelApp() {
                         }
                     }
                     .onPreviewKeyEvent { event ->
+                        if (!macNativeWindow || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                        val globe = com.pixelgram.desktop.core.MacObjC.globePressed()
+                        val arrange = event.isCtrlPressed && (globe || event.isAltPressed) && !fullscreenNow
+                        when {
+                            arrange && event.key == Key.C -> chrome.centerInWorkArea()
+                            arrange && (event.key == Key.Enter || event.key == Key.F) -> chrome.toggleMaximized()
+                            event.key == Key.F && (globe || (event.isMetaPressed && event.isCtrlPressed)) -> fullscreenNow = !fullscreenNow
+                            else -> return@onPreviewKeyEvent false
+                        }
+                        true
+                    }
+                    .onPreviewKeyEvent { event ->
                         val keys = com.pixelgram.desktop.ui.main.PlayerKeys
                         if (event.type != KeyEventType.KeyDown || !keys.armed) return@onPreviewKeyEvent false
                         when (event.key) {
@@ -599,18 +622,6 @@ private fun ApplicationScope.PixelApp() {
                     .onKeyEvent { event ->
                         when {
                             event.type != KeyEventType.KeyDown -> false
-                            macNativeWindow && event.key == Key.C && event.isCtrlPressed && (event.isAltPressed || com.pixelgram.desktop.core.MacObjC.globePressed()) -> {
-                                chrome.centerInWorkArea()
-                                true
-                            }
-                            macNativeWindow && event.key == Key.Enter && event.isCtrlPressed && (event.isAltPressed || com.pixelgram.desktop.core.MacObjC.globePressed()) -> {
-                                chrome.toggleMaximized()
-                                true
-                            }
-                            macNativeWindow && event.key == Key.F && ((event.isMetaPressed && event.isCtrlPressed) || com.pixelgram.desktop.core.MacObjC.globePressed()) -> {
-                                fullscreenNow = !fullscreenNow
-                                true
-                            }
                             !macNativeWindow && event.key == Key.F11 && settings.fullscreen.value -> {
                                 fullscreenNow = !fullscreenNow
                                 true

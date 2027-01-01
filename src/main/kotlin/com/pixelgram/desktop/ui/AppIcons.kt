@@ -106,7 +106,8 @@ object AppIcons {
                 val gray = ((pixel shr 16 and 0xFF) + (pixel shr 8 and 0xFF) + (pixel and 0xFF)) / 3f
                 val t = ((gray - MaskBackground) / (255f - MaskBackground)).coerceIn(0f, 1f)
                 fun mix(shift: Int) = ((bg shr shift and 0xFF) * (1 - t) + (fg shr shift and 0xFF) * t).toInt()
-                mixed[index] = (alpha shl 24) or (mix(16) shl 16) or (mix(8) shl 8) or mix(0)
+                val opacity = (alpha * ((bg ushr 24) * (1 - t) + (fg ushr 24) * t) / 255f).toInt()
+                mixed[index] = (opacity shl 24) or (mix(16) shl 16) or (mix(8) shl 8) or mix(0)
             }
             val result = BufferedImage(source.width, source.height, BufferedImage.TYPE_INT_ARGB)
             result.setRGB(0, 0, source.width, source.height, mixed, 0, source.width)
@@ -141,7 +142,7 @@ object AppIcons {
 
     @Synchronized
     fun monochromeSizes(): List<BufferedImage> {
-        val image = image(Color.White, Color.Black) ?: return emptyList()
+        val image = image(Color.White, Color.Transparent) ?: return emptyList()
         return sizeCache.getOrPut(image) { SystemSizes.map { scaled(image, it) } }
     }
 

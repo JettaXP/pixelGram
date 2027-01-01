@@ -8,6 +8,9 @@ import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.isPrimaryPressed
+import com.pixelgram.desktop.ui.main.playerSparkles
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -26,34 +29,49 @@ internal class ImmediatePress(private val target: MutableInteractionSource) : Mu
 
     override fun tryEmit(interaction: Interaction) = pointerPress(interaction) || target.tryEmit(interaction)
 
-    fun track(modifier: Modifier, enabled: Boolean): Modifier = if (!enabled) modifier else modifier.pointerInput(this) {
-        awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            var press: PressInteraction.Press? = null
-            fun finish(release: Boolean) {
-                val current = press ?: return
-                target.tryEmit(if (release) PressInteraction.Release(current) else PressInteraction.Cancel(current))
-                press = null
-            }
-            try {
-                var point = down
-                while (true) {
-                    val inside = point.position.x >= 0 && point.position.x < size.width &&
-                        point.position.y >= 0 && point.position.y < size.height
-                    if (!inside) finish(false)
-                    if (!point.pressed) {
-                        finish(inside)
-                        break
-                    }
-                    if (inside && press == null) {
-                        press = PressInteraction.Press(point.position).also { target.tryEmit(it) }
-                    }
-                    awaitPointerEvent(PointerEventPass.Final)
-                    if (point !== down && point.isConsumed) break
-                    point = awaitPointerEvent(PointerEventPass.Initial).changes.singleOrNull { it.id == down.id } ?: break
+    @Composable
+    fun track(modifier: Modifier, enabled: Boolean, onClick: () -> Unit): Modifier {
+        if (!enabled) return modifier
+        val click = androidx.compose.runtime.rememberUpdatedState(onClick)
+        return modifier.playerSparkles(target, androidx.compose.material3.LocalContentColor.current).pointerInput(this) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                val mouse = down.type == PointerType.Mouse
+                if (mouse && !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
+                var exited = false
+                var press: PressInteraction.Press? = null
+                fun finish(release: Boolean) {
+                    val current = press ?: return
+                    target.tryEmit(if (release) PressInteraction.Release(current) else PressInteraction.Cancel(current))
+                    press = null
                 }
-            } finally {
-                finish(false)
+                try {
+                    var point = down
+                    while (true) {
+                        val inside = point.position.x >= 0 && point.position.x < size.width &&
+                            point.position.y >= 0 && point.position.y < size.height
+                        if (!inside) {
+                            exited = true
+                            finish(false)
+                        }
+                        if (!point.pressed) {
+                            finish(inside)
+                            if (mouse && exited && inside && !point.isConsumed) {
+                                point.consume()
+                                click.value()
+                            }
+                            break
+                        }
+                        if (inside && press == null) {
+                            press = PressInteraction.Press(point.position).also { target.tryEmit(it) }
+                        }
+                        awaitPointerEvent(PointerEventPass.Final)
+                        if (point !== down && point.isConsumed) break
+                        point = awaitPointerEvent(PointerEventPass.Initial).changes.singleOrNull { it.id == down.id } ?: break
+                    }
+                } finally {
+                    finish(false)
+                }
             }
         }
     }

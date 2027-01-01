@@ -100,7 +100,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
+import com.pixelgram.desktop.ui.components.settingsScroll
 import com.pixelgram.desktop.ui.icons.Icons
 import com.pixelgram.desktop.ui.icons.outlined.VpnKey
 import com.pixelgram.desktop.ui.icons.automirrored.filled.ArrowBack
@@ -402,7 +402,7 @@ fun SettingsScreen(
                 Modifier
                     .width(320.dp)
                     .fillMaxHeight()
-                    .verticalScroll(rememberScrollState())
+                    .settingsScroll(rememberScrollState())
                     .padding(12.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -589,7 +589,7 @@ fun SettingsScreen(
                     Modifier
                         .then(if (AppPaths.isMac) Modifier.widthIn(max = 680.dp) else Modifier)
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
+                        .settingsScroll(rememberScrollState())
                         .padding(if (AppPaths.isMac) 16.dp else 24.dp)
                         .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -2286,8 +2286,8 @@ private fun WindowSection(settings: AppSettings) {
     Header("Window")
     if (AppPaths.isMac) {
         Description(if (com.pixelgram.desktop.core.I18n.code == "ru")
-            "Fn F или ⌃⌘F — полный экран\nFn ⌃↩ или ⌃⌥↩ — развернуть на рабочем столе\nFn ⌃C или ⌃⌥C — по центру"
-        else "Fn F or ⌃⌘F — Full screen\nFn ⌃↩ or ⌃⌥↩ — Fill desktop\nFn ⌃C or ⌃⌥C — Center window")
+            "Fn F или ⌃⌘F — полный экран\nFn ⌃F, Fn ⌃↩ или ⌃⌥↩ — развернуть на рабочем столе\nFn ⌃C или ⌃⌥C — по центру"
+        else "Fn F or ⌃⌘F — Full screen\nFn ⌃F, Fn ⌃↩ or ⌃⌥↩ — Fill desktop\nFn ⌃C or ⌃⌥C — Center window")
     } else SwitchRow(0, 1, "Full screen with F11", "Press F11 to switch the window to full screen and back.", settings.fullscreen.value) { settings.fullscreen.value = it }
     Header("Window title bar")
     val titleRows = buildList {
@@ -2307,7 +2307,7 @@ private fun WindowSection(settings: AppSettings) {
     val autostart = com.pixelgram.desktop.core.Autostart.supported
     val systemRows = buildList {
         add(SystemRow("Show tray icon", settings.trayIcon.value, true) { settings.trayIcon.value = it })
-        add(SystemRow("Use monochrome icon", settings.trayMonochrome.value, settings.trayIcon.value) { settings.trayMonochrome.value = it })
+        add(SystemRow("Use monochrome icon", settings.trayMonochrome.value, settings.trayIcon.value, if (AppPaths.isMac) "Applies after restarting pixelGram." else null) { settings.trayMonochrome.value = it })
         add(SystemRow("Restore window size and position", settings.restoreWindow.value, true) { settings.restoreWindow.value = it })
         if (autostart) {
             add(SystemRow("Launch pixelGram when system starts", settings.autostart.value, true) { value ->
@@ -2672,7 +2672,7 @@ private fun SupporterPerksDialog(number: Int, onDismiss: () -> Unit) {
             Column(Modifier.heightIn(max = PerksDialogMaxHeight)) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(24.dp),
+                    modifier = Modifier.weight(1f, fill = false).settingsScroll(rememberScrollState()).padding(24.dp),
                 ) {
                     Icon(PixelgramLogo, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(104.dp))
                     Text("Supporter Perks", style = MaterialTheme.typography.headlineSmallEmphasized, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 16.dp))

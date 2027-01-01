@@ -667,6 +667,7 @@ private fun ChatRow(
     val last = chat.lastMessage
     val today by remember(telegram) { derivedStateOf { telegram.clockMinute.let { LocalDate.now() } } }
     var menuAt by remember { mutableStateOf<DpOffset?>(null) }
+    val feedback = com.pixelgram.desktop.ui.components.rememberImmediatePress()
     var preview by remember { mutableStateOf(false) }
     var dropping by remember { mutableStateOf(false) }
     val density = LocalDensity.current
@@ -675,7 +676,7 @@ private fun ChatRow(
             awaitEachGesture {
                 awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 if (!currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
-                val released = withTimeoutOrNull(PreviewHoldMs) { waitForUpOrCancellation(PointerEventPass.Initial) }
+                val released = withTimeoutOrNull(PreviewHoldMs) { waitForUpOrCancellation(PointerEventPass.Initial); true }
                 if (released != null) return@awaitEachGesture
                 preview = true
                 while (true) {
@@ -703,12 +704,13 @@ private fun ChatRow(
         if (preview) ChatPreview(chat, telegram, settings, onOpen = onClick) { preview = false }
         SegmentedListItem(
             selected = selected || dropping,
+            interactionSource = feedback,
             onClick = onClick,
             shapes = groupShapes(index, count),
             leadingContent = {
                 OnlineAvatar(chat, telegram, settings, settings.listAvatarSize.value.dp)
             },
-            modifier = Modifier.height(maxOf(72.dp, settings.listAvatarSize.value.dp + 16.dp)),
+            modifier = feedback.track(Modifier.height(maxOf(72.dp, settings.listAvatarSize.value.dp + 16.dp)), true, onClick),
             supportingContent = {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(Modifier.weight(1f).streamerBlur(clickable = false, enabled = com.pixelgram.desktop.core.StreamerMode.hidePreviews)) {

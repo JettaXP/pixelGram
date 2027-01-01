@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import com.pixelgram.desktop.ui.components.settingsScroll
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -89,7 +89,7 @@ fun AuthSettingsDialog(
                 }
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
+                    modifier = Modifier.weight(1f).fillMaxWidth().settingsScroll(rememberScrollState()).padding(16.dp),
                 ) {
                     when (tab) {
                         AuthSettingsTab.Proxy -> ProxySection(telegram, settings)
@@ -143,7 +143,7 @@ private fun GeneralAuthSettings(settings: AppSettings, onOpenLanguage: () -> Uni
         }
         add(SwitchData("Show tray icon", "Keep pixelGram in the system tray when the window is closed.", settings.trayIcon.value) { value: Boolean -> settings.trayIcon.value = value })
         if (settings.trayIcon.value) {
-            add(SwitchData("Use monochrome icon", "Draw the tray icon in a single color that follows the theme.", settings.trayMonochrome.value) { value: Boolean -> settings.trayMonochrome.value = value })
+            add(SwitchData("Use monochrome icon", if (AppPaths.isMac) "Applies after restarting pixelGram." else "Draw the tray icon in a single color that follows the theme.", settings.trayMonochrome.value) { value: Boolean -> settings.trayMonochrome.value = value })
         }
         if (!AppPaths.isMac) {
             add(SwitchData("Use system window frame", "Draw the window title bar with the system style instead of the pixelGram one.", !settings.customTitleBar.value) { value: Boolean -> settings.customTitleBar.value = !value })

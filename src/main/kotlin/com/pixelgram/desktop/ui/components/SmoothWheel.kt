@@ -1,6 +1,9 @@
 package com.pixelgram.desktop.ui.components
 
 import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -36,7 +39,15 @@ fun Modifier.smoothWheel(state: ScrollableState, reverse: Boolean = false, horiz
     val scope = rememberCoroutineScope()
     val step = with(LocalDensity.current) { WheelStep.toPx() }
     val glide = remember(state) { WheelGlide() }
-    pointerInput(state, reverse, horizontal) {
+    val stretch = remember(state) { androidx.compose.animation.core.Animatable(0f) }
+    val settle = remember(state) { arrayOfNulls<Job>(1) }
+    clipToBounds().graphicsLayer {
+        val amount = stretch.value
+        val pivot = if (amount > 0f) 1f else 0f
+        transformOrigin = if (horizontal) androidx.compose.ui.graphics.TransformOrigin(pivot, .5f)
+            else androidx.compose.ui.graphics.TransformOrigin(.5f, pivot)
+        if (horizontal) scaleX = 1f + abs(amount) else scaleY = 1f + abs(amount)
+    }.pointerInput(state, reverse, horizontal) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             glide.stop()
@@ -73,7 +84,23 @@ fun Modifier.smoothWheel(state: ScrollableState, reverse: Boolean = false, horiz
                     glide.preciseUntil = change.uptimeMillis + 180
                     glide.stop()
                 }
-                if (change.uptimeMillis < glide.preciseUntil) continue
+                if (change.uptimeMillis < glide.preciseUntil) {
+                    val motion = if (horizontal) delta.x else delta.y
+                    val direction = if (reverse) -motion else motion
+                    val edge = if (direction > 0f) !state.canScrollForward else !state.canScrollBackward
+                    if (edge && motion != 0f && (state.canScrollForward || state.canScrollBackward)) {
+                        settle[0]?.cancel()
+                        settle[0] = scope.launch {
+                            val extent = if (horizontal) size.width else size.height
+                            val pull = motion * step / extent.coerceAtLeast(1)
+                            val resistance = 1f - abs(stretch.value) / .08f
+                            stretch.snapTo((stretch.value + pull * .35f * resistance).coerceIn(-.08f, .08f))
+                            kotlinx.coroutines.delay(55)
+                            stretch.animateTo(0f, androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = 220f))
+                        }
+                    }
+                    continue
+                }
                 if (delta.y == 0f || abs(delta.x) > abs(delta.y)) continue
                 if (horizontal && !(if (delta.y > 0) state.canScrollForward else state.canScrollBackward)) continue
                 val sign = if (reverse) -1f else 1f
@@ -103,6 +130,8 @@ fun Modifier.smoothWheel(state: ScrollableState, reverse: Boolean = false, horiz
         }
     }
 }
+
+internal fun Modifier.settingsScroll(state: ScrollState): Modifier = smoothWheel(state).verticalScroll(state)
 
 object SmoothWheelScope {
     fun Modifier.glide(state: ScrollableState, reverse: Boolean = false): Modifier = smoothWheel(state, reverse)
