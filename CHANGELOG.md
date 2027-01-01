@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.57.15 Pixel Triangle
+
+- Check that the installer for your platform has been published before offering a download when the GitHub API is unavailable.
+- Keep the playback position when you right-click the progress ring in the mini player.
+
 ## 0.57.14 Pixel Triangle
 
 - Check for updates in the background and download the installer only when you click Download.

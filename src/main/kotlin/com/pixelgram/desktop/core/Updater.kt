@@ -69,11 +69,11 @@ object Updater {
         return available(latest, commit) ?: UpdateState.Building
     }
 
-    private fun read(url: String): String? {
+    private fun read(url: String, accept: String = "application/vnd.github+json"): String? {
         val connection = URI(url).toURL().openConnection() as HttpURLConnection
         connection.connectTimeout = TimeoutMs
         connection.readTimeout = TimeoutMs
-        connection.setRequestProperty("Accept", "application/vnd.github+json")
+        connection.setRequestProperty("Accept", accept)
         val code = connection.responseCode
         if (code != HttpURLConnection.HTTP_OK) {
             AppLog.write("Update check: $url answered $code")
@@ -98,24 +98,29 @@ object Updater {
         connection.instanceFollowRedirects = false
         connection.connectTimeout = TimeoutMs
         connection.readTimeout = TimeoutMs
-        val location = connection.getHeaderField("Location") ?: return UpdateState.Unavailable
-        val version = location.substringAfterLast("/tag/v", "").takeIf { it.isNotBlank() } ?: return UpdateState.Unavailable
+        val location = try {
+            connection.getHeaderField("Location")
+        } finally {
+            connection.disconnect()
+        } ?: return UpdateState.Unavailable
+        val version = location.substringAfterLast("/tag/v", "")
+        if (!version.matches(Regex("""\d+\.\d+\.\d+"""))) return UpdateState.Unavailable
         if (!isNewer(version, BuildConfig.VERSION)) return UpdateState.UpToDate
-        val names = listOf(
-            "pixelGram-$version-windows-x64-portable.zip",
-            "pixelGram-$version-windows-x64-setup.exe",
-            "pixelGram-$version-windows-x64.msi",
-            "pixelGram-$version-windows-portable-arm64.zip",
-            "pixelGram-$version-windows-arm64.msi",
-            "pixelGram-$version-x86_64.AppImage",
-            "pixelgram-$version-1-x86_64.pkg.tar.zst",
-            "pixelGram-$version-linux-x86_64.tar.gz",
-            "pixelGram-$version-macos-arm64.dmg",
-            "pixelGram-$version-macos-aarch64.dmg",
-        )
-        val assets = names.map { UpdateAsset(it, "https://github.com/$Repository/releases/download/v$version/$it", 0L) }
-        val asset = pickAsset(assets) ?: return UpdateState.Unavailable
+        val page = read("https://github.com/$Repository/releases/expanded_assets/v$version", "text/html")
+            ?: return UpdateState.Unavailable
+        val asset = pickAsset(publishedAssets(version, page)) ?: return UpdateState.Building
         return UpdateState.Available("v$version", asset, version)
+    }
+
+    internal fun publishedAssets(version: String, page: String): List<UpdateAsset> {
+        val prefix = "/$Repository/releases/download/v$version/"
+        return Regex("""href="([^"]+)"""").findAll(page).mapNotNull { match ->
+            val path = match.groupValues[1]
+            if (!path.startsWith(prefix)) return@mapNotNull null
+            val name = path.removePrefix(prefix)
+            if (!name.matches(SafeAssetName)) return@mapNotNull null
+            UpdateAsset(name, "https://github.com$path", 0L)
+        }.toList()
     }
 
     private fun commitOf(json: String): String? =

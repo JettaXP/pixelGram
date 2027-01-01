@@ -6,6 +6,20 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class UpdaterTest {
+    @Test fun webFallbackWaitsForPublishedPackages() {
+        val prefix = "/JettaXP/pixelGram/releases/download/v0.57.15/"
+        val name = "pixelGram-0.57.15-windows-x64-setup.exe"
+        val page = """
+            <a href="$prefix$name"></a>
+            <a href="/JettaXP/pixelGram/releases/download/v0.57.14/old.msi"></a>
+            <a href="${prefix}../bad.msi"></a>
+        """
+        val files = Updater.publishedAssets("0.57.15", page)
+        assertEquals(listOf(name), files.map { it.name })
+        assertEquals("https://github.com$prefix$name", files.single().url)
+        assertNull(Updater.windowsAsset(files, portable = false, arm = true))
+    }
+
     @Test fun windowsUpdatesPreserveArchitectureAndInstallType() {
         val files = listOf("arm64.msi", "portable-arm64.zip", "x64-portable.zip", "x64-setup.exe")
             .map { UpdateAsset("pixelGram-0.57.10-windows-$it", "", 0) }

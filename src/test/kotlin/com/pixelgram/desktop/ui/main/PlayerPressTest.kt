@@ -18,6 +18,25 @@ import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO
 
 class PlayerPressTest {
+    @Test fun secondaryClickOnRingDoesNotSeek() {
+        var seeks = 0
+        val scene = ImageComposeScene(40, 40) {
+            OrbitSeek(Modifier.fillMaxSize(), .2f, { seeks++ }, true) {}
+        }
+        try {
+            scene.render(0).close()
+            val point = Offset(38f, 20f)
+            for (button in listOf(PointerButton.Secondary, PointerButton.Primary)) {
+                scene.sendPointerEvent(PointerEventType.Press, point, button = button)
+                scene.sendPointerEvent(PointerEventType.Release, point, button = button)
+                org.junit.Assert.assertEquals(if (button == PointerButton.Primary) 1 else 0, seeks)
+            }
+        } finally {
+            scene.close()
+        }
+    }
+
+
     @Test fun playerRowsContrastWithTheDialog() {
         val settings = com.pixelgram.desktop.core.AppSettings.load(readOnly = true)
         val scene = ImageComposeScene(352, 390) {

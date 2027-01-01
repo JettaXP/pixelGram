@@ -30,6 +30,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.isPrimaryPressed
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -176,6 +178,7 @@ internal fun OrbitSeek(
             if (!enabled) return@pointerInput
             awaitEachGesture {
                 val down = awaitFirstDown(false, PointerEventPass.Initial)
+                if (down.type == PointerType.Mouse && !currentEvent.buttons.isPrimaryPressed) return@awaitEachGesture
                 val center = Offset(size.width / 2f, size.height / 2f)
                 val distance = (down.position - center).getDistance()
                 if (distance < minOf(size.width, size.height) * .38f || distance > maxOf(size.width, size.height) * .54f) return@awaitEachGesture
