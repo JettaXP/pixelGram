@@ -128,6 +128,8 @@ internal fun CapsuleFolders(
                 ) {
                     tabs.forEach { tab ->
                         val isSelected = tab.key == selected
+                        val feedback = com.pixelgram.desktop.ui.components.rememberImmediatePress()
+                        val select = { onSelect(tab.key) }
                         val progress by animateFloatAsState(if (isSelected) 1f else 0f, spec)
                         val content = lerp(colors.onSurfaceVariant, colors.onPrimary, progress)
                         Row(
@@ -136,7 +138,8 @@ internal fun CapsuleFolders(
                                 .onPlaced { bounds[tab.key] = it.positionInParent().x to it.size.width.toFloat() }
                                 .height(height)
                                 .clip(CircleShape)
-                                .selectable(selected = isSelected, role = Role.Tab) { onSelect(tab.key) }
+                                .then(feedback.track(Modifier, true, select))
+                                .selectable(selected = isSelected, role = Role.Tab, interactionSource = feedback, indication = androidx.compose.material3.ripple(), onClick = select)
                                 .padding(horizontal = IndicatorSidePadding),
                         ) {
                             if (mode != com.pixelgram.desktop.core.FolderTitle.Names) FolderIcon(tab, isSelected, tint = content)

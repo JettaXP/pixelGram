@@ -12,7 +12,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import com.pixelgram.desktop.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -69,7 +69,7 @@ fun CallsScreen(
                     else -> "Incoming"
                 } + if (call.isVideo) " video call" else " call"
                 val duration = if (call.duration > 0) " (%d:%02d)".format(call.duration / 60, call.duration % 60) else ""
-                SegmentedListItem(
+                PressListItem(
                     onClick = { onOpenChat(message.chatId) },
                     shapes = groupShapes(index, loaded.size),
                     leadingContent = { Avatar(name, chat?.photo, telegram, settings, size = 40.dp) },

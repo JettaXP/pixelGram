@@ -3,6 +3,8 @@
 package com.pixelgram.desktop.ui.main
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Density
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,6 +20,52 @@ import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO
 
 class PlayerPressTest {
+    @Test fun retinaControlsMatchThePhoneDimensions() {
+        val scene = ImageComposeScene(400, 158, density = Density(2f)) {
+            MaterialTheme {
+                androidx.compose.material3.Surface {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        MorphControls(true, {}, {}, {}, scale = .82f, gap = 8.dp, iconSize = 28.dp,
+                            playIcon = 34.dp, wide = true, cookie = true, ring = 1f, fraction = .75f)
+                    }
+                }
+            }
+        }
+        var time = 0L
+        fun frame(name: String, frames: Int) {
+            repeat(frames) {
+                scene.render(time).close()
+                time += 16_000_000L
+            }
+            val bytes = scene.render(time).use { it.encodeToData()!!.use { data -> data.bytes } }
+            System.getProperty("player.screens")?.let { java.io.File(it, "$name.png").writeBytes(bytes) }
+            val bitmap = ImageIO.read(ByteArrayInputStream(bytes))
+            val bg = bitmap.getRGB(0, 0)
+            val left = (200 downTo 0).first { bitmap.getRGB(it, 79) == bg } + 1
+            val right = (200..399).first { bitmap.getRGB(it, 79) == bg } - 1
+            val width = right - left + 1
+            if (name.endsWith("held")) {
+                val expected = if (name.startsWith("side")) 100 else 159
+                assertTrue("$name width=$width", kotlin.math.abs(width - expected) <= 3)
+            }
+        }
+        try {
+            frame("retina", 150)
+            for ((label, x) in listOf("side" to 48f, "middle" to 200f)) {
+                val at = Offset(x, 79f)
+                scene.sendPointerEvent(PointerEventType.Move, at)
+                scene.sendPointerEvent(PointerEventType.Press, at, button = PointerButton.Primary)
+                frame("$label-early", 4)
+                frame("$label-mid", 4)
+                frame("$label-held", 32)
+                scene.sendPointerEvent(PointerEventType.Release, at, button = PointerButton.Primary)
+                frame("$label-released", 150)
+            }
+        } finally {
+            scene.close()
+        }
+    }
+
     @Test fun secondaryClickOnRingDoesNotSeek() {
         var seeks = 0
         val scene = ImageComposeScene(40, 40) {
@@ -98,11 +146,20 @@ class PlayerPressTest {
             for (mode in listOf("playing", "queue")) {
                 ring = if (mode == "queue") 1f else 0f
                 val normal = frame(mode)
+                val centerPoint = Offset(120f, 132f)
+                scene.sendPointerEvent(PointerEventType.Move, centerPoint)
+                scene.sendPointerEvent(PointerEventType.Press, centerPoint, button = PointerButton.Primary)
+                frame("$mode-center-start", 4)
+                frame("$mode-center-mid", 4)
+                val expanded = frame("$mode-center")
+                assertTrue("$mode normal=$normal expanded=$expanded", expanded > normal + 10)
+                scene.sendPointerEvent(PointerEventType.Release, centerPoint, button = PointerButton.Primary)
+                frame("$mode-center-released")
                 for (x in listOf(32f, 208f)) {
                     val point = Offset(x, 132f)
                     scene.sendPointerEvent(PointerEventType.Move, point)
                     scene.sendPointerEvent(PointerEventType.Press, point, button = PointerButton.Primary)
-                    frame("sparkles", 6)
+                    frame("ripple", 6)
                     val held = frame("$mode-held-${x.toInt()}")
                     scene.sendPointerEvent(PointerEventType.Release, point, button = PointerButton.Primary)
                     val released = frame("released")

@@ -31,7 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -354,7 +354,7 @@ private fun HomePage(chat: ChatState, telegram: Telegram, settings: com.pixelgra
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             rows.forEachIndexed { index, row ->
-                SegmentedListItem(
+                PressListItem(
                     onClick = row.action,
                     shapes = groupShapes(index, rows.size),
                     leadingContent = { Icon(row.icon, contentDescription = null) },
@@ -417,7 +417,7 @@ private fun SwitchItem(
     enabled: Boolean = true,
     onChange: (Boolean) -> Unit,
 ) {
-    SegmentedListItem(
+    PressListItem(
         onClick = { if (enabled) onChange(!checked) },
         shapes = groupShapes(index, count),
         leadingContent = icon?.let { { Icon(it, contentDescription = null) } },
@@ -585,7 +585,7 @@ private fun MembersPage(chat: ChatState, telegram: Telegram, list: MemberList, o
 private fun MemberRow(member: TdApi.ChatMember, telegram: Telegram, index: Int, count: Int, onClick: () -> Unit) {
     val name = telegram.senderTitle(member.memberId)
     val label = memberLabel(member)
-    SegmentedListItem(
+    PressListItem(
         onClick = onClick,
         shapes = groupShapes(index, count),
         leadingContent = { AvatarImage(name, telegram.senderPhoto(member.memberId), telegram, CircleShape, 36.dp) },
@@ -669,7 +669,7 @@ private fun MemberPage(chat: ChatState, telegram: Telegram, member: TdApi.ChatMe
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             actions.forEachIndexed { index, action ->
                 val tint = if (action.danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-                SegmentedListItem(
+                PressListItem(
                     onClick = { if (!busy) action.run() },
                     shapes = groupShapes(index, actions.size),
                     leadingContent = { Icon(action.icon, contentDescription = null, tint = tint) },
@@ -850,7 +850,7 @@ private fun LogPage(chat: ChatState, telegram: Telegram) {
             items(events.size) { index ->
                 val event = events[index]
                 val actor = telegram.senderTitle(event.memberId)
-                SegmentedListItem(
+                PressListItem(
                     onClick = {},
                     shapes = groupShapes(index, events.size),
                     leadingContent = { AvatarImage(actor, telegram.senderPhoto(event.memberId), telegram, CircleShape, 32.dp) },

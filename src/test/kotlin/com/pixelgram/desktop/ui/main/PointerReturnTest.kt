@@ -2,6 +2,14 @@
 
 package com.pixelgram.desktop.ui.main
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import com.pixelgram.desktop.telegram.ChatListKey
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
+import com.pixelgram.desktop.ui.components.groupShapes
+import com.pixelgram.desktop.ui.components.returnClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -25,28 +33,70 @@ class PointerReturnTest {
         org.junit.Assert.assertTrue((center / 2..center * 3 / 2).any { image.getRGB(it, center) ushr 24 == 0 })
     }
 
-    @Test fun releasingOnTheOriginalButtonOnlyClicksOnce() {
+    @Test fun folderRailReturns() = verifyReturn { click ->
+        FolderRailItem(FolderTab(ChatListKey.Main, "Chats"), false, click)
+    }
+
+    @Test fun menuRestoresPress() {
+        val source = MutableInteractionSource()
+        var pressed = false
+        verifyReturn({ assertEquals(it, pressed) }) { click ->
+            pressed = source.collectIsPressedAsState().value
+            PressListItem(click, groupShapes(0, 1), Modifier.width(110.dp), interactionSource = source) {}
+        }
+    }
+
+    @Test fun childDoesNotTriggerParent() {
+        var parents = 0
+        verifyReturn { click ->
+            Box(Modifier.size(100.dp).returnClickable { parents++ }) {
+                IconButton(onClick = click, modifier = Modifier.size(60.dp)) {}
+            }
+        }
+        assertEquals(0, parents)
+    }
+
+    @Test fun releasingOnTheOriginalButtonOnlyClicksOnce() = verifyReturn { click ->
+        IconButton(onClick = click, modifier = Modifier.size(60.dp)) {}
+    }
+
+    private fun verifyReturn(checkPress: (Boolean) -> Unit = {}, content: @Composable (() -> Unit) -> Unit) {
         var clicks = 0
-        val scene = ImageComposeScene(180, 80) {
+        val scene = ImageComposeScene(240, 100) {
             MaterialTheme {
                 Box {
-                    IconButton(onClick = { clicks++ }, modifier = Modifier.size(60.dp)) {}
+                    content { clicks++ }
                 }
             }
         }
         try {
             scene.render(0).close()
             val inside = Offset(30f, 30f)
-            val outside = Offset(140f, 30f)
+            val outside = Offset(210f, 30f)
+            var time = 0L
+            fun frame(pressed: Boolean) {
+                repeat(3) {
+                    time += 16_000_000L
+                    scene.render(time).close()
+                }
+                checkPress(pressed)
+            }
             for (back in listOf(false, true)) {
                 scene.sendPointerEvent(PointerEventType.Move, inside)
                 scene.sendPointerEvent(PointerEventType.Press, inside, button = PointerButton.Primary)
+                frame(true)
                 scene.sendPointerEvent(PointerEventType.Move, outside)
+                frame(false)
                 if (back) scene.sendPointerEvent(PointerEventType.Move, inside)
+                frame(back)
                 assertEquals(0, clicks)
                 scene.sendPointerEvent(PointerEventType.Release, if (back) inside else outside, button = PointerButton.Primary)
+                frame(false)
                 assertEquals(if (back) 1 else 0, clicks)
             }
+            scene.sendPointerEvent(PointerEventType.Press, inside, button = PointerButton.Primary)
+            scene.sendPointerEvent(PointerEventType.Release, inside, button = PointerButton.Primary)
+            assertEquals(2, clicks)
         } finally {
             scene.close()
         }

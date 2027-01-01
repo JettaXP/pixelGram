@@ -1,6 +1,5 @@
 package com.pixelgram.desktop
 
-import androidx.compose.ui.window.MenuBar
 import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
 import com.pixelgram.desktop.ui.BackSwipeIndicator
 import com.pixelgram.desktop.core.AppLock
@@ -21,9 +20,6 @@ import com.pixelgram.desktop.core.InstanceState
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
-import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.foundation.focusable
@@ -100,7 +96,6 @@ import com.pixelgram.desktop.ui.AppIcons
 import com.pixelgram.desktop.ui.PixelTray
 import com.pixelgram.desktop.ui.ResizeHandles
 import com.pixelgram.desktop.ui.Screen
-import com.pixelgram.desktop.ui.MacTitleBar
 import com.pixelgram.desktop.ui.TitleBar
 import com.pixelgram.desktop.ui.rememberWindowChrome
 import com.pixelgram.desktop.ui.auth.AuthScreen
@@ -533,17 +528,14 @@ private fun ApplicationScope.PixelApp() {
             }
         }
         var fullscreenNow by remember { mutableStateOf(false) }
-        if (macNativeWindow) {
-            MenuBar {
-                Menu(com.pixelgram.desktop.core.tr("Window")) {
-                    Item(com.pixelgram.desktop.core.tr("Fill"), enabled = !fullscreenNow, onClick = chrome::toggleMaximized)
-                    Item(com.pixelgram.desktop.core.tr("Center"), enabled = !fullscreenNow, onClick = chrome::centerInWorkArea)
-                    Item(com.pixelgram.desktop.core.tr("Full screen"), onClick = { fullscreenNow = !fullscreenNow })
-                }
+        if (macNativeWindow && visible) {
+            LaunchedEffect(window, focused) {
+                if (focused) com.pixelgram.desktop.core.MacMenus.install()
             }
         }
         LaunchedEffect(settings.fullscreen.value) { if (!settings.fullscreen.value) fullscreenNow = false }
         LaunchedEffect(fullscreenNow) {
+            if (macNativeWindow) return@LaunchedEffect
             val want = fullscreenNow
             if (!want && !chrome.fullscreen && windowState.placement != androidx.compose.ui.window.WindowPlacement.Fullscreen) return@LaunchedEffect
             if (ownTitleBar && !macNativeWindow) {
@@ -587,18 +579,6 @@ private fun ApplicationScope.PixelApp() {
                                 if (event.type == androidx.compose.ui.input.pointer.PointerEventType.Press) com.pixelgram.desktop.ui.main.PlayerKeys.armed = false
                             }
                         }
-                    }
-                    .onPreviewKeyEvent { event ->
-                        if (!macNativeWindow || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                        val globe = com.pixelgram.desktop.core.MacObjC.globePressed()
-                        val arrange = event.isCtrlPressed && (globe || event.isAltPressed) && !fullscreenNow
-                        when {
-                            arrange && event.key == Key.C -> chrome.centerInWorkArea()
-                            arrange && (event.key == Key.Enter || event.key == Key.F) -> chrome.toggleMaximized()
-                            event.key == Key.F && (globe || (event.isMetaPressed && event.isCtrlPressed)) -> fullscreenNow = !fullscreenNow
-                            else -> return@onPreviewKeyEvent false
-                        }
-                        true
                     }
                     .onPreviewKeyEvent { event ->
                         val keys = com.pixelgram.desktop.ui.main.PlayerKeys
@@ -801,13 +781,29 @@ private fun App(accounts: Accounts, telegram: Telegram, settings: AppSettings, f
             finishTraining()
         }
     }
-    DisposableEffect(ready) {
+    var createChannel by remember(telegram) { mutableStateOf<Boolean?>(null) }
+    DisposableEffect(ready, telegram) {
         MacSystem.openSettings = if (ready) {
             { if (screen !is Screen.Settings) navigate(Screen.Settings()) }
         } else {
             null
         }
-        onDispose { MacSystem.openSettings = null }
+        if (ready && AppPaths.isMac) {
+            MacSystem.contacts = { if (screen != Screen.Contacts) navigate(Screen.Contacts) }
+            MacSystem.newChat = { createChannel = it }
+        }
+        onDispose {
+            MacSystem.openSettings = null
+            MacSystem.contacts = null
+            MacSystem.newChat = null
+        }
+    }
+    if (ready && !AppLock.locked) createChannel?.let { channel ->
+        com.pixelgram.desktop.ui.main.NewChatDialog(
+            telegram = telegram, channel = channel,
+            onCreated = { createChannel = null; openChat(it) },
+            onDismiss = { createChannel = null },
+        )
     }
     AppLock.start(settings)
     LaunchedEffect(Unit) {

@@ -15,7 +15,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -83,7 +83,7 @@ fun CommunityDialog(community: TdApi.Community, telegram: Telegram, settings: Ap
                     }
                     itemsIndexed(group, key = { _, item -> item.chatId }) { index, item ->
                         val chat = telegram.chats.getValue(item.chatId)
-                        SegmentedListItem(
+                        PressListItem(
                             onClick = { onOpen(chat.id) },
                             shapes = groupShapes(index, group.size),
                             leadingContent = { ChatAvatar(chat, telegram, settings, size = 44.dp) },

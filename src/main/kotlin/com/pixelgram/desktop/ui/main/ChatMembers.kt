@@ -9,7 +9,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -75,7 +75,7 @@ fun ChatMemberRows(
     var open by remember(chat.id) { mutableStateOf<MemberRow?>(null) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         rows.forEachIndexed { index, row ->
-            SegmentedListItem(
+            PressListItem(
                 onClick = { open = row },
                 shapes = groupShapes(index, rows.size),
                 leadingContent = { Icon(row.icon, contentDescription = null) },
@@ -173,7 +173,7 @@ private fun MemberItem(
     var menuAt by remember { mutableStateOf<DpOffset?>(null) }
     val density = LocalDensity.current
     Box {
-        SegmentedListItem(
+        PressListItem(
             onClick = onProfile,
             shapes = groupShapes(index, count),
             leadingContent = { AvatarImage(name, telegram.senderPhoto(member.memberId), telegram, CircleShape, 36.dp) },

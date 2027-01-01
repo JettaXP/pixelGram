@@ -53,7 +53,7 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import com.pixelgram.desktop.ui.components.Text
 import com.pixelgram.desktop.ui.components.expressive.TextButton
 import androidx.compose.material3.toShape
@@ -151,7 +151,7 @@ fun PrivacySection(telegram: Telegram, settings: AppSettings) {
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ValueRow(index: Int, count: Int, icon: ImageVector?, title: String, value: String?, star: Boolean = false, onClick: () -> Unit) {
-    SegmentedListItem(
+    PressListItem(
         colors = androidx.compose.material3.ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceBright),
         onClick = onClick,
         shapes = groupShapes(index, count),
@@ -637,7 +637,7 @@ private fun BlockedPage(telegram: Telegram, settings: AppSettings, onBack: () ->
         SegmentedGroup {
             senders.forEachIndexed { index, sender ->
                 val title = telegram.senderTitle(sender)
-                SegmentedListItem(
+                PressListItem(
         colors = androidx.compose.material3.ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceBright),
                     onClick = {},
                     shapes = groupShapes(index, senders.size),
@@ -718,7 +718,7 @@ private fun SessionsPage(
         TextButton(onClick = { rename = true }) { Text("Rename") }
     }
     currentSession?.let { session ->
-        SegmentedListItem(
+        PressListItem(
         colors = androidx.compose.material3.ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceBright),
             onClick = { details = session },
             shapes = groupShapes(0, 1),
@@ -727,7 +727,7 @@ private fun SessionsPage(
         ) { Text(session.deviceModel.ifBlank { session.platform }) }
     }
     if (others.isNotEmpty()) {
-        SegmentedListItem(
+        PressListItem(
         colors = androidx.compose.material3.ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceBright),
             onClick = { terminateAll = true },
             shapes = groupShapes(0, 1),
@@ -737,7 +737,7 @@ private fun SessionsPage(
         Header("Active devices")
         SegmentedGroup {
             others.forEachIndexed { index, session ->
-                SegmentedListItem(
+                PressListItem(
         colors = androidx.compose.material3.ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceBright),
                     onClick = { details = session },
                     shapes = groupShapes(index, others.size),

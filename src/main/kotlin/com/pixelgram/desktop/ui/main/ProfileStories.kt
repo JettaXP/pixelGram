@@ -41,7 +41,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import androidx.compose.material3.Surface
 import com.pixelgram.desktop.ui.components.expressive.TextButton
 import androidx.compose.runtime.Composable
@@ -234,7 +234,7 @@ fun StoryArchiveRow(chatId: Long, telegram: Telegram, index: Int, count: Int, mo
             stories = list
         }
     }
-    SegmentedListItem(
+    PressListItem(
         onClick = { open = true },
         shapes = groupShapes(index, count),
         colors = com.pixelgram.desktop.ui.components.rowColors(),

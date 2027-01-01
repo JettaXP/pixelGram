@@ -19,7 +19,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -122,7 +122,7 @@ internal fun InviteLinksPage(chat: ChatState, telegram: Telegram, settings: AppS
         val others = links.filter { !it.isPrimary }
         primary?.let { link ->
             Text("Primary link", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-            SegmentedListItem(
+            PressListItem(
                 onClick = { copyLink(link.inviteLink) },
                 shapes = groupShapes(0, 1),
                 leadingContent = { Icon(Icons.Outlined.Link, contentDescription = null) },
@@ -139,7 +139,7 @@ internal fun InviteLinksPage(chat: ChatState, telegram: Telegram, settings: AppS
         Text("Additional links", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             val count = others.size + 1
-            SegmentedListItem(
+            PressListItem(
                 onClick = { creating = true },
                 shapes = groupShapes(0, count),
                 leadingContent = { Icon(Icons.Outlined.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
@@ -157,7 +157,7 @@ internal fun InviteLinksPage(chat: ChatState, telegram: Telegram, settings: AppS
             Text("Revoked links", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 revoked.forEachIndexed { index, link ->
-                    SegmentedListItem(
+                    PressListItem(
                         onClick = {},
                         shapes = groupShapes(index, revoked.size),
                         leadingContent = { Icon(Icons.Outlined.LinkOff, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
@@ -217,7 +217,7 @@ internal fun InviteLinksPage(chat: ChatState, telegram: Telegram, settings: AppS
 @Composable
 private fun LinkRow(link: TdApi.ChatInviteLink, index: Int, count: Int, onEdit: () -> Unit, onRevoke: () -> Unit, onShare: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
-    SegmentedListItem(
+    PressListItem(
         onClick = { copyLink(link.inviteLink) },
         shapes = groupShapes(index, count),
         leadingContent = { Icon(Icons.Outlined.Link, contentDescription = null) },

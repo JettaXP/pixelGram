@@ -1,5 +1,6 @@
 package com.pixelgram.desktop.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.Interaction
@@ -8,9 +9,9 @@ import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.isPrimaryPressed
-import com.pixelgram.desktop.ui.main.playerSparkles
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -33,7 +34,7 @@ internal class ImmediatePress(private val target: MutableInteractionSource) : Mu
     fun track(modifier: Modifier, enabled: Boolean, onClick: () -> Unit): Modifier {
         if (!enabled) return modifier
         val click = androidx.compose.runtime.rememberUpdatedState(onClick)
-        return modifier.playerSparkles(target, androidx.compose.material3.LocalContentColor.current).pointerInput(this) {
+        return modifier.androidSparkle(target).pointerInput(this) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 val mouse = down.type == PointerType.Mouse
@@ -56,9 +57,12 @@ internal class ImmediatePress(private val target: MutableInteractionSource) : Mu
                         }
                         if (!point.pressed) {
                             finish(inside)
-                            if (mouse && exited && inside && !point.isConsumed) {
-                                point.consume()
-                                click.value()
+                            if (exited && inside && !point.isConsumed) {
+                                awaitPointerEvent(PointerEventPass.Main)
+                                if (!point.isConsumed) {
+                                    point.consume()
+                                    click.value()
+                                }
                             }
                             break
                         }
@@ -67,7 +71,7 @@ internal class ImmediatePress(private val target: MutableInteractionSource) : Mu
                         }
                         awaitPointerEvent(PointerEventPass.Final)
                         if (point !== down && point.isConsumed) break
-                        point = awaitPointerEvent(PointerEventPass.Initial).changes.singleOrNull { it.id == down.id } ?: break
+                        point = awaitPointerEvent(PointerEventPass.Initial).changes.singleOrNull()?.takeIf { it.id == down.id } ?: break
                     }
                 } finally {
                     finish(false)
@@ -80,3 +84,13 @@ internal class ImmediatePress(private val target: MutableInteractionSource) : Mu
 @Composable
 internal fun rememberImmediatePress(source: MutableInteractionSource? = null) =
     remember(source) { ImmediatePress(source ?: MutableInteractionSource()) }
+
+internal fun Modifier.returnClickable(
+    enabled: Boolean = true,
+    source: MutableInteractionSource? = null,
+    onClick: () -> Unit,
+): Modifier = composed {
+    val feedback = rememberImmediatePress(source)
+    feedback.track(this, enabled, onClick)
+        .clickable(interactionSource = feedback, indication = androidx.compose.material3.ripple(), enabled = enabled, onClick = onClick)
+}

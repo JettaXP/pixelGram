@@ -38,7 +38,7 @@ import com.pixelgram.desktop.ui.components.expressive.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import com.pixelgram.desktop.ui.components.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -240,7 +240,7 @@ fun MessageSearchPanel(telegram: Telegram, settings: AppSettings, onOpen: (Long)
                         } else {
                             null
                         }
-                        SegmentedListItem(
+                        PressListItem(
                             onClick = {
                                 telegram.addRecentChat(id)
                                 onOpen(id)
@@ -256,7 +256,7 @@ fun MessageSearchPanel(telegram: Telegram, settings: AppSettings, onOpen: (Long)
                 if (contacts.isNotEmpty()) {
                     item(key = "contacts-header") { SearchSection("Contacts") }
                     itemsIndexed(contacts, key = { _, user -> "contact:${user.id}" }) { index, user ->
-                        SegmentedListItem(
+                        PressListItem(
                             onClick = { telegram.openPrivateChat(user.id) { id -> telegram.addRecentChat(id); onOpen(id) } },
                             shapes = groupShapes(index, contacts.size),
                             leadingContent = { Avatar(user.fullName(), user.profilePhoto?.small, telegram, settings, size = 44.dp) },
@@ -276,7 +276,7 @@ fun MessageSearchPanel(telegram: Telegram, settings: AppSettings, onOpen: (Long)
                 itemsIndexed(results.distinctBy { "${it.chatId}:${it.id}" }, key = { _, m -> "${m.chatId}:${m.id}" }) { index, message ->
                     val chat = telegram.chats[message.chatId] ?: return@itemsIndexed
                     val ui = message.toUiOrNull()
-                    SegmentedListItem(
+                    PressListItem(
                         onClick = {
                             MessageSearch.jump = message.chatId to message.id
                             onOpen(message.chatId)
@@ -378,7 +378,7 @@ private fun SearchHome(telegram: Telegram, settings: AppSettings, modifier: Modi
             itemsIndexed(recents, key = { _, id -> "recent:$id" }) { index, id ->
                 val chat = telegram.chats[id] ?: return@itemsIndexed
                 val presence = telegram.presence(chat)
-                SegmentedListItem(
+                PressListItem(
                     onClick = { onOpen(id) },
                     shapes = groupShapes(index, recents.size),
                     leadingContent = { ChatAvatar(chat, telegram, settings, size = 44.dp) },

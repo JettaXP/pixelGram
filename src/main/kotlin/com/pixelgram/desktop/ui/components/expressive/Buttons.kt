@@ -260,10 +260,14 @@ fun IconToggleButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     content: @Composable () -> Unit,
-) = androidx.compose.material3.IconToggleButton(
-    checked = checked,
-    onCheckedChange = onCheckedChange,
-    modifier = modifier,
-    enabled = enabled,
-    content = content,
-)
+) {
+    val feedback = com.pixelgram.desktop.ui.components.rememberImmediatePress()
+    androidx.compose.material3.IconToggleButton(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier = feedback.track(modifier, enabled) { onCheckedChange(!checked) },
+        interactionSource = feedback,
+        enabled = enabled,
+        content = content,
+    )
+}

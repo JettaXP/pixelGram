@@ -21,7 +21,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import androidx.compose.material3.Surface
 import com.pixelgram.desktop.ui.components.Text
 import com.pixelgram.desktop.ui.components.expressive.TextButton
@@ -101,7 +101,7 @@ fun ForwardDialog(telegram: Telegram, settings: AppSettings, onDismiss: () -> Un
                     ) {
                         itemsIndexed(list, key = { _, chat -> chat.id }) { index, chat ->
                             val shape = groupShapes(index, list.size)
-                            SegmentedListItem(
+                            PressListItem(
                                 onClick = { onPick(chat.id) },
                                 shapes = shape,
                                 leadingContent = { ChatAvatar(chat, telegram, settings, size = 40.dp) },

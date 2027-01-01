@@ -136,13 +136,6 @@ class WindowChrome(private val window: Window, private val scope: CoroutineScope
         )
     }
 
-    fun centerInWorkArea() {
-        val area = workArea()
-        val bounds = if (maximized) restoreBounds ?: window.bounds else window.bounds
-        maximized = false
-        animateTo(Rectangle(area.x + (area.width - bounds.width) / 2, area.y + (area.height - bounds.height) / 2, bounds.width, bounds.height))
-    }
-
     fun toggleMaximized() {
         val hwnd = if (AppPaths.isWindows) handle else 0L
         if (native && hwnd != 0L && com.pixelgram.desktop.core.WindowsFrame.toggleMaximized(hwnd)) return

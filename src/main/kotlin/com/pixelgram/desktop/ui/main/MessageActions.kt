@@ -185,6 +185,7 @@ fun MessageGestures(
         scope.launch { shift.snapTo(if (pull > 0f) -pixels else pixels) }
         if (!swipe.reached && ratio >= 1f) {
             swipe.reached = true
+            com.pixelgram.desktop.core.MacMenus.swipeFeedback()
             scope.launch {
                 reach.snapTo(0f)
                 reach.animateTo(1f, tween(ReachBounceMs))

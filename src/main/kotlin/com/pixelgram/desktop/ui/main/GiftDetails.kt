@@ -214,7 +214,7 @@ fun ProfileGifts(owner: TdApi.MessageSender, telegram: Telegram, modifier: Modif
         }
     }
     if (gifts.isEmpty() && !own) return
-    androidx.compose.material3.SegmentedListItem(
+    com.pixelgram.desktop.ui.components.expressive.PressListItem(
         onClick = { open = true },
         shapes = com.pixelgram.desktop.ui.components.groupShapes(index, count),
         colors = com.pixelgram.desktop.ui.components.rowColors(),

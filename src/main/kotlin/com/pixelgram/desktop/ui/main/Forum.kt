@@ -3,7 +3,7 @@ package com.pixelgram.desktop.ui.main
 import com.pixelgram.desktop.ui.components.streamerBlur
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.pixelgram.desktop.ui.components.returnClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -140,7 +140,7 @@ fun ForumSidebar(chat: ChatState, telegram: Telegram, settings: com.pixelgram.de
             ) {
                 IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
                 Row(
-                    Modifier.weight(1f).clickable { SidePanel.toggle(SideContent.Profile) }.padding(vertical = 4.dp),
+                    Modifier.weight(1f).returnClickable { SidePanel.toggle(SideContent.Profile) }.padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     com.pixelgram.desktop.ui.components.ChatAvatar(chat, telegram, settings, size = 40.dp)
@@ -200,7 +200,7 @@ private fun TopicRow(topic: TdApi.ForumTopic, unread: Int, selected: Boolean, te
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(background)
-            .clickable(onClick = onClick)
+            .returnClickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),
     ) {
         TopicIcon(topic.info, 36.dp)

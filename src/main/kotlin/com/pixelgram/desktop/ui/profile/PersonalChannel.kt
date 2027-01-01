@@ -10,7 +10,7 @@ import com.pixelgram.desktop.ui.components.expressive.AlertDialog
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import com.pixelgram.desktop.ui.components.Text
 import com.pixelgram.desktop.ui.components.expressive.TextButton
 import androidx.compose.runtime.Composable
@@ -39,7 +39,7 @@ fun PersonalChannelCard(
 ) {
     LaunchedEffect(chatId) { telegram.loadChat(chatId) }
     val channel = telegram.chats[chatId] ?: return
-    SegmentedListItem(
+    PressListItem(
         colors = if (container == androidx.compose.ui.graphics.Color.Unspecified) com.pixelgram.desktop.ui.components.rowColors() else ListItemDefaults.segmentedColors(containerColor = container),
         onClick = { onOpen(chatId) },
         shapes = groupShapes(0, 1),
@@ -88,7 +88,7 @@ fun PersonalChannelPicker(
                     val channels = loaded.mapNotNull { telegram.chats[it] }
                     LazyColumn(Modifier.heightIn(max = 360.dp).fillMaxWidth()) {
                         itemsIndexed(channels, key = { _, it -> it.id }) { index, channel ->
-                            SegmentedListItem(
+                            PressListItem(
                                 colors = com.pixelgram.desktop.ui.components.rowColors(),
                                 onClick = { onPicked(channel.id) },
                                 shapes = groupShapes(index, channels.size),

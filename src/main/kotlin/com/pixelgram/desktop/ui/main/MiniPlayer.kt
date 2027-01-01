@@ -35,7 +35,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.material3.ripple
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
@@ -45,7 +44,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.zIndex
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.clickable
+import com.pixelgram.desktop.ui.components.returnClickable
 import androidx.compose.foundation.background
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -292,7 +291,7 @@ fun MiniPlayer(telegram: Telegram, compact: Boolean = false) {
                         }
                     }
                 }
-                .clickable { FullPlayer.open = true },
+                .returnClickable { FullPlayer.open = true },
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -385,7 +384,7 @@ private fun Slot(color: Color, onClick: () -> Unit, content: @Composable () -> U
             .padding(SlotInset)
             .clip(RoundedCornerShape(radius))
             .background(color.copy(alpha = if (pressed) 0.18f else 0f))
-            .clickable(interaction, ripple(), onClick = onClick),
+            .returnClickable(source = interaction, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { content() }
 }
@@ -583,8 +582,7 @@ private fun MorphButton(
             .size((shownWidth * scale).dp, (height * scale).dp)
             .clip(RoundedCornerShape((shownRadius * scale).coerceAtLeast(0f).dp))
             .background(colors.first)
-            .playerSparkles(source, colors.second)
-            .clickable(interactionSource = source, indication = ripple(), onClick = onClick),
+            .returnClickable(source = source, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalContentColor provides colors.second) { content() }

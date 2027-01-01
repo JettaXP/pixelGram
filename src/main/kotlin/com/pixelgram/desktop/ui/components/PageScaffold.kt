@@ -40,7 +40,7 @@ import androidx.compose.material3.Icon
 import com.pixelgram.desktop.ui.components.expressive.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.shape.CircleShape
 import com.pixelgram.desktop.ui.components.Text
@@ -124,7 +124,7 @@ fun InfoGroup(rows: List<InfoRow>, container: androidx.compose.ui.graphics.Color
                     }
                 },
             ) {
-                SegmentedListItem(
+                PressListItem(
                     colors = if (container == androidx.compose.ui.graphics.Color.Unspecified) com.pixelgram.desktop.ui.components.rowColors() else androidx.compose.material3.ListItemDefaults.segmentedColors(containerColor = container),
                     onClick = { row.onClick?.invoke() ?: copy() },
                     shapes = groupShapes(index, rows.size),

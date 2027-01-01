@@ -6,6 +6,8 @@ import java.awt.EventQueue
 
 /** Hooks the app into the standard macOS application menu and dock. */
 object MacSystem {
+    var contacts: (() -> Unit)? = null
+    var newChat: ((Boolean) -> Unit)? = null
     var quit: (() -> Unit)? = null
     var openSettings: (() -> Unit)? = null
     var openLink: ((String) -> Unit)? = null

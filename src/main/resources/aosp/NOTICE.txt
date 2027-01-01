@@ -1,0 +1,14 @@
+Android 12 effects adapted for Skia Desktop from
+https://android.googlesource.com/platform/frameworks/base/+/android-12.0.0_r1/
+
+Copyright (C) 2010, 2020, 2021 The Android Open Source Project
+Licensed under the Apache License, Version 2.0 (see /licenses/Apache-2.0.txt).
+
+graphics/java/android/graphics/drawable/RippleShader.java
+graphics/java/android/graphics/drawable/RippleAnimationSession.java
+libs/hwui/effects/StretchEffect.cpp
+core/java/android/widget/EdgeEffect.java
+
+Changes in ripple.sksl and stretch.sksl include current SkSL syntax, Compose
+masking and removal of Android-specific bindings. AndroidEffects.kt adapts
+uniforms, animation timing, spring physics and input to Compose Desktop.

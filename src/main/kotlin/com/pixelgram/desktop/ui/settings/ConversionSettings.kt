@@ -1,5 +1,6 @@
 package com.pixelgram.desktop.ui.settings
 
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import com.pixelgram.desktop.core.AppSettings
 import com.pixelgram.desktop.ui.components.Text
 import com.pixelgram.desktop.ui.components.groupShapes
@@ -21,7 +22,7 @@ private fun ConversionPicker(
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        SegmentedListItem(
+        PressListItem(
             onClick = { expanded = true },
             colors = com.pixelgram.desktop.ui.components.rowColors(),
             shapes = groupShapes(index, count),

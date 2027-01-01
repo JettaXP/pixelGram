@@ -11,7 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -88,7 +88,7 @@ fun ReportDialog(telegram: Telegram, chatId: Long, messageIds: LongArray, onDism
                 when (current) {
                     null -> LoadingIndicator(Modifier.padding(16.dp))
                     is ReportStep.Options -> current.options.forEachIndexed { index, (id, label) ->
-                        SegmentedListItem(onClick = { run(id, "") }, shapes = groupShapes(index, current.options.size)) { EmojiText(label) }
+                        PressListItem(onClick = { run(id, "") }, shapes = groupShapes(index, current.options.size)) { EmojiText(label) }
                     }
                     is ReportStep.Text -> OutlinedTextField(
                         comment,

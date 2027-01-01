@@ -16,7 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -98,7 +98,7 @@ internal fun JoinRequestsPage(chat: ChatState, telegram: Telegram, settings: App
             else -> list.forEachIndexed { index, request ->
                 val user = telegram.users[request.userId]
                 val name = user?.let { listOf(it.firstName, it.lastName).filter(String::isNotBlank).joinToString(" ") } ?: tr("User")
-                SegmentedListItem(
+                PressListItem(
                     onClick = {},
                     shapes = groupShapes(index, list.size),
                     leadingContent = { Avatar(name, user?.profilePhoto?.small, telegram, settings, 40.dp) },

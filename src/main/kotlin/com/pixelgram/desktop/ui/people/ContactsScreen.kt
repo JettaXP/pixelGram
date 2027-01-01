@@ -17,7 +17,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import com.pixelgram.desktop.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -92,7 +92,7 @@ fun ContactsScreen(
             modifier = Modifier.fillMaxWidth().weight(1f),
         ) {
             itemsIndexed(contacts, key = { _, user -> user.id }) { index, user ->
-                SegmentedListItem(
+                PressListItem(
                     onClick = { telegram.openPrivateChat(user.id, onChat = onOpenChat) },
                     shapes = groupShapes(index, contacts.size),
                     modifier = itemMotion(),

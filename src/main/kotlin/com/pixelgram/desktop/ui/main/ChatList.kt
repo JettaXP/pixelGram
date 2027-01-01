@@ -66,7 +66,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.pixelgram.desktop.ui.components.returnClickable
 import androidx.compose.foundation.layout.widthIn
 import com.pixelgram.desktop.telegram.request
 import com.pixelgram.desktop.ui.icons.automirrored.filled.KeyboardArrowRight
@@ -101,7 +101,7 @@ import androidx.compose.material3.Icon
 import com.pixelgram.desktop.ui.components.expressive.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import com.pixelgram.desktop.ui.components.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -275,7 +275,7 @@ private fun ChatListBody(
             ) {
                 if (archivedCount > 0 && key == archiveOn) {
                     item(key = "archive") {
-                        SegmentedListItem(
+                        PressListItem(
                             onClick = onOpenArchive,
                             shapes = ListItemDefaults.shapes(shape = MaterialTheme.shapes.large),
                             leadingContent = {
@@ -358,7 +358,7 @@ private fun OnlineAvatar(chat: ChatState, telegram: Telegram, settings: AppSetti
         val community = telegram.communityOf(chat)
         if (community != null) {
             var open by remember(chat.id) { mutableStateOf(false) }
-            Box(Modifier.matchParentSize().clip(CircleShape).clickable { open = true })
+            Box(Modifier.matchParentSize().clip(CircleShape).returnClickable { open = true })
             Box(
                 Modifier
                     .align(Alignment.BottomEnd)
@@ -366,7 +366,7 @@ private fun OnlineAvatar(chat: ChatState, telegram: Telegram, settings: AppSetti
                     .border(OnlineRing, MaterialTheme.colorScheme.surfaceContainerLow, CircleShape)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.secondaryContainer)
-                    .clickable { open = true },
+                    .returnClickable { open = true },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Outlined.ExpandMore, contentDescription = community.name, tint = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.size(14.dp))
@@ -430,7 +430,7 @@ private fun CompactChatList(
                         Modifier
                             .size(item)
                             .clip(shape)
-                            .clickable(onClick = onOpenArchive),
+                            .returnClickable(onClick = onOpenArchive),
                         contentAlignment = Alignment.Center,
                     ) {
                         Box(
@@ -449,7 +449,7 @@ private fun CompactChatList(
                             .matchParentSize()
                             .clip(chatAvatarShape(chat, telegram, settings))
                             .background(if (chat.id == selectedChatId) colors.secondaryContainer else Color.Transparent)
-                            .clickable { onOpen(chat.id) },
+                            .returnClickable { onOpen(chat.id) },
                     )
                     OnlineAvatar(chat, telegram, settings, settings.listAvatarSize.value.dp)
                     if (chat.unreadCount > 0) {
@@ -555,7 +555,7 @@ private fun ChatPreviewLine(
     val jump = !selected && chat.unreadCount > 0 && unreadForumPreview(message, topic)
     val highlight = if (jump) Modifier.clip(RoundedCornerShape(10.dp))
         .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
-        .clickable {
+        .returnClickable {
             telegram.selectTopic(chat.id, id, topic.info.name, topic.unreadCount, topic.lastReadInboxMessageId, reopen = true)
             onOpen()
         }.padding(horizontal = 6.dp, vertical = 2.dp)
@@ -667,7 +667,6 @@ private fun ChatRow(
     val last = chat.lastMessage
     val today by remember(telegram) { derivedStateOf { telegram.clockMinute.let { LocalDate.now() } } }
     var menuAt by remember { mutableStateOf<DpOffset?>(null) }
-    val feedback = com.pixelgram.desktop.ui.components.rememberImmediatePress()
     var preview by remember { mutableStateOf(false) }
     var dropping by remember { mutableStateOf(false) }
     val density = LocalDensity.current
@@ -702,15 +701,14 @@ private fun ChatRow(
         if (menuAt != null) actionsUsed = true
         if (actionsUsed) ChatActions(chat, telegram, settings, menuAt, onDismiss = { menuAt = null }, listKey = listKey)
         if (preview) ChatPreview(chat, telegram, settings, onOpen = onClick) { preview = false }
-        SegmentedListItem(
+        PressListItem(
             selected = selected || dropping,
-            interactionSource = feedback,
             onClick = onClick,
             shapes = groupShapes(index, count),
             leadingContent = {
                 OnlineAvatar(chat, telegram, settings, settings.listAvatarSize.value.dp)
             },
-            modifier = feedback.track(Modifier.height(maxOf(72.dp, settings.listAvatarSize.value.dp + 16.dp)), true, onClick),
+            modifier = Modifier.height(maxOf(72.dp, settings.listAvatarSize.value.dp + 16.dp)),
             supportingContent = {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(Modifier.weight(1f).streamerBlur(clickable = false, enabled = com.pixelgram.desktop.core.StreamerMode.hidePreviews)) {

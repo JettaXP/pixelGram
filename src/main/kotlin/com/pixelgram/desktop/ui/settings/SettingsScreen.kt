@@ -82,7 +82,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import com.pixelgram.desktop.ui.components.returnClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -178,7 +178,7 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import com.pixelgram.desktop.ui.components.expressive.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -314,7 +314,7 @@ private fun SearchResultRow(index: Int, count: Int, target: Section, title: Stri
         target.parent?.let { add(com.pixelgram.desktop.core.tr(it.title)) }
         if (title != null) add(com.pixelgram.desktop.core.tr(target.title))
     }.joinToString(" › ")
-    androidx.compose.material3.SegmentedListItem(
+    com.pixelgram.desktop.ui.components.expressive.PressListItem(
         colors = com.pixelgram.desktop.ui.components.rowColors(),
         onClick = onClick,
         shapes = com.pixelgram.desktop.ui.components.groupShapes(index, count),
@@ -773,7 +773,7 @@ private fun NavItem(
 ) {
     val shown = if (selected) activeIcon else icon
     if (!flat) {
-        SegmentedListItem(
+        PressListItem(
             colors = com.pixelgram.desktop.ui.components.rowColors(),
             selected = selected,
             onClick = onClick,
@@ -798,7 +798,7 @@ private fun NavItem(
             .height(FlatNavHeight)
             .clip(CircleShape)
             .background(background)
-            .clickable(onClick = onClick)
+            .returnClickable(onClick = onClick)
             .padding(horizontal = 16.dp),
     ) {
         Icon(shown, contentDescription = null, tint = if (selected) colors.onPrimary else colors.onSurfaceVariant)
@@ -846,7 +846,7 @@ private fun PreferencesEntry(onClick: () -> Unit) {
     ListItem(
         modifier = Modifier
             .clip(MaterialTheme.shapes.extraLarge)
-            .clickable(onClick = onClick),
+            .returnClickable(onClick = onClick),
         colors = ListItemDefaults.colors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             headlineColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -935,7 +935,7 @@ internal fun SwitchRow(
     onChange: (Boolean) -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    SegmentedListItem(
+    PressListItem(
         colors = com.pixelgram.desktop.ui.components.rowColors(),
         onClick = { onChange(!checked) },
         shapes = groupShapes(index, count),
@@ -1163,7 +1163,7 @@ private fun AppIconPicker(settings: AppSettings) {
                             .width(AppIconCardWidth)
                             .clip(MaterialTheme.shapes.large)
                             .background(tile)
-                            .clickable { picked = variant.name }
+                            .returnClickable { picked = variant.name }
                             .padding(12.dp),
                     ) {
                         Box {
@@ -1237,7 +1237,7 @@ private fun ColorsSection(settings: AppSettings) {
                         }
                     )
                     .graphicsLayer { alpha = if (settings.israelLogo.value) DisabledAlpha else 1f }
-                    .clickable(enabled = !settings.israelLogo.value) { settings.cloudTheme.value = ""; settings.seedColor.value = seed },
+                    .returnClickable(enabled = !settings.israelLogo.value) { settings.cloudTheme.value = ""; settings.seedColor.value = seed },
             )
         }
     }
@@ -1446,7 +1446,7 @@ private fun SubsectionLinks(parent: Section, onOpen: (Section) -> Unit) {
     Header("More")
     SegmentedGroup {
         items.forEachIndexed { index, item ->
-            SegmentedListItem(
+            PressListItem(
                 colors = com.pixelgram.desktop.ui.components.rowColors(),
                 onClick = { onOpen(item) },
                 shapes = groupShapes(index, items.size),
@@ -1576,7 +1576,7 @@ private fun AvatarsSection(settings: AppSettings) {
                     .width(88.dp)
                     .clip(MaterialTheme.shapes.large)
                     .background(tile)
-                    .clickable { pick(shape) }
+                    .returnClickable { pick(shape) }
                     .padding(8.dp),
             ) {
                 ShapePreview(shape, corner, 48.dp, selected)
@@ -1767,7 +1767,7 @@ private fun HiddenChatsSection(telegram: Telegram, settings: AppSettings) {
                 LaunchedEffect(telegram, id) { telegram.loadChat(id) }
                 var menu by remember { mutableStateOf(false) }
                 val name = chat?.let(telegram::chatTitle) ?: id.toString()
-                SegmentedListItem(
+                PressListItem(
                     colors = com.pixelgram.desktop.ui.components.rowColors(),
                     shapes = groupShapes(index, hidden.size),
                     onClick = { menu = true },
@@ -1937,7 +1937,7 @@ private fun SwipeActionRow(
 ) {
     var open by remember { mutableStateOf(false) }
     Box {
-        SegmentedListItem(
+        PressListItem(
             colors = com.pixelgram.desktop.ui.components.rowColors(),
             onClick = { open = true },
             shapes = groupShapes(index, count),
@@ -2010,7 +2010,7 @@ private fun WallpaperSettings(settings: AppSettings) {
                 Modifier
                     .fillMaxSize()
                     .maskClip(MaterialTheme.shapes.extraLarge)
-                    .clickable { scope.launch { com.pixelgram.desktop.ui.main.Wallpapers.use(settings, file) } },
+                    .returnClickable { scope.launch { com.pixelgram.desktop.ui.main.Wallpapers.use(settings, file) } },
                 contentAlignment = Alignment.Center,
             ) {
                 com.pixelgram.desktop.ui.main.FileImage(com.pixelgram.desktop.ui.main.Wallpapers.poster(file.absolutePath), Modifier.fillMaxSize(), androidx.compose.ui.layout.ContentScale.Crop)
@@ -2212,7 +2212,7 @@ private fun FontPickerDialog(settings: AppSettings, onDismiss: () -> Unit) {
                     items(shown.size) { index ->
                         val value = shown[index]
                         val selected = settings.messageFont.value == value
-                        SegmentedListItem(
+                        PressListItem(
                             colors = com.pixelgram.desktop.ui.components.rowColors(),
                             onClick = {
                                 settings.messageFont.value = value
@@ -2255,7 +2255,7 @@ private fun DoubleClickEmoji(settings: AppSettings) {
                     .size(48.dp)
                     .clip(RoundedCornerShape(corner))
                     .background(tile)
-                    .clickable { settings.doubleClickEmoji.value = emoji },
+                    .returnClickable { settings.doubleClickEmoji.value = emoji },
             ) {
                 EmojiText(emoji, fontSize = 24.sp)
             }
@@ -2596,7 +2596,7 @@ private fun LinkItem(
     trailing: Boolean = true,
     onClick: () -> Unit,
 ) {
-    SegmentedListItem(
+    PressListItem(
         colors = com.pixelgram.desktop.ui.components.rowColors(),
         onClick = onClick,
         shapes = groupShapes(index, count),
@@ -2621,7 +2621,7 @@ private fun SupporterCard(number: Int, onClick: () -> Unit) {
             .heightIn(min = SupporterCardHeight)
             .clip(MaterialTheme.shapes.extraLarge)
             .background(SupporterGreen)
-            .clickable(onClick = onClick)
+            .returnClickable(onClick = onClick)
             .padding(start = 24.dp, top = 20.dp, bottom = 20.dp),
     ) {
         Column(Modifier.weight(1f)) {
@@ -2646,7 +2646,7 @@ private fun SupporterCard(number: Int, onClick: () -> Unit) {
                     .padding(top = 16.dp)
                     .clip(CircleShape)
                     .background(SupporterGreenInk)
-                    .clickable(onClick = onClick)
+                    .returnClickable(onClick = onClick)
                     .padding(horizontal = 22.dp, vertical = 9.dp),
                 contentAlignment = Alignment.Center,
             ) {

@@ -35,7 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import androidx.compose.material3.Surface
 import com.pixelgram.desktop.ui.components.Text
 import androidx.compose.runtime.Composable
@@ -103,7 +103,7 @@ fun DevicesSection(settings: AppSettings) {
     Header("Other settings")
     SegmentedGroup {
         ToggleRow("Accept calls on this device", settings.acceptCalls, 0, 2)
-        SegmentedListItem(
+        PressListItem(
             colors = com.pixelgram.desktop.ui.components.rowColors(),
             onClick = ::openSoundSettings,
             shapes = groupShapes(1, 2),
@@ -116,7 +116,7 @@ fun DevicesSection(settings: AppSettings) {
 private fun DeviceRow(icon: ImageVector, title: String, setting: Setting<String>, devices: List<String>, index: Int, count: Int, label: (String) -> String = { it }) {
     var open by remember { mutableStateOf(false) }
     Box {
-        SegmentedListItem(
+        PressListItem(
             colors = com.pixelgram.desktop.ui.components.rowColors(),
             onClick = { open = true },
             shapes = groupShapes(index, count),
@@ -165,7 +165,7 @@ private fun DeviceRow(icon: ImageVector, title: String, setting: Setting<String>
 
 @Composable
 private fun ToggleRow(title: String, setting: Setting<Boolean>, index: Int, count: Int) {
-    SegmentedListItem(
+    PressListItem(
         colors = com.pixelgram.desktop.ui.components.rowColors(),
         onClick = { setting.value = !setting.value },
         shapes = groupShapes(index, count),

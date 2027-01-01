@@ -14,7 +14,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.runtime.Composable
@@ -122,7 +122,7 @@ fun AuthSettingsDialog(
 private fun GeneralAuthSettings(settings: AppSettings, onOpenLanguage: () -> Unit) {
     val language = I18n.languages.firstOrNull { it.code == I18n.code }?.english ?: "English"
     SegmentedGroup {
-        SegmentedListItem(
+        PressListItem(
             colors = com.pixelgram.desktop.ui.components.rowColors(),
             onClick = onOpenLanguage,
             shapes = groupShapes(0, 1),

@@ -1,11 +1,12 @@
 package com.pixelgram.desktop.ui.main
+import com.pixelgram.desktop.ui.components.rememberImmediatePress
 
 import androidx.graphics.shapes.CornerRounding
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
-import androidx.graphics.shapes.circle
+import androidx.graphics.shapes.pill
 import androidx.graphics.shapes.pillStar
-import androidx.compose.ui.draw.clip
+import androidx.graphics.shapes.TransformResult
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
@@ -19,7 +20,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
@@ -42,9 +42,37 @@ internal fun orbitFraction(offset: Offset): Float {
     return (if (angle < 0) angle + 1 else angle).toFloat()
 }
 
-private fun watchMorph(innerRadius: Float, rounding: Float): Morph {
+private fun watchMorph(innerRadius: Float, rounding: Float, width: Float, height: Float, degrees: Float): Morph {
     val star = RoundedPolygon.pillStar(40f, 40f, 10, innerRadius, CornerRounding(rounding))
-    return Morph(RoundedPolygon.circle().normalized(), star.normalized())
+    val radians = Math.toRadians(degrees.toDouble())
+    val c = kotlin.math.cos(radians).toFloat()
+    val s = kotlin.math.sin(radians).toFloat()
+    val wave = if (degrees == 0f) star else star.transformed { x, y ->
+        val dx = x - star.centerX
+        val dy = y - star.centerY
+        TransformResult(c * dx - s * dy, s * dx + c * dy)
+    }
+    return Morph(RoundedPolygon.pill(width, height).normalized(), wave.normalized())
+}
+
+internal class PlayerShape(morph: Morph, progress: Float) : Shape {
+    private val outline = MorphShape(morph, progress)
+
+    override fun createOutline(
+        size: androidx.compose.ui.geometry.Size,
+        layoutDirection: androidx.compose.ui.unit.LayoutDirection,
+        density: androidx.compose.ui.unit.Density,
+    ): Outline {
+        val path = (outline.createOutline(size, layoutDirection, density) as Outline.Generic).path
+        val bounds = path.getBounds()
+        if (!bounds.isEmpty) {
+            path.translate(-bounds.topLeft)
+            path.transform(androidx.compose.ui.graphics.Matrix().apply {
+                scale(size.width / bounds.width, size.height / bounds.height)
+            })
+        }
+        return Outline.Generic(path)
+    }
 }
 
 private fun PathMeasure.segment(path: Path, start: Float, distance: Float) {
@@ -114,20 +142,23 @@ internal fun CookiePlayButton(
     playing: Boolean, scale: Float, source: MutableInteractionSource, onPlay: () -> Unit,
     fraction: Float, onSeek: (Float) -> Unit, sidePressed: Boolean, ring: Float,
 ) {
-    val insetFace = remember { watchMorph(.82f, 8f) }
-    val rim = remember { watchMorph(.8f, 12f) }
-    val face = if (ring > .5f) insetFace else rim
     val pressed by source.collectIsPressedAsState()
-    val width by animateFloatAsState(
-        when {
-            sidePressed -> 80f
-            pressed -> 116f
-            else -> 96f
-        },
-        spring(dampingRatio = 1f, stiffness = 700f),
-    )
-    val progress by animateFloatAsState(if (playing && !pressed && !sidePressed) 1f else 0f, spring(dampingRatio = 1f, stiffness = 330f))
+    val targetWidth = when {
+        sidePressed -> 80f
+        pressed -> 116f
+        else -> 96f
+    }
+    val width by animateFloatAsState(targetWidth, spring(dampingRatio = 1f, stiffness = 700f))
+    val progress by animateFloatAsState(if (playing && !pressed && !sidePressed) 1f else 0f, spring(dampingRatio = 1f, stiffness = 700f))
+    val insetUnits = 96f * (.05f + .15f * ring)
     val rotation = remember { Animatable(0f) }
+    val morphing = width != 96f || progress != 1f
+    val waveAngle = if (morphing) rotation.value else 0f
+    val layerAngle = remember(morphing) { derivedStateOf { if (morphing) 0f else rotation.value } }
+    val face = remember(width, insetUnits, waveAngle) {
+        watchMorph(.8f + .02f * ring, 12f - 4f * ring, width - insetUnits, 96f - insetUnits, waveAngle)
+    }
+    val rim = remember(width, waveAngle) { watchMorph(.8f, 12f, width - 4.8f, 91.2f, waveAngle) }
     LaunchedEffect(playing, pressed, sidePressed) {
         if (!playing || pressed || sidePressed) rotation.animateTo(0f, tween(135))
         while (playing && !pressed && !sidePressed) {
@@ -136,22 +167,21 @@ internal fun CookiePlayButton(
             withFrameNanos { }
         }
     }
-    val shape = remember(face, progress) { if (progress < .01f) CircleShape else MorphShape(face, progress) }
-    val orbit = remember(progress) { if (progress < .01f) CircleShape else MorphShape(rim, progress) }
+    val shape = remember(face, progress) { PlayerShape(face, progress) }
+    val orbit = remember(rim, progress) { PlayerShape(rim, progress) }
     val diameter = (96 * scale).dp
     val buttonWidth = (width * scale).dp
     val inset = diameter * (.05f + .15f * ring)
-    PlaybackOrbit(diameter, buttonWidth, orbit, rotation.asState(), fraction, onSeek, ring) {
+    PlaybackOrbit(diameter, buttonWidth, orbit, layerAngle, fraction, onSeek, ring) {
+        val feedback = rememberImmediatePress(source)
         FilledIconButton(
             onClick = onPlay,
             shape = shape,
-            interactionSource = source,
-            modifier = Modifier.size(buttonWidth - inset, diameter - inset)
-                .graphicsLayer { rotationZ = rotation.value }
-                .clip(shape)
-                .playerSparkles(source, MaterialTheme.colorScheme.onPrimary),
+            interactionSource = feedback,
+            modifier = feedback.track(Modifier.size(buttonWidth - inset, diameter - inset), true, onPlay)
+                .graphicsLayer { rotationZ = layerAngle.value },
         ) {
-            Box(Modifier.graphicsLayer { rotationZ = -rotation.value }) {
+            Box(Modifier.graphicsLayer { rotationZ = -layerAngle.value }) {
                 PlayPauseMorph(playing, (36 * scale).dp, turn = 0f)
             }
         }

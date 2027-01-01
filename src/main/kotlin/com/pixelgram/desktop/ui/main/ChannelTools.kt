@@ -16,7 +16,7 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -84,7 +84,7 @@ internal fun ReactionsPage(chat: ChatState, telegram: Telegram, back: () -> Unit
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             ReactionMode.entries.forEachIndexed { index, option ->
-                SegmentedListItem(
+                PressListItem(
                     onClick = { mode = option },
                     shapes = groupShapes(index, ReactionMode.entries.size),
                     leadingContent = { RadioButton(selected = mode == option, onClick = { mode = option }) },
@@ -152,13 +152,13 @@ internal fun DiscussionPage(chat: ChatState, telegram: Telegram, settings: AppSe
         )
         val linkedChat = telegram.chats[current]
         if (current != 0L) {
-            SegmentedListItem(
+            PressListItem(
                 onClick = {},
                 shapes = groupShapes(0, 2),
                 leadingContent = { linkedChat?.let { ChatAvatar(it, telegram, settings ?: return@let, 40.dp) } },
                 supportingContent = { Text(if (chat.isChannel) "Discussion group" else "Linked channel") },
             ) { EmojiText(linkedChat?.let(telegram::chatTitle) ?: tr("Chat")) }
-            SegmentedListItem(
+            PressListItem(
                 onClick = { if (!busy) link(0L) },
                 shapes = groupShapes(1, 2),
                 leadingContent = { Icon(Icons.Outlined.LinkOff, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
@@ -172,7 +172,7 @@ internal fun DiscussionPage(chat: ChatState, telegram: Telegram, settings: AppSe
                     Text("Choose a group", style = MaterialTheme.typography.titleSmall)
                     list.forEachIndexed { index, id ->
                         val group = telegram.chats[id]
-                        SegmentedListItem(
+                        PressListItem(
                             onClick = { if (!busy) link(id) },
                             shapes = groupShapes(index, list.size),
                             leadingContent = { group?.let { ChatAvatar(it, telegram, settings ?: return@let, 40.dp) } },
@@ -220,7 +220,7 @@ internal fun StatisticsPage(chat: ChatState, telegram: Telegram, dark: Boolean) 
             StatRow(title, value, index, rows.size + if (data is TdApi.ChatStatisticsChannel) 1 else 0)
         }
         if (data is TdApi.ChatStatisticsChannel) {
-            SegmentedListItem(
+            PressListItem(
                 onClick = {},
                 shapes = groupShapes(rows.size, rows.size + 1),
                 trailingContent = { Text("%.1f%%".format(data.enabledNotificationsPercentage), fontWeight = FontWeight.SemiBold) },
@@ -231,7 +231,7 @@ internal fun StatisticsPage(chat: ChatState, telegram: Telegram, dark: Boolean) 
 
 @Composable
 private fun StatRow(title: String, value: TdApi.StatisticalValue?, index: Int, count: Int) {
-    SegmentedListItem(
+    PressListItem(
         onClick = {},
         shapes = groupShapes(index, count),
         supportingContent = value?.takeIf { it.previousValue != 0.0 || it.growthRatePercentage != 0.0 }?.let { stat ->
@@ -283,7 +283,7 @@ internal fun BoostsContent(chat: ChatState, telegram: Telegram, canBoost: Boolea
             }
         }
         if (boost.boostUrl.isNotEmpty()) {
-            SegmentedListItem(
+            PressListItem(
                 onClick = {
                     Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(boost.boostUrl), null)
                     note = tr("Link copied")

@@ -23,7 +23,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -180,7 +180,7 @@ internal fun NotificationsSection(telegram: Telegram, settings: AppSettings) {
                 Header("Display for notifications")
                 val options = listOf("" to "Default") + screens
                 options.forEachIndexed { index, (id, label) ->
-                    SegmentedListItem(
+                    PressListItem(
                         colors = com.pixelgram.desktop.ui.components.rowColors(),
                         selected = settings.notificationScreen.value == id,
                         onClick = { settings.notificationScreen.value = id },

@@ -61,6 +61,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
+import com.pixelgram.desktop.ui.components.returnClickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -104,7 +105,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.material3.NavigationItemIconPosition
-import androidx.compose.material3.SegmentedListItem
+import com.pixelgram.desktop.ui.components.expressive.PressListItem
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
 import com.pixelgram.desktop.ui.components.Text
@@ -652,24 +653,27 @@ private fun PixelRail(
                 showMenu -> MainMenu(accounts, telegram, settings, onNavigate, onOpenSaved, onNewChat)
                 showFolders -> Column {
                     tabs.forEach { tab ->
-                        val isSelected = tab.key == selected
-                        val mode = com.pixelgram.desktop.core.FolderTitle.NamesAndIcons
-                        WideNavigationRailItem(
-                            selected = isSelected,
-                            onClick = { onSelect(tab.key) },
-                            icon = { if (mode == com.pixelgram.desktop.core.FolderTitle.Names) FolderName(tab) else FolderIcon(tab, isSelected) },
-                            label = if (mode == com.pixelgram.desktop.core.FolderTitle.NamesAndIcons || mode == com.pixelgram.desktop.core.FolderTitle.ActiveName && isSelected) {
-                                { EmojiText(tab.title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                            } else {
-                                null
-                            },
-                            railExpanded = false,
-                        )
+                        FolderRailItem(tab, tab.key == selected) { onSelect(tab.key) }
                     }
                 }
             }
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun FolderRailItem(tab: FolderTab, selected: Boolean, onClick: () -> Unit) {
+    val feedback = com.pixelgram.desktop.ui.components.rememberImmediatePress()
+    WideNavigationRailItem(
+        selected = selected,
+        onClick = onClick,
+        interactionSource = feedback,
+        modifier = feedback.track(Modifier, true, onClick),
+        icon = { FolderIcon(tab, selected) },
+        label = { EmojiText(tab.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        railExpanded = false,
+    )
 }
 
 @Composable
@@ -749,7 +753,7 @@ private fun MainMenu(
             groups.forEach { group ->
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     group.forEachIndexed { index, (icon, label, action) ->
-                        SegmentedListItem(
+                        PressListItem(
                             onClick = action,
                             shapes = groupShapes(index, group.size),
                             colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -763,7 +767,7 @@ private fun MainMenu(
                 }
             }
             if (settings.streamerRailToggle.value) {
-                SegmentedListItem(
+                PressListItem(
                     onClick = { com.pixelgram.desktop.core.StreamerMode.toggle(!settings.streamerMode.value) },
                     shapes = groupShapes(0, 1),
                     colors = ListItemDefaults.segmentedColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
@@ -817,7 +821,7 @@ private fun NewChatFab(onNewChat: (Boolean) -> Unit, onContacts: () -> Unit, mod
 @Composable
 private fun QuickTile(icon: ImageVector, label: String, active: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val interaction = remember { MutableInteractionSource() }
+    val interaction = com.pixelgram.desktop.ui.components.rememberImmediatePress()
     val pressed by interaction.collectIsPressedAsState()
     val corner by animateDpAsState(
         when {
@@ -835,7 +839,7 @@ private fun QuickTile(icon: ImageVector, label: String, active: Boolean, modifie
         shape = RoundedCornerShape(corner),
         color = container,
         contentColor = content,
-        modifier = modifier.height(TileHeight),
+        modifier = interaction.track(modifier.height(TileHeight), true, onClick),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -873,7 +877,7 @@ private fun AccountsList(accounts: Accounts, settings: AppSettings) {
             val name = me?.fullName() ?: "Signing in…"
             val active = account == accounts.active
             val unread = account.chatList(ChatListKey.Main).sumOf { it.unreadCount }
-            SegmentedListItem(
+            PressListItem(
                 selected = active,
                 onClick = { accounts.switchTo(account) },
                 shapes = groupShapes(index, count),
@@ -891,7 +895,7 @@ private fun AccountsList(accounts: Accounts, settings: AppSettings) {
                 EmojiText(name, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.streamerBlur(clickable = false))
             }
         }
-        SegmentedListItem(
+        PressListItem(
             onClick = accounts::add,
             enabled = accounts.canAdd,
             shapes = groupShapes(count - 1, count),
@@ -915,12 +919,14 @@ private fun AccountHeader(
     val me = telegram.me ?: return
     val name = me.fullName()
     val colors = MaterialTheme.colorScheme
+    val feedback = com.pixelgram.desktop.ui.components.rememberImmediatePress()
     Surface(
         onClick = onToggle,
+        interactionSource = feedback,
         shape = MaterialTheme.shapes.large,
         color = colors.primaryContainer,
         contentColor = colors.onPrimaryContainer,
-        modifier = Modifier.width(AccountsWidth).padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+        modifier = feedback.track(Modifier.width(AccountsWidth).padding(start = 12.dp, end = 12.dp, bottom = 12.dp), true, onToggle),
     ) {
       Box {
         if (com.pixelgram.desktop.core.Banners.banner(me.id) != null) {
@@ -993,9 +999,12 @@ internal fun TopFolders(
     ) {
         tabs.forEach { tab ->
             val isSelected = tab.key == selected
+            val feedback = com.pixelgram.desktop.ui.components.rememberImmediatePress()
+            val select = { onSelect(tab.key) }
             ShortNavigationBarItem(
                 selected = isSelected,
-                onClick = { onSelect(tab.key) },
+                onClick = select,
+                interactionSource = feedback,
                 icon = { if (mode == com.pixelgram.desktop.core.FolderTitle.Names) FolderName(tab) else FolderIcon(tab, isSelected) },
                 label = if (mode == com.pixelgram.desktop.core.FolderTitle.NamesAndIcons || mode == com.pixelgram.desktop.core.FolderTitle.ActiveName && isSelected) {
                     { EmojiText(tab.title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -1003,7 +1012,7 @@ internal fun TopFolders(
                     null
                 },
                 iconPosition = NavigationItemIconPosition.Top,
-                modifier = if (mode == com.pixelgram.desktop.core.FolderTitle.Names) Modifier else Modifier.width(TopFolderWidth),
+                modifier = feedback.track(if (mode == com.pixelgram.desktop.core.FolderTitle.Names) Modifier else Modifier.width(TopFolderWidth), true, select),
             )
         }
     }
@@ -1039,16 +1048,19 @@ internal fun PillFolders(
             val showIcon = mode != com.pixelgram.desktop.core.FolderTitle.Names
             val showName = mode == com.pixelgram.desktop.core.FolderTitle.NamesAndIcons || mode == com.pixelgram.desktop.core.FolderTitle.Names ||
                 mode == com.pixelgram.desktop.core.FolderTitle.ActiveName && isSelected
+            val feedback = com.pixelgram.desktop.ui.components.rememberImmediatePress()
+            val select = { onSelect(tab.key) }
             androidx.compose.material3.ToggleButton(
                 checked = isSelected,
-                onCheckedChange = { onSelect(tab.key) },
+                onCheckedChange = { select() },
+                interactionSource = feedback,
                 shapes = when (position) {
                     0 -> androidx.compose.material3.ButtonGroupDefaults.connectedLeadingButtonShapes()
                     tabs.lastIndex -> androidx.compose.material3.ButtonGroupDefaults.connectedTrailingButtonShapes()
                     else -> androidx.compose.material3.ButtonGroupDefaults.connectedMiddleButtonShapes()
                 },
                 colors = chipColors,
-                modifier = Modifier.height(PillHeight),
+                modifier = feedback.track(Modifier.height(PillHeight), true, select),
             ) {
                 if (showIcon) {
                     Icon(folderIcon(tab.icon, isSelected), contentDescription = tab.title, modifier = Modifier.size(androidx.compose.material3.ButtonDefaults.IconSize))
@@ -1227,7 +1239,7 @@ private fun FooterLink(text: String, color: Color, onClick: () -> Unit) {
         color = color,
         modifier = Modifier
             .hoverable(interaction)
-            .clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple(), onClick = onClick)
+            .returnClickable(source = interaction, onClick = onClick)
             .pointerHoverIcon(androidx.compose.ui.input.pointer.PointerIcon.Hand),
     )
 }

@@ -23,7 +23,10 @@ internal object MacObjC {
     }
 
     interface Messages : Library {
-        fun flags(receiver: Pointer, selector: Pointer): Long
+        fun perform(receiver: Pointer, selector: Pointer, action: Pointer, argument: Pointer?, wait: Byte)
+        fun haptic(receiver: Pointer, selector: Pointer, pattern: Long, time: Long)
+        fun integer(receiver: Pointer, selector: Pointer, value: Long)
+        fun lookup(receiver: Pointer, selector: Pointer): Pointer?
         fun send0(receiver: Pointer, selector: Pointer): Pointer
         fun send1(receiver: Pointer, selector: Pointer, arg: Pointer): Pointer
         fun send2(receiver: Pointer, selector: Pointer, arg1: Pointer, arg2: Pointer): Pointer
@@ -47,9 +50,16 @@ internal object MacObjC {
     private val selectors = ConcurrentHashMap<String, Pointer>()
     private val alive = CopyOnWriteArrayList<Any>()
 
-    fun globePressed(): Boolean = runCatching {
-        messages.flags(cls("NSEvent"), sel("modifierFlags")) and (1L shl 23) != 0L
-    }.getOrDefault(false)
+    fun alignmentHaptic() {
+        val performer = lookup(cls("NSHapticFeedbackManager"), "defaultPerformer") ?: return
+        messages.haptic(performer, sel("performFeedbackPattern:performanceTime:"), 1, 0)
+    }
+
+    fun onMainThread(receiver: Pointer, action: String) =
+        messages.perform(receiver, sel("performSelectorOnMainThread:withObject:waitUntilDone:"), sel(action), null, 0)
+
+    fun setInteger(receiver: Pointer, selector: String, value: Long) = messages.integer(receiver, sel(selector), value)
+    fun lookup(receiver: Pointer, selector: String) = messages.lookup(receiver, sel(selector))
 
     fun cls(name: String): Pointer = classes.getOrPut(name) {
         runtime.objc_getClass(name) ?: error("Objective-C class $name is unavailable")

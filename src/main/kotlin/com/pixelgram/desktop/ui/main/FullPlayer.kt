@@ -624,7 +624,7 @@ private fun BigCover(audio: TdApi.Audio?, telegram: Telegram, modifier: Modifier
                     .clip(MaterialShapes.Cookie12Sided.toShape())
                     .background(MaterialTheme.colorScheme.primaryContainer),
             )
-            Icon(Icons.Rounded.TrackNote, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(96.dp).graphicsLayer { rotationZ = spin.value })
+            Icon(Icons.Rounded.TrackNote, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(96.dp))
         }
     }
 }

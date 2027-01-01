@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.57.17 Pixel Triangle
+
+- Restore press feedback and activate menu items and folders once when the pointer returns before release.
+- Use Android 12 ripple sparkles and edge stretch shaders for press and trackpad feedback.
+- Match the phone player's button transitions and keep the music note upright on rotating artwork.
+- Use native macOS window and editing menus and give trackpad feedback at the message swipe threshold.
+
 ## 0.57.16 Pixel Triangle
 
 - Stretch the chat list and conversation at the edges when scrolling with a trackpad.
