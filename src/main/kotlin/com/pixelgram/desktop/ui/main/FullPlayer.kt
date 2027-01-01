@@ -302,7 +302,8 @@ fun FullPlayerPanel(telegram: Telegram, modifier: Modifier = Modifier) {
                     }
                 }
             }
-            WavySeekBar(
+            val cookie = com.pixelgram.desktop.ui.theme.LocalAppSettings.current?.cookiePlay?.value == true
+            if (!cookie) WavySeekBar(
                 fraction = if (AudioPlayer.duration > 0f) AudioPlayer.position / AudioPlayer.duration else 0f,
                 onSeek = AudioPlayer::seekCurrent,
                 modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
@@ -323,6 +324,9 @@ fun FullPlayerPanel(telegram: Telegram, modifier: Modifier = Modifier) {
                     Icon(Icons.Filled.Shuffle, contentDescription = "Shuffle", tint = if (AudioQueue.shuffle) colors.primary else colors.onSurfaceVariant)
                 }
                 MorphControls(
+                    cookie = cookie,
+                    fraction = if (AudioPlayer.duration > 0f) AudioPlayer.position / AudioPlayer.duration else 0f,
+                    onSeek = AudioPlayer::seekCurrent,
                     playing = AudioPlayer.playing,
                     onPrevious = { AudioPlayer.current?.let { AudioQueue.move(telegram, it, -1) } },
                     onPlay = AudioPlayer::pauseOrResume,

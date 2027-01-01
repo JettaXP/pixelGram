@@ -232,6 +232,7 @@ private fun ChatListBody(
                 if (!settings.hideListSearch.value) IconButton(onClick = onSearch) { Icon(Icons.Filled.Search, contentDescription = "Search messages") }
             }
         }
+        MiniPlayer(telegram)
         belowHeader()
         val forward = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
         val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
@@ -412,6 +413,7 @@ private fun CompactChatList(
         if (onSearch != null && !settings.hideListSearch.value) IconButton(onClick = onSearch, modifier = Modifier.padding(top = if (onBack == null && onMenu == null) 8.dp else 0.dp)) {
             Icon(Icons.Filled.Search, contentDescription = "Search")
         }
+        MiniPlayer(telegram, compact = true)
         val compactState = rememberLazyListState()
         LoadMoreChats(compactState, listKey, chatsFor(listKey).size, telegram)
         FollowOwnSend(compactState, chatsFor(listKey).filter { it.pinned[listKey] != true })

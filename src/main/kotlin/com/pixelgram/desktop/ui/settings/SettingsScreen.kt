@@ -913,11 +913,14 @@ internal fun Description(text: String) {
 @Composable
 internal fun PlayerSettings(settings: AppSettings) {
     SegmentedGroup {
-        SwitchRow(0, 2, "Blur lyrics", "Soften inactive lines and add a glow to the current words", settings.lyricsBlur.value) {
+        SwitchRow(0, 3, "Blur lyrics", "Soften inactive lines and add a glow to the current words", settings.lyricsBlur.value) {
             settings.lyricsBlur.value = it
         }
-        SwitchRow(1, 2, "Samsung TouchWiz Artworks", "Use Samsung artwork for tracks without a cover", settings.touchWizArtworks.value) {
+        SwitchRow(1, 3, "Samsung TouchWiz Artworks", "Use Samsung artwork for tracks without a cover", settings.touchWizArtworks.value) {
             settings.touchWizArtworks.value = it
+        }
+        SwitchRow(2, 3, "Rotating cookie button", "Drag around the play button to seek in the full player", settings.cookiePlay.value) {
+            settings.cookiePlay.value = it
         }
     }
 }

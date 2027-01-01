@@ -1,15 +1,9 @@
 package com.pixelgram.desktop.ui.main
 
-import androidx.compose.ui.draw.drawWithContent
-import com.pixelgram.desktop.ui.components.expressive.IconToggleButton
 import com.pixelgram.desktop.ui.icons.outlined.FavoriteBorder
 import com.pixelgram.desktop.ui.icons.filled.Favorite
-import androidx.compose.material3.WavyProgressIndicatorDefaults
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.material3.SliderDefaults
 import com.pixelgram.desktop.ui.components.expressive.Slider
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.graphics.graphicsLayer
@@ -31,18 +25,12 @@ import androidx.compose.foundation.background
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -57,8 +45,6 @@ import com.pixelgram.desktop.ui.icons.automirrored.filled.VolumeUp
 import com.pixelgram.desktop.ui.icons.filled.Close
 import com.pixelgram.desktop.ui.icons.filled.MoreVert
 import com.pixelgram.desktop.ui.icons.outlined.Timer
-import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import com.pixelgram.desktop.ui.icons.rounded.Pause
 import com.pixelgram.desktop.ui.icons.rounded.PlayArrow
 import com.pixelgram.desktop.ui.icons.filled.Repeat
@@ -69,7 +55,6 @@ import com.pixelgram.desktop.ui.components.expressive.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import com.pixelgram.desktop.ui.components.Text
-import com.pixelgram.desktop.ui.components.expressive.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -219,156 +204,62 @@ fun AudioQueueEffects(telegram: Telegram) {
 }
 
 @Composable
-fun MiniPlayer(telegram: Telegram) {
+fun MiniPlayer(telegram: Telegram, compact: Boolean = false) {
     LaunchedEffect(telegram, telegram.me?.id) { telegram.loadMyProfileAudios() }
     AnimatedVisibility(
         visible = (AudioPlayer.current != null || AudioQueue.pending != null) && !(FullPlayer.open && AudioPlayer.current != null),
         enter = expandVertically(com.pixelgram.desktop.ui.components.Motion.spatial()) + fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()),
         exit = shrinkVertically(com.pixelgram.desktop.ui.components.Motion.fastSpatial()) + fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()),
     ) {
-        val hover = remember { MutableInteractionSource() }
-        val hovered by hover.collectIsHoveredAsState()
         val key = AudioPlayer.current
-        val bar = MaterialTheme.colorScheme.surfaceContainer
         Surface(
-            color = bar,
-            modifier = Modifier
-                .fillMaxWidth()
-                .hoverable(hover)
-                .drawWithContent {
-                    drawContent()
-                    val radius = FilletRadius.toPx()
-                    val top = size.height
-                    listOf(0f to radius, size.width to size.width - radius).forEach { (edge, center) ->
-                        val corner = androidx.compose.ui.graphics.Path().apply {
-                            addRect(androidx.compose.ui.geometry.Rect(minOf(edge, center), top, maxOf(edge, center), top + radius))
-                        }
-                        val round = androidx.compose.ui.graphics.Path().apply {
-                            addOval(androidx.compose.ui.geometry.Rect(androidx.compose.ui.geometry.Offset(center, top + radius), radius))
-                        }
-                        drawPath(androidx.compose.ui.graphics.Path.combine(androidx.compose.ui.graphics.PathOperation.Difference, corner, round), bar)
-                    }
-                },
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = if (compact) 0.dp else 8.dp, vertical = 4.dp),
         ) {
-            Column {
-                var barWidth by remember { mutableStateOf(Int.MAX_VALUE) }
-                val compact = with(LocalDensity.current) { barWidth < MiniCompactWidth.roundToPx() }
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().onSizeChanged { barWidth = it.width }.padding(horizontal = 8.dp).height(BarHeight)) {
-                    MiniCover(telegram, Modifier.padding(end = 8.dp))
-                    if (com.pixelgram.desktop.core.AppPaths.isMac) {
-                        IconButton(onClick = AudioPlayer::pauseOrResume) {
-                            PlayPauseMorph(AudioPlayer.playing, 24.dp)
-                        }
-                    } else MorphControls(
-                        playing = AudioPlayer.playing,
-                        onPrevious = { key?.let { AudioQueue.move(telegram, it, -1) } },
-                        onPlay = AudioPlayer::pauseOrResume,
-                        onNext = { key?.let { AudioQueue.move(telegram, it, 1) } },
-                    )
-                    Text(
-                        AudioPlayer.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).padding(horizontal = 8.dp).clip(RoundedCornerShape(8.dp)).clickable { FullPlayer.open = !FullPlayer.open },
-                    )
-                    AnimatedVisibility(
-                        visible = hovered && !com.pixelgram.desktop.core.AppPaths.isMac,
-                        enter = expandHorizontally(expandFrom = Alignment.End) + fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()),
-                        exit = shrinkHorizontally(shrinkTowards = Alignment.End) + fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()),
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            val total = AudioPlayer.duration.toInt()
-                            val now = AudioPlayer.position.toInt().coerceIn(0, maxOf(total, 0))
+            androidx.compose.foundation.layout.BoxWithConstraints {
+                val width = maxWidth
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = if (compact) 0.dp else 6.dp).height(52.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (!compact) {
+                        if (width >= 280.dp) MiniCover(telegram, Modifier.clickable { FullPlayer.open = true })
+                        Column(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable { FullPlayer.open = true }.padding(horizontal = 8.dp)) {
+                            Text(AudioPlayer.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                when {
-                                    total <= 0 -> formatDuration(now)
-                                    MiniTime.remaining -> "-" + formatDuration(total - now) + " / " + formatDuration(total)
-                                    else -> formatDuration(now) + " / " + formatDuration(total)
-                                },
-                                style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
-                                modifier = Modifier
-                                    .padding(horizontal = 4.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .clickable { MiniTime.remaining = !MiniTime.remaining }
-                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                                formatDuration(AudioPlayer.position.toInt()) + " / " + formatDuration(AudioPlayer.duration.toInt()),
+                                style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
                             )
-                            if (!compact) {
-                            IconButton(onClick = { AudioPlayer.muted = !AudioPlayer.muted }) {
-                                Icon(
-                                    if (AudioPlayer.muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                                    contentDescription = "Sound",
-                                )
-                            }
-                            Slider(
-                                value = if (AudioPlayer.muted) 0f else AudioPlayer.volume,
-                                onValueChange = {
-                                    AudioPlayer.volume = it
-                                    AudioPlayer.muted = it == 0f
-                                },
-                                modifier = Modifier.width(MiniVolumeWidth).padding(end = 4.dp),
-                            )
-                            IconButton(onClick = AudioQueue::cycleRepeat) {
-                                Icon(
-                                    when (AudioQueue.repeatMode) {
-                                        RepeatMode.Off -> Icons.Filled.Repeat
-                                        RepeatMode.All -> Icons.Filled.Repeat
-                                        RepeatMode.One -> Icons.Rounded.RepeatOne
-                                    },
-                                    contentDescription = "Repeat",
-                                    tint = if (AudioQueue.repeatMode != RepeatMode.Off) MaterialTheme.colorScheme.primary else androidx.compose.material3.LocalContentColor.current,
-                                )
-                            }
-                            TextButton(onClick = AudioPlayer::nextSpeed) {
-                                Text(speedLabel(AudioPlayer.speed), style = MaterialTheme.typography.labelLarge)
-                            }
-                            }
+                        }
+                        if (width >= 330.dp) IconButton(onClick = { key?.let { AudioQueue.move(telegram, it, -1) } }) {
+                            Icon(Icons.Rounded.SkipPrevious, contentDescription = "Previous")
                         }
                     }
-                    if (com.pixelgram.desktop.core.AppPaths.isMac) {
+                    val radius by animateFloatAsState(if (AudioPlayer.playing) 22f else 10f)
+                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalMinimumInteractiveComponentSize provides 0.dp) {
+                        PlaybackOrbit(
+                            44.dp, RoundedCornerShape(radius.dp), remember { mutableStateOf(0f) },
+                            if (AudioPlayer.duration > 0) AudioPlayer.position / AudioPlayer.duration else 0f,
+                            AudioPlayer::seekCurrent,
+                        ) {
+                            androidx.compose.material3.FilledIconButton(
+                                onClick = AudioPlayer::pauseOrResume,
+                                shape = RoundedCornerShape((radius * .8f).dp),
+                                modifier = Modifier.size(35.dp),
+                            ) { PlayPauseMorph(AudioPlayer.playing, 22.dp) }
+                        }
+                    }
+                    if (!compact) {
                         IconButton(onClick = { key?.let { AudioQueue.move(telegram, it, 1) } }) {
                             Icon(Icons.Rounded.SkipNext, contentDescription = "Next track")
                         }
-                        MiniOverflow(telegram)
-                    } else if (compact) {
-                        MiniOverflow(telegram)
-                    } else {
-                    AudioPlayer.audio?.let { track ->
-                        val saved = telegram.isInProfile(track)
-                        val scale by animateFloatAsState(if (saved) 1f else 0.9f, spring(dampingRatio = 0.4f, stiffness = 600f))
-                        IconToggleButton(checked = saved, onCheckedChange = { telegram.toggleProfileAudio(track) }) {
-                            Icon(
-                                if (saved) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                                contentDescription = if (saved) "Remove from profile" else "Add to profile",
-                                tint = if (saved) MaterialTheme.colorScheme.primary else androidx.compose.material3.LocalContentColor.current,
-                                modifier = Modifier.graphicsLayer {
-                                    scaleX = scale
-                                    scaleY = scale
-                                },
-                            )
-                        }
-                    }
-                    IconButton(onClick = { FullPlayer.open = !FullPlayer.open }) {
-                        val turn by animateFloatAsState(if (FullPlayer.open) 180f else 0f, animationSpec = com.pixelgram.desktop.ui.components.Motion.effects())
-                        Icon(Icons.Rounded.OpenInFull, contentDescription = "Full player", modifier = Modifier.graphicsLayer { rotationZ = turn })
-                    }
-                    IconButton(onClick = {
-                        AudioQueue.pending = null
-                        FullPlayer.open = false
-                        AudioPlayer.stop()
-                    }) {
-                        Icon(Icons.Filled.Close, contentDescription = "Close player")
-                    }
+                        MiniOverflow(telegram, showPrevious = width < 330.dp)
                     }
                 }
-                WavySeekBar(
-                    fraction = if (AudioPlayer.duration > 0f) AudioPlayer.position / AudioPlayer.duration else 0f,
-                    onSeek = AudioPlayer::seekCurrent,
-                    modifier = if (com.pixelgram.desktop.core.AppPaths.isMac) Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(14.dp)
-                        else Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                    playing = AudioPlayer.playing,
-                    duration = AudioPlayer.duration,
-                )
             }
         }
     }
@@ -381,7 +272,6 @@ private fun speedLabel(speed: Float) = when (speed) {
 }
 
 private val SeekHeight = 8.dp
-private val BarHeight = if (com.pixelgram.desktop.core.AppPaths.isMac) 46.dp else 56.dp
 
 private enum class Control { Previous, Play, Next }
 
@@ -396,6 +286,9 @@ internal fun MorphControls(
     iconSize: androidx.compose.ui.unit.Dp = 22.dp,
     playIcon: androidx.compose.ui.unit.Dp = 26.dp,
     wide: Boolean = false,
+    cookie: Boolean = false,
+    fraction: Float = 0f,
+    onSeek: (Float) -> Unit = {},
     onHold: ((Int) -> Unit)? = null,
 ) {
     val sources = remember { Control.entries.associateWith { MutableInteractionSource() } }
@@ -449,7 +342,9 @@ internal fun MorphControls(
             onClick = release(onPrevious),
             scale = scale,
         ) { Icon(Icons.Rounded.SkipPrevious, contentDescription = "Previous", modifier = Modifier.size(iconSize)) }
-        MorphButton(
+        if (cookie) {
+            CookiePlayButton(playing, scale, sources.getValue(Control.Play), onPlay, fraction, onSeek)
+        } else MorphButton(
             width = playWidth,
             height = 88f,
             radius = when {
@@ -503,7 +398,7 @@ private fun MorphButton(
 private fun PlayPauseIcon(playing: Boolean) = PlayPauseMorph(playing, 26.dp)
 
 @Composable
-fun PlayPauseMorph(playing: Boolean, size: androidx.compose.ui.unit.Dp, tint: Color = LocalContentColor.current) {
+fun PlayPauseMorph(playing: Boolean, size: androidx.compose.ui.unit.Dp, tint: Color = LocalContentColor.current, turn: Float = MorphTurn) {
     val alt by animateFloatAsState(if (playing) 1f else 0f, spring(dampingRatio = 0.7f, stiffness = 480f))
     Box(contentAlignment = Alignment.Center) {
         Icon(
@@ -512,7 +407,7 @@ fun PlayPauseMorph(playing: Boolean, size: androidx.compose.ui.unit.Dp, tint: Co
             tint = tint,
             modifier = Modifier.size(size).graphicsLayer {
                 alpha = (1f - alt * 1.6f).coerceIn(0f, 1f)
-                rotationZ = MorphTurn * alt
+                rotationZ = turn * alt
                 scaleX = 1f - 0.3f * alt
                 scaleY = 1f - 0.3f * alt
             },
@@ -523,7 +418,7 @@ fun PlayPauseMorph(playing: Boolean, size: androidx.compose.ui.unit.Dp, tint: Co
             tint = tint,
             modifier = Modifier.size(size).graphicsLayer {
                 alpha = ((alt - 0.35f) * 1.6f).coerceIn(0f, 1f)
-                rotationZ = -MorphTurn * (1f - alt)
+                rotationZ = -turn * (1f - alt)
                 scaleX = 0.7f + 0.3f * alt
                 scaleY = 0.7f + 0.3f * alt
             },
@@ -648,12 +543,7 @@ fun WavySeekBar(fraction: Float, onSeek: (Float) -> Unit, modifier: Modifier = M
     }
 }
 
-private val FilletRadius = 24.dp
 private const val WaveCyclesPerSecond = 0.45f
-
-object MiniTime {
-    var remaining by androidx.compose.runtime.mutableStateOf(false)
-}
 
 @Composable
 private fun MiniCover(telegram: Telegram, modifier: Modifier = Modifier) {
@@ -677,7 +567,7 @@ private fun MiniCover(telegram: Telegram, modifier: Modifier = Modifier) {
 private val MiniCoverSize = 36.dp
 
 @Composable
-private fun MiniOverflow(telegram: Telegram) {
+private fun MiniOverflow(telegram: Telegram, showPrevious: Boolean) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, contentDescription = "More") }
@@ -694,6 +584,22 @@ private fun MiniOverflow(telegram: Telegram) {
             }
             val plain = androidx.compose.material3.LocalContentColor.current
             val accent = MaterialTheme.colorScheme.primary
+            if (showPrevious) item("Previous", Icons.Rounded.SkipPrevious, plain) {
+                AudioPlayer.current?.let { AudioQueue.move(telegram, it, -1) }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { AudioPlayer.muted = !AudioPlayer.muted }) {
+                    Icon(if (AudioPlayer.muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp, "Mute")
+                }
+                Slider(
+                    value = if (AudioPlayer.muted) 0f else AudioPlayer.volume,
+                    onValueChange = { volume ->
+                        AudioPlayer.volume = volume
+                        AudioPlayer.muted = volume == 0f
+                    },
+                    modifier = Modifier.width(MiniVolumeWidth).padding(end = 4.dp),
+                )
+            }
             item(
                 when (AudioQueue.repeatMode) {
                     RepeatMode.Off -> "Repeat: off"
@@ -720,7 +626,6 @@ private fun MiniOverflow(telegram: Telegram) {
     }
 }
 
-private val MiniCompactWidth = 820.dp
 
 private suspend fun awaitStream(telegram: Telegram, file: TdApi.File?): String? {
     file ?: return null

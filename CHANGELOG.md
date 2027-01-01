@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.57.13 Pixel Triangle
+
+- Find the mini player under the chat list title and search button. Drag around the play button to seek.
+- Enable the rotating play button in Player settings to use a progress ring in the full player. You can also adjust lyrics blur and use TouchWiz artwork for tracks without a cover.
+- Keep chat rows aligned, highlight unread forum previews and clear topic badges when Telegram confirms a read.
+- Choose how to send attachments and split long messages into ordered parts automatically.
+- Use Telegram chat themes alongside Material colors, open larger profile photos and browse folder submenus on hover.
+- Improve macOS window shortcuts, scrolling and notifications. Reduce accidental swipe replies while scrolling.
+- Explore the new welcome screen with music that fades out after sign-in.
+
 ## 0.57.12 Pixel Triangle
 
 - Speed up desktop startup with a prebuilt AOT cache for JetBrains Runtime 25. The cache is ready on first launch and adds about 100 MB to the installed app.

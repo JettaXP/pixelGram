@@ -362,7 +362,6 @@ fun MainScreen(
                         .clipToBounds()
                         .padding(vertical = if (AppPaths.isMac) 0.dp else 8.dp),
                 ) {
-                    if (AppPaths.isMac) MiniPlayer(telegram)
                     val topFolders = @Composable {
                         if (!foldersLeft && selectedKey != ChatListKey.Archive) {
                             if (settings.capsuleFolders.value) {
@@ -504,7 +503,6 @@ fun MainScreen(
                             ChatView(shown, telegram, settings, onOpenChatInside, onChatBack, forumSidebar = false)
                         } else {
                             androidx.compose.foundation.layout.Column(Modifier.fillMaxSize()) {
-                            if (!AppPaths.isMac) MiniPlayer(telegram)
                             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().weight(1f)) {
                                 var promptHeight by remember { mutableStateOf(36.dp) }
                                 androidx.compose.animation.AnimatedVisibility(

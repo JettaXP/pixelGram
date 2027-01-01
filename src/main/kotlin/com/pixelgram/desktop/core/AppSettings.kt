@@ -177,6 +177,7 @@ class AppSettings private constructor(private val props: Properties, private val
     val messageSides = enum("messageSides", MessageSides.Auto)
     val iconPack = enum("iconPack", IconPack.Material)
     val roundedIcons = bool("roundedIcons", false)
+    val cookiePlay = bool("cookiePlay", false)
     val lyricsBlur = bool("lyricsBlur", true)
     val touchWizArtworks = bool("touchWizArtworks", true)
     val scrollbars = bool("scrollbars", true)
@@ -300,7 +301,7 @@ class AppSettings private constructor(private val props: Properties, private val
         notifyAllAccounts, flashTaskbar, notifyShowName, notifyShowText, badgeIncludeMuted, folderIncludeMuted, badgeCountMessages, respectFocus,
         materialFolders, hideAllChats, folderOrder, folderIcons,
         unreadFolder, unreadFolderName, unreadFolderIcon, mentionsFolder, mentionsFolderName, mentionsFolderIcon,
-        capsuleFolders, pillFolders, capsuleSpacing, capsuleHeight, chatListWidth, customTitleBar, messageSeconds, hidePhone, streamerMode, streamerOnStartup, streamerWithObs, streamerWithObsOutput, obsPort, obsPassword, streamerCompactList, streamerAvatars, streamerHideNames, streamerHidePhones, streamerHidePreviews, streamerRailToggle, exactNumbers, zalgoFilter, pythonMessages, inlineMath, centerTitle, hideListSearch, titleText, titleCustom, folderTitle, iconPack, roundedIcons, lyricsBlur, touchWizArtworks, scrollbars, backSwipe, saveOnLowBattery, sideMenuLayout, checkUpdates,
+        capsuleFolders, pillFolders, capsuleSpacing, capsuleHeight, chatListWidth, customTitleBar, messageSeconds, hidePhone, streamerMode, streamerOnStartup, streamerWithObs, streamerWithObsOutput, obsPort, obsPassword, streamerCompactList, streamerAvatars, streamerHideNames, streamerHidePhones, streamerHidePreviews, streamerRailToggle, exactNumbers, zalgoFilter, pythonMessages, inlineMath, centerTitle, hideListSearch, titleText, titleCustom, folderTitle, iconPack, roundedIcons, lyricsBlur, touchWizArtworks, cookiePlay, scrollbars, backSwipe, saveOnLowBattery, sideMenuLayout, checkUpdates,
         listAvatarSize, fullscreen, windowsToasts, defaultScale, interfaceScale, secondaryBadges, messageSides,
         doubleClickOwn, doubleClickOther, doubleClickEmoji, swipeLeft, swipeRight, typingBubble, autoCapitalize, settingsStyle, sideMenuStyle, lastSeenVersion,
         avatarShape, avatarCorner, dynamicAppIcon, appIconVariant,

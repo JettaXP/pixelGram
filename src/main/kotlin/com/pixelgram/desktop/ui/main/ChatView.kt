@@ -814,7 +814,6 @@ private fun ChatViewContent(
     val compactComposer = paneWidth in 1 until with(LocalDensity.current) { (if (chat.isGroup || telegram.isBot(chat)) 360.dp else 320.dp).roundToPx() }
     val scheduleInMenu = chat.hasScheduled && compactComposer
     Column(Modifier.weight(1f).fillMaxHeight().onSizeChanged { paneWidth = it.width }) {
-        if (!com.pixelgram.desktop.core.AppPaths.isMac) MiniPlayer(telegram)
         if (scheduledView) {
             ScheduledPane(chat, telegram, settings, Modifier.weight(1f).fillMaxWidth()) { scheduledView = false }
         } else {
