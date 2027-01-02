@@ -384,7 +384,7 @@ private fun Slot(color: Color, onClick: () -> Unit, content: @Composable () -> U
             .padding(SlotInset)
             .clip(RoundedCornerShape(radius))
             .background(color.copy(alpha = if (pressed) 0.18f else 0f))
-            .returnClickable(source = interaction, onClick = onClick),
+            .returnClickable(clipped = true, source = interaction, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { content() }
 }
@@ -499,19 +499,19 @@ internal fun MorphControls(
         if (holding != 0) {
             kotlinx.coroutines.delay(HoldDelayMs)
             held = holding
-            onHold(holding)
-        } else if (held != 0) {
-            onHold(0)
+            try {
+                onHold(holding)
+                kotlinx.coroutines.awaitCancellation()
+            } finally {
+                onHold(0)
+            }
+        } else {
+            held = 0
         }
     }
     val release: (() -> Unit) -> () -> Unit = { action ->
         {
-            if (held != 0) {
-                held = 0
-                onHold?.invoke(0)
-            } else {
-                action()
-            }
+            if (held == 0) action()
         }
     }
     val sideWidth = { me: Control ->
@@ -576,13 +576,13 @@ private fun MorphButton(
     content: @Composable () -> Unit,
 ) {
     val shownWidth by animateFloatAsState(width, spring(dampingRatio = 1f, stiffness = 700f))
-    val shownRadius by animateFloatAsState(radius, spring(dampingRatio = 0.55f, stiffness = 520f))
+    val shownRadius by animateFloatAsState(radius, spring(dampingRatio = 1f, stiffness = 700f))
     Box(
         Modifier
             .size((shownWidth * scale).dp, (height * scale).dp)
             .clip(RoundedCornerShape((shownRadius * scale).coerceAtLeast(0f).dp))
             .background(colors.first)
-            .returnClickable(source = source, onClick = onClick),
+            .returnClickable(clipped = true, source = source, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(LocalContentColor provides colors.second) { content() }
@@ -594,7 +594,7 @@ private fun PlayPauseIcon(playing: Boolean) = PlayPauseMorph(playing, 26.dp)
 
 @Composable
 fun PlayPauseMorph(playing: Boolean, size: androidx.compose.ui.unit.Dp, tint: Color = LocalContentColor.current, turn: Float = MorphTurn) {
-    val alt by animateFloatAsState(if (playing) 1f else 0f, spring(dampingRatio = 0.7f, stiffness = 480f))
+    val alt by animateFloatAsState(if (playing) 1f else 0f, spring(dampingRatio = 1f, stiffness = 700f))
     Box(contentAlignment = Alignment.Center) {
         Icon(
             com.pixelgram.desktop.ui.icons.rounded.playArrowSymbol,
@@ -603,8 +603,6 @@ fun PlayPauseMorph(playing: Boolean, size: androidx.compose.ui.unit.Dp, tint: Co
             modifier = Modifier.size(size).graphicsLayer {
                 alpha = (1f - alt * 1.6f).coerceIn(0f, 1f)
                 rotationZ = turn * alt
-                scaleX = 1f - 0.3f * alt
-                scaleY = 1f - 0.3f * alt
             },
         )
         Icon(
@@ -614,8 +612,6 @@ fun PlayPauseMorph(playing: Boolean, size: androidx.compose.ui.unit.Dp, tint: Co
             modifier = Modifier.size(size).graphicsLayer {
                 alpha = ((alt - 0.35f) * 1.6f).coerceIn(0f, 1f)
                 rotationZ = -turn * (1f - alt)
-                scaleX = 0.7f + 0.3f * alt
-                scaleY = 0.7f + 0.3f * alt
             },
         )
     }

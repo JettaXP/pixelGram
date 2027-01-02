@@ -627,7 +627,17 @@ private fun ApplicationScope.PixelApp() {
                     com.pixelgram.desktop.ui.Snowfall(enabled = settings.snow.value, modifier = Modifier.fillMaxSize())
                 }
                 PhotoViewer.current?.let { photo ->
-                    key(photo) { PhotoViewerOverlay(photo, settings) }
+                    key(photo) {
+                        androidx.compose.ui.window.Dialog(
+                            onDismissRequest = { if (PhotoViewer.current === photo) PhotoViewer.current = null },
+                            properties = androidx.compose.ui.window.DialogProperties(
+                                usePlatformDefaultWidth = false,
+                                scrimColor = androidx.compose.ui.graphics.Color.Transparent,
+                            ),
+                        ) {
+                            PhotoViewerOverlay(photo, settings)
+                        }
+                    }
                 }
                 var changelog by remember { mutableStateOf<String?>(null) }
                 LaunchedEffect(Unit) {

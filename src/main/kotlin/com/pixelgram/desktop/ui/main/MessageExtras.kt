@@ -67,31 +67,21 @@ val DefaultReactions = listOf("❤", "👍", "🙏", "❤‍🔥", "😭", "🤔
 fun ReactionPicker(
     available: List<String>,
     width: androidx.compose.ui.unit.Dp = PickerWidth,
-    showMore: Boolean = true,
-    onHover: (Boolean) -> Unit = {},
-    onExpanded: (Boolean) -> Unit = {},
     onPick: (String) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(expanded) { onExpanded(expanded) }
     val all = available.ifEmpty { DefaultReactions }
     val fits = ((width - 12.dp) / CellSize).toInt().coerceAtLeast(2)
-    val quick = when {
-        all.size <= fits -> all.size
-        showMore || expanded -> fits - 1
-        else -> fits
-    }
+    val quick = if (all.size <= fits) all.size else fits - 1
     Column(
         Modifier
             .width(width)
-            .onPointerEvent(androidx.compose.ui.input.pointer.PointerEventType.Enter) { onHover(true) }
-            .onPointerEvent(androidx.compose.ui.input.pointer.PointerEventType.Exit) { onHover(false) }
             .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec()),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 6.dp)) {
             all.take(quick).forEach { emoji -> ReactionCell(emoji, onPick) }
             androidx.compose.animation.AnimatedVisibility(
-                visible = all.size > quick && (showMore || expanded),
+                visible = all.size > quick,
                 enter = androidx.compose.animation.fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) + androidx.compose.animation.scaleIn(MaterialTheme.motionScheme.defaultSpatialSpec()),
                 exit = androidx.compose.animation.fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) + androidx.compose.animation.scaleOut(MaterialTheme.motionScheme.fastSpatialSpec()),
             ) {
@@ -113,7 +103,7 @@ fun ReactionPicker(
 
 @Composable
 private fun ReactionCell(emoji: String, onPick: (String) -> Unit) {
-    if (emoji == PaidStar) return StarChip(null, onPick)
+    if (emoji == PaidStar) return Box(Modifier.size(CellSize)) { StarChip(null, onPick) }
     Box(
         Modifier.size(CellSize).clip(CircleShape).clickable { onPick(emoji) },
         contentAlignment = Alignment.Center,
@@ -389,7 +379,7 @@ fun InlineKeyboard(rows: List<List<TdApi.InlineKeyboardButton>>, onPress: (TdApi
     }
 }
 
-private val CellSize = 40.dp
+private val CellSize = 32.dp
 private val PickerWidth = 340.dp
 private val GridHeight = 200.dp
 private val ButtonGap = 4.dp

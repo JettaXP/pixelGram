@@ -116,8 +116,7 @@ fun HueSlider(settings: AppSettings) {
         commit?.cancel()
         commit = scope.launch {
             kotlinx.coroutines.delay(CommitDelayMs)
-            settings.cloudTheme.value = ""
-            settings.seedColor.value = Hct.from(value.toDouble(), SeedChroma, SeedTone).toInt()
+            settings.selectManualColor(Hct.from(value.toDouble(), SeedChroma, SeedTone).toInt())
         }
     }
     val thumb by animateDpAsState(if (dragging != null) ThumbPressedWidth else ThumbWidth, MaterialTheme.motionScheme.fastSpatialSpec())
@@ -146,8 +145,7 @@ fun HueSlider(settings: AppSettings) {
                         }
                         dragging?.let { last ->
                             commit?.cancel()
-                            settings.cloudTheme.value = ""
-                            settings.seedColor.value = Hct.from(last.toDouble(), SeedChroma, SeedTone).toInt()
+                            settings.selectManualColor(Hct.from(last.toDouble(), SeedChroma, SeedTone).toInt())
                         }
                         dragging = null
                     }
@@ -198,3 +196,10 @@ private const val TrackChroma = 60.0
 private const val TrackTone = 70.0
 private const val SeedChroma = 48.0
 private const val SeedTone = 45.0
+
+internal fun AppSettings.selectManualColor(seed: Int) {
+    wallpaperColors.value = false
+    systemAccent.value = false
+    cloudTheme.value = ""
+    seedColor.value = seed
+}

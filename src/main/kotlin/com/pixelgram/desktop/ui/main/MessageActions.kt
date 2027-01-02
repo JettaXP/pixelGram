@@ -458,18 +458,13 @@ private fun MessageMenu(
         if (canDelete && !pending) add(MenuEntry(Icons.Outlined.Delete, "Delete", color = MaterialTheme.colorScheme.error, onClick = act { actions.onDelete(message) }))
     }
     GroupedMenu(expanded = expanded, onDismiss = onDismiss) {
-        var reactHover by remember { mutableStateOf(false) }
-        var reactExpanded by remember { mutableStateOf(false) }
-        val menuWidth by androidx.compose.animation.core.animateDpAsState(
-            if (reactHover || reactExpanded) ReactionMenuWidth else 240.dp,
-            MaterialTheme.motionScheme.defaultSpatialSpec(),
-        )
+        val menuWidth = 240.dp
         val reactions: (@Composable ColumnScope.() -> Unit)? = if (!message.service && actions.canReact) {
             {
                 var available by remember(message.key) { mutableStateOf(emptyList<String>()) }
                 androidx.compose.runtime.LaunchedEffect(message.key) { actions.loadReactions(message) { available = it } }
                 val scope = androidx.compose.runtime.rememberCoroutineScope()
-                ReactionPicker(available, menuWidth - 4.dp, showMore = reactHover, onHover = { reactHover = it }, onExpanded = { reactExpanded = it }) { emoji ->
+                ReactionPicker(available, menuWidth - 4.dp) { emoji ->
                     scope.launch {
                         onDismiss()
                         actions.onReact(message, emoji)
@@ -698,5 +693,3 @@ private const val BouncePart = 0.25f
 private const val BounceScale = 0.6f
 private const val OverswipeLogA = 16f
 private const val OverswipeLogB = 10f
-
-private val ReactionMenuWidth = 300.dp

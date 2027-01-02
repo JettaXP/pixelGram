@@ -30,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import com.pixelgram.desktop.ui.components.Text
+import com.pixelgram.desktop.ui.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -289,7 +290,7 @@ fun GiftsPane(owner: TdApi.MessageSender, all: List<TdApi.ReceivedGift>, own: Bo
         }
         items(visible.size, key = { visible[it].receivedGiftId.ifEmpty { "gift$it" } }, contentType = { GiftCellType }) { index ->
             val gift = visible[index]
-            GiftCell(gift, mine, telegram, Modifier) { removed.add(gift.receivedGiftId) }
+            GiftCell(gift, mine, telegram, giftCellShape(index, visible.size, GiftColumns)) { removed.add(gift.receivedGiftId) }
         }
     }
     if (adding) {
@@ -302,11 +303,25 @@ fun GiftsPane(owner: TdApi.MessageSender, all: List<TdApi.ReceivedGift>, own: Bo
     }
 }
 
+internal fun giftCellShape(index: Int, count: Int, columns: Int): androidx.compose.foundation.shape.RoundedCornerShape {
+    val big = 20.dp
+    val small = 4.dp
+    val rows = (count + columns - 1) / columns
+    val row = index / columns
+    val col = index % columns
+    val lastInRow = col == columns - 1 || index == count - 1
+    return androidx.compose.foundation.shape.RoundedCornerShape(
+        topStart = if (row == 0 && col == 0) big else small,
+        topEnd = if (row == 0 && lastInRow && (col == columns - 1 || rows == 1)) big else small,
+        bottomStart = if (row == rows - 1 && col == 0) big else small,
+        bottomEnd = if (row == rows - 1 && lastInRow) big else small,
+    )
+}
+
 @Composable
-private fun GiftCell(gift: TdApi.ReceivedGift, own: Boolean, telegram: Telegram, modifier: Modifier, onRemoved: () -> Unit) {
+private fun GiftCell(gift: TdApi.ReceivedGift, own: Boolean, telegram: Telegram, shape: androidx.compose.ui.graphics.Shape, onRemoved: () -> Unit) {
     val upgraded = (gift.gift as? TdApi.SentGiftUpgraded)?.gift
     var open by remember { mutableStateOf(false) }
-    val shape = MaterialTheme.shapes.large
     val hover = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val hovered by hover.collectIsHoveredAsState()
     val hoveredNow by androidx.compose.runtime.rememberUpdatedState(hovered)
@@ -315,7 +330,7 @@ private fun GiftCell(gift: TdApi.ReceivedGift, own: Boolean, telegram: Telegram,
     val keepPlaying = remember { { hoveredNow } }
     val motion = com.pixelgram.desktop.ui.components.Motion
     Box(
-        modifier
+        Modifier
             .aspectRatio(1f)
             .clip(shape)
             .then(if (upgraded == null) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest) else Modifier)
@@ -329,13 +344,14 @@ private fun GiftCell(gift: TdApi.ReceivedGift, own: Boolean, telegram: Telegram,
         } else {
             StickerView(giftSticker(gift), telegram, 88.dp, animate = active, loopWhile = keepPlaying, onEnd = { active = false }, raster = true)
         }
-        gift.senderId?.let { sender ->
+        if (upgraded == null) gift.senderId?.let { sender ->
+            val settings = com.pixelgram.desktop.ui.theme.LocalAppSettings.current
             com.pixelgram.desktop.ui.components.AvatarImage(
                 telegram.senderTitle(sender),
                 telegram.senderPhoto(sender),
                 telegram,
-                androidx.compose.foundation.shape.RoundedCornerShape(6.dp),
-                24.dp,
+                settings?.avatarShape?.value?.toShape(settings.avatarCorner.value) ?: androidx.compose.foundation.shape.CircleShape,
+                22.dp,
                 Modifier.align(Alignment.TopStart).padding(6.dp),
             )
         }

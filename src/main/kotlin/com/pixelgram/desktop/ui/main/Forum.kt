@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
@@ -167,8 +167,8 @@ fun ForumSidebar(chat: ChatState, telegram: Telegram, settings: com.pixelgram.de
             Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { LoadingIndicator() }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.fillMaxSize()) {
-                items(shown, key = { it.info.forumTopicId }) { topic ->
-                    TopicRow(topic, telegram.topicUnreadCount(chat.id, topic), topic.info.forumTopicId == selected, telegram) { open(topic, false) }
+                itemsIndexed(shown, key = { _, topic -> topic.info.forumTopicId }) { index, topic ->
+                    TopicRow(index, shown.size, topic, telegram.topicUnreadCount(chat.id, topic), topic.info.forumTopicId == selected, telegram) { open(topic, false) }
                 }
             }
         }
@@ -184,9 +184,9 @@ fun ForumSidebar(chat: ChatState, telegram: Telegram, settings: com.pixelgram.de
 }
 
 @Composable
-private fun TopicRow(topic: TdApi.ForumTopic, unread: Int, selected: Boolean, telegram: Telegram, onClick: () -> Unit) {
+private fun TopicRow(index: Int, count: Int, topic: TdApi.ForumTopic, unread: Int, selected: Boolean, telegram: Telegram, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val background by animateColorAsState(if (selected) colors.secondaryContainer else Color.Transparent, animationSpec = com.pixelgram.desktop.ui.components.Motion.effects())
+    val background by animateColorAsState(if (selected) colors.secondaryContainer else colors.surfaceContainerHigh, animationSpec = com.pixelgram.desktop.ui.components.Motion.effects())
     val preview = topic.lastMessage?.let { last ->
         val membership = telegram.membershipText(last)
         val text = contentText(last.content)
@@ -198,7 +198,7 @@ private fun TopicRow(topic: TdApi.ForumTopic, unread: Int, selected: Boolean, te
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(com.pixelgram.desktop.ui.components.groupShapes(index, count).shape)
             .background(background)
             .returnClickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),

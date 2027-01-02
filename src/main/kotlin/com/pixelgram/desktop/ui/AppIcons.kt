@@ -24,6 +24,9 @@ class AppIconVariant(val name: String, val resource: String?, val fallback: Stri
 object AppIcons {
     val variants: List<AppIconVariant> = listOf(
         AppIconVariant("Google", "/icons/variants/pixelGram-Google12.svg", "/icons/variants/pixelGram-Google.png"),
+        AppIconVariant("Beatblock", null, "/icons/variants/pixelGram-Beatblock12.png"),
+        AppIconVariant("Terminal", null, "/icons/variants/pixelGram-Terminal12.png"),
+        AppIconVariant("Glitch", null, "/icons/variants/pixelGram-Glitch12.png"),
     )
 
     private val mask: BufferedImage? by lazy { readImage("/icon-dark.png") }

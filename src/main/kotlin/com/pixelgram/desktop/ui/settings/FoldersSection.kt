@@ -145,7 +145,7 @@ fun FoldersSection(telegram: Telegram, settings: AppSettings) {
                 else -> RoundedCornerShape(4.dp)
             }
             val container by animateColorAsState(
-                if (moving) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainer,
+                if (moving) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainerHigh,
                 MaterialTheme.motionScheme.fastEffectsSpec(),
             )
             Surface(

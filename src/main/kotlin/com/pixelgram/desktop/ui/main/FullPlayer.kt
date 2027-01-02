@@ -56,6 +56,7 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.ToggleButton
+import com.pixelgram.desktop.ui.components.androidSparkle
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -139,6 +140,16 @@ private val QueueRow = 64.dp
 @Composable
 fun FullPlayerPanel(telegram: Telegram, modifier: Modifier = Modifier) {
     val audio = AudioPlayer.audio
+    val direction = AudioPlayer.scrubbing
+    LaunchedEffect(direction) {
+        if (direction == 0) return@LaunchedEffect
+        for (elapsed in listOf(2000L, 4000L)) {
+            kotlinx.coroutines.delay(2000)
+            if (AudioPlayer.scrubbing != direction) break
+            AudioPlayer.scrub(direction, elapsed)
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { AudioPlayer.scrub(0) } }
     val (cover, _) = coverFile(audio)
     LaunchedEffect(cover?.id) { telegram.download(cover) }
     val coverPath = com.pixelgram.desktop.core.CoverArt.path(audio) ?: telegram.localPath(cover)
@@ -235,7 +246,7 @@ fun FullPlayerPanel(telegram: Telegram, modifier: Modifier = Modifier) {
                                 (slideOutHorizontally(trackSpatial) { -it / 3 * dir } + fadeOut(trackFadeOut) + scaleOut(trackScale, targetScale = 0.9f))
                         },
                         contentAlignment = Alignment.Center,
-                        modifier = Modifier.sharedBounds(rememberSharedContentState(CoverKey), this@AnimatedContent, boundsTransform = { _, _ -> spring(dampingRatio = CoverSpringDamping, stiffness = CoverSpringStiffness) }, resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.scaleToBounds()),
+                        modifier = Modifier.sharedElement(rememberSharedContentState(CoverKey), this@AnimatedContent, boundsTransform = { _, _ -> spring(dampingRatio = CoverSpringDamping, stiffness = CoverSpringStiffness) }),
                     ) { slot -> BigCover(slot.audio, telegram) }
                     PlayerView.Lyrics -> LyricsView(audio)
                     PlayerView.Queue -> QueueView(telegram, tracks, index)
@@ -256,7 +267,7 @@ fun FullPlayerPanel(telegram: Telegram, modifier: Modifier = Modifier) {
                         audio,
                         telegram,
                         56.dp,
-                        Modifier.sharedBounds(rememberSharedContentState(CoverKey), this@AnimatedVisibility, boundsTransform = { _, _ -> spring(dampingRatio = CoverSpringDamping, stiffness = CoverSpringStiffness) }, resizeMode = androidx.compose.animation.SharedTransitionScope.ResizeMode.scaleToBounds()),
+                        Modifier.sharedElement(rememberSharedContentState(CoverKey), this@AnimatedVisibility, boundsTransform = { _, _ -> spring(dampingRatio = CoverSpringDamping, stiffness = CoverSpringStiffness) }),
                     )
                 }
                 }
@@ -328,7 +339,7 @@ fun FullPlayerPanel(telegram: Telegram, modifier: Modifier = Modifier) {
                     iconSize = 28.dp,
                     playIcon = 34.dp,
                     wide = true,
-                    onHold = AudioPlayer::scrub,
+                    onHold = { AudioPlayer.scrub(it) },
                 )
                 IconButton(onClick = { AudioQueue.cycleRepeat() }) {
                     AnimatedContent(AudioQueue.repeatMode, transitionSpec = { scaleIn(com.pixelgram.desktop.ui.components.Motion.spatial()) + fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()) togetherWith scaleOut(com.pixelgram.desktop.ui.components.Motion.fastSpatial()) + fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()) }) { mode ->
@@ -354,7 +365,9 @@ fun FullPlayerPanel(telegram: Telegram, modifier: Modifier = Modifier) {
                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalMinimumInteractiveComponentSize provides 0.dp) {
                 Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
                     Speeds.forEachIndexed { position, speed ->
+                        val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
                         ToggleButton(
+                            interactionSource = interaction,
                             checked = AudioPlayer.speed == speed,
                             onCheckedChange = { AudioPlayer.speed = speed },
                             shapes = when (position) {
@@ -364,7 +377,7 @@ fun FullPlayerPanel(telegram: Telegram, modifier: Modifier = Modifier) {
                             },
                             colors = groupColors,
                             contentPadding = PaddingValues(horizontal = 12.dp),
-                            modifier = Modifier.height(40.dp),
+                            modifier = Modifier.height(40.dp).androidSparkle(interaction),
                         ) {
                             Text(if (speed == 1.5f) "1.5x" else "${speed.toInt()}x", style = MaterialTheme.typography.labelLarge)
                         }
@@ -374,13 +387,15 @@ fun FullPlayerPanel(telegram: Telegram, modifier: Modifier = Modifier) {
                 Spacer(Modifier.weight(1f))
                 Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
                     listOf(PlayerView.Lyrics to Icons.Rounded.FormatQuote, PlayerView.Queue to Icons.Rounded.QueueMusic).forEachIndexed { position, (view, icon) ->
+                        val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
                         ToggleButton(
+                            interactionSource = interaction,
                             checked = FullPlayer.view == view,
                             onCheckedChange = { FullPlayer.view = if (FullPlayer.view == view) PlayerView.Cover else view },
                             shapes = if (position == 0) ButtonGroupDefaults.connectedLeadingButtonShapes() else ButtonGroupDefaults.connectedMiddleButtonShapes(),
                             colors = groupColors,
                             contentPadding = PaddingValues(horizontal = 16.dp),
-                            modifier = Modifier.height(40.dp),
+                            modifier = Modifier.height(40.dp).androidSparkle(interaction),
                         ) {
                             Icon(icon, contentDescription = if (view == PlayerView.Lyrics) "Lyrics" else "Queue", modifier = Modifier.size(20.dp))
                         }
@@ -400,7 +415,11 @@ fun FullPlayerPanel(telegram: Telegram, modifier: Modifier = Modifier) {
 private fun ScrubPill(modifier: Modifier) {
     val direction = AudioPlayer.scrubbing
     var shown by remember { mutableIntStateOf(1) }
-    if (direction != 0) shown = direction
+    var rate by remember { mutableIntStateOf(1) }
+    if (direction != 0) {
+        shown = direction
+        rate = kotlin.math.abs(AudioPlayer.scrubRate)
+    }
     androidx.compose.animation.AnimatedVisibility(
         visible = direction != 0,
         enter = scaleIn(spring(dampingRatio = 0.6f, stiffness = 500f), initialScale = 0.6f) + fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()),
@@ -416,7 +435,7 @@ private fun ScrubPill(modifier: Modifier) {
             ) {
                 val backward = shown < 0
                 if (backward) Chevrons(backward = true, color = colors.onPrimary)
-                Text(if (backward) "3x" else "4x", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                Text("${rate}x", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
                 if (!backward) Chevrons(backward = false, color = colors.onPrimary)
             }
         }
@@ -1235,13 +1254,15 @@ private fun VolumeButton(colors: androidx.compose.material3.ToggleButtonColors) 
     shown.targetState = open
     val level = if (AudioPlayer.muted) 0f else AudioPlayer.volume
     Box {
+        val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
         ToggleButton(
+            interactionSource = interaction,
             checked = open,
             onCheckedChange = { open = it },
             shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
             colors = colors,
             contentPadding = PaddingValues(horizontal = 16.dp),
-            modifier = Modifier.height(40.dp),
+            modifier = Modifier.height(40.dp).androidSparkle(interaction),
         ) {
             Icon(
                 when {

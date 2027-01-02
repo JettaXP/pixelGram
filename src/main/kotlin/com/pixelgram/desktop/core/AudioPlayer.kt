@@ -46,13 +46,19 @@ object AudioPlayer {
         private set
     @Volatile private var scrub = 0f
 
-    fun scrub(direction: Int) {
+    var scrubRate by mutableStateOf(0)
+        private set
+
+    internal fun rateForHold(direction: Int, elapsedMs: Long): Int = when {
+        direction < 0 -> if (elapsedMs >= 4000) -12 else if (elapsedMs >= 2000) -6 else -3
+        direction > 0 -> if (elapsedMs >= 4000) 13 else if (elapsedMs >= 2000) 7 else 4
+        else -> 0
+    }
+
+    fun scrub(direction: Int, elapsedMs: Long = 0) {
         scrubbing = direction
-        scrub = when {
-            direction < 0 -> -RewindSpeed
-            direction > 0 -> ForwardSpeed
-            else -> 0f
-        }
+        scrubRate = rateForHold(direction, elapsedMs)
+        scrub = scrubRate.toFloat()
     }
     var onFinished: ((Long) -> Unit)? = null
     private var path: String? = null
@@ -73,6 +79,7 @@ object AudioPlayer {
     @Volatile private var growing: (() -> Boolean)? = null
 
     fun play(key: Long, path: String, title: String, chatId: Long, audio: TdApi.Audio? = null, complete: (() -> Boolean)? = null) {
+        scrub(0)
         this.title = title
         this.chatId = chatId
         this.audio = audio
@@ -92,6 +99,7 @@ object AudioPlayer {
     }
 
     fun stop() {
+        scrub(0)
         generation++
         current = null
         playing = false
@@ -561,8 +569,6 @@ object AudioPlayer {
     private const val MaxOpusFrame = 5_760
 }
 
-private const val RewindSpeed = 3f
-private const val ForwardSpeed = 4f
 private const val RewindStep = 0.08f
 private const val GrowWaitMs = 250L
 

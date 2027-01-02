@@ -54,7 +54,7 @@ internal fun RuntimeShaderBuilder.rippleUniforms(size: Size, touch: Offset, prog
 }
 
 @Composable
-internal fun Modifier.androidSparkle(source: InteractionSource): Modifier {
+internal fun Modifier.androidSparkle(source: InteractionSource, clipped: Boolean = false): Modifier {
     var touch by remember(source) { mutableStateOf(Offset.Unspecified) }
     var elapsed by remember(source) { mutableFloatStateOf(0f) }
     var phase by remember(source) { mutableFloatStateOf(0f) }
@@ -86,7 +86,7 @@ internal fun Modifier.androidSparkle(source: InteractionSource): Modifier {
                     builder.makeShader().use { shader ->
                         org.jetbrains.skia.Paint().use { paint ->
                             paint.shader = shader
-                            paint.blendMode = org.jetbrains.skia.BlendMode.SRC_ATOP
+                            if (!clipped) paint.blendMode = org.jetbrains.skia.BlendMode.SRC_ATOP
                             canvas.skiaCanvas.drawRect(org.jetbrains.skia.Rect.makeWH(size.width, size.height), paint)
                         }
                     }

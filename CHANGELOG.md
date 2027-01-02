@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.57.18 Pixel Triangle
+
+- Add the Beatblock, Terminal and Glitch app icons from Android.
+- Match profile actions and gift corners to Android and group forum topics into segments.
+- Keep quick reactions at a fixed width and match the read receipt background to the message menu.
+- Use consistent settings colors and spacing, restore the Telegram Premium label and show avatars in Stars history.
+- Turn off wallpaper colors when choosing a manual accent.
+- Accelerate seeking while holding previous or next, keep the play icon stable on pause and share the cover during expansion.
+- Show sparkle feedback on player controls and open photos above profile dialogs.
+
 ## 0.57.17 Pixel Triangle
 
 - Restore press feedback and activate menu items and folders once when the pointer returns before release.

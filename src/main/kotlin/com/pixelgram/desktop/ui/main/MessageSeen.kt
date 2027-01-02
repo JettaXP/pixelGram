@@ -67,7 +67,7 @@ private fun FooterCard(visible: Boolean, content: @Composable () -> Unit) {
     ) {
         Surface(
             shape = com.pixelgram.desktop.ui.components.groupShapes(0, 1).shape,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            color = androidx.compose.material3.MenuDefaults.groupStandardContainerColor,
             shadowElevation = 2.dp,
             modifier = Modifier.fillMaxWidth(),
             content = content,
@@ -173,7 +173,7 @@ private fun GroupSeen(message: UiMessage, telegram: Telegram) {
             Popup(alignment = Alignment.TopStart, offset = IntOffset(width + gap, 0)) {
                 Surface(
                     shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    color = androidx.compose.material3.MenuDefaults.groupStandardContainerColor,
                     shadowElevation = 3.dp,
                     modifier = Modifier
                         .width(ListWidth)
@@ -231,7 +231,7 @@ private fun SenderFace(sender: TdApi.MessageSender, telegram: Telegram, modifier
         is TdApi.MessageSenderChat -> telegram.chats[sender.chatId]?.photo
         else -> null
     }
-    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = modifier) {
+    Surface(shape = CircleShape, color = androidx.compose.material3.MenuDefaults.groupStandardContainerColor, modifier = modifier) {
         AvatarImage(telegram.senderTitle(sender), photo, telegram, CircleShape, size, Modifier.padding(1.dp))
     }
 }

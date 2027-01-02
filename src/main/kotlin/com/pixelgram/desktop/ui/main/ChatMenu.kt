@@ -32,11 +32,6 @@ import androidx.compose.foundation.layout.heightIn
 import com.pixelgram.desktop.ui.components.GroupedMenu
 import com.pixelgram.desktop.ui.components.MenuEntry
 import com.pixelgram.desktop.ui.components.MenuGroups
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.animateDpAsState
 import com.pixelgram.desktop.core.Banners
 import com.pixelgram.desktop.ui.profile.ProfileBanner
 import androidx.compose.foundation.layout.Row
@@ -137,7 +132,9 @@ import com.pixelgram.desktop.ui.icons.outlined.Videocam
 import com.pixelgram.desktop.ui.icons.outlined.Forum
 import com.pixelgram.desktop.ui.icons.outlined.Tune
 import com.pixelgram.desktop.ui.icons.outlined.Timer
-import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.ButtonDefaults
 import com.pixelgram.desktop.ui.components.ChatAvatar
 import com.pixelgram.desktop.ui.theme.EmojiText
 
@@ -882,7 +879,7 @@ fun ChatInfoContent(
 }
 
 @Composable
-private fun ProfileAction(
+internal fun ProfileAction(
     icon: ImageVector,
     label: String,
     modifier: Modifier = Modifier,
@@ -890,52 +887,47 @@ private fun ProfileAction(
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val container by animateColorAsState(if (checked) colors.secondaryContainer else colors.surfaceContainerHighest, animationSpec = com.pixelgram.desktop.ui.components.Motion.effects())
-    val interaction = remember { MutableInteractionSource() }
-    val feedback = com.pixelgram.desktop.ui.components.rememberImmediatePress(interaction)
-    val pressed by interaction.collectIsPressedAsState()
-    val corner by animateDpAsState(
-        if (pressed) 10.dp else 18.dp,
-        spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+    val motion = MaterialTheme.motionScheme
+    val container by animateColorAsState(
+        if (checked) colors.primaryContainer else colors.surfaceContainerHigh, motion.defaultEffectsSpec(),
     )
-    Surface(
-        onClick = onClick,
-        interactionSource = feedback,
-        shape = RoundedCornerShape(corner),
-        color = container,
-        contentColor = if (checked) colors.onSecondaryContainer else colors.onSurface,
-        modifier = feedback.track(modifier, true, onClick),
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.padding(vertical = 10.dp),
+    val content by animateColorAsState(
+        if (checked) colors.onPrimaryContainer else colors.onSurfaceVariant, motion.defaultEffectsSpec(),
+    )
+    val rotation = remember { androidx.compose.animation.core.Animatable(0f) }
+    var shake by remember { mutableStateOf(0) }
+    LaunchedEffect(shake) {
+        if (shake != 0) for (angle in floatArrayOf(-22f, 18f, -12f, 8f, -4f, 0f)) {
+            rotation.animateTo(angle, androidx.compose.animation.core.tween(70))
+        }
+    }
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        com.pixelgram.desktop.ui.components.expressive.Button(
+            onClick = {
+                if (icon == Icons.Outlined.Notifications || icon == Icons.Outlined.NotificationsOff) shake++
+                onClick()
+            },
+            shapes = ButtonDefaults.shapes(),
+            colors = ButtonDefaults.buttonColors(containerColor = container, contentColor = content),
+            contentPadding = PaddingValues(0.dp),
+            modifier = Modifier.fillMaxWidth().height(64.dp),
         ) {
-            androidx.compose.animation.AnimatedContent(
-                targetState = icon to label,
-                transitionSpec = {
-                    (androidx.compose.animation.fadeIn(com.pixelgram.desktop.ui.components.Motion.effects()) + androidx.compose.animation.scaleIn(initialScale = 0.7f)) togetherWith
-                        (androidx.compose.animation.fadeOut(com.pixelgram.desktop.ui.components.Motion.fastEffects()) + androidx.compose.animation.scaleOut(targetScale = 0.7f))
-                },
-                contentAlignment = Alignment.Center,
-            ) { (shownIcon, shownLabel) ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(shownIcon, contentDescription = null)
-                    val style = MaterialTheme.typography.labelMedium
-                    androidx.compose.foundation.text.BasicText(
-                        com.pixelgram.desktop.core.tr(shownLabel),
-                        style = style.copy(color = androidx.compose.material3.LocalContentColor.current),
-                        maxLines = 1,
-                        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = ActionMinLabel, maxFontSize = style.fontSize),
-                        modifier = Modifier.padding(horizontal = 6.dp),
-                    )
-                }
+            val spatial = motion.fastSpatialSpec<Float>()
+            AnimatedContent(icon, transitionSpec = {
+                (androidx.compose.animation.fadeIn(spatial) + androidx.compose.animation.scaleIn(spatial)) togetherWith
+                    (androidx.compose.animation.fadeOut(spatial) + androidx.compose.animation.scaleOut(spatial))
+            }) { current ->
+                Icon(current, com.pixelgram.desktop.core.tr(label), Modifier.size(26.dp).graphicsLayer {
+                    rotationZ = rotation.value
+                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(.5f, .1f)
+                })
             }
         }
+        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
-private val ActionMinLabel = 9.sp
 private val MenuWidth = 260.dp
 
 

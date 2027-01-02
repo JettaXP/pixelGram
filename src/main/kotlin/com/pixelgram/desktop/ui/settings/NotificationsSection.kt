@@ -77,9 +77,11 @@ internal fun NotificationsSection(telegram: Telegram, settings: AppSettings) {
     Description("Turn this off if you want to receive notifications only from the account you are currently using.")
 
     Header("Global settings")
-    SwitchRow(0, 3, "Desktop notifications", null, settings.notificationPopups.value) { settings.notificationPopups.value = it }
-    SwitchRow(1, 3, "Flash the taskbar icon", null, settings.flashTaskbar.value) { settings.flashTaskbar.value = it }
-    SwitchRow(2, 3, "Allow sound", null, settings.notificationSound.value) { settings.notificationSound.value = it }
+    SegmentedGroup {
+        SwitchRow(0, 3, "Desktop notifications", null, settings.notificationPopups.value) { settings.notificationPopups.value = it }
+        SwitchRow(1, 3, "Flash the taskbar icon", null, settings.flashTaskbar.value) { settings.flashTaskbar.value = it }
+        SwitchRow(2, 3, "Allow sound", null, settings.notificationSound.value) { settings.notificationSound.value = it }
+    }
     Reveal(settings.notificationSound.value) {
         Column {
             Header("Volume")
@@ -106,33 +108,39 @@ internal fun NotificationsSection(telegram: Telegram, settings: AppSettings) {
         Scopes.forEachIndexed { index, (_, scope) -> telegram.notificationExceptions(scope) { exceptions[index] = it } }
         telegram.loadContactJoined()
     }
-    Scopes.forEachIndexed { index, (title, scope) ->
-        val on = (telegram.scopeSettings(scope)?.muteFor ?: 0) == 0
-        val count = exceptions[index] ?: 0
-        val state = if (on) "On" else "Off"
-        SwitchRow(
-            index,
-            Scopes.size + 1,
-            title,
-            if (count > 0) "$state, $count ${if (count == 1) "exception" else "exceptions"}" else state,
-            on,
-        ) { telegram.setScopeMuted(scope, !it) }
+    SegmentedGroup {
+        Scopes.forEachIndexed { index, (title, scope) ->
+            val on = (telegram.scopeSettings(scope)?.muteFor ?: 0) == 0
+            val count = exceptions[index] ?: 0
+            val state = if (on) "On" else "Off"
+            SwitchRow(
+                index,
+                Scopes.size + 1,
+                title,
+                if (count > 0) "$state, $count ${if (count == 1) "exception" else "exceptions"}" else state,
+                on,
+            ) { telegram.setScopeMuted(scope, !it) }
+        }
+        val reactions = telegram.reactionNotifications?.messageReactionSource !is TdApi.ReactionNotificationSourceNone
+        SwitchRow(Scopes.size, Scopes.size + 1, "Reactions", "Messages, Poll votes", reactions) { telegram.setReactionNotifications(it) }
     }
-    val reactions = telegram.reactionNotifications?.messageReactionSource !is TdApi.ReactionNotificationSourceNone
-    SwitchRow(Scopes.size, Scopes.size + 1, "Reactions", "Messages, Poll votes", reactions) { telegram.setReactionNotifications(it) }
 
     Header("Events")
-    SwitchRow(0, 2, "Contact joined Telegram", null, !telegram.contactJoinedMuted) { telegram.setContactJoined(it) }
-    val pinned = Scopes.all { (_, scope) -> telegram.scopeSettings(scope)?.disablePinnedMessageNotifications != true }
-    SwitchRow(1, 2, "Pinned messages", null, pinned) { telegram.setPinnedNotifications(it) }
+    SegmentedGroup {
+        SwitchRow(0, 2, "Contact joined Telegram", null, !telegram.contactJoinedMuted) { telegram.setContactJoined(it) }
+        val pinned = Scopes.all { (_, scope) -> telegram.scopeSettings(scope)?.disablePinnedMessageNotifications != true }
+        SwitchRow(1, 2, "Pinned messages", null, pinned) { telegram.setPinnedNotifications(it) }
+    }
 
     Header("Calls")
     SwitchRow(0, 1, "Accept calls on this device", null, settings.acceptCalls.value) { settings.acceptCalls.value = it }
 
     Header("Badge counter")
-    SwitchRow(0, 3, "Include muted chats in unread count", null, settings.badgeIncludeMuted.value) { settings.badgeIncludeMuted.value = it }
-    SwitchRow(1, 3, "Include muted chats in folder counters", null, settings.folderIncludeMuted.value) { settings.folderIncludeMuted.value = it }
-    SwitchRow(2, 3, "Count unread messages", null, settings.badgeCountMessages.value) { settings.badgeCountMessages.value = it }
+    SegmentedGroup {
+        SwitchRow(0, 3, "Include muted chats in unread count", null, settings.badgeIncludeMuted.value) { settings.badgeIncludeMuted.value = it }
+        SwitchRow(1, 3, "Include muted chats in folder counters", null, settings.folderIncludeMuted.value) { settings.folderIncludeMuted.value = it }
+        SwitchRow(2, 3, "Count unread messages", null, settings.badgeCountMessages.value) { settings.badgeCountMessages.value = it }
+    }
 
     val systemRows = buildList {
         if (SystemNotifications.available || com.pixelgram.desktop.core.AppPaths.isMac) add("system")
@@ -140,34 +148,36 @@ internal fun NotificationsSection(telegram: Telegram, settings: AppSettings) {
     }
     if (systemRows.isNotEmpty()) {
         Header("System integration")
-        systemRows.forEachIndexed { index, row ->
-            when (row) {
-                "system" -> SwitchRow(
-                    index,
-                    systemRows.size,
-                    "Use system notifications",
-                    when {
-                        !com.pixelgram.desktop.core.AppPaths.isMac -> "Shown by your desktop's notification daemon instead of pixelGram's own Material 3 cards."
-                        !com.pixelgram.desktop.core.MacNotifications.supported -> "Open the installed pixelGram.app to use Notification Center."
-                        !SystemNotifications.available -> "Allow pixelGram in System Settings → Notifications, then try again."
-                        else -> "Notification Center"
-                    },
-                    SystemNotifications.enabled(settings),
-                ) {
-                    if (it && com.pixelgram.desktop.core.AppPaths.isMac && !SystemNotifications.available) {
-                        com.pixelgram.desktop.core.MacNotifications.openSettings()
-                        com.pixelgram.desktop.core.MacNotifications.retry()
+        SegmentedGroup {
+            systemRows.forEachIndexed { index, row ->
+                when (row) {
+                    "system" -> SwitchRow(
+                        index,
+                        systemRows.size,
+                        "Use system notifications",
+                        when {
+                            !com.pixelgram.desktop.core.AppPaths.isMac -> "Shown by your desktop's notification daemon instead of pixelGram's own Material 3 cards."
+                            !com.pixelgram.desktop.core.MacNotifications.supported -> "Open the installed pixelGram.app to use Notification Center."
+                            !SystemNotifications.available -> "Allow pixelGram in System Settings → Notifications, then try again."
+                            else -> "Notification Center"
+                        },
+                        SystemNotifications.enabled(settings),
+                    ) {
+                        if (it && com.pixelgram.desktop.core.AppPaths.isMac && !SystemNotifications.available) {
+                            com.pixelgram.desktop.core.MacNotifications.openSettings()
+                            com.pixelgram.desktop.core.MacNotifications.retry()
+                        }
+                        settings.notificationStyle.value = if (it) NotificationStyle.System else NotificationStyle.PixelGram
+                        if (com.pixelgram.desktop.core.AppPaths.isWindows) settings.windowsToasts.value = it
                     }
-                    settings.notificationStyle.value = if (it) NotificationStyle.System else NotificationStyle.PixelGram
-                    if (com.pixelgram.desktop.core.AppPaths.isWindows) settings.windowsToasts.value = it
+                    else -> SwitchRow(
+                        index,
+                        systemRows.size,
+                        "Respect system Focus mode",
+                        "No pop-ups or sounds while Do Not Disturb is on.",
+                        settings.respectFocus.value,
+                    ) { settings.respectFocus.value = it }
                 }
-                else -> SwitchRow(
-                    index,
-                    systemRows.size,
-                    "Respect system Focus mode",
-                    "No pop-ups or sounds while Do Not Disturb is on.",
-                    settings.respectFocus.value,
-                ) { settings.respectFocus.value = it }
             }
         }
     }
@@ -179,14 +189,16 @@ internal fun NotificationsSection(telegram: Telegram, settings: AppSettings) {
             if (screens.size > 1) {
                 Header("Display for notifications")
                 val options = listOf("" to "Default") + screens
-                options.forEachIndexed { index, (id, label) ->
-                    PressListItem(
-                        colors = com.pixelgram.desktop.ui.components.rowColors(),
-                        selected = settings.notificationScreen.value == id,
-                        onClick = { settings.notificationScreen.value = id },
-                        shapes = groupShapes(index, options.size),
-                        leadingContent = { RadioButton(selected = settings.notificationScreen.value == id, onClick = null) },
-                    ) { Text(label) }
+                SegmentedGroup {
+                    options.forEachIndexed { index, (id, label) ->
+                        PressListItem(
+                            colors = com.pixelgram.desktop.ui.components.rowColors(),
+                            selected = settings.notificationScreen.value == id,
+                            onClick = { settings.notificationScreen.value = id },
+                            shapes = groupShapes(index, options.size),
+                            leadingContent = { RadioButton(selected = settings.notificationScreen.value == id, onClick = null) },
+                        ) { Text(label) }
+                    }
                 }
             }
             Header("Location on the screen")

@@ -116,7 +116,7 @@ object Wallpapers {
 
     suspend fun applyColors(settings: AppSettings) {
         val path = settings.wallpaper.value.takeIf { it.isNotBlank() } ?: return
-        seedFrom(path)?.let { settings.seedColor.value = it }
+        seedFrom(path)?.let { if (settings.wallpaperColors.value && settings.wallpaper.value == path) settings.seedColor.value = it }
     }
 
     suspend fun seedFrom(source: String): Int? = withContext(Dispatchers.Default) {

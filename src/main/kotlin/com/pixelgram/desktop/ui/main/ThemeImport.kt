@@ -1,5 +1,7 @@
 package com.pixelgram.desktop.ui.main
 
+import com.pixelgram.desktop.ui.settings.selectManualColor
+
 import com.pixelgram.desktop.ui.components.expressive.OutlinedButton
 import com.pixelgram.desktop.ui.components.expressive.Button
 import androidx.compose.foundation.background
@@ -141,7 +143,7 @@ fun ThemeImportDialog(request: ThemeRequest, settings: AppSettings, onDismiss: (
             val theme = parsed
             Button(enabled = theme != null, onClick = {
                 if (theme != null) {
-                    settings.seedColor.value = theme.accent
+                    settings.selectManualColor(theme.accent)
                     settings.themeMode.value = if (theme.dark) ThemeMode.Dark else ThemeMode.Light
                     settings.matugen.value = false
                 }

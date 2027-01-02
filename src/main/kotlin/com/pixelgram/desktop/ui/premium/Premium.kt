@@ -326,12 +326,29 @@ fun StarsSection(telegram: Telegram) {
     if (topUp) TopUpDialog(telegram) { topUp = false }
 }
 
+internal fun transactionPeer(type: TdApi.StarTransactionType): TdApi.MessageSender? = when (type) {
+    is TdApi.StarTransactionTypeGiftPurchase -> type.ownerId
+    is TdApi.StarTransactionTypeUserDeposit -> TdApi.MessageSenderUser(type.userId)
+    is TdApi.StarTransactionTypeGiftSale -> TdApi.MessageSenderUser(type.userId)
+    is TdApi.StarTransactionTypeBotInvoicePurchase -> TdApi.MessageSenderUser(type.userId)
+    is TdApi.StarTransactionTypeBotPaidMediaPurchase -> TdApi.MessageSenderUser(type.userId)
+    is TdApi.StarTransactionTypeBotSubscriptionPurchase -> TdApi.MessageSenderUser(type.userId)
+    is TdApi.StarTransactionTypeChannelPaidMediaPurchase -> TdApi.MessageSenderChat(type.chatId)
+    is TdApi.StarTransactionTypeChannelPaidReactionSend -> TdApi.MessageSenderChat(type.chatId)
+    else -> null
+}
+
 @Composable
 private fun TransactionRow(tx: TdApi.StarTransaction, telegram: Telegram) {
     val incoming = tx.starAmount.starCount > 0 || (tx.starAmount.starCount == 0L && tx.starAmount.nanostarCount > 0)
     val (title, subtitle) = describe(tx, telegram)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Box(Modifier.size(42.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+        val peer = transactionPeer(tx.type)
+        if (peer != null) {
+            com.pixelgram.desktop.ui.components.AvatarImage(
+                telegram.senderTitle(peer), telegram.senderPhoto(peer), telegram, CircleShape, 42.dp,
+            )
+        } else Box(Modifier.size(42.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
             Icon(TelegramStar, contentDescription = null, tint = Color.Unspecified)
         }
         Column(Modifier.weight(1f)) {
@@ -352,7 +369,7 @@ private fun describe(tx: TdApi.StarTransaction, telegram: Telegram): Pair<String
         is TdApi.StarTransactionTypePremiumBotDeposit -> "Premium Bot" to null
         is TdApi.StarTransactionTypeAppStoreDeposit, is TdApi.StarTransactionTypeGooglePlayDeposit -> t("Stars purchase") to null
         is TdApi.StarTransactionTypeUserDeposit -> t("Gift") to user(type.userId)
-        is TdApi.StarTransactionTypeGiftPurchase -> t("Gift sent") to null
+        is TdApi.StarTransactionTypeGiftPurchase -> t("Gift sent") to type.ownerId?.let { telegram.senderTitle(it) }
         is TdApi.StarTransactionTypeGiftSale -> t("Converted gift") to user(type.userId)
         is TdApi.StarTransactionTypeBotInvoicePurchase -> t("Bot purchase") to user(type.userId)
         is TdApi.StarTransactionTypeBotPaidMediaPurchase -> t("Media purchase") to user(type.userId)

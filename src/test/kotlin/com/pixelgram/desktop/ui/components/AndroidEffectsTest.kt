@@ -3,6 +3,8 @@
 package com.pixelgram.desktop.ui.components
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.foundation.background
@@ -20,6 +22,31 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AndroidEffectsTest {
+    @Test fun repeatedSparklesOverAnAlreadyPaintedBackground() {
+        val source = MutableInteractionSource()
+        val scene = ImageComposeScene(100, 100) {
+            Box(Modifier.size(100.dp).background(Color.Black).androidSparkle(source, clipped = true))
+        }
+        var time = 0L
+        fun frame() = scene.render(time).use { image ->
+            time += 16_000_000L
+            image.encodeToData()!!.use { it.bytes.contentHashCode() }
+        }
+        try {
+            val idle = frame()
+            repeat(2) {
+                val press = PressInteraction.Press(Offset(50f, 50f))
+                source.tryEmit(press)
+                source.tryEmit(PressInteraction.Release(press))
+                assertTrue(List(16) { frame() }.any { it != idle })
+                repeat(20) { frame() }
+                assertEquals(idle, frame())
+            }
+        } finally {
+            scene.close()
+        }
+    }
+
     @Test fun shaderBindings() {
         RuntimeShaderBuilder(AndroidEffects.ripple).use {
             it.rippleUniforms(Size(200f, 90f), Offset(20f, 20f), .2f, 345f)

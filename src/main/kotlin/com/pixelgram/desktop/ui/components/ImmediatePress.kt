@@ -31,10 +31,13 @@ internal class ImmediatePress(private val target: MutableInteractionSource) : Mu
     override fun tryEmit(interaction: Interaction) = pointerPress(interaction) || target.tryEmit(interaction)
 
     @Composable
-    fun track(modifier: Modifier, enabled: Boolean, onClick: () -> Unit): Modifier {
+    fun track(modifier: Modifier, enabled: Boolean, onClick: () -> Unit): Modifier = track(modifier, enabled, false, onClick)
+
+    @Composable
+    fun track(modifier: Modifier, enabled: Boolean, clipped: Boolean, onClick: () -> Unit): Modifier {
         if (!enabled) return modifier
         val click = androidx.compose.runtime.rememberUpdatedState(onClick)
-        return modifier.androidSparkle(target).pointerInput(this) {
+        return modifier.androidSparkle(target, clipped).pointerInput(this) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 val mouse = down.type == PointerType.Mouse
@@ -88,9 +91,10 @@ internal fun rememberImmediatePress(source: MutableInteractionSource? = null) =
 internal fun Modifier.returnClickable(
     enabled: Boolean = true,
     source: MutableInteractionSource? = null,
+    clipped: Boolean = false,
     onClick: () -> Unit,
 ): Modifier = composed {
     val feedback = rememberImmediatePress(source)
-    feedback.track(this, enabled, onClick)
+    feedback.track(this, enabled, clipped, onClick)
         .clickable(interactionSource = feedback, indication = androidx.compose.material3.ripple(), enabled = enabled, onClick = onClick)
 }

@@ -254,7 +254,7 @@ private enum class Section(val title: String, val icon: ImageVector, val filled:
     SpeakersCamera("Speakers and Camera", Icons.Outlined.Headphones, Icons.Filled.Headphones),
     Battery("Battery and Animations", Icons.Outlined.BatterySaver, Icons.Filled.BatterySaver),
     Language("Language", Icons.Outlined.Translate, Icons.Filled.Translate),
-    Premium("Premium", com.pixelgram.desktop.ui.icons.TelegramPremium, null),
+    Premium("Telegram Premium", com.pixelgram.desktop.ui.icons.TelegramPremium, null),
     Stars("Stars", com.pixelgram.desktop.ui.icons.TelegramStar, null),
     General("General", Icons.Outlined.Settings, Icons.Filled.Settings, pixel = true),
     Appearance("Appearance", Icons.Outlined.Palette, Icons.Filled.Palette, pixel = true),
@@ -724,7 +724,7 @@ private fun PreferencesHeader(telegram: Telegram, settings: AppSettings) {
 
 @Composable
 internal fun SegmentedGroup(content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(if (AppPaths.isMac) 1.dp else ListItemDefaults.SegmentedGap)) {
+    Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
         content()
     }
 }
@@ -780,7 +780,7 @@ private fun NavItem(
             shapes = groupShapes(index, count),
             leadingContent = { Icon(shown, contentDescription = null) },
         ) {
-            Text(title, translate = title != "Stars" && title != "Premium")
+            Text(title, translate = title != "Stars" && title != "Telegram Premium")
         }
         return
     }
@@ -802,7 +802,7 @@ private fun NavItem(
             .padding(horizontal = 16.dp),
     ) {
         Icon(shown, contentDescription = null, tint = if (selected) colors.onPrimary else colors.onSurfaceVariant)
-        Text(title, translate = title != "Stars" && title != "Premium", style = MaterialTheme.typography.titleMedium, color = content, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(title, translate = title != "Stars" && title != "Telegram Premium", style = MaterialTheme.typography.titleMedium, color = content, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
@@ -1213,7 +1213,7 @@ private fun ColorsSection(settings: AppSettings) {
     Description("Slide to pick any hue, or use one of the presets below.")
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) { HueSlider(settings) }
-        ResetButton(settings.seedColor)
+        ResetButton(settings.seedColor) { settings.selectManualColor(settings.seedColor.default) }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 8.dp)) {
         SeedColors.forEach { seed ->
@@ -1237,7 +1237,7 @@ private fun ColorsSection(settings: AppSettings) {
                         }
                     )
                     .graphicsLayer { alpha = if (settings.israelLogo.value) DisabledAlpha else 1f }
-                    .returnClickable(enabled = !settings.israelLogo.value) { settings.cloudTheme.value = ""; settings.seedColor.value = seed },
+                    .returnClickable(enabled = !settings.israelLogo.value) { settings.selectManualColor(seed) },
             )
         }
     }
@@ -1699,8 +1699,8 @@ private fun CornersSection(settings: AppSettings) {
 }
 
 @Composable
-private fun ResetButton(setting: com.pixelgram.desktop.core.Setting<Int>) {
-    IconButton(onClick = { setting.reset() }, enabled = setting.value != setting.default) {
+private fun ResetButton(setting: com.pixelgram.desktop.core.Setting<Int>, onReset: () -> Unit = setting::reset) {
+    IconButton(onClick = onReset, enabled = setting.value != setting.default) {
         Icon(Icons.Outlined.RestartAlt, contentDescription = "Reset to default")
     }
 }
@@ -2154,7 +2154,7 @@ private fun CursorSettings(settings: AppSettings) {
         }
     }
     Reveal(custom && !kitty) {
-        Column(verticalArrangement = Arrangement.spacedBy(if (AppPaths.isMac) 1.dp else ListItemDefaults.SegmentedGap)) {
+        Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
             SwitchRow(0, 2, "Smooth cursor", "The cursor glides to its new place instead of jumping.", settings.smoothCursor.value) { settings.smoothCursor.value = it }
             SwitchRow(1, 2, "Cursor blinking", null, settings.cursorBlink.value) { settings.cursorBlink.value = it }
         }
